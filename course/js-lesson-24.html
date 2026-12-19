@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 24: Debugging with DevTools – CodeSteps</title>
+<meta name="description" content="Learn JavaScript debugging with Chrome DevTools: console methods, breakpoints, step debugging, watch, call stack and network panel.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#javascript">JavaScript</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 24: Debugging with DevTools</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>Debugging</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Advanced</span></dd>
+    <dt>Requires</dt>
+    <dd>Chrome, Edge, Firefox, or Safari with DevTools</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>Bugs are not failures — they are puzzles. The difference between a beginner and a professional is not writing fewer bugs, but <strong>finding them faster</strong>. DevTools is your detective kit: pause code, inspect values, watch variables, and see exactly what went wrong. This lesson teaches you how professionals debug.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. Opening DevTools</h3>
+      <ul>
+        <li><kbd>F12</kbd> — the universal shortcut.</li>
+        <li><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>I</kbd> (Cmd + Option + I on Mac).</li>
+        <li>Right-click anywhere → <strong>Inspect</strong>.</li>
+        <li>Menu → More Tools → Developer Tools.</li>
+      </ul>
+      <div class="note">
+        <p><strong>Dock it to the right</strong> via the three-dot menu — easier to read code and inspect at the same time.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. The Console — your best friend</h3>
+      <p>The Console tab shows output from <code>console.log()</code>، errors, and warnings. You can also type JavaScript directly.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Basic logging
+console.log('Hello');
+console.log('User:', { name: 'Ali', age: 25 });
+
+// Log with format specifiers
+console.log('Name: %s، Age: %d', 'Ali', 25);
+
+// Different levels — different colors
+console.info('This is information');
+console.warn('This is a warning');
+console.error('This is an error');
+console.debug('Debug message');
+
+// Tables — perfect for arrays of objects
+const users = [
+  { id: 1, name: 'Ali', age: 25 },
+  { id: 2, name: 'Sara', age: 30 }
+];
+console.table(users);
+console.table(users, ['name', 'age']);   // specific columns
+
+// Groups — collapse related logs
+console.group('User data');
+console.log('Name: Ali');
+console.log('Age: 25');
+console.groupEnd();
+
+console.groupCollapsed('More data');   // starts collapsed
+console.log('Hidden by default');
+console.groupEnd();
+
+// Timing
+console.time('fetch');
+// ...do work...
+console.timeEnd('fetch');   // "fetch: 342.12ms"
+
+// Count
+for (let i = 0; i &lt; 3; i++) console.count('loop');
+// loop: 1
+// loop: 2
+// loop: 3
+console.countReset('loop');
+
+// Assert — only logs when the condition is false
+console.assert(1 === 2, 'This will show');
+
+// Trace — shows the call stack
+function a() { b(); }
+function b() { c(); }
+function c() { console.trace('Where did I come from?'); }
+a();</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Use <code>console.table()</code></strong> — one of the most underrated tools. It turns an array of objects into a sortable table instantly.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>3. Console shortcuts</h3>
+      <table>
+        <thead>
+          <tr><th>Shortcut</th><th>What it does</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>$0</code></td><td>The element currently selected in Elements</td></tr>
+          <tr><td><code>$_</code></td><td>The last result — very handy</td></tr>
+          <tr><td><code>$('selector')</code></td><td>Shorthand for <code>document.querySelector</code></td></tr>
+          <tr><td><code>$$('selector')</code></td><td>Shorthand for <code>document.querySelectorAll</code></td></tr>
+          <tr><td><kbd>↑</kbd> / <kbd>↓</kbd></td><td>Cycle through previous commands</td></tr>
+          <tr><td><kbd>Ctrl</kbd>+<kbd>L</kbd></td><td>Clear the console</td></tr>
+          <tr><td><code>clear()</code></td><td>Clear the console</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// All of these work directly in the Console tab
+$('h1')            // first heading
+$$('a')            // all links
+$0                 // currently inspected element
+$_                 // previous result
+
+// Quick experiments
+[1, 2, 3].map(n =&gt; n * 2);
+new Date().toISOString();
+document.cookie;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. Breakpoints — the real debugging tool</h3>
+      <p>A breakpoint pauses code execution at a specific line so you can inspect everything.</p>
+      <ol>
+        <li>Open DevTools → <strong>Sources</strong> tab.</li>
+        <li>Open your JavaScript file in the left panel.</li>
+        <li>Click the line number to add a blue breakpoint dot.</li>
+        <li>Reload or trigger the code — execution pauses at that line.</li>
+        <li>Inspect variables in the <strong>Scope</strong> panel on the right.</li>
+      </ol>
+      <div class="note">
+        <p><strong>You can also write <code>debugger;</code></strong> in your code — DevTools will pause there automatically when it is open.</p>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">function calculateTotal(items) {
+  let total = 0;
+
+  for (const item of items) {
+    debugger;   // ← pauses here when DevTools is open
+    total += item.price * item.qty;
+  }
+
+  return total;
+}
+
+// Remove debugger; before committing! It is a development tool.</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>5. Types of breakpoints</h3>
+      <table>
+        <thead>
+          <tr><th>Type</th><th>Purpose</th><th>How to set</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Line</td><td>Pause at a specific line</td><td>Click the line number</td></tr>
+          <tr><td>Conditional</td><td>Pause only when a condition is true</td><td>Right-click the line number → Add conditional breakpoint</td></tr>
+          <tr><td>Logpoint</td><td>Log a value without pausing</td><td>Right-click → Add logpoint</td></tr>
+          <tr><td>DOM change</td><td>Pause when an element changes</td><td>Elements → Right-click element → Break on</td></tr>
+          <tr><td>Event listener</td><td>Pause on any click/keypress</td><td>Sources → Event Listener Breakpoints</td></tr>
+          <tr><td>XHR / Fetch</td><td>Pause on network requests</td><td>Sources → XHR/fetch Breakpoints</td></tr>
+          <tr><td>Exception</td><td>Pause on any error</td><td>Sources → Pause on exceptions (⏸ button)</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Conditional breakpoint example — only pauses when id === 42
+function getUser(id) {
+  const user = database.find(u =&gt; u.id === id);   // set breakpoint here
+  return user;                                     // with condition: id === 42
+}
+
+// Logpoint example — logs without pausing:
+// "Processing: {id}"  (DevTools supports {} interpolation)
+items.forEach(item =&gt; {
+  process(item);   // set a logpoint on this line
+});</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Logpoints are gold.</strong> They let you log inside a loop without adding <code>console.log()</code> and editing your code. Perfect for quick investigation.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>6. Step debugging — walking through the code</h3>
+      <p>When paused at a breakpoint, you control execution with the buttons at the top of the Sources panel.</p>
+      <table>
+        <thead>
+          <tr><th>Button</th><th>Shortcut</th><th>What it does</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Resume</td><td><kbd>F8</kbd></td><td>Continue until the next breakpoint</td></tr>
+          <tr><td>Step over</td><td><kbd>F10</kbd></td><td>Run the next line, skip into functions</td></tr>
+          <tr><td>Step into</td><td><kbd>F11</kbd></td><td>Enter the function being called</td></tr>
+          <tr><td>Step out</td><td><kbd>Shift</kbd>+<kbd>F11</kbd></td><td>Finish the current function</td></tr>
+          <tr><td>Step</td><td><kbd>F9</kbd></td><td>Run the next statement — even inside nested calls</td></tr>
+          <tr><td>Deactivate breakpoints</td><td>—</td><td>Turn off all breakpoints temporarily</td></tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <p><strong>Step over vs step into:</strong> use step over for functions you trust (like <code>console.log</code>)، and step into for functions you want to inspect.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>7. The Scope panel and watch expressions</h3>
+      <p>When paused at a breakpoint, the right side of Sources shows everything you need.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">function processOrder(order) {
+  const tax = 0.17;
+  const subtotal = order.items.reduce((s, i) =&gt; s + i.price, 0);
+  const total = subtotal * (1 + tax);
+
+  return { subtotal, total };
+}
+
+processOrder({
+  items: [
+    { name: 'Laptop', price: 1200 },
+    { name: 'Mouse', price: 25 }
+  ]
+});
+
+// Set a breakpoint on `return { subtotal, total }`
+// Scope panel shows:
+//   Local: tax, subtotal, total
+//   Closure: (if any)
+//   Global: window
+// Watch panel: add expressions like subtotal + total</code></pre>
+      </div>
+      <ul>
+        <li><strong>Scope</strong> — local variables, closure variables, and globals.</li>
+        <li><strong>Watch</strong> — expressions that update with each step. Click + to add one.</li>
+        <li><strong>Call Stack</strong> — the chain of function calls that led here.</li>
+        <li>Hover any variable in the source code to see its current value.</li>
+      </ul>
+      <div class="note">
+        <p><strong>Watch expressions</strong> are great for complex conditions — <code>items.length &gt; 10</code> or <code>user.role === 'admin'</code>. They update automatically as you step.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. Network panel — see every request</h3>
+      <p>Every <code>fetch</code>، image، CSS, and JS file shows up here.</p>
+      <ol>
+        <li>Open DevTools → <strong>Network</strong> tab.</li>
+        <li>Reload the page — you will see all requests.</li>
+        <li>Click any request to see:
+          <ul>
+            <li><strong>Headers</strong> — request and response headers.</li>
+            <li><strong>Payload</strong> — the request body sent.</li>
+            <li><strong>Response</strong> — what the server returned.</li>
+            <li><strong>Timing</strong> — how long each stage took.</li>
+          </ul>
+        </li>
+        <li>Filter by type: <code>Fetch/XHR</code> shows only API calls.</li>
+        <li>Check <strong>Preserve log</strong> to keep entries across page navigation.</li>
+      </ol>
+      <div class="note">
+        <p><strong>Blocking requests:</strong> right-click a request → Block request URL — useful for testing error states.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>9. Break on exception — catch hidden errors</h3>
+      <p>Some errors are caught by your code and never show in the console. This option pauses on every error.</p>
+      <ol>
+        <li>Open DevTools → <strong>Sources</strong> tab.</li>
+        <li>Click the pause icon (⏸) in the top toolbar.</li>
+        <li>Select <strong>Pause on caught exceptions</strong>.</li>
+        <li>Reload — the code pauses at every thrown error, even inside <code>try/catch</code>.</li>
+      </ol>
+      <div class="warning">
+        <p><strong>Turn it off when done.</strong> Third-party libraries throw many caught exceptions that are not your concern.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>10. Practical debugging workflow</h3>
+      <p>When something does not work, follow this order:</p>
+      <ol>
+        <li><strong>Read the error.</strong> The first line of the console error tells you the file, line, and message.</li>
+        <li><strong>Click the error.</strong> DevTools jumps straight to the offending line in Sources.</li>
+        <li><strong>Look at the Call Stack.</strong> Understand how execution got there.</li>
+        <li><strong>Check the Scope.</strong> Is the variable what you expected?</li>
+        <li><strong>Add a breakpoint just before the failure.</strong> Step through the code.</li>
+        <li><strong>Add watch expressions</strong> for the values you care about.</li>
+        <li><strong>Isolate the bug.</strong> Comment out unrelated code until the failing case is the only thing running.</li>
+      </ol>
+      <div class="note">
+        <p><strong>Read the error message carefully.</strong> Ninety percent of the time it tells you exactly what is wrong and where. Do not guess — read.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>11. Common errors and what they mean</h3>
+      <table>
+        <thead>
+          <tr><th>Error</th><th>Meaning</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>ReferenceError: x is not defined</code></td><td>You used a variable that does not exist or is out of scope.</td></tr>
+          <tr><td><code>TypeError: Cannot read property 'x' of undefined</code></td><td>You accessed a property on <code>undefined</code>.</td></tr>
+          <tr><td><code>TypeError: x is not a function</code></td><td>You called something that is not a function.</td></tr>
+          <tr><td><code>SyntaxError: Unexpected token</code></td><td>A brace or quote is missing nearby.</td></tr>
+          <tr><td><code>RangeError: Maximum call stack size exceeded</code></td><td>Infinite recursion.</td></tr>
+          <tr><td><code>Uncaught (in promise)</code></td><td>A promise rejected and nothing caught it.</td></tr>
+          <tr><td><code>CORS error</code></td><td>Server blocked the request from your origin.</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>12. Live demo — inspect the DOM with $0</h3>
+      <div class="demo-box">
+        <div class="demo-output">
+          <p id="debug-text" style="padding: 12px; background: white; border: 1px solid #e5e7eb; border-radius: 6px;">
+            This text is the element you would inspect.
+          </p>
+          <p style="font-size: 13px; color: #6b7280;">
+            Instructions: Right-click the paragraph → <strong>Inspect</strong>.
+            Then in the Console type <code>$0.textContent</code> and press Enter.
+          </p>
+        </div>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Once the element is selected in Elements panel,
+// all these work in the Console:
+
+$0.textContent              // read the text
+$0.style.background = 'gold';  // change it live
+$0.classList.add('active');    // add a class
+$0.parentElement            // traverse up
+$0.querySelector('span')    // search inside</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>13. Live demo — inspect the app state</h3>
+      <div class="demo-box">
+        <div class="demo-output">
+          <button id="debug-btn" class="demo-btn">Log state to console</button>
+          <p style="margin-top: 12px; font-size: 13px; color: #6b7280;">
+            Click the button — then open DevTools → Console.
+            Try <code>console.table</code> style output.
+          </p>
+        </div>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const btn = document.getElementById('debug-btn');
+
+const state = {
+  user: { name: 'Ali', age: 25, role: 'admin' },
+  cart: [
+    { id: 1, name: 'Laptop', price: 1200, qty: 1 },
+    { id: 2, name: 'Mouse', price: 25, qty: 2 }
+  ],
+  totalItems: 3,
+  totalPrice: 1250
+};
+
+btn.addEventListener('click', () =&gt; {
+  console.clear();
+
+  console.log('Full state:');
+  console.log(state);
+
+  console.log('Cart as table:');
+  console.table(state.cart);
+
+  console.group('User details');
+  console.log('Name:', state.user.name);
+  console.log('Role:', state.user.role);
+  console.groupEnd();
+
+  console.time('Calculation');
+  const total = state.cart.reduce((s, i) =&gt; s + i.price * i.qty, 0);
+  console.timeEnd('Calculation');
+
+  console.assert(
+    total === state.totalPrice,
+    'Total mismatch!',
+    { expected: state.totalPrice, got: total }
+  );
+
+  console.log('Try in the console: state.cart.map(i =&gt; i.name)');
+});</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>14. Live demo — set a debugger</h3>
+      <div class="demo-box">
+        <div class="demo-output">
+          <button id="debugger-btn" class="demo-btn">Trigger debugger</button>
+          <p style="margin-top: 12px; font-size: 13px; color: #6b7280;">
+            <strong>Steps:</strong> open DevTools first، then click the button.
+            The code will pause — inspect <code>total</code>، <code>item</code>، and <code>i</code>.
+            Press <kbd>F8</kbd> to continue.
+          </p>
+        </div>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const btn = document.getElementById('debugger-btn');
+
+btn.addEventListener('click', () =&gt; {
+  const items = [
+    { name: 'Laptop', price: 1200, qty: 1 },
+    { name: 'Mouse', price: 25, qty: 2 },
+    { name: 'Cable', price: 10, qty: 3 }
+  ];
+
+  let total = 0;
+
+  for (let i = 0; i &lt; items.length; i++) {
+    const item = items[i];
+    debugger;   // ← DevTools pauses here
+    total += item.price * item.qty;
+  }
+
+  alert('Total: ' + total);
+});</code></pre>
+      </div>
+      <div class="note">
+        <p>Open the Console tab, then click the button. DevTools switches to Sources and pauses at <code>debugger;</code>. Inspect <code>i</code>، <code>item</code>، and <code>total</code> in the Scope panel, then press <kbd>F8</kbd> to continue.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>15. Other useful DevTools features</h3>
+
+      <p><strong>Elements → Styles:</strong></p>
+      <ul>
+        <li>See which CSS rules apply.</li>
+        <li>Toggle properties on/off.</li>
+        <li>Overridden rules appear struck-through.</li>
+        <li>Click the CSS file name to jump to the source line.</li>
+      </ul>
+
+      <p><strong>Rendering (Cmd/Ctrl + Shift + P → "Rendering"):</strong></p>
+      <ul>
+        <li><strong>Paint flashing</strong> — highlights what the browser repaints.</li>
+        <li><strong>Layout shift regions</strong> — visualizes CLS.</li>
+        <li><strong>Emulate prefers-color-scheme</strong> — test dark mode.</li>
+        <li><strong>Emulate prefers-reduced-motion</strong> — accessibility test.</li>
+      </ul>
+
+      <p><strong>Application tab:</strong></p>
+      <ul>
+        <li>LocalStorage، SessionStorage، IndexedDB.</li>
+        <li>Cookies — with all flags visible.</li>
+        <li>Service Workers — for PWAs.</li>
+        <li>Clear storage — right-click → Clear.</li>
+      </ul>
+
+      <p><strong>Performance tab:</strong></p>
+      <ul>
+        <li>Record a profile — see every event in the timeline.</li>
+        <li>Spot long tasks that freeze the UI.</li>
+        <li>Find forced reflows and layout thrashing.</li>
+      </ul>
+
+      <p><strong>Lighthouse tab:</strong></p>
+      <ul>
+        <li>Run an audit — performance، accessibility, SEO, PWA.</li>
+        <li>Get a score plus specific fixes.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>16. Best practices</h3>
+      <ul>
+        <li>✅ Read the error message first — it tells you the file, line, and cause.</li>
+        <li>✅ Use <code>console.table()</code> for arrays of objects.</li>
+        <li>✅ Use <code>console.group()</code> to keep the console readable.</li>
+        <li>✅ Use breakpoints — do not rely only on console.log.</li>
+        <li>✅ Use conditional breakpoints and logpoints instead of editing code.</li>
+        <li>✅ Use watch expressions to track values across steps.</li>
+        <li>✅ Turn on "Pause on caught exceptions" to find hidden errors.</li>
+        <li>✅ Remove <code>debugger;</code> and <code>console.log</code> before committing.</li>
+        <li>✅ Use "Preserve log" in Network when debugging redirects.</li>
+        <li>✅ Take advantage of Emulate CSS features for testing accessibility and dark mode.</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>Breakpoint never fires</strong> — The code may not be loaded, minified, or cached. Check the Sources tab for the correct file and hard-reload.</li>
+    <li><strong>Console log shows <code>[object Object]</code></strong> — You concatenated an object with a string. Use <code>console.log(obj)</code> alone, or <code>JSON.stringify(obj)</code>.</li>
+    <li><strong>Breakpoint jumps to the wrong line</strong> — You are debugging minified code. Enable source maps in your build tool.</li>
+    <li><strong>Sources panel shows bundled code</strong> — Same as above. Dev mode + sourcemaps fix this.</li>
+    <li><strong>debugger statement pauses other sites too</strong> — Disable "Pause on caught exceptions" if enabled globally.</li>
+    <li><strong>Network tab is empty</strong> — Reload the page with the tab open, or enable "Preserve log".</li>
+    <li><strong>Changes in Elements are lost on reload</strong> — DevTools changes are live only. Copy them back into your source code.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now know how to debug like a professional: <code>console.log</code> and its family، breakpoints (line، conditional, logpoint, DOM, event), step debugging, the Scope and Watch panels, the Network tab, "Pause on caught exceptions", and the practical workflow that gets you from "it doesn't work" to "found it" fast. Debugging is a skill — and DevTools is the tool. In the next lesson, you will learn about JavaScript performance and optimization — how to make code fast.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="js-lesson-23.html">← Lesson 23: Regular Expressions</a><a href="js-lesson-25.html">Lesson 25: Performance &amp;amp; Optimization →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- ==================== DEMO STYLES ==================== -->
+<style>
+.demo-box {
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 20px;
+  margin: 20px 0;
+}
+.demo-output {
+  font-family: system-ui, sans-serif;
+}
+.demo-btn {
+  padding: 8px 16px;
+  background: #1e40af;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.demo-btn:hover { background: #1d4ed8; }
+</style>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+
+<script>
+// ====== Copy button ======
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+
+// ====== highlight.js + live demos ======
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+
+  // --- Demo: log state to console ---
+  const debugBtn = document.getElementById('debug-btn');
+  if (debugBtn) {
+    const state = {
+      user: { name: 'Ali', age: 25, role: 'admin' },
+      cart: [
+        { id: 1, name: 'Laptop', price: 1200, qty: 1 },
+        { id: 2, name: 'Mouse', price: 25, qty: 2 }
+      ],
+      totalItems: 3,
+      totalPrice: 1250
+    };
+
+    debugBtn.addEventListener('click', () => {
+      console.clear();
+
+      console.log('Full state:');
+      console.log(state);
+
+      console.log('Cart as table:');
+      console.table(state.cart);
+
+      console.group('User details');
+      console.log('Name:', state.user.name);
+      console.log('Role:', state.user.role);
+      console.groupEnd();
+
+      console.time('Calculation');
+      const total = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
+      console.timeEnd('Calculation');
+
+      console.assert(
+        total === state.totalPrice,
+        'Total mismatch!',
+        { expected: state.totalPrice, got: total }
+      );
+
+      console.log('Tip: try "state.cart.map(i => i.name)" in the console.');
+    });
+  }
+
+  // --- Demo: debugger statement ---
+  const dbgBtn = document.getElementById('debugger-btn');
+  if (dbgBtn) {
+    dbgBtn.addEventListener('click', () => {
+      const items = [
+        { name: 'Laptop', price: 1200, qty: 1 },
+        { name: 'Mouse', price: 25, qty: 2 },
+        { name: 'Cable', price: 10, qty: 3 }
+      ];
+
+      let total = 0;
+
+      for (let i = 0; i < items.length; i++) {
+        const item = items[i];
+        debugger;   // pauses here when DevTools is open
+        total += item.price * item.qty;
+      }
+
+      console.log('Total:', total);
+    });
+  }
+});
+</script>
+
+</body>
+</html>

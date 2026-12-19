@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 26: SEO for HTML — Structured Data &amp; Best Practices – CodeSteps</title>
+<meta name="description" content="Learn HTML SEO: semantic markup, meta tags, Open Graph, JSON-LD structured data, Schema.org types, sitemaps, robots.txt and Core Web Vitals.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#html">HTML</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 26: SEO for HTML — Structured Data &amp; Best Practices</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>HTML &amp; Search Engine Optimization</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Intermediate</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor, any modern browser</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p><strong>SEO</strong> (Search Engine Optimization) is the practice of making your pages easy for search engines to understand and rank. Much of it happens in the HTML itself — semantic tags, meta tags, structured data, and fast, accessible markup. This lesson shows you exactly what to write.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. Why HTML matters for SEO</h3>
+      <ul>
+        <li>Search engines read the raw HTML, not what JavaScript adds later (mostly).</li>
+        <li>Semantic tags tell the crawler what each part of your page means.</li>
+        <li>Meta tags shape how your page appears in search results and social shares.</li>
+        <li>Structured data (JSON-LD) can produce rich results — stars, prices, FAQs.</li>
+        <li>Performance and mobile-friendliness affect ranking.</li>
+      </ul>
+      <div class="note">
+        <p><strong>Golden rule:</strong> build the page for humans first. SEO techniques just make it clearer to machines.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. Semantic HTML — the strongest signal</h3>
+      <p>Use the right tag for the job. Search engines weigh these signals heavily:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!-- ✅ Semantic structure --&gt;
+&lt;header&gt;
+  &lt;nav&gt;&lt;a href="/"&gt;Home&lt;/a&gt;&lt;/nav&gt;
+&lt;/header&gt;
+
+&lt;main&gt;
+  &lt;article&gt;
+    &lt;h1&gt;Main topic&lt;/h1&gt;
+    &lt;section&gt;
+      &lt;h2&gt;Subtopic&lt;/h2&gt;
+      &lt;p&gt;Content...&lt;/p&gt;
+    &lt;/section&gt;
+  &lt;/article&gt;
+&lt;/main&gt;
+
+&lt;footer&gt;&lt;p&gt;&amp;copy; 2026&lt;/p&gt;&lt;/footer&gt;
+
+&lt;!-- ❌ Div soup — no meaning --&gt;
+&lt;div class="header"&gt;&lt;div class="nav"&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;div class="main"&gt;&lt;div class="article"&gt;&lt;/div&gt;&lt;/div&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>3. Headings — outline your page</h3>
+      <ul>
+        <li>One <code class="tag-name">&lt;h1&gt;</code> per page — it is the main title.</li>
+        <li>Follow with <code class="tag-name">&lt;h2&gt;</code> for sections, <code class="tag-name">&lt;h3&gt;</code> for subsections.</li>
+        <li>Never skip levels (<code>h1</code> → <code>h4</code>).</li>
+        <li>Write descriptive headings that include keywords naturally.</li>
+      </ul>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!-- ✅ Clear outline --&gt;
+&lt;h1&gt;How to Install Python on Windows&lt;/h1&gt;
+  &lt;h2&gt;Step 1: Download the installer&lt;/h2&gt;
+  &lt;h2&gt;Step 2: Run the setup&lt;/h2&gt;
+    &lt;h3&gt;Add Python to PATH&lt;/h3&gt;
+  &lt;h2&gt;Step 3: Verify the installation&lt;/h2&gt;
+
+&lt;!-- ❌ Chaotic headings --&gt;
+&lt;h1&gt;Welcome&lt;/h1&gt;
+&lt;h4&gt;Something&lt;/h4&gt;
+&lt;h2&gt;Other thing&lt;/h2&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. Essential meta tags</h3>
+      <p>These belong in <code class="tag-name">&lt;head&gt;</code> on every page:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport"
+        content="width=device-width, initial-scale=1.0"&gt;
+
+  &lt;!-- Unique title under 60 characters --&gt;
+  &lt;title&gt;Install Python on Windows — Step by Step – CodeSteps&lt;/title&gt;
+
+  &lt;!-- Unique description under 160 characters --&gt;
+  &lt;meta name="description"
+        content="Step-by-step guide to install Python on
+                 Windows 10 or 11, add it to PATH and run
+                 your first script."&gt;
+
+  &lt;!-- Canonical URL — prevents duplicate content --&gt;
+  &lt;link rel="canonical"
+        href="https://example.com/install-python-windows.html"&gt;
+
+  &lt;!-- Crawl directive --&gt;
+  &lt;meta name="robots" content="index, follow"&gt;
+
+  &lt;!-- Language --&gt;
+  &lt;html lang="en"&gt;
+&lt;/head&gt;</code></pre>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Tag</th><th>Purpose</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code class="tag-name">&lt;title&gt;</code></td><td>Search result headline — most important</td></tr>
+          <tr><td><code class="attr-name">meta description</code></td><td>Search snippet — often shown under the title</td></tr>
+          <tr><td><code class="attr-name">link rel="canonical"</code></td><td>Tells search engines the "official" URL</td></tr>
+          <tr><td><code class="attr-name">meta robots</code></td><td><code>index</code>/<code>noindex</code>, <code>follow</code>/<code>nofollow</code></td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>5. Open Graph and Twitter Cards</h3>
+      <p>These control social-media previews — important for click-through rates:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;meta property="og:type" content="article"&gt;
+&lt;meta property="og:title" content="Install Python on Windows"&gt;
+&lt;meta property="og:description"
+      content="Step-by-step guide for beginners."&gt;
+&lt;meta property="og:image"
+      content="https://example.com/preview.jpg"&gt;
+&lt;meta property="og:url"
+      content="https://example.com/install-python-windows.html"&gt;
+&lt;meta property="og:site_name" content="Tech Learn"&gt;
+
+&lt;meta name="twitter:card" content="summary_large_image"&gt;
+&lt;meta name="twitter:title" content="Install Python on Windows"&gt;
+&lt;meta name="twitter:image"
+      content="https://example.com/twitter.jpg"&gt;</code></pre>
+      </div>
+      <div class="note">
+        <p>Recommended image size: <strong>1200 × 630 px</strong>. Test your URLs with the Facebook Sharing Debugger and Twitter Card Validator.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>6. Structured data with JSON-LD</h3>
+      <p>Structured data lets you tell search engines exactly what your content is. Google uses it to build <strong>rich results</strong> — star ratings, prices, FAQ accordions, breadcrumb trails. The recommended format is <strong>JSON-LD</strong>.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;script type="application/ld+json"&gt;
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Install Python on Windows",
+  "description": "Step-by-step guide for beginners.",
+  "image": "https://example.com/python.jpg",
+  "author": {
+    "@type": "Person",
+    "name": "Ali Khan"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Tech Learn",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://example.com/logo.png"
+    }
+  },
+  "datePublished": "2026-01-15",
+  "dateModified": "2026-01-20"
+}
+&lt;/script&gt;</code></pre>
+      </div>
+      <p>This script goes anywhere in the page (usually in <code class="tag-name">&lt;head&gt;</code> or end of <code class="tag-name">&lt;body&gt;</code>). It does not render anything for the user.</p>
+    </li>
+
+    <li>
+      <h3>7. Common Schema.org types</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Type</th>
+            <th>Use for</th>
+            <th>Rich result</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>Article</code></td><td>Blog posts, news</td><td>Top stories carousel</td></tr>
+          <tr><td><code>Product</code></td><td>eCommerce items</td><td>Price, stock, reviews</td></tr>
+          <tr><td><code>Recipe</code></td><td>Cooking recipes</td><td>Cook time, calories, rating</td></tr>
+          <tr><td><code>FAQPage</code></td><td>FAQ sections</td><td>Accordion in results</td></tr>
+          <tr><td><code>BreadcrumbList</code></td><td>Navigation breadcrumbs</td><td>Breadcrumb trail under title</td></tr>
+          <tr><td><code>Event</code></td><td>Concerts, conferences</td><td>Date, location</td></tr>
+          <tr><td><code>HowTo</code></td><td>Step-by-step tutorials</td><td>Numbered steps</td></tr>
+          <tr><td><code>Organization</code></td><td>Company home page</td><td>Logo, contact info</td></tr>
+          <tr><td><code>Person</code></td><td>Author page</td><td>Bio, links</td></tr>
+          <tr><td><code>VideoObject</code></td><td>Video pages</td><td>Thumbnail, duration</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>8. Example — FAQ rich result</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;script type="application/ld+json"&gt;
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Is Python free?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes, Python is open source and free to use."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What version should I install?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Install the latest stable Python 3.x version."
+      }
+    }
+  ]
+}
+&lt;/script&gt;</code></pre>
+      </div>
+      <p>If your page has a visible FAQ section with the same text, Google may show your FAQ as an accordion directly in search results.</p>
+      <div class="warning">
+        <p><strong>Important:</strong> structured data must match visible content. Fake markup can get your site penalized.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>9. Example — breadcrumb structured data</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;script type="application/ld+json"&gt;
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://example.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "HTML",
+      "item": "https://example.com/html/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Install Python on Windows"
+    }
+  ]
+}
+&lt;/script&gt;</code></pre>
+      </div>
+      <p>Google often shows a breadcrumb trail in the search result — improves click-through.</p>
+    </li>
+
+    <li>
+      <h3>10. Image alt text and file names</h3>
+      <ul>
+        <li>Describe the image meaningfully in <code class="attr-name">alt</code>.</li>
+        <li>Use descriptive file names: <code>python-installer-windows.png</code>, not <code>IMG_1423.png</code>.</li>
+        <li>Compress and use modern formats (WebP، AVIF).</li>
+        <li>Add <code class="attr-name">width</code> and <code class="attr-name">height</code> to prevent layout shift.</li>
+      </ul>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!-- ✅ Good --&gt;
+&lt;img src="python-installer-windows.webp"
+     alt="Python installer window on Windows 11 with
+          Add to PATH checkbox highlighted"
+     width="800" height="450"&gt;
+
+&lt;!-- ❌ Bad --&gt;
+&lt;img src="IMG_1423.png" alt="image"&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>11. Links — internal and external</h3>
+      <ul>
+        <li><strong>Internal links</strong> (to your own pages) help search engines discover content and pass authority.</li>
+        <li><strong>External links</strong> to trusted sources strengthen your content's credibility.</li>
+        <li>Use descriptive anchor text — never "click here".</li>
+        <li>For user-generated or untrusted links use <code class="attr-name">rel="nofollow"</code> or <code class="attr-name">rel="ugc"</code>.</li>
+        <li>For sponsored links use <code class="attr-name">rel="sponsored"</code>.</li>
+      </ul>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!-- ✅ Descriptive anchor --&gt;
+&lt;a href="/install-python-windows.html"&gt;
+  Read the Python installation guide
+&lt;/a&gt;
+
+&lt;!-- ❌ Vague --&gt;
+&lt;a href="/install-python-windows.html"&gt;Click here&lt;/a&gt;
+
+&lt;!-- Untrusted link --&gt;
+&lt;a href="https://unknown.com" rel="nofollow noopener"
+   target="_blank"&gt;Unknown source&lt;/a&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>12. Core Web Vitals and page speed</h3>
+      <p>Google ranks faster pages higher. Three metrics matter most:</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Metric</th>
+            <th>What it measures</th>
+            <th>Target</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>LCP</strong> — Largest Contentful Paint</td>
+            <td>Time until largest element is visible</td>
+            <td>&lt; 2.5 s</td>
+          </tr>
+          <tr>
+            <td><strong>INP</strong> — Interaction to Next Paint</td>
+            <td>Delay before a user interaction feels responsive</td>
+            <td>&lt; 200 ms</td>
+          </tr>
+          <tr>
+            <td><strong>CLS</strong> — Cumulative Layout Shift</td>
+            <td>How much the page jumps while loading</td>
+            <td>&lt; 0.1</td>
+          </tr>
+        </tbody>
+      </table>
+      <ul>
+        <li>Preload critical images and fonts.</li>
+        <li>Set <code class="attr-name">width</code> and <code class="attr-name">height</code> on every image and iframe.</li>
+        <li>Lazy-load below-the-fold media.</li>
+        <li>Defer non-critical JavaScript.</li>
+        <li>Test with <strong>PageSpeed Insights</strong> and Chrome DevTools Lighthouse.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>13. Mobile-friendliness</h3>
+      <ul>
+        <li>Add the viewport meta tag.</li>
+        <li>Use responsive images with <code class="attr-name">srcset</code>.</li>
+        <li>Ensure tap targets are at least 48 × 48 px.</li>
+        <li>Avoid horizontal scrolling.</li>
+        <li>Test with Chrome's device emulation and Google's Mobile-Friendly Test.</li>
+      </ul>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;meta name="viewport"
+      content="width=device-width, initial-scale=1.0"&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>14. Sitemap.xml and robots.txt</h3>
+      <p>Two files at the root of your site:</p>
+
+      <p><strong>robots.txt</strong> — tells crawlers what to index:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-plaintext">User-agent: *
+Allow: /
+
+Disallow: /admin/
+Disallow: /private/
+
+Sitemap: https://example.com/sitemap.xml</code></pre>
+      </div>
+
+      <p><strong>sitemap.xml</strong> — lists all your pages:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-xml">&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"&gt;
+
+  &lt;url&gt;
+    &lt;loc&gt;https://example.com/&lt;/loc&gt;
+    &lt;lastmod&gt;2026-01-20&lt;/lastmod&gt;
+    &lt;priority&gt;1.0&lt;/priority&gt;
+  &lt;/url&gt;
+
+  &lt;url&gt;
+    &lt;loc&gt;https://example.com/install-python-windows.html&lt;/loc&gt;
+    &lt;lastmod&gt;2026-01-18&lt;/lastmod&gt;
+    &lt;priority&gt;0.8&lt;/priority&gt;
+  &lt;/url&gt;
+
+&lt;/urlset&gt;</code></pre>
+      </div>
+      <p>Submit your sitemap to <a href="https://search.google.com/search-console" target="_blank">Google Search Console</a> and Bing Webmaster Tools.</p>
+    </li>
+
+    <li>
+      <h3>15. Complete SEO-optimized page example</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+  &lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport"
+          content="width=device-width, initial-scale=1.0"&gt;
+
+    &lt;title&gt;Install Python on Windows — Step by Step – CodeSteps&lt;/title&gt;
+    &lt;meta name="description"
+          content="Step-by-step guide to install Python on
+                   Windows 10 or 11, add it to PATH and run
+                   your first script."&gt;
+
+    &lt;link rel="canonical"
+          href="https://example.com/install-python-windows.html"&gt;
+
+    &lt;meta name="robots" content="index, follow"&gt;
+
+    &lt;!-- Open Graph --&gt;
+    &lt;meta property="og:type" content="article"&gt;
+    &lt;meta property="og:title"
+          content="Install Python on Windows — Step by Step"&gt;
+    &lt;meta property="og:description"
+          content="Beginner-friendly guide with screenshots."&gt;
+    &lt;meta property="og:image"
+          content="https://example.com/preview.jpg"&gt;
+    &lt;meta property="og:url"
+          content="https://example.com/install-python-windows.html"&gt;
+
+    &lt;!-- Structured data --&gt;
+    &lt;script type="application/ld+json"&gt;
+    {
+      "@context": "https://schema.org",
+      "@type": "HowTo",
+      "name": "Install Python on Windows",
+      "totalTime": "PT10M",
+      "step": [
+        { "@type": "HowToStep", "name": "Download the installer" },
+        { "@type": "HowToStep", "name": "Run the setup" },
+        { "@type": "HowToStep", "name": "Verify the installation" }
+      ]
+    }
+    &lt;/script&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+
+    &lt;header&gt;
+      &lt;h1&gt;Install Python on Windows&lt;/h1&gt;
+      &lt;nav aria-label="Breadcrumb"&gt;
+        &lt;a href="/"&gt;Home&lt;/a&gt; ›
+        &lt;a href="/html/"&gt;Python&lt;/a&gt; ›
+        &lt;span&gt;Install on Windows&lt;/span&gt;
+      &lt;/nav&gt;
+    &lt;/header&gt;
+
+    &lt;main&gt;
+      &lt;article&gt;
+        &lt;p&gt;
+          This guide walks you through installing
+          &lt;strong&gt;Python 3&lt;/strong&gt; on Windows 10 or 11.
+        &lt;/p&gt;
+
+        &lt;h2&gt;Step 1: Download the installer&lt;/h2&gt;
+        &lt;p&gt;Go to the official site...&lt;/p&gt;
+
+        &lt;img src="python-download.webp"
+             alt="Python download page on python.org"
+             width="800" height="450"
+             loading="lazy"&gt;
+
+        &lt;h2&gt;Step 2: Run the setup&lt;/h2&gt;
+        &lt;p&gt;Tick Add Python to PATH before installing.&lt;/p&gt;
+      &lt;/article&gt;
+    &lt;/main&gt;
+
+    &lt;footer&gt;
+      &lt;p&gt;&amp;copy; 2026 Tech Learn&lt;/p&gt;
+    &lt;/footer&gt;
+
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>16. SEO checklist</h3>
+      <ul>
+        <li>✅ Unique <code class="tag-name">&lt;title&gt;</code> per page (under 60 chars).</li>
+        <li>✅ Unique meta description (under 160 chars).</li>
+        <li>✅ <code class="tag-name">&lt;html lang="..."&gt;</code> set correctly.</li>
+        <li>✅ One <code class="tag-name">&lt;h1&gt;</code>; proper heading hierarchy.</li>
+        <li>✅ Semantic structure: header, nav, main, article, footer.</li>
+        <li>✅ Canonical URL on each page.</li>
+        <li>✅ Open Graph + Twitter Card meta tags.</li>
+        <li>✅ JSON-LD structured data for the content type.</li>
+        <li>✅ Descriptive <code class="attr-name">alt</code> on every image.</li>
+        <li>✅ Descriptive file names for images.</li>
+        <li>✅ Descriptive anchor text; no "click here".</li>
+        <li>✅ Fast page — Core Web Vitals in green.</li>
+        <li>✅ Mobile-friendly and responsive.</li>
+        <li>✅ robots.txt and sitemap.xml at root.</li>
+        <li>✅ Submit to Google Search Console.</li>
+        <li>✅ Test with Lighthouse، PageSpeed Insights, Rich Results Test.</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>Page not indexed</strong> — Check <code>robots.txt</code>, <code>meta robots</code>, and submit the URL in Search Console.</li>
+    <li><strong>Wrong title in search</strong> — Google sometimes rewrites titles; keep them unique, under 60 chars, and matching the H1.</li>
+    <li><strong>Rich result not showing</strong> — Test with Google's Rich Results Test and fix JSON-LD errors.</li>
+    <li><strong>Duplicate content warning</strong> — Add a canonical URL to every page.</li>
+    <li><strong>Slow LCP</strong> — Compress and preload the hero image; convert to WebP or AVIF.</li>
+    <li><strong>Layout jumps</strong> — Add <code class="attr-name">width</code> and <code class="attr-name">height</code> to images and iframes.</li>
+    <li><strong>Mobile ranking poor</strong> — Ensure the viewport meta tag is set and the page works without horizontal scrolling.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now know how to make your HTML pages search-friendly: semantic structure, proper meta tags, Open Graph and Twitter Cards, JSON-LD structured data, descriptive images and links, fast performance, and mobile-friendly layout. Combine this with Lessons 16–21 (best practices and performance) and you have a complete, professional foundation for building websites that rank well and load fast.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="html-lesson-25.html">← Lesson 25: HTML + Web APIs</a><a href="html-lesson-27.html">Lesson 27: HTML Email — Bulletproof Templates →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/json.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/plaintext.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 5: Lists in HTML – CodeSteps</title>
+<meta name="description" content="Learn HTML lists: unordered lists, ordered lists, list items, nested lists and description lists. Beginner-friendly tutorial with examples.">
+<!-- highlight.js theme -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#html">HTML</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 5: Lists in HTML</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>HTML Lists</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Beginner</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor (Notepad, VS Code), any web browser</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time> (update this when you test the steps)</dd>
+  </dl>
+
+  <p>When we need to list points, key details, or step-by-step procedures, we use <strong>lists</strong>. HTML provides three main types of lists to organize information effectively.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>Types of lists</h3>
+      <ul>
+        <li><strong>Unordered list (<code>&lt;ul&gt;</code>):</strong> Uses bullet points instead of numbers.</li>
+        <li><strong>Ordered list (<code>&lt;ol&gt;</code>):</strong> Uses numbers (1, 2, 3) or letters (A, B, C).</li>
+        <li><strong>Description list (<code>&lt;dl&gt;</code>):</strong> Uses term/description pairs, useful for glossaries and FAQs.</li>
+        <li><strong>List item (<code>&lt;li&gt;</code>):</strong> Every individual point inside a <code>&lt;ul&gt;</code> or <code>&lt;ol&gt;</code> is written inside this tag.</li>
+      </ul>
+      <div class="note">
+        <p><strong>Remember:</strong> <code>&lt;ul&gt;</code> and <code>&lt;ol&gt;</code> contain <code>&lt;li&gt;</code> items — do not put text directly inside the list tag.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>Code example — unordered and ordered lists</h3>
+      <p>Save this as <code>lists.html</code> and open it in your browser:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+  &lt;head&gt;
+    &lt;title&gt;Web Development Lists&lt;/title&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;h1&gt;Web Development List&lt;/h1&gt;
+    &lt;p&gt;Essential languages for web development:&lt;/p&gt;
+    &lt;ul&gt;
+      &lt;li&gt;HTML (For structure)&lt;/li&gt;
+      &lt;li&gt;CSS (For styling)&lt;/li&gt;
+      &lt;li&gt;JavaScript (For functionality)&lt;/li&gt;
+    &lt;/ul&gt;
+
+    &lt;p&gt;Build an offline web page:&lt;/p&gt;
+    &lt;ol&gt;
+      &lt;li&gt;Create a file named index.html&lt;/li&gt;
+      &lt;li&gt;Write code inside it and save.&lt;/li&gt;
+      &lt;li&gt;Open the file in your browser.&lt;/li&gt;
+    &lt;/ol&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+      <p>You should see a bulleted list and a numbered list.</p>
+    </li>
+
+    <li>
+      <h3>Nested lists</h3>
+      <p>A list can be placed inside another list item to create sub-points:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;ul&gt;
+  &lt;li&gt;Frontend
+    &lt;ul&gt;
+      &lt;li&gt;HTML&lt;/li&gt;
+      &lt;li&gt;CSS&lt;/li&gt;
+      &lt;li&gt;JavaScript&lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/li&gt;
+  &lt;li&gt;Backend
+    &lt;ul&gt;
+      &lt;li&gt;Python&lt;/li&gt;
+      &lt;li&gt;Node.js&lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/li&gt;
+&lt;/ul&gt;</code></pre>
+      </div>
+      <div class="note">
+        <p>For best nesting, place the inner <code>&lt;ul&gt;</code> or <code>&lt;ol&gt;</code> <strong>inside</strong> an <code>&lt;li&gt;</code>, not between list items.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>Ordered list attributes</h3>
+      <p>You can change how an ordered list numbers its items using attributes:</p>
+      <ul>
+        <li><code>type="1"</code> — 1, 2, 3 (default)</li>
+        <li><code>type="A"</code> — A, B, C</li>
+        <li><code>type="a"</code> — a, b, c</li>
+        <li><code>type="I"</code> — I, II, III</li>
+        <li><code>type="i"</code> — i, ii, iii</li>
+        <li><code>start="5"</code> — start counting from 5</li>
+        <li><code>reversed</code> — count backwards</li>
+      </ul>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;ol type="A"&gt;
+  &lt;li&gt;First&lt;/li&gt;
+  &lt;li&gt;Second&lt;/li&gt;
+  &lt;li&gt;Third&lt;/li&gt;
+&lt;/ol&gt;
+
+&lt;ol start="5"&gt;
+  &lt;li&gt;Fifth&lt;/li&gt;
+  &lt;li&gt;Sixth&lt;/li&gt;
+&lt;/ol&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>Description lists</h3>
+      <p>Use <code>&lt;dl&gt;</code> (description list), <code>&lt;dt&gt;</code> (term), and <code>&lt;dd&gt;</code> (description) for glossaries, FAQs, or key/value pairs:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;dl&gt;
+  &lt;dt&gt;HTML&lt;/dt&gt;
+  &lt;dd&gt;The language used for the structure of web pages.&lt;/dd&gt;
+
+  &lt;dt&gt;CSS&lt;/dt&gt;
+  &lt;dd&gt;The language used for styling web pages.&lt;/dd&gt;
+&lt;/dl&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>Try it yourself</h3>
+      <p>Create a file called <code>recipe.html</code> and write a recipe using an ordered list of steps and an unordered list of ingredients:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+  &lt;head&gt;
+    &lt;title&gt;Tea Recipe&lt;/title&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;h1&gt;How to Make Tea&lt;/h1&gt;
+
+    &lt;h2&gt;Ingredients&lt;/h2&gt;
+    &lt;ul&gt;
+      &lt;li&gt;Water&lt;/li&gt;
+      &lt;li&gt;Tea leaves&lt;/li&gt;
+      &lt;li&gt;Sugar&lt;/li&gt;
+      &lt;li&gt;Milk (optional)&lt;/li&gt;
+    &lt;/ul&gt;
+
+    &lt;h2&gt;Steps&lt;/h2&gt;
+    &lt;ol&gt;
+      &lt;li&gt;Boil water in a kettle.&lt;/li&gt;
+      &lt;li&gt;Add tea leaves and sugar.&lt;/li&gt;
+      &lt;li&gt;Pour into a cup.&lt;/li&gt;
+      &lt;li&gt;Add milk if you want.&lt;/li&gt;
+    &lt;/ol&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+      <p>Change the recipe and add a nested list of variations (e.g. green tea, black tea).</p>
+    </li>
+
+    <li>
+      <h3>Common mistakes to avoid</h3>
+      <ul>
+        <li>Putting text directly inside <code>&lt;ul&gt;</code> or <code>&lt;ol&gt;</code> — always use <code>&lt;li&gt;</code>.</li>
+        <li>Using <code>&lt;ul&gt;</code> for steps that need numbers — use <code>&lt;ol&gt;</code> for ordered procedures.</li>
+        <li>Using lists for layout purposes — lists are for content, not visual arrangement (use CSS for that).</li>
+        <li>Nesting lists incorrectly — the inner list should be inside an <code>&lt;li&gt;</code>.</li>
+        <li>Forgetting to close <code>&lt;li&gt;</code> tags, which can confuse the browser.</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>Bullets or numbers not showing</strong> — Make sure each item is inside <code>&lt;li&gt;</code> and that the outer <code>&lt;ul&gt;</code> or <code>&lt;ol&gt;</code> is closed.</li>
+    <li><strong>Nested list shows on same line</strong> — The nested list must be inside an <code>&lt;li&gt;</code>, not next to it.</li>
+    <li><strong>Numbers restart unexpectedly</strong> — Check that you are using one single <code>&lt;ol&gt;</code>, not multiple ones.</li>
+    <li><strong>Custom numbering not working</strong> — Make sure the attribute is inside the opening tag, e.g. <code>&lt;ol type="A"&gt;</code>, not <code>&lt;ol&gt;type="A"</code>.</li>
+    <li><strong>Description list looks plain</strong> — That is normal. CSS is used later to style it more.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now know how to create unordered, ordered, nested, and description lists in HTML. Lists are one of the most used features on the web — for menus, steps, feature lists, and more. In the next lesson, you will learn about tables.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="html-lesson-4.html">← Lesson 4: Links &amp;amp; Images</a><a href="html-lesson-6.html">Lesson 6: Tables in HTML →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+<script>
+// Copy button
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => {
+    console.error("Failed to copy code: ", err);
+  });
+}
+
+// Start highlight.js
+document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll("pre code").forEach((block) => {
+    hljs.highlightElement(block);
+  });
+});
+</script>
+
+</body>
+</html>

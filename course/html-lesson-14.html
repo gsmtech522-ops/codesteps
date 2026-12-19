@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 14: HTML Attributes &amp; Global Attributes – CodeSteps</title>
+<meta name="description" content="Learn HTML attributes and global attributes: id, class, title, dir, lang, hidden, style, tabindex and data-* with practical examples.">
+<!-- highlight.js theme -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#html">HTML</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 14: HTML Attributes &amp; Global Attributes</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>HTML Attributes</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Beginner</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor (Notepad, VS Code), any modern browser</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time> (update this when you test the steps)</dd>
+  </dl>
+
+  <p>HTML <strong>attributes</strong> add extra information or settings to a tag. They are always written inside the opening tag and follow the format <code>name="value"</code>. <strong>Global attributes</strong> are attributes that can be used with <em>any</em> HTML tag.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>What is an attribute?</h3>
+      <p>An attribute customizes the behavior or appearance of an element. The general form is:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;tagname attribute="value"&gt;content&lt;/tagname&gt;</code></pre>
+      </div>
+      <ul>
+        <li><strong>name</strong> — what the attribute controls (e.g. <code>href</code>, <code>class</code>, <code>title</code>).</li>
+        <li><strong>value</strong> — the setting for that attribute, always inside quotes.</li>
+        <li>An element can have <strong>multiple attributes</strong>, separated by spaces.</li>
+      </ul>
+      <div class="note">
+        <p><strong>Rule:</strong> attributes go <em>only</em> on the opening tag. A closing tag never takes attributes.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>Most important global attributes</h3>
+      <ul>
+        <li><strong><code>id</code>:</strong> A unique name for an element on the page. Must not be repeated.</li>
+        <li><strong><code>class</code>:</strong> A shared name for one or more elements. Can be reused and combined (<code>class="note highlight"</code>).</li>
+        <li><strong><code>title</code>:</strong> A tooltip shown when the user hovers the cursor over the element.</li>
+        <li><strong><code>dir</code>:</strong> Text direction — <code>dir="rtl"</code> for Urdu/Arabic, <code>dir="ltr"</code> for English.</li>
+        <li><strong><code>lang</code>:</strong> The language of the content — <code>lang="en"</code>, <code>lang="ur"</code>, <code>lang="ar"</code>.</li>
+        <li><strong><code>hidden</code>:</strong> Hides the element completely (no value needed).</li>
+        <li><strong><code>style</code>:</strong> Inline CSS (e.g. <code>style="color: red;"</code>).</li>
+        <li><strong><code>tabindex</code>:</strong> Controls the keyboard tab order.</li>
+        <li><strong><code>data-*</code>:</strong> Custom data attached to an element for JavaScript (e.g. <code>data-user-id="42"</code>).</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>Code example — global attributes in action</h3>
+      <p>Save this as <code>attributes.html</code> and open it in your browser:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+  &lt;head&gt;
+    &lt;title&gt;HTML Attributes Example&lt;/title&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;h1 id="main-heading"
+        title="This is the main heading of the page"&gt;
+      HTML Global Attributes
+    &lt;/h1&gt;
+
+    &lt;p class="note"&gt;
+      This is an important note assigned a class.
+    &lt;/p&gt;
+    &lt;p class="note"&gt;
+      This is also part of the same note group.
+    &lt;/p&gt;
+
+    &lt;p hidden&gt;
+      This text will not be visible in the browser.
+    &lt;/p&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+      <p>Hover your mouse over the heading to see the tooltip. The hidden paragraph will not appear on the page.</p>
+    </li>
+
+    <li>
+      <h3>id vs class — the key difference</h3>
+      <ul>
+        <li><strong><code>id</code></strong> — unique per page. Used to style <em>one</em> specific element or link to it with <code>#name</code>.</li>
+        <li><strong><code>class</code></strong> — reused across many elements. Used to apply the same style to a group.</li>
+      </ul>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!-- Correct: one id, many elements with same class --&gt;
+&lt;h1 id="page-title"&gt;Welcome&lt;/h1&gt;
+&lt;p class="note"&gt;First note&lt;/p&gt;
+&lt;p class="note"&gt;Second note&lt;/p&gt;
+
+&lt;!-- Wrong: two elements with the same id --&gt;
+&lt;div id="box"&gt;One&lt;/div&gt;
+&lt;div id="box"&gt;Two&lt;/div&gt;</code></pre>
+      </div>
+      <div class="warning">
+        <p>Duplicate <code>id</code> values break CSS, JavaScript, and anchor links. Use <code>class</code> when you need to reuse a name.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>Using <code>dir</code> for Urdu and Arabic</h3>
+      <p>Languages like Urdu and Arabic are written right-to-left:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;html lang="ur" dir="rtl"&gt;
+  &lt;body&gt;
+    &lt;p&gt;یہ اردو میں لکھا ہوا متن ہے۔&lt;/p&gt;
+
+    &lt;p dir="ltr"&gt;This English sentence stays left-to-right.&lt;/p&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+      <div class="note">
+        <p>You can set <code>dir</code> on the whole <code>&lt;html&gt;</code> tag, or override it on individual elements.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>Try it yourself</h3>
+      <p>Create a file called <code>my-attributes.html</code> and use <code>id</code>, <code>class</code>, <code>title</code>, and <code>style</code> attributes together:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+  &lt;head&gt;
+    &lt;title&gt;Attribute Practice&lt;/title&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;h1 id="page-title" title="The page title"&gt;Attribute Practice&lt;/h1&gt;
+
+    &lt;p class="intro"&gt;
+      The intro paragraph.
+    &lt;/p&gt;
+
+    &lt;p class="intro" style="color: #b91c1c;"&gt;
+      A second intro paragraph, styled inline.
+    &lt;/p&gt;
+
+    &lt;a href="https://example.com"
+       title="Visit example.com"
+       target="_blank"&gt;
+      External link
+    &lt;/a&gt;
+
+    &lt;img src="photo.jpg"
+         alt="Sample photo"
+         width="200"
+         title="A sample photo"&gt;
+
+    &lt;div data-user-id="42"
+         data-role="admin"
+         hidden&gt;
+      Hidden info for JavaScript
+    &lt;/div&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+      <p>Open it in your browser. Hover over the heading, link, and image to see their tooltips. Notice the hidden div is not displayed.</p>
+    </li>
+
+    <li>
+      <h3>Common mistakes to avoid</h3>
+      <ul>
+        <li>Forgetting quotes around the value — <code>class=note</code> is invalid; use <code>class="note"</code>.</li>
+        <li>Using the same <code>id</code> on more than one element.</li>
+        <li>Putting attributes on the closing tag — they go only on the opening tag.</li>
+        <li>Overusing <code>style="..."</code> — prefer external CSS for anything beyond quick tests.</li>
+        <li>Using <code>title</code> as the main label for a link — screen readers do not treat it as the link text.</li>
+        <li>Using <code>hidden</code> to hide content that should still be readable by screen readers — that requires CSS or ARIA.</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>Tooltip not showing</strong> — Make sure the attribute is spelled <code>title="..."</code> (not <code>tooltip</code>), and that it is inside the opening tag.</li>
+    <li><strong>Same class looks different</strong> — The style may be overridden by an ID or inline style. Check specificity.</li>
+    <li><strong>hidden not working</strong> — If CSS sets <code>display: block</code> on that element, it overrides <code>hidden</code>. Remove the CSS rule or use <code>display: none !important;</code>.</li>
+    <li><strong>Urdu text appears left-to-right</strong> — Add <code>dir="rtl"</code> on the element or the whole <code>&lt;html&gt;</code>.</li>
+    <li><strong>data-* not accessible in JavaScript</strong> — Use <code>element.dataset.userId</code> (camelCase) to read <code>data-user-id</code>.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now understand HTML attributes and the most useful global attributes: <code>id</code>, <code>class</code>, <code>title</code>, <code>dir</code>, <code>lang</code>, <code>hidden</code>, <code>style</code>, <code>tabindex</code>, and <code>data-*</code>. These attributes work on any element and are the foundation for styling with CSS and adding behavior with JavaScript. In the next lesson, you will learn about HTML entities and special characters.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="html-lesson-13.html">← Lesson 13: HTML Iframes (Complete)</a><a href="html-lesson-15.html">Lesson 15: HTML Entities &amp;amp; Special Characters →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+<script>
+// Copy button
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => {
+    console.error("Failed to copy code: ", err);
+  });
+}
+
+// Start highlight.js
+document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll("pre code").forEach((block) => {
+    hljs.highlightElement(block);
+  });
+});
+</script>
+
+</body>
+</html>

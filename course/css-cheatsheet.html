@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSS Cheatsheet — Complete Reference – CodeSteps</title>
+<meta name="description" content="Complete CSS cheatsheet: syntax, selectors, box model, flexbox, grid, colors, typography, transitions, animations and modern features.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#css">CSS</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>CSS Cheatsheet</h1>
+
+  <dl class="guide-meta">
+    <dt>Type</dt>
+    <dd>Quick Reference</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">All Levels</span></dd>
+    <dt>Use</dt>
+    <dd>Bookmark this page — search (Ctrl+F) when you need syntax fast</dd>
+    <dt>Last updated</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>Every CSS syntax you will actually use on one page. Skim it, bookmark it, and use <kbd>Ctrl</kbd>+<kbd>F</kbd> to search. Each section links back to the full lesson.</p>
+
+  <h2>Reference</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. Anatomy of a rule</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">selector {
+  property: value;
+  property: value;
+}
+
+/* Real example */
+h1 {
+  color: #1e40af;
+  font-size: 2rem;
+  margin-bottom: 1rem;
+}</code></pre>
+      </div>
+      <ul>
+        <li><strong>Selector</strong> — which elements to target.</li>
+        <li><strong>Declaration block</strong> — <code>{ ... }</code> with one or more declarations.</li>
+        <li><strong>Declaration</strong> — <code>property: value;</code> ending with a semicolon.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>2. Ways to add CSS</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!-- Inline (avoid) --&gt;
+&lt;p style="color: red;"&gt;...&lt;/p&gt;
+
+&lt;!-- Internal --&gt;
+&lt;head&gt;
+  &lt;style&gt;
+    p { color: red; }
+  &lt;/style&gt;
+&lt;/head&gt;
+
+&lt;!-- External (preferred) --&gt;
+&lt;link rel="stylesheet" href="style.css"&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>3. Selectors</h3>
+      <table>
+        <thead>
+          <tr><th>Selector</th><th>Example</th><th>Matches</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Universal</td><td><code>*</code></td><td>Everything</td></tr>
+          <tr><td>Element</td><td><code>p</code></td><td>All <code>&lt;p&gt;</code></td></tr>
+          <tr><td>Class</td><td><code>.note</code></td><td>class="note"</td></tr>
+          <tr><td>ID</td><td><code>#header</code></td><td>id="header"</td></tr>
+          <tr><td>Group</td><td><code>h1, h2, h3</code></td><td>All three</td></tr>
+          <tr><td>Descendant</td><td><code>div p</code></td><td><code>p</code> inside <code>div</code></td></tr>
+          <tr><td>Child</td><td><code>div &gt; p</code></td><td>Direct children</td></tr>
+          <tr><td>Adjacent sibling</td><td><code>h2 + p</code></td><td><code>p</code> right after <code>h2</code></td></tr>
+          <tr><td>General sibling</td><td><code>h2 ~ p</code></td><td>Any <code>p</code> after <code>h2</code></td></tr>
+          <tr><td>Attribute</td><td><code>[href]</code></td><td>Elements with attribute</td></tr>
+          <tr><td>Attribute value</td><td><code>[type="text"]</code></td><td>Exact value</td></tr>
+          <tr><td>Prefix</td><td><code>[href^="https"]</code></td><td>Starts with</td></tr>
+          <tr><td>Suffix</td><td><code>[href$=".pdf"]</code></td><td>Ends with</td></tr>
+          <tr><td>Contains</td><td><code>[href*="login"]</code></td><td>Substring</td></tr>
+          <tr><td>Chained</td><td><code>a.external</code></td><td>Link + class</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">p { color: #374151; }
+.note { background: #fef3c7; }
+#header { background: #1e40af; }
+h1, h2, h3 { font-family: Georgia, serif; }
+ul > li { list-style: square; }
+h2 + p { font-size: 1.1rem; }
+input[type="email"] { border: 1px solid #ccc; }
+a[href^="https"]::after { content: " ↗"; }
+.btn.primary { background: #1e40af; }</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. Pseudo-classes</h3>
+      <table>
+        <thead>
+          <tr><th>Selector</th><th>Matches when…</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>:hover</code></td><td>Pointer over element</td></tr>
+          <tr><td><code>:focus</code></td><td>Element has focus</td></tr>
+          <tr><td><code>:focus-visible</code></td><td>Focus from keyboard</td></tr>
+          <tr><td><code>:focus-within</code></td><td>Element or child has focus</td></tr>
+          <tr><td><code>:active</code></td><td>Being clicked</td></tr>
+          <tr><td><code>:visited</code></td><td>Link already visited</td></tr>
+          <tr><td><code>:checked</code></td><td>Checkbox / radio checked</td></tr>
+          <tr><td><code>:disabled</code> / <code>:enabled</code></td><td>Form state</td></tr>
+          <tr><td><code>:required</code> / <code>:optional</code></td><td>Has required</td></tr>
+          <tr><td><code>:valid</code> / <code>:invalid</code></td><td>Validation result</td></tr>
+          <tr><td><code>:placeholder-shown</code></td><td>Placeholder visible</td></tr>
+          <tr><td><code>:first-child</code> / <code>:last-child</code></td><td>Position in parent</td></tr>
+          <tr><td><code>:nth-child(odd/even)</code></td><td>Stripe rows</td></tr>
+          <tr><td><code>:nth-child(3n)</code></td><td>Every 3rd</td></tr>
+          <tr><td><code>:not(.x)</code></td><td>Exclude matches</td></tr>
+          <tr><td><code>:is(h1, h2)</code></td><td>Any of the list (with highest specificity)</td></tr>
+          <tr><td><code>:where(...)</code></td><td>Same as <code>:is</code> but zero specificity</td></tr>
+          <tr><td><code>:has(img)</code></td><td>Parent selector</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">a:hover { color: #1d4ed8; }
+input:focus-visible { outline: 2px solid #3b82f6; }
+li:nth-child(odd) { background: #f9fafb; }
+input:invalid:not(:placeholder-shown) { border-color: #dc2626; }
+:is(h1, h2, h3) { line-height: 1.2; }
+:where(ul, ol) { padding-inline-start: 1.25rem; }
+.card:has(img) { padding: 0; }</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>5. Pseudo-elements</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.note::before { content: "ℹ "; }
+a.external::after { content: " ↗"; }
+p::first-letter { font-size: 2em; }
+p::first-line { font-weight: bold; }
+::selection { background: #fde68a; color: #111827; }
+input::placeholder { color: #9ca3af; }
+li::marker { color: #1e40af; }</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>6. Units</h3>
+      <table>
+        <thead>
+          <tr><th>Unit</th><th>Relative to</th><th>Use for</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>px</code></td><td>Nothing — fixed</td><td>Borders، shadows, hairlines</td></tr>
+          <tr><td><code>rem</code></td><td>Root font size (16px)</td><td>Everything — font sizes، spacing</td></tr>
+          <tr><td><code>em</code></td><td>Parent font size</td><td>Component padding that scales with text</td></tr>
+          <tr><td><code>%</code></td><td>Parent element</td><td>Layout widths</td></tr>
+          <tr><td><code>vw</code> / <code>vh</code></td><td>Viewport width / height</td><td>Fluid scaling</td></tr>
+          <tr><td><code>dvh</code> / <code>svh</code></td><td>Dynamic viewport (mobile-safe)</td><td>Full-height sections</td></tr>
+          <tr><td><code>ch</code></td><td>Width of "0"</td><td>Reading line length (<code>65ch</code>)</td></tr>
+          <tr><td><code>fr</code></td><td>Free space in grid</td><td>Grid tracks</td></tr>
+          <tr><td><code>cqw</code> / <code>cqi</code></td><td>Container size</td><td>Container-relative sizing</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">h1 { font-size: clamp(2rem, 5vw, 4rem); }
+.container { width: min(100% - 2rem, 1200px); }
+.article { max-width: 65ch; }
+.hero { min-height: 100dvh; }
+.grid { grid-template-columns: repeat(3, 1fr); }</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>7. Colors</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Named */
+color: red;
+
+/* HEX — 3, 6, or 8 digits */
+color: #f00;
+color: #ff0000;
+color: #ff0000cc;          /* 80% alpha */
+
+/* RGB / RGBA */
+color: rgb(255, 0, 0);
+color: rgba(255, 0, 0, 0.5);
+color: rgb(255 0 0 / 50%);
+
+/* HSL / HSLA */
+color: hsl(0 100% 50%);
+color: hsl(0 100% 50% / 0.5);
+
+/* Modern — perceptually uniform */
+color: oklch(60% 0.15 240);
+
+/* Mixing */
+color: color-mix(in oklch, blue 60%, white);
+
+/* Special keywords */
+color: currentColor;       /* matches text color */
+color: transparent;
+color: inherit;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. Box model</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Universal box-sizing */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Shorthand order: top | right | bottom | left */
+padding: 1rem;
+padding: 8px 12px;
+padding: 10px 20px 30px 40px;
+
+margin: 0 auto;             /* center horizontally */
+margin-inline: auto;         /* logical — RTL friendly */
+
+/* Width / height */
+width: 300px;
+height: auto;
+max-width: 1200px;
+min-height: 100dvh;
+
+/* Overflow */
+overflow: hidden;
+overflow-x: hidden;
+overflow-y: auto;
+
+/* Aspect ratio */
+aspect-ratio: 16 / 9;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>9. Borders and radius</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Border shorthand: width style color */
+border: 1px solid #e5e7eb;
+border: 2px dashed #dc2626;
+border: none;
+
+/* Individual sides */
+border-top: 4px solid #1e40af;
+border-inline-start: 4px solid #1e40af;    /* RTL friendly */
+
+/* Rounded corners */
+border-radius: 8px;
+border-radius: 50%;            /* circle for a square */
+border-radius: 9999px;         /* pill */
+border-radius: 12px 0 12px 0;  /* per corner */
+
+/* Focus */
+outline: 2px solid #3b82f6;
+outline-offset: 2px;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>10. Typography</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Font stack */
+font-family: system-ui, -apple-system, sans-serif;
+
+/* Sizes */
+font-size: 1rem;
+font-size: clamp(1rem, 2.5vw, 2rem);
+font-weight: 400;              /* 100–900 */
+line-height: 1.6;              /* unitless is best */
+
+/* Alignment and decoration */
+text-align: start;             /* left in LTR، right in RTL */
+text-decoration: underline;
+text-decoration: none;
+text-underline-offset: 3px;
+
+/* Transformation */
+text-transform: uppercase;
+letter-spacing: 0.05em;
+
+/* Truncate with ellipsis */
+overflow: hidden;
+white-space: nowrap;
+text-overflow: ellipsis;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>11. Display and positioning</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Display */
+display: block;
+display: inline;
+display: inline-block;
+display: none;
+display: flex;
+display: grid;
+
+/* Position */
+position: static;              /* default */
+position: relative;            /* offsets + anchor for children */
+position: absolute;            /* removed from flow */
+position: fixed;               /* pinned to viewport */
+position: sticky;              /* relative until threshold */
+
+/* Offsets */
+top: 0;
+right: 0;
+inset: 0;                     /* shorthand */
+inset: 10px 20px;
+
+/* Stacking */
+z-index: 100;                  /* only works on positioned elements */</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>12. Flexbox</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Container */
+.container {
+  display: flex;
+  flex-direction: row;          /* or column */
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+/* Items */
+.item {
+  flex: 1;                      /* 1 1 0 */
+  flex: auto;                   /* 1 1 auto */
+  flex: none;                   /* 0 0 auto */
+  flex: 0 0 260px;              /* fixed width */
+}
+
+/* Centering the classic way */
+.center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100dvh;
+}
+
+/* Common patterns */
+.toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.card { display: flex; flex-direction: column; }
+.card p { flex: 1; }            /* pushes button to bottom */</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>13. Grid</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Responsive card grid — one line */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+/* Fixed columns */
+.three-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 24px;
+}
+
+/* Page layout with named areas */
+.page {
+  display: grid;
+  grid-template-areas:
+    "header  header"
+    "sidebar main"
+    "footer  footer";
+  grid-template-columns: 240px 1fr;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100dvh;
+}
+
+.site-header { grid-area: header; }
+.sidebar     { grid-area: sidebar; }
+.main        { grid-area: main; }
+.site-footer { grid-area: footer; }
+
+/* Span and full-width items */
+.span-2 { grid-column: span 2; }
+.full   { grid-column: 1 / -1; }    /* edge to edge */
+
+/* Alignment */
+.grid {
+  justify-content: center;
+  align-items: center;
+  place-items: center;              /* shorthand */
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>14. Custom properties (variables)</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Declare — global */
+:root {
+  --brand: #1e40af;
+  --space-md: 1rem;
+  --radius: 10px;
+}
+
+/* Use */
+.button {
+  background: var(--brand);
+  padding: var(--space-md);
+  border-radius: var(--radius);
+}
+
+/* Fallback */
+background: var(--brand, #1e40af);
+
+/* Local override */
+.card {
+  --brand: #dc2626;               /* red card */
+  background: var(--brand);
+}
+
+/* Update with JS */
+/* element.style.setProperty('--brand', '#7c3aed'); */</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>15. Backgrounds and gradients</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Solid */
+background: #f3f4f6;
+
+/* Linear gradient */
+background: linear-gradient(135deg, #1e40af, #7c3aed);
+background: linear-gradient(to right, #f97316, #e11d48);
+
+/* Radial gradient */
+background: radial-gradient(circle, #fbbf24, #dc2626);
+background: radial-gradient(circle at 30% 30%, #fef3c7, transparent 60%);
+
+/* Conic gradient — pie chart */
+background: conic-gradient(#3b82f6 0 40%, #10b981 40% 100%);
+
+/* Image with overlay */
+background:
+  linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.7)),
+  url("hero.jpg") center / cover no-repeat;
+
+/* Gradient text */
+background: linear-gradient(90deg, #f97316, #e11d48);
+-webkit-background-clip: text;
+background-clip: text;
+color: transparent;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>16. Transitions</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Shorthand: property duration timing delay */
+transition: background 0.3s ease;
+transition: transform 0.25s ease-out;
+
+/* Multiple */
+transition:
+  background-color 0.2s ease,
+  transform        0.15s ease-out,
+  box-shadow       0.3s ease;
+
+/* Timing functions */
+ease؛ ease-in؛ ease-out؛ ease-in-out؛ linear
+cubic-bezier(0.4, 0, 0.2, 1)
+
+/* Hover lift */
+.card {
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>17. Transforms</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Move */
+transform: translateX(20px);
+transform: translate(20px, 40px);
+
+/* Rotate */
+transform: rotate(45deg);
+transform: rotateY(180deg);
+
+/* Scale */
+transform: scale(1.2);
+transform: scaleX(-1);        /* mirror */
+
+/* Skew */
+transform: skewX(15deg);
+
+/* Combine (space-separated) */
+transform: translateX(20px) rotate(10deg) scale(1.1);
+
+/* Pivot point */
+transform-origin: top left;
+
+/* 3D card flip */
+.card { perspective: 1000px; }
+.card-inner { transform-style: preserve-3d; }
+.card-front, .card-back { backface-visibility: hidden; }</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>18. Animations</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Define */
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Shorthand: name duration timing delay iteration direction fill-mode */
+.spinner { animation: spin 1s linear infinite; }
+.card    { animation: fade-up 0.5s ease-out backwards; }
+
+/* Staggered entrance */
+.item:nth-child(1) { animation-delay: 0.05s; }
+.item:nth-child(2) { animation-delay: 0.10s; }
+.item:nth-child(3) { animation-delay: 0.15s; }
+
+/* Pause animation */
+.spinner:hover { animation-play-state: paused; }
+
+/* Respect reduced motion — always */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>19. Shadows and filters</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* box-shadow: offset-x offset-y blur spread color */
+box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+
+/* Multiple shadows */
+box-shadow:
+  0 1px 2px rgba(0, 0, 0, 0.06),
+  0 4px 8px rgba(0, 0, 0, 0.06),
+  0 12px 24px rgba(0, 0, 0, 0.08);
+
+/* text-shadow */
+text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+
+/* filter */
+filter: blur(4px);
+filter: brightness(1.2);
+filter: grayscale(1);
+filter: contrast(1.1) saturate(1.2);
+
+/* backdrop-filter — glassmorphism */
+backdrop-filter: blur(14px) saturate(180%);
+
+/* Blend modes */
+mix-blend-mode: multiply;
+background-blend-mode: screen;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>20. Responsive design</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Mobile-first media queries */
+/* Base = mobile */
+.card { padding: 16px; }
+
+@media (min-width: 768px) {
+  .card { padding: 24px; }
+}
+
+@media (min-width: 1024px) {
+  .card { padding: 32px; }
+}
+
+/* Range */
+@media (768px <= width < 1024px) { }
+
+/* Print */
+@media print { }
+
+/* Preferences */
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0f172a; --text: #e5e7eb; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+
+@media (prefers-contrast: more) { }
+
+/* Container queries */
+.card-wrapper { container-type: inline-size; }
+@container (min-width: 400px) { .card { display: flex; } }</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>21. Modern CSS features</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Fluid sizing */
+width: min(100% - 2rem, 1200px);
+font-size: clamp(2rem, 5vw, 4rem);
+padding: max(20px, 5vw);
+
+/* Logical properties (RTL-aware) */
+margin-inline: auto;
+padding-block: 16px;
+border-inline-start: 4px solid #3b82f6;
+text-align: start;
+
+/* Aspect ratio */
+aspect-ratio: 16 / 9;
+
+/* Gap everywhere */
+gap: 16px;
+
+/* Cascade layers */
+@layer reset, base, components, utilities;
+
+@layer components {
+  .btn { padding: 10px 20px; }
+}
+
+/* Modern selectors */
+:is(h1, h2, h3) { line-height: 1.2; }
+:where(ul, ol) { padding-inline-start: 1.25rem; }
+.card:has(img) { padding: 0; }
+
+/* Content visibility — skip off-screen */
+.long-list li {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 80px;
+}
+
+/* Scroll snap */
+.carousel {
+  scroll-snap-type: x mandatory;
+}
+.carousel .slide {
+  scroll-snap-align: center;
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>22. Common patterns</h3>
+
+      <p><strong>Centered container:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.container {
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}</code></pre>
+      </div>
+
+      <p><strong>Skip link:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.skip-link {
+  position: absolute;
+  left: -9999px;
+}
+.skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+  background: #000;
+  color: white;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+}</code></pre>
+      </div>
+
+      <p><strong>Visually hidden (screen readers only):</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}</code></pre>
+      </div>
+
+      <p><strong>Truncate text:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.truncate {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}</code></pre>
+      </div>
+
+      <p><strong>Fluid type scale:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">:root {
+  --text-sm:  clamp(0.875rem, 1.5vw, 1rem);
+  --text-md:  clamp(1rem, 2vw, 1.125rem);
+  --text-xl:  clamp(1.25rem, 3vw, 1.5rem);
+  --text-3xl: clamp(2rem, 5vw, 3rem);
+}
+h1 { font-size: var(--text-3xl); }
+p  { font-size: var(--text-md); }</code></pre>
+      </div>
+
+      <p><strong>Sticky header:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: white;
+  border-bottom: 1px solid #e5e7eb;
+}</code></pre>
+      </div>
+
+      <p><strong>Focus visible ring:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>23. Specificity and cascade</h3>
+      <table>
+        <thead>
+          <tr><th>Specificity</th><th>Selector</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>(0, 0, 0)</td><td><code>*</code></td></tr>
+          <tr><td>(0, 0, 1)</td><td><code>p</code></td></tr>
+          <tr><td>(0, 1, 0)</td><td><code>.note</code></td></tr>
+          <tr><td>(0, 1, 1)</td><td><code>p.note</code></td></tr>
+          <tr><td>(1, 0, 0)</td><td><code>#header</code></td></tr>
+          <tr><td>highest</td><td>Inline style، then <code>!important</code></td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Keep specificity low */
+.card { }              /* ✅ single class */
+.card .title { }       /* ⚠️ two classes */
+#page .card .title { } /* ❌ id + classes */
+
+/* Modern: cascade layers */
+@layer reset, base, components, utilities;
+
+/* Any rule in @layer utilities wins over components,
+   regardless of specificity */</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Avoid <code>!important</code> and IDs in CSS.</strong> Use single-class selectors, cascade layers, and CSS variables instead.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>24. Quick reference — common syntax</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Reset */
+*, *::before, *::after { box-sizing: border-box; }
+body, h1, h2, p, ul { margin: 0; }
+img { display: block; max-width: 100%; height: auto; }
+button, input, textarea, select { font: inherit; }
+
+/* Page skeleton */
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: #111827;
+  background: #ffffff;
+}
+
+/* Colors */
+color: #1e40af;
+background: #f3f4f6;
+
+/* Layout */
+display: flex;
+display: grid;
+gap: 20px;
+margin-inline: auto;
+max-width: 1200px;
+
+/* Rounded */
+border-radius: 12px;
+
+/* Shadow */
+box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+
+/* Hover */
+transition: transform 0.2s;
+transform: translateY(-4px);
+
+/* Focus */
+:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>25. Gotchas to remember</h3>
+      <ul>
+        <li><strong>Always use <code>box-sizing: border-box</code>.</strong></li>
+        <li><strong>Height % needs a fixed parent height</strong> — use <code>100dvh</code>.</li>
+        <li><strong>Vertical margins collapse</strong> — use <code>gap</code> in flex/grid.</li>
+        <li><strong>Inline elements ignore width/height</strong> — use <code>inline-block</code> or <code>block</code>.</li>
+        <li><strong>Animate only <code>transform</code> and <code>opacity</code></strong> for smooth 60fps.</li>
+        <li><strong>z-index needs positioning</strong> (<code>relative</code>، <code>absolute</code>، <code>fixed</code>، <code>sticky</code>).</li>
+        <li><strong>Flex items shrink below content size</strong> — add <code>min-width: 0</code>.</li>
+        <li><strong>Never remove focus outlines</strong> — replace them.</li>
+        <li><strong>Use <code>rem</code> for font sizes</strong>, not <code>px</code>.</li>
+        <li><strong>100vw includes the scrollbar</strong> — use <code>100%</code> or <code>100dvw</code>.</li>
+        <li><strong>Use logical properties</strong> for RTL support.</li>
+        <li><strong>Respect <code>prefers-reduced-motion</code>.</strong></li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <div class="note">
+    <p><strong>Tip:</strong> bookmark this page and use <kbd>Ctrl</kbd>+<kbd>F</kbd> (Cmd+F on Mac) to search any syntax in seconds. This is meant as a lookup sheet — not a replacement for the lessons.</p>
+  </div>
+
+  <div class="related">
+    <h2>Related guides</h2>
+    <ul>
+      <li><a href="css-properties-reference.html">CSS Properties Reference</a></li>
+      <li><a href="css-colors-reference.html">CSS Colors Reference</a></li>
+      <li><a href="css-units-reference.html">CSS Units Reference</a></li>
+      <li><a href="css-flexbox-reference.html">CSS Flexbox Reference</a></li>
+      <li><a href="css-grid-reference.html">CSS Grid Reference</a></li>
+      <li>Lesson 1: Introduction to CSS</li>
+      <li>Lesson 11: Flexbox Basics</li>
+      <li>Lesson 13: CSS Grid Basics</li>
+      <li>Lesson 15: Responsive Design &amp; Media Queries</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/css.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/xml.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

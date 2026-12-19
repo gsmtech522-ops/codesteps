@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 25: CSS Performance &amp; Optimization – CodeSteps</title>
+<meta name="description" content="Learn CSS performance: critical CSS, minification, render-blocking, content-visibility, contain, will-change, Core Web Vitals and real optimization techniques.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#css">CSS</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 25: CSS Performance &amp; Optimization</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>CSS Performance</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Advanced</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor, any modern browser, Chrome/Edge DevTools</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>CSS is small compared to images and JavaScript — but slow CSS still blocks rendering, causes layout shifts, and stutters animations. This lesson covers the practical techniques that make real pages feel fast: critical CSS، reducing file size، avoiding layout thrashing، and respecting Core Web Vitals.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. Core Web Vitals — the metrics that matter</h3>
+      <table>
+        <thead>
+          <tr><th>Metric</th><th>Measures</th><th>Target</th><th>CSS affects it via</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>LCP</strong> — Largest Contentful Paint</td><td>Time until largest element visible</td><td>&lt; 2.5 s</td><td>Render-blocking CSS، fonts, hero image</td></tr>
+          <tr><td><strong>CLS</strong> — Cumulative Layout Shift</td><td>Visual jumping during load</td><td>&lt; 0.1</td><td>Reserved space for images/fonts، loading ads</td></tr>
+          <tr><td><strong>INP</strong> — Interaction to Next Paint</td><td>Responsiveness to user input</td><td>&lt; 200 ms</td><td>Expensive selectors، layout thrash, animations</td></tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <p>Google uses Core Web Vitals as a ranking signal. Slow pages rank lower and convert less.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. Critical CSS — the single biggest win</h3>
+      <p>CSS blocks rendering. The browser will not paint anything until it has parsed the CSS. The solution: inline only what is needed for the first paint, load the rest asynchronously.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;head&gt;
+  &lt;!-- 1. Inline critical CSS — the above-the-fold styles --&gt;
+  &lt;style&gt;
+    /* Reset + layout for the visible header and hero */
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, sans-serif; }
+    .site-header { padding: 16px 32px; background: white; }
+    .hero { padding: 80px 20px; text-align: center; }
+    .hero h1 { font-size: 2.5rem; margin: 0 0 12px; }
+  &lt;/style&gt;
+
+  &lt;!-- 2. Load the rest asynchronously --&gt;
+  &lt;link rel="preload" href="styles/main.css" as="style"
+        onload="this.onload=null;this.rel='stylesheet'"&gt;
+  &lt;noscript&gt;
+    &lt;link rel="stylesheet" href="styles/main.css"&gt;
+  &lt;/noscript&gt;
+&lt;/head&gt;</code></pre>
+      </div>
+      <ul>
+        <li>Critical CSS should be under ~14 KB (fits in the first TCP round trip).</li>
+        <li>Tools to automate: <strong>critical</strong> (npm)، <strong>Critters</strong> (built into Next.js), <strong>Penthouse</strong>.</li>
+        <li>Alternative: swap the media attribute — <code>media="print" onload="this.media='all'"</code>.</li>
+      </ul>
+      <div class="warning">
+        <p><strong>Do not overdo it.</strong> If your critical CSS is 100 KB, you have defeated the purpose. Keep it lean.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>3. Reduce CSS file size</h3>
+      <ul>
+        <li><strong>Minify</strong> — remove whitespace, comments, and shorten values. Use cssnano, esbuild, or Lightning CSS.</li>
+        <li><strong>Compress</strong> — serve with Brotli or gzip. Reduces transfer by ~70%.</li>
+        <li><strong>Purge unused CSS</strong> — PurgeCSS or UnCSS. Frameworks especially benefit.</li>
+        <li><strong>Split by page</strong> — one shared file + per-page styles instead of a monolith.</li>
+        <li><strong>Use modern syntax</strong> — nesting, logical properties, and <code>:is()</code> reduce repetition.</li>
+      </ul>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Before minification */
+.card {
+  padding: 16px;
+  background-color: #ffffff;
+  border-radius: 10px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+/* After minification + color shortening */
+.card{padding:16px;background:#fff;border-radius:10px;box-shadow:0 1px 3px #0000000f}</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Targets:</strong> aim for under 100 KB of CSS on the initial page load — under 50 KB is even better.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. Reduce render-blocking CSS</h3>
+      <p>The browser stops rendering when it hits a stylesheet link in <code>&lt;head&gt;</code>.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;head&gt;
+  &lt;!-- ❌ Blocks rendering -->
+  &lt;link rel="stylesheet" href="styles.css"&gt;
+
+  &lt;!-- ✅ Async loading via media swap -->
+  &lt;link rel="stylesheet" href="non-critical.css"
+        media="print" onload="this.media='all'"&gt;
+
+  &lt;!-- ✅ Or preload + load -->
+  &lt;link rel="preload" as="style" href="styles.css"
+        onload="this.rel='stylesheet'"&gt;
+&lt;/head&gt;</code></pre>
+      </div>
+      <ul>
+        <li><strong>Only load critical CSS synchronously</strong> — everything else is async.</li>
+        <li><strong>Order matters</strong> — link the stylesheet before any blocking JS.</li>
+        <li><strong>Combine files</strong> — HTTP/2 handles many files fine, but fewer is still faster.</li>
+        <li><strong>Use HTTP/2 or HTTP/3</strong> — multiplexing removes the "combine everything" pressure.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>5. Avoid layout thrashing</h3>
+      <p>Reading layout properties (like <code>offsetWidth</code>) forces the browser to recalculate layout. Reading and writing in a loop is the biggest performance killer in CSS-driven JS.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// ❌ BAD — reads and writes interleaved
+items.forEach((item) =&gt; {
+  const h = item.offsetHeight;      // forces layout
+  item.style.height = h + 10 + 'px'; // forces reflow
+});
+
+// ✅ GOOD — reads first, then writes
+const heights = items.map((item) =&gt; item.offsetHeight);
+items.forEach((item, i) =&gt; {
+  item.style.height = heights[i] + 10 + 'px';
+});</code></pre>
+      </div>
+      <ul>
+        <li>Reads that trigger layout: <code>offsetWidth</code>، <code>offsetHeight</code>، <code>offsetTop</code>، <code>getBoundingClientRect()</code>، <code>getComputedStyle()</code>، <code>scrollTop</code>.</li>
+        <li>Writes that trigger layout: <code>style.width</code>، <code>style.margin</code>، <code>classList.add()</code>، <code>innerHTML</code>.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>6. Animate only cheap properties</h3>
+      <table>
+        <thead>
+          <tr><th>Property</th><th>Cost</th><th>Triggers</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>transform</code></td><td>🟢 Cheapest</td><td>Composite (GPU)</td></tr>
+          <tr><td><code>opacity</code></td><td>🟢 Cheapest</td><td>Composite</td></tr>
+          <tr><td><code>filter</code></td><td>🟢 Cheap</td><td>Composite</td></tr>
+          <tr><td><code>color</code>، <code>background-color</code></td><td>🟡 Medium</td><td>Repaint</td></tr>
+          <tr><td><code>box-shadow</code></td><td>🟡 Medium</td><td>Repaint</td></tr>
+          <tr><td><code>width</code>، <code>height</code></td><td>🔴 Expensive</td><td>Layout + paint</td></tr>
+          <tr><td><code>top</code>، <code>left</code></td><td>🔴 Expensive</td><td>Layout + paint</td></tr>
+          <tr><td><code>margin</code>، <code>padding</code></td><td>🔴 Expensive</td><td>Layout + paint</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* ❌ Causes layout + paint every frame */
+.tooltip-bad {
+  transition: top 0.3s ease;
+}
+.tooltip-bad:hover { top: 10px; }
+
+/* ✅ GPU-only — smooth 60fps */
+.tooltip-good {
+  transition: transform 0.3s ease;
+}
+.tooltip-good:hover { transform: translateY(10px); }</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>7. will-change — use with care</h3>
+      <p><code>will-change</code> tells the browser "this element will animate soon" and lets it prepare the GPU layer ahead of time.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.menu-button {
+  will-change: transform;
+}
+
+.menu-button:hover {
+  transform: translateY(-2px);
+}</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Do not apply <code>will-change</code> globally</strong> or to dozens of elements. Each one creates a new GPU layer, which consumes memory. Apply it just before the animation and remove it after (or let it live only on hover).</p>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* ✅ Safe pattern — only adds the hint during hover */
+.button:hover {
+  will-change: transform;
+  transform: scale(1.05);
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. content-visibility — skip rendering off-screen</h3>
+      <p>Modern CSS can tell the browser to skip work for off-screen content. Huge win for long pages.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.long-list li {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 80px;   /* reserve height for skipped items */
+}</code></pre>
+      </div>
+      <ul>
+        <li><strong>content-visibility: auto</strong> — skips rendering and layout for off-screen elements.</li>
+        <li><strong>contain-intrinsic-size</strong> — tells the browser how big each item is so the scrollbar doesn't jump.</li>
+        <li>Great for: long feeds, chat logs, article bodies, large tables.</li>
+        <li>Not for: above-the-fold content or small lists.</li>
+      </ul>
+      <div class="note">
+        <p><strong>Measured impact:</strong> often 40–70% faster initial rendering on long lists.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>9. The contain property — isolate expensive work</h3>
+      <p><code>contain</code> tells the browser that an element is independent — layout, paint, and size calculations inside do not affect the outside.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.card {
+  contain: layout paint;
+}
+
+.article-body {
+  contain: content;
+}
+
+/* Full isolation */
+.sidebar-widget {
+  contain: strict;
+}</code></pre>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Value</th><th>Effect</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>layout</code></td><td>Layout inside is independent</td></tr>
+          <tr><td><code>paint</code></td><td>Child paint does not spill outside</td></tr>
+          <tr><td><code>size</code></td><td>Element size is independent of children</td></tr>
+          <tr><td><code>content</code></td><td>Shorthand for <code>layout paint style</code></td></tr>
+          <tr><td><code>strict</code></td><td>All of the above + <code>size</code></td></tr>
+        </tbody>
+      </table>
+      <div class="warning">
+        <p><strong>Careful with <code>contain: strict</code> and <code>contain: size</code></strong> — they require the element to have a defined size, otherwise it may collapse to zero.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>10. Reduce CSS selector complexity</h3>
+      <p>Selector cost matters little on small pages — but multiplies on large DOMs.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* ❌ Deep descendant chains are slow */
+.header .nav ul li a.nav-link { color: #111827; }
+
+/* ✅ Single class — cheapest to match */
+.nav-link { color: #111827; }
+
+/* ❌ Universal selector with attribute matching */
+*[data-role="menu"] .item > span:not(.hidden) { ... }
+
+/* ✅ Explicit, short selectors */
+.menu-item { ... }
+
+/* ❌ :has() with deep nesting */
+.container:has(.a .b .c) { ... }
+
+/* ✅ Simple :has() */
+.card:has(img) { ... }</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Rule of thumb:</strong> keep selectors to 1–3 simple parts. Avoid universal <code>*</code> for non-reset purposes.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>11. Font loading and CLS</h3>
+      <p>Web fonts cause layout shift and slow text rendering if not handled well.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter.woff2") format("woff2");
+  font-display: swap;   /* render fallback immediately, swap when ready */
+  font-weight: 400;
+  font-style: normal;
+  unicode-range: U+0000-00FF, U+0131, U+2000-206F;  /* subset */
+}</code></pre>
+      </div>
+      <ul>
+        <li><strong>Preload</strong> the primary font with <code>&lt;link rel="preload" as="font" crossorigin&gt;</code>.</li>
+        <li><strong>Self-host</strong> fonts — CDNs add a DNS + TLS round trip.</li>
+        <li><strong>Subset</strong> fonts to only the characters you need.</li>
+        <li><strong>Use <code>font-display: swap</code></strong> to avoid invisible text.</li>
+        <li><strong>Match fallback metrics</strong> with <code>size-adjust</code> or a system font stack to minimize CLS.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>12. Reserve space for images and ads</h3>
+      <p>Missing dimensions cause layout shifts — the biggest CLS contributor.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!-- ✅ Modern: set width and height, aspect-ratio from attributes -->
+&lt;img src="hero.webp"
+     alt="Hero"
+     width="1200" height="600"
+     loading="lazy"&gt;</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Or reserve space with CSS */
+.hero-image {
+  aspect-ratio: 16 / 9;
+  background: #e5e7eb;   /* placeholder color while loading */
+}
+
+/* Reserve ad slots — the classic CLS fix */
+.ad-slot {
+  min-height: 250px;
+  background: #f3f4f6;
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>13. Cache busting and long-lived caches</h3>
+      <p>Cache CSS aggressively with fingerprinting in filenames.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!-- ❌ Cache-busting query string — not cached well --&gt;
+&lt;link rel="stylesheet" href="style.css?v=42"&gt;
+
+&lt;!-- ✅ Filename fingerprint — cached forever --&gt;
+&lt;link rel="stylesheet" href="style.4f2a8b.css"&gt;</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-plaintext"># Ideal HTTP headers for a fingerprinted CSS file
+Cache-Control: public, max-age=31536000, immutable</code></pre>
+      </div>
+      <ul>
+        <li>The filename changes only when the content changes.</li>
+        <li>The browser never re-downloads unchanged CSS.</li>
+        <li>Every deployment pushes new files automatically.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>14. Practical audit with DevTools</h3>
+      <ol>
+        <li>Open DevTools → <strong>Lighthouse</strong> tab.</li>
+        <li>Run the audit for mobile and desktop.</li>
+        <li>Look for: "Eliminate render-blocking resources", "Reduce unused CSS", "Ensure text remains visible during webfont load".</li>
+        <li>Open <strong>Performance</strong> tab and record a reload.</li>
+        <li>Look for the first paint, the largest content paint, and layout shift markers.</li>
+        <li>Open <strong>Coverage</strong> (Cmd/Ctrl+Shift+P → "Show Coverage") to see unused CSS bytes per file.</li>
+        <li>Turn on <strong>Rendering → Paint Flashing</strong> to spot expensive repaints during animation.</li>
+        <li>Turn on <strong>Rendering → Layer Borders</strong> to see GPU-promoted layers.</li>
+      </ol>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-plaintext">Lighthouse example targets:
+
+Performance    ≥ 90
+Accessibility  ≥ 90
+Best Practices ≥ 90
+SEO            ≥ 90
+
+LCP  &lt; 2.5 s
+CLS  &lt; 0.1
+INP  &lt; 200 ms</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>15. Complete example — optimized page</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+  &lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport"
+          content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;Fast Page&lt;/title&gt;
+
+    &lt;!-- 1. Preconnect to font host --&gt;
+    &lt;link rel="preconnect"
+          href="https://fonts.gstatic.com" crossorigin&gt;
+
+    &lt;!-- 2. Critical CSS inline --&gt;
+    &lt;style&gt;
+      *, *::before, *::after { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: system-ui, sans-serif;
+        color: #111827;
+        background: #ffffff;
+        line-height: 1.6;
+      }
+      .site-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 16px 24px;
+        border-bottom: 1px solid #e5e7eb;
+      }
+      .hero {
+        padding: 60px 24px;
+        text-align: center;
+      }
+      .hero h1 {
+        margin: 0 0 12px;
+        font-size: clamp(2rem, 5vw, 3rem);
+      }
+    &lt;/style&gt;
+
+    &lt;!-- 3. Async load the rest of the CSS --&gt;
+    &lt;link rel="preload" href="styles/main.css" as="style"
+          onload="this.onload=null;this.rel='stylesheet'"&gt;
+    &lt;noscript&gt;
+      &lt;link rel="stylesheet" href="styles/main.css"&gt;
+    &lt;/noscript&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+
+    &lt;header class="site-header"&gt;
+      &lt;div class="logo"&gt;TechLearn&lt;/div&gt;
+      &lt;nav class="nav"&gt;
+        &lt;a href="#"&gt;Home&lt;/a&gt;
+        &lt;a href="#"&gt;Courses&lt;/a&gt;
+      &lt;/nav&gt;
+    &lt;/header&gt;
+
+    &lt;section class="hero"&gt;
+      &lt;h1&gt;Fast, Responsive, Accessible&lt;/h1&gt;
+
+      &lt;!-- 4. Reserve image dimensions to prevent CLS --&gt;
+      &lt;img src="hero.webp"
+           alt="Illustration"
+           width="1200" height="600"
+           fetchpriority="high"&gt;
+    &lt;/section&gt;
+
+    &lt;main class="article"&gt;
+      &lt;p&gt;Content here…&lt;/p&gt;
+
+      &lt;!-- 5. Long lists — skip off-screen rendering --&gt;
+      &lt;ul class="feed"&gt;
+        &lt;li&gt;Item 1&lt;/li&gt;
+        &lt;li&gt;Item 2&lt;/li&gt;
+        &lt;li&gt;Item 3&lt;/li&gt;
+        &lt;!-- more items --&gt;
+      &lt;/ul&gt;
+    &lt;/main&gt;
+
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* styles/main.css — loaded async */
+
+/* 1. Reserve space for images */
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* 2. Skip off-screen rendering in long lists */
+.feed li {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 60px;
+  padding: 16px;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+/* 3. Isolate cards so their layout does not affect the rest of the page */
+.card {
+  contain: layout paint;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 20px;
+}
+
+/* 4. Animate only GPU-friendly properties */
+.card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+}
+
+/* 5. will-change only on the elements that truly need it */
+.button-primary:hover {
+  will-change: transform;
+  transform: scale(1.03);
+}
+
+/* 6. Reserve space for ads / lazy content */
+.ad-slot {
+  min-height: 250px;
+  background: #f3f4f6;
+}
+
+/* 7. Simple, low-cost selectors */
+.nav a { color: #374151; }
+.nav a:hover { color: #1e40af; }</code></pre>
+      </div>
+      <p>This page is fast because:</p>
+      <ul>
+        <li>First paint needs only the inline critical CSS (no waiting for a full stylesheet).</li>
+        <li>Full CSS loads asynchronously — no blocking.</li>
+        <li>Images have reserved space — no CLS.</li>
+        <li>Long lists skip off-screen rendering.</li>
+        <li>Animations use transform only — 60fps smooth.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>16. Best practices</h3>
+      <ul>
+        <li>✅ Inline critical CSS — async load the rest.</li>
+        <li>✅ Keep initial CSS under 50–100 KB (minified + compressed).</li>
+        <li>✅ Purge unused CSS — frameworks especially.</li>
+        <li>✅ Animate only <code>transform</code>، <code>opacity</code>، <code>filter</code>.</li>
+        <li>✅ Use <code>content-visibility</code> on long lists.</li>
+        <li>✅ Use <code>contain</code> on isolated widgets.</li>
+        <li>✅ Use <code>will-change</code> sparingly — only when needed.</li>
+        <li>✅ Always set <code>width</code> and <code>height</code> on images to prevent CLS.</li>
+        <li>✅ Subset and preload fonts, use <code>font-display: swap</code>.</li>
+        <li>✅ Cache with fingerprinted filenames and long <code>max-age</code>.</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>Lighthouse says "render-blocking resources"</strong> — Move non-critical CSS to async loading, or inline critical CSS.</li>
+    <li><strong>Layout shifts on load</strong> — Missing dimensions on images or late-loading fonts. Reserve space and use <code>font-display: swap</code>.</li>
+    <li><strong>Animation stutters</strong> — You are animating a layout property. Switch to <code>transform</code> or <code>opacity</code>.</li>
+    <li><strong>Long list is slow to render</strong> — Add <code>content-visibility: auto</code> and <code>contain-intrinsic-size</code>.</li>
+    <li><strong>Layers use too much memory</strong> — Too many <code>will-change</code> or <code>transform: translateZ(0)</code> hints. Remove most of them.</li>
+    <li><strong>Page still slow after all this</strong> — The bottleneck may be JavaScript or images، not CSS. Check the Performance panel.</li>
+    <li><strong>Font flickers when loading</strong> — Subset the font, preload it, and match fallback metrics with <code>size-adjust</code>.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now know how to make CSS fast: critical CSS، async loading، minification, purging, GPU-friendly animations, <code>content-visibility</code>، <code>contain</code>، <code>will-change</code>، font loading, and reserving space to prevent CLS. Combined with the performance work in previous lessons, your pages now respect Core Web Vitals targets. In the next lesson, you will learn about dark mode and color schemes — respecting user preferences with CSS.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="css-lesson-24.html">← Lesson 24: CSS Preprocessors &amp;amp; Build Tools</a><a href="css-lesson-26.html">Lesson 26: Dark Mode &amp;amp; Color Schemes →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/css.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/plaintext.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

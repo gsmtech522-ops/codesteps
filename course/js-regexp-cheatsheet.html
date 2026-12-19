@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JavaScript RegExp Cheatsheet — Complete Patterns – CodeSteps</title>
+<meta name="description" content="Complete JavaScript regular expression cheatsheet: syntax, character classes, quantifiers, groups, lookaround, flags and real-world patterns.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#javascript">JavaScript</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>JavaScript RegExp Cheatsheet</h1>
+
+  <dl class="guide-meta">
+    <dt>Type</dt>
+    <dd>Quick Reference</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">All Levels</span></dd>
+    <dt>Use</dt>
+    <dd>Bookmark — search (Ctrl+F) to find any pattern fast</dd>
+    <dt>Last updated</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>Every regex feature you will use, plus the real-world patterns that solve 90% of validation and parsing tasks. Regex looks cryptic — this cheatsheet makes it readable.</p>
+
+  <h2>Reference</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. Creating regex</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Literal syntax — preferred
+const re1 = /pattern/flags;
+
+// Constructor — for dynamic patterns
+const re2 = new RegExp('pattern', 'flags');
+const re3 = new RegExp(`^${userInput}$`);   // dynamic
+
+// Examples
+const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const digits = new RegExp('\\d+', 'g');
+
+// ⚠️ Escape user input used in a pattern
+const escapeRegex = s =&gt;
+  s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&amp;');
+const safe = new RegExp(escapeRegex(userInput), 'i');</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Always escape user input</strong> before using it in a RegExp constructor — otherwise special characters break the pattern or cause bugs.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. Flags</h3>
+      <table>
+        <thead>
+          <tr><th>Flag</th><th>Name</th><th>Effect</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>g</code></td><td>Global</td><td>Find all matches, not just the first</td></tr>
+          <tr><td><code>i</code></td><td>Case-insensitive</td><td><code>/abc/i</code> matches "ABC"</td></tr>
+          <tr><td><code>m</code></td><td>Multiline</td><td><code>^</code> and <code>$</code> match line starts/ends</td></tr>
+          <tr><td><code>s</code></td><td>Dotall</td><td><code>.</code> matches newlines too</td></tr>
+          <tr><td><code>u</code></td><td>Unicode</td><td>Proper emoji and Unicode handling</td></tr>
+          <tr><td><code>y</code></td><td>Sticky</td><td>Match at <code>lastIndex</code> exactly</td></tr>
+          <tr><td><code>d</code></td><td>Indices</td><td>Include match positions in the result (ES2022)</td></tr>
+          <tr><td><code>v</code></td><td>Unicode sets</td><td>Extended character class syntax (ES2024)</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Combine flags freely
+/pattern/gimsuy;
+
+// Global
+'cat cat cat'.match(/cat/);     // ["cat"]
+'cat cat cat'.match(/cat/g);    // ["cat", "cat", "cat"]
+
+// Case-insensitive
+/hello/i.test('HELLO');          // true
+
+// Multiline
+'line1\nline2'.match(/^line\d$/m);
+// ["line1", "line2"]
+
+// Dotall
+/a.c/s.test('a\nc');            // true
+
+// Unicode
+/^.$/u.test('😀');               // true</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>3. Character classes — shortcuts</h3>
+      <table>
+        <thead>
+          <tr><th>Pattern</th><th>Matches</th><th>Equivalent</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>\d</code></td><td>Digit</td><td><code>[0-9]</code></td></tr>
+          <tr><td><code>\D</code></td><td>Not a digit</td><td><code>[^0-9]</code></td></tr>
+          <tr><td><code>\w</code></td><td>Word character</td><td><code>[A-Za-z0-9_]</code></td></tr>
+          <tr><td><code>\W</code></td><td>Non-word</td><td><code>[^A-Za-z0-9_]</code></td></tr>
+          <tr><td><code>\s</code></td><td>Whitespace</td><td>space، tab, newline</td></tr>
+          <tr><td><code>\S</code></td><td>Non-whitespace</td><td></td></tr>
+          <tr><td><code>.</code></td><td>Any char except newline</td><td></td></tr>
+          <tr><td><code>[\s\S]</code></td><td>Any char including newline</td><td></td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">/\d/.test('abc123');        // true
+/\d{3}/.test('abc123');     // true — three digits in a row
+/\w+/.test('hello');        // true
+/\s/.test('a b');           // true
+/\S+/.test('hello');        // true
+/a.c/.test('abc');          // true
+/a.c/.test('a\nc');         // false — dot does not match newline
+/a[\s\S]c/.test('a\nc');    // true — this does</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. Custom character classes</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Character set
+/[aeiou]/.test('cat');         // true
+/[aeiou]/.test('xyz');         // false
+
+// Range
+/[a-z]/.test('hello');         // true
+/[A-Z]/.test('hello');         // false
+/[0-9]/.test('abc123');        // true
+/[a-zA-Z0-9_]/.test('x');      // true (like \w)
+
+// Negation
+/[^aeiou]/.test('cat');        // true — 'c' is not a vowel
+/[^0-9]/.test('123');          // false — all digits
+
+// Literals inside a class
+/[.]/.test('.');                // true — dot is literal here
+/[-]/.test('-');                // true
+/[\d.]/                         // digit or literal dot
+/[a\-z]/                        // 'a', '-', or 'z'
+
+// POSIX-like shortcuts
+/[\d\w]/.test('1');            // true
+/[\s\d]/.test(' ');            // true
+
+// Emoji in class (with /u)
+/[\u{1F600}-\u{1F64F}]/u.test('😀');    // true</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Inside <code>[ ]</code>، most special characters lose their meaning.</strong> <code>.</code> is a literal dot, <code>*</code> is a literal star. Only <code>]</code>، <code>\</code>، <code>^</code> (at start), and <code>-</code> (between) remain special.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>5. Quantifiers — how many?</h3>
+      <table>
+        <thead>
+          <tr><th>Quantifier</th><th>Meaning</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>*</code></td><td>0 or more</td></tr>
+          <tr><td><code>+</code></td><td>1 or more</td></tr>
+          <tr><td><code>?</code></td><td>0 or 1 (optional)</td></tr>
+          <tr><td><code>{n}</code></td><td>Exactly n</td></tr>
+          <tr><td><code>{n,}</code></td><td>n or more</td></tr>
+          <tr><td><code>{n,m}</code></td><td>Between n and m (inclusive)</td></tr>
+          <tr><td><code>*?</code> <code>+?</code> <code>??</code> <code>{n,m}?</code></td><td>Lazy versions (as few as possible)</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">/a*/.test('');            // true — zero allowed
+/a+/.test('');            // false — needs at least one
+/a?/.test('');            // true — optional
+/a{3}/.test('aa');        // false — needs exactly 3
+/a{3}/.test('aaa');       // true
+/a{2,4}/.test('aaaaa');   // true — matches first 4
+
+// Greedy vs lazy
+'&lt;p&gt;hello&lt;/p&gt;&lt;p&gt;world&lt;/p&gt;'.match(/&lt;p&gt;.*&lt;\/p&gt;/)[0];
+// "&lt;p&gt;hello&lt;/p&gt;&lt;p&gt;world&lt;/p&gt;" — greedy!
+
+'&lt;p&gt;hello&lt;/p&gt;&lt;p&gt;world&lt;/p&gt;'.match(/&lt;p&gt;.*?&lt;\/p&gt;/)[0];
+// "&lt;p&gt;hello&lt;/p&gt;" — lazy (adds ?)</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Greedy is the default.</strong> If your match spans too far, add <code>?</code> to make it lazy. This is the #1 fix for "why does my regex match too much?".</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>6. Anchors and boundaries</h3>
+      <table>
+        <thead>
+          <tr><th>Pattern</th><th>Matches</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>^</code></td><td>Start of string (or line with <code>m</code>)</td></tr>
+          <tr><td><code>$</code></td><td>End of string (or line with <code>m</code>)</td></tr>
+          <tr><td><code>\b</code></td><td>Word boundary</td></tr>
+          <tr><td><code>\B</code></td><td>Non-word boundary</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">/^hello/.test('hello world');   // true — starts with
+/^hello/.test('say hello');     // false
+
+/world$/.test('hello world');   // true — ends with
+/world$/.test('world peace');   // false
+
+/^hello$/.test('hello');        // true — the whole string
+/^hello$/.test('hello world');  // false
+
+// Word boundaries
+/\bcat\b/.test('a cat sat');    // true
+/\bcat\b/.test('category');     // false
+/\bcat/.test('category');       // true
+/cat\b/.test('bobcat');         // false
+
+// Real use — replace whole words only
+'The cat concatenated the string'.replace(/\bcat\b/g, 'dog');
+// "The dog concatenated the string"</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>7. Groups and alternation</h3>
+      <table>
+        <thead>
+          <tr><th>Pattern</th><th>Meaning</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>(...)</code></td><td>Capturing group</td></tr>
+          <tr><td><code>(?:...)</code></td><td>Non-capturing group</td></tr>
+          <tr><td><code>(?&lt;name&gt;...)</code></td><td>Named capture group</td></tr>
+          <tr><td><code>|</code></td><td>Alternation (OR)</td></tr>
+          <tr><td><code>\1</code></td><td>Backreference to group 1</td></tr>
+          <tr><td><code>\k&lt;name&gt;</code></td><td>Backreference to a named group</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Capturing groups — get parts separately
+'2026-01-15'.match(/(\d{4})-(\d{2})-(\d{2})/);
+// ["2026-01-15", "2026", "01", "15"]
+
+// Named groups — self-documenting
+'2026-01-15'.match(/(?&lt;y&gt;\d{4})-(?&lt;m&gt;\d{2})-(?&lt;d&gt;\d{2})/);
+// match.groups = { y: "2026", m: "01", d: "15" }
+
+// Alternation
+/cat|dog/.test('a dog');        // true
+/^(yes|no|maybe)$/.test('yes'); // true
+/^(yes|no|maybe)$/.test('sure'); // false
+
+// Non-capturing group — for grouping only
+/^(?:https?|ftp):\/\//.test('https://x.com');   // true
+
+// Backreference — same content twice
+/(\w+)\s+\1/.test('hello hello');   // true
+/(\w+)\s+\1/.test('hello world');   // false
+
+// Named backreference
+/(?&lt;word&gt;\w+)\s+\k&lt;word&gt;/.test('hi hi');   // true</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. Lookahead and lookbehind</h3>
+      <table>
+        <thead>
+          <tr><th>Pattern</th><th>Name</th><th>Meaning</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>(?=...)</code></td><td>Positive lookahead</td><td>Followed by</td></tr>
+          <tr><td><code>(?!...)</code></td><td>Negative lookahead</td><td>NOT followed by</td></tr>
+          <tr><td><code>(?&lt;=...)</code></td><td>Positive lookbehind</td><td>Preceded by</td></tr>
+          <tr><td><code>(?&lt;!...)</code></td><td>Negative lookbehind</td><td>NOT preceded by</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Positive lookahead — must be followed by
+'100 dollars'.match(/\d+(?= dollars)/);   // ["100"]
+'100 euros'.match(/\d+(?= dollars)/);     // null
+
+// Negative lookahead — must NOT be followed by
+'file.js'.match(/\w+(?!\.js)/);           // ["file"]
+'file.txt'.match(/\w+(?!\.js)/);          // ["file"]
+
+// Positive lookbehind — must be preceded by
+'$100'.match(/(?&lt;=\$)\d+/);                // ["100"]
+'100'.match(/(?&lt;=\$)\d+/);                 // null
+
+// Negative lookbehind — must NOT be preceded by
+'100'.match(/(?&lt;!\$)\d+/);                 // ["100"]
+
+// Real use — password with at least one digit
+/(?=.*\d).{8,}/.test('password');          // false
+/(?=.*\d).{8,}/.test('password1');         // true
+
+// Password: 8+ chars, upper, lower, digit
+/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/
+
+// Thousands separator — add commas
+'1234567'.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+// "1,234,567"</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>9. Escaping special characters</h3>
+      <table>
+        <thead>
+          <tr><th>Character</th><th>Escaped</th><th>Meaning after escape</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>.</code></td><td><code>\.</code></td><td>Literal dot</td></tr>
+          <tr><td><code>+</code></td><td><code>\+</code></td><td>Literal plus</td></tr>
+          <tr><td><code>*</code></td><td><code>\*</code></td><td>Literal star</td></tr>
+          <tr><td><code>?</code></td><td><code>\?</code></td><td>Literal question mark</td></tr>
+          <tr><td><code>^</code></td><td><code>\^</code></td><td>Literal caret</td></tr>
+          <tr><td><code>$</code></td><td><code>\$</code></td><td>Literal dollar</td></tr>
+          <tr><td><code>|</code></td><td><code>\|</code></td><td>Literal pipe</td></tr>
+          <tr><td><code>(</code>، <code>)</code></td><td><code>\(</code>، <code>\)</code></td><td>Literal parens</td></tr>
+          <tr><td><code>[</code>، <code>]</code></td><td><code>\[</code>، <code>\]</code></td><td>Literal brackets</td></tr>
+          <tr><td><code>{</code>، <code>}</code></td><td><code>\{</code>، <code>\}</code></td><td>Literal braces</td></tr>
+          <tr><td><code>/</code></td><td><code>\/</code></td><td>Literal slash</td></tr>
+          <tr><td><code>\</code></td><td><code>\\</code></td><td>Literal backslash</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Match a literal dot
+/\d\.\d/.test('3.14');        // true
+/\d.\d/.test('3x14');         // also true — unescaped dot is any char
+
+// Match a URL with slashes
+/^https?:\/\/example\.com/;
+
+// Escape function
+const escapeRegex = s =&gt;
+  s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&amp;');
+escapeRegex('file.js');       // "file\.js"</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>10. String methods for regex</h3>
+      <table>
+        <thead>
+          <tr><th>Method</th><th>Returns</th><th>Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>str.match(re)</code></td><td>Array or null</td><td>All matches with <code>/g</code>، else first + groups</td></tr>
+          <tr><td><code>str.matchAll(re)</code></td><td>Iterator</td><td>Requires <code>/g</code></td></tr>
+          <tr><td><code>str.replace(re, s)</code></td><td>New string</td><td>Replace matches</td></tr>
+          <tr><td><code>str.replaceAll(re, s)</code></td><td>New string</td><td>All matches</td></tr>
+          <tr><td><code>str.search(re)</code></td><td>Index or -1</td><td>Position of first match</td></tr>
+          <tr><td><code>str.split(re)</code></td><td>Array</td><td>Split by pattern</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// match — all with /g
+'1a 2b 3c'.match(/\d/g);        // ["1", "2", "3"]
+
+// match with capture groups (no /g)
+'2026-01-15'.match(/(\d{4})-(\d{2})-(\d{2})/);
+// ["2026-01-15", "2026", "01", "15"]
+
+// matchAll — iterate with groups
+for (const m of 'a1 b2 c3'.matchAll(/([a-z])(\d)/g)) {
+  console.log(m[1], m[2]);      // "a" 1 / "b" 2 / "c" 3
+}
+
+// replace
+'Hello World'.replace(/world/i, 'JS');
+// "Hello JS"
+
+// replace with a function
+'Price: 100'.replace(/\d+/, n =&gt; n * 2);
+// "Price: 200"
+
+// replace with named groups
+'2026-01-15'.replace(
+  /(?&lt;y&gt;\d{4})-(?&lt;m&gt;\d{2})-(?&lt;d&gt;\d{2})/,
+  '$&lt;d&gt;/$&lt;m&gt;/$&lt;y&gt;'
+);
+// "15/01/2026"
+
+// search
+'hello world'.search(/world/);  // 6
+
+// split
+'a1b2c3'.split(/\d/);           // ["a", "b", "c", ""]
+'a1b2c3'.split(/(\d)/);         // ["a", "1", "b", "2", "c", "3", ""]</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>11. RegExp methods</h3>
+      <table>
+        <thead>
+          <tr><th>Method</th><th>Returns</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>re.test(str)</code></td><td>true / false</td></tr>
+          <tr><td><code>re.exec(str)</code></td><td>Match array or null</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const re = /\d+/;
+
+re.test('abc123');               // true
+re.exec('abc123');               // ["123"]
+re.exec('abc123').index;         // 3
+
+// With global flag — exec remembers lastIndex
+const g = /\d+/g;
+let m;
+while ((m = g.exec('1 22 333')) !== null) {
+  console.log(m[0], 'at', m.index);
+}
+// "1" at 0
+// "22" at 2
+// "333" at 5
+
+// Reset lastIndex
+g.lastIndex = 0;
+
+// test with global flag also uses lastIndex
+const t = /\d/g;
+t.test('1');                     // true
+t.test('1');                     // false (starts at index 1)
+t.lastIndex = 0;
+t.test('1');                     // true again</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Global regex is stateful.</strong> After a match with <code>/g</code>، <code>lastIndex</code> is remembered. Reset it (<code>re.lastIndex = 0</code>) if you reuse the same regex across tests.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>12. Real-world patterns — validation</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Email — practical, not perfect
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// Email — stricter
+const EMAIL_STRICT =
+  /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+
+// URL
+const URL = /^https?:\/\/[\w.-]+(?:\.[\w.-]+)+[\w\-._~:/?#[\]@!$&amp;'()*+,;=]*$/;
+
+// Phone — Pakistan
+const PHONE_PK = /^(?:\+92|0)3\d{2}[- ]?\d{7}$/;
+PHONE_PK.test('03001234567');       // true
+PHONE_PK.test('+923001234567');     // true
+PHONE_PK.test('0300-1234567');      // true
+
+// Phone — US
+const PHONE_US =
+  /^\(?(\d{3})\)?[-. ]?(\d{3})[-. ]?(\d{4})$/;
+
+// Postal code — Pakistan (5 digits)
+const ZIP_PK = /^\d{5}$/;
+
+// Username: 3–16 letters, digits, underscore
+const USERNAME = /^[A-Za-z0-9_]{3,16}$/;
+
+// Password: 8+, one lower, one upper, one digit
+const PASSWORD =
+  /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
+
+// Strong password with symbol
+const STRONG_PASSWORD =
+  /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{10,}$/;
+
+// Hex color
+const HEX = /^#([a-fA-F0-9]{6}|[a-fA-F0-9]{3})$/;
+
+// IPv4
+const IPV4 =
+  /^(?:(?:25[0-5]|2[0-4]\d|[01]?\d\d?)\.){3}(?:25[0-5]|2[0-4]\d|[01]?\d\d?)$/;
+
+// UUID v4
+const UUID_V4 =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+// Date — YYYY-MM-DD
+const DATE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+
+// Time — HH:MM
+const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+// Slug
+const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>13. Real-world patterns — extraction</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Extract all email addresses
+const emails = text.match(/[\w.+-]+@[\w-]+\.[\w.]+/g) ?? [];
+
+// Extract all URLs
+const urls = text.match(/https?:\/\/[^\s]+/g) ?? [];
+
+// Extract hashtags
+const tags = text.match(/#[\w]+/g) ?? [];
+// ["#javascript"، "#css"]
+
+// Extract mentions
+const mentions = text.match(/@[\w]+/g) ?? [];
+
+// Extract numbers
+const numbers = text.match(/-?\d+(\.\d+)?/g) ?? [];
+// ["1"، "2.5", "-3"]
+
+// Extract all words
+const words = text.match(/\b\w+\b/g) ?? [];
+
+// Parse query string
+const query = 'a=1&amp;b=2&amp;c=3';
+const params = {};
+for (const [, k, v] of query.matchAll(/(\w+)=([^&amp;]+)/g)) {
+  params[k] = v;
+}
+// { a: "1", b: "2", c: "3" }
+
+// Extract from HTML links
+const html = '&lt;a href="/a"&gt;A&lt;/a&gt; &lt;a href="https://b.com"&gt;B&lt;/a&gt;';
+const links = [...html.matchAll(/href="([^"]+)"/g)].map(m =&gt; m[1]);
+// ["/a"، "https://b.com"]
+
+// Extract file extension
+const ext = filename.match(/\.(\w+)$/)?.[1];
+extract-ext('photo.jpg');   // "jpg"
+
+// Extract image dimensions from a URL
+const dim = 'photo-800x600.jpg'.match(/(\d+)x(\d+)/);
+// ["800x600"، "800", "600"]</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>14. Real-world patterns — formatting</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Add thousands separator
+const formatNumber = n =&gt;
+  n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+formatNumber(1234567);           // "1,234,567"
+
+// Remove all non-digits
+'0300-1234567'.replace(/\D/g, '');   // "03001234567"
+
+// Kebab → camelCase
+'hello-world-again'.replace(
+  /-(\w)/g,
+  (_, c) =&gt; c.toUpperCase()
+);   // "helloWorldAgain"
+
+// camelCase → kebab
+'helloWorldAgain'.replace(
+  /([A-Z])/g,
+  '-$1'
+).toLowerCase();
+// "hello-world-again"
+
+// Capitalize each word
+'hello world'.replace(
+  /\b\w/g,
+  c =&gt; c.toUpperCase()
+);   // "Hello World"
+
+// Trim whitespace
+text.replace(/\s+/g, ' ').trim();
+
+// Strip HTML tags (simple — not for untrusted HTML!)
+html.replace(/&lt;[^&gt;]*&gt;/g, '');
+
+// Escape HTML entities
+const escapeHTML = s =&gt;
+  s.replace(/[&amp;&lt;&gt;"']/g, c =&gt; ({
+    '&amp;': '&amp;amp;',
+    '&lt;': '&amp;lt;',
+    '&gt;': '&amp;gt;',
+    '"': '&amp;quot;',
+    "'": '&amp;#39;'
+  }[c]));
+
+// Mask credit card — keep last 4
+'1234567890123456'.replace(/\d(?=\d{4})/g, '*');
+// "************3456"
+
+// Mask email
+const maskEmail = e =&gt;
+  e.replace(/^(.{1,2}).*(@.*)$/, '$1***$2');
+maskEmail('ali@example.com');    // "al***@example.com"
+
+// Format phone
+'03001234567'.replace(
+  /(\d{4})(\d{7})/,
+  '$1-$2'
+);   // "0300-1234567"</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>15. Real-world patterns — parsing</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Parse a URL
+const url = 'https://user:pass@host.com:8080/path?x=1#top';
+const re = /^(?&lt;protocol&gt;\w+):\/\/(?:(?&lt;user&gt;[^:]+):(?&lt;pass&gt;[^@]+)@)?(?&lt;host&gt;[^:/]+)(?::(?&lt;port&gt;\d+))?(?&lt;path&gt;\/[^?#]*)?(?:\?(?&lt;query&gt;[^#]*))?(?:#(?&lt;hash&gt;.*))?$/;
+const m = url.match(re);
+m.groups.protocol;    // "https"
+m.groups.host;        // "host.com"
+m.groups.port;        // "8080"
+m.groups.query;       // "x=1"
+m.groups.hash;        // "top"
+
+// Parse a log line
+const log = '2026-01-15 10:30:45 ERROR [auth] Login failed for user 42';
+const logRe = /^(?&lt;date&gt;\S+) (?&lt;time&gt;\S+) (?&lt;level&gt;\w+) \[(?&lt;module&gt;\w+)\] (?&lt;msg&gt;.*)$/;
+log.match(logRe).groups;
+// { date: "2026-01-15", time: "10:30:45", level: "ERROR",
+//   module: "auth", msg: "Login failed for user 42" }
+
+// Parse a CSV row (simple — not for quoted commas)
+const csv = 'Ali,25,Karachi';
+const [name, age, city] = csv.split(',');
+
+// Parse a date
+const dateRe = /(?&lt;year&gt;\d{4})-(?&lt;month&gt;\d{2})-(?&lt;day&gt;\d{2})/;
+const d = '2026-01-15'.match(dateRe).groups;
+// { year: "2026", month: "01", day: "15" }
+
+// Parse a file path
+const path = '/home/user/docs/photo.jpg';
+const [, dir, file, ext] = path.match(/^(.*\/)([^/]+)\.(\w+)$/);
+// dir: "/home/user/docs/"
+// file: "photo"
+// ext: "jpg"</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>16. Unicode and emoji</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Without /u — emoji span two code units
+/^.$/.test('😀');                // false
+/^..$/.test('😀');               // true (broken)
+
+// With /u — proper Unicode
+/^.$/u.test('😀');                // true
+
+// Unicode property escapes (with /u)
+/\p{Emoji}/u.test('😀');          // true
+/\p{Letter}/u.test('a');          // true
+/\p{Letter}/u.test('1');          // false
+/\p{Number}/u.test('1');          // true
+/\p{Script=Arabic}/u.test('ا');   // true
+/\p{Script=Latin}/u.test('a');    // true
+
+// Match a specific emoji range
+/[\u{1F600}-\u{1F64F}]/u.test('😀');   // true
+
+// Extract emoji from a string
+'hello 😀 world 🎉'.match(/\p{Emoji}/gu);
+// ["😀"، "🎉"]
+
+// Grapheme-safe manipulation — use Intl.Segmenter
+const seg = new Intl.Segmenter('en', { granularity: 'grapheme' });
+[...seg.segment('a😀b')].map(s =&gt; s.segment);
+// ["a"، "😀", "b"]</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Add the <code>u</code> flag</strong> whenever the string might contain emoji, accented characters, or non-Latin scripts. It is not optional for international text.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>17. Performance tips</h3>
+      <ul>
+        <li><strong>Anchor your patterns.</strong> <code>/^pattern$/</code> is faster than <code>/pattern/</code> — the engine can fail early.</li>
+        <li><strong>Prefer specific to general.</strong> Use <code>\d</code> over <code>.</code>، and <code>[a-z]</code> over <code>\w</code>.</li>
+        <li><strong>Avoid nested quantifiers</strong> like <code>(a+)+</code> — catastrophic backtracking.</li>
+        <li><strong>Make quantifiers lazy when possible</strong> — <code>.*?</code> is safer than <code>.*</code>.</li>
+        <li><strong>Compile once.</strong> Reuse a regex literal، not <code>new RegExp()</code> in a loop.</li>
+        <li><strong>Reset <code>lastIndex</code></strong> if you reuse a global regex.</li>
+        <li><strong>Do not parse HTML with regex.</strong> Use <code>DOMParser</code> instead.</li>
+      </ul>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// ❌ Catastrophic backtracking — freezes the browser
+/(a+)+$/.test('aaaaaaaaaaaaaaaaaaaaaaaaaaaX');
+
+// ✅ Safer version
+/a+$/.test('aaaaaaaaaaaaaaaaaaaaaaaaaaaX');
+
+// ❌ Slow
+/.*foo/.test(longText);      // tries everything up to foo
+
+// ✅ Faster
+/foo/.test(longText);         // just looks for foo
+
+// ❌ Recompiles each call
+for (let i = 0; i &lt; 1000; i++) {
+  new RegExp('\\d+').test(input);
+}
+
+// ✅ Compiled once
+const re = /\d+/;
+for (let i = 0; i &lt; 1000; i++) {
+  re.test(input);
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>18. Quick lookup by task</h3>
+      <table>
+        <thead>
+          <tr><th>I want to…</th><th>Pattern</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Any digit</td><td><code>\d</code></td></tr>
+          <tr><td>Any letter or digit</td><td><code>\w</code></td></tr>
+          <tr><td>Any whitespace</td><td><code>\s</code></td></tr>
+          <tr><td>Start of string</td><td><code>^</code></td></tr>
+          <tr><td>End of string</td><td><code>$</code></td></tr>
+          <tr><td>Whole string</td><td><code>^...$</code></td></tr>
+          <tr><td>Optional</td><td><code>?</code></td></tr>
+          <tr><td>One or more</td><td><code>+</code></td></tr>
+          <tr><td>Zero or more</td><td><code>*</code></td></tr>
+          <tr><td>Lazy</td><td>Add <code>?</code>: <code>.*?</code></td></tr>
+          <tr><td>Group &amp; capture</td><td><code>(...)</code></td></tr>
+          <tr><td>Group only</td><td><code>(?:...)</code></td></tr>
+          <tr><td>Named group</td><td><code>(?&lt;name&gt;...)</code></td></tr>
+          <tr><td>Either / or</td><td><code>a|b</code></td></tr>
+          <tr><td>Followed by</td><td><code>(?=...)</code></td></tr>
+          <tr><td>Not followed by</td><td><code>(?!...)</code></td></tr>
+          <tr><td>Preceded by</td><td><code>(?&lt;=...)</code></td></tr>
+          <tr><td>Not preceded by</td><td><code>(?&lt;!...)</code></td></tr>
+          <tr><td>Case-insensitive</td><td>Flag <code>i</code></td></tr>
+          <tr><td>Find all</td><td>Flag <code>g</code></td></tr>
+          <tr><td>Multiline</td><td>Flag <code>m</code></td></tr>
+          <tr><td>Newline in dot</td><td>Flag <code>s</code></td></tr>
+          <tr><td>Unicode / emoji</td><td>Flag <code>u</code></td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>19. Full reference — syntax at a glance</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Anchors and boundaries
+^              start of string / line
+$              end of string / line
+\b             word boundary
+\B             non-word boundary
+
+// Character classes
+.              any char (not newline)
+\d \D          digit / non-digit
+\w \W          word / non-word
+\s \S          whitespace / non-whitespace
+[...]          character set
+[^...]         negated set
+[a-z]          range
+[aeiou]        literal set
+
+// Quantifiers
+?              0 or 1 (lazy: ??)
+*              0 or more (lazy: *?)
++              1 or more (lazy: +?)
+{n}            exactly n
+{n,}           n or more
+{n,m}          between n and m
+{n,m}?         lazy version
+
+// Groups
+(...)          capturing
+(?:...)        non-capturing
+(?&lt;name&gt;...)   named
+\n             backreference
+\k&lt;name&gt;       named backreference
+|              alternation
+
+// Lookaround
+(?=...)        positive lookahead
+(?!...)        negative lookahead
+(?&lt;=...)       positive lookbehind
+(?&lt;!...)       negative lookbehind
+
+// Unicode property escapes (with /u)
+\p{Letter}     any letter
+\p{Number}     any digit
+\p{Emoji}      any emoji
+\p{Script=...} characters of a script
+\P{...}        negation
+
+// Escapes
+\. \+ \* \? \( \) \[ \] \{ \} \| \/ \\ \^ \$</code></pre>
+      </div>
+    </li>
+
+  </ol>
+
+  <div class="note">
+    <p><strong>Tip:</strong> bookmark this page and use <kbd>Ctrl</kbd>+<kbd>F</kbd> to search any pattern in seconds. Test your regex live at <a href="https://regex101.com" target="_blank">regex101.com</a> before shipping.</p>
+  </div>
+
+  <div class="related">
+    <h2>Related guides</h2>
+    <ul>
+      <li><a href="js-array-methods-reference.html">Array Methods Reference</a></li>
+      <li><a href="js-string-methods-reference.html">String Methods Reference</a></li>
+      <li><a href="js-number-math-methods-reference.html">Number &amp; Math Methods Reference</a></li>
+      <li><a href="js-date-time-reference.html">Date &amp; Time Reference</a></li>
+      <li><a href="js-dom-methods-reference.html">DOM Methods Reference</a></li>
+      <li><a href="js-cheatsheet.html">JavaScript Cheatsheet</a></li>
+      <li>Lesson 23: Regular Expressions</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

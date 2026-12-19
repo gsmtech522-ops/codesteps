@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 9: Specificity &amp; Cascade – CodeSteps</title>
+<meta name="description" content="Learn CSS specificity and cascade: how rules win, specificity calculation, !important, inheritance, initial/inherit/unset/revert and @layer.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#css">CSS</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 9: Specificity &amp; Cascade</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>CSS Cascade &amp; Specificity</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Intermediate</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor, any modern browser with DevTools</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>When two CSS rules target the same element with the same property, which one wins? The answer is decided by the <strong>cascade</strong> — a set of rules that includes specificity, source order, importance and origin. Understanding this is the key to writing CSS that behaves predictably instead of fighting you with <code>!important</code>.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. What is the cascade?</h3>
+      <p>The "C" in CSS. When multiple rules apply to the same element, the browser resolves them in this order:</p>
+      <ol>
+        <li><strong>Origin &amp; importance</strong> — where the CSS comes from and how important it is.</li>
+        <li><strong>Specificity</strong> — how precise the selector is.</li>
+        <li><strong>Source order</strong> — if specificity ties, the later rule wins.</li>
+      </ol>
+      <div class="note">
+        <p>Whenever styles conflict, the browser runs through this list from top to bottom and picks the winner. Understanding it once eliminates 90% of CSS confusion.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. Origin and importance order</h3>
+      <p>From lowest to highest priority:</p>
+      <table>
+        <thead>
+          <tr><th>#</th><th>Source</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>User agent styles (browser defaults)</td></tr>
+          <tr><td>2</td><td>User styles (browser settings / extensions)</td></tr>
+          <tr><td>3</td><td>Author styles — your CSS</td></tr>
+          <tr><td>4</td><td>Author <code>!important</code></td></tr>
+          <tr><td>5</td><td>User <code>!important</code> (accessibility overrides)</td></tr>
+          <tr><td>6</td><td>User agent <code>!important</code></td></tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <p><strong>Why this order?</strong> It lets users override authors for accessibility, and lets authors override browser defaults.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>3. Specificity — the (a, b, c) system</h3>
+      <p>Every selector has a specificity score measured in three columns:</p>
+      <table>
+        <thead>
+          <tr><th>Column</th><th>Counts</th><th>Example</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>a</strong></td>
+            <td>ID selectors</td>
+            <td><code>#header</code></td>
+          </tr>
+          <tr>
+            <td><strong>b</strong></td>
+            <td>Classes, attributes, pseudo-classes</td>
+            <td><code>.note</code>، <code>[type="text"]</code>، <code>:hover</code></td>
+          </tr>
+          <tr>
+            <td><strong>c</strong></td>
+            <td>Elements, pseudo-elements</td>
+            <td><code>div</code>، <code>p</code>، <code>::before</code></td>
+          </tr>
+        </tbody>
+      </table>
+      <p>Universal selector <code>*</code> and combinators (<code>&gt;</code>، <code>+</code>، <code>~</code>) contribute nothing to specificity.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Specificity (a,b,c) */
+
+*                  /* (0, 0, 0) */
+p                  /* (0, 0, 1) */
+.note              /* (0, 1, 0) */
+p.note             /* (0, 1, 1) */
+#header            /* (1, 0, 0) */
+#header .note      /* (1, 1, 0) */
+#header .note p    /* (1, 1, 1) */
+a:hover            /* (0, 1, 1) */
+input[type="text"] /* (0, 1, 1) */
+li:nth-child(2)    /* (0, 1, 1) */
+::before           /* (0, 0, 1) */</code></pre>
+      </div>
+      <div class="note">
+        <p>Compare columns left to right. Only if the higher column ties do you compare the next one. <code>(1, 0, 0)</code> beats <code>(0, 99, 99)</code> — one ID always wins over any number of classes and elements.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. Comparing specificity — examples</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;p id="intro" class="note highlight"&gt;Hello&lt;/p&gt;</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* All these target the same &lt;p&gt; */
+p                  { color: black; }   /* (0, 0, 1) */
+.note              { color: blue; }    /* (0, 1, 0) — wins */
+.note.highlight    { color: green; }   /* (0, 2, 0) — wins */
+#intro             { color: red; }     /* (1, 0, 0) — wins */
+#intro.note        { color: gold; }    /* (1, 1, 0) — wins */</code></pre>
+      </div>
+      <p>Final color: <strong>gold</strong> — highest specificity wins.</p>
+      <div class="warning">
+        <p><strong>Rule of thumb:</strong> aim to keep specificity as flat as possible. Use single classes everywhere and stack behavior through composition — not through deeper selectors.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>5. Source order</h3>
+      <p>If two rules have identical specificity, the one that appears <strong>later</strong> in the stylesheet wins.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.btn { color: red; }
+.btn { color: blue; }   /* wins — appears later */</code></pre>
+      </div>
+      <p>Across files, the order of <code>&lt;link&gt;</code> tags also matters:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;link rel="stylesheet" href="base.css"&gt;
+&lt;link rel="stylesheet" href="theme.css"&gt;
+&lt;!-- theme.css wins if there are ties --&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>6. !important — the emergency override</h3>
+      <p><code>!important</code> jumps to the top of the cascade, beating everything else from the same origin.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.btn {
+  color: red !important;   /* beats any other .btn rule */
+}</code></pre>
+      </div>
+      <p><strong>Legitimate uses:</strong></p>
+      <ul>
+        <li>Overriding third-party styles (widgets، libraries).</li>
+        <li>Utility classes that should always win (e.g. <code>.hidden { display: none !important; }</code>).</li>
+        <li>Print stylesheets.</li>
+        <li>Quick prototypes (remove before shipping).</li>
+      </ul>
+      <p><strong>Common abuses:</strong></p>
+      <ul>
+        <li>Covering up a specificity problem.</li>
+        <li>Fighting a framework instead of understanding it.</li>
+        <li>Nested <code>!important</code> — leads to unmaintainable code.</li>
+      </ul>
+      <div class="warning">
+        <p>If you find yourself adding many <code>!important</code>s، your specificity design has a problem. Refactor instead of patching.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>7. Inline styles</h3>
+      <p>Styles written in the <code>style</code> attribute have very high priority — beating any selector except <code>!important</code>.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;p style="color: gold;"&gt;Gold text&lt;/p&gt;</code></pre>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Priority (lowest → highest)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Universal selector</td></tr>
+          <tr><td>Element selector</td></tr>
+          <tr><td>Class / attribute / pseudo-class</td></tr>
+          <tr><td>ID selector</td></tr>
+          <tr><td><strong>Inline style</strong></td></tr>
+          <tr><td><strong>!important</strong> (any origin)</td></tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <p>Inline styles can only be overridden with <code>!important</code>. This is one reason to avoid them.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. Inheritance</h3>
+      <p>Some properties are automatically passed from parent to child. Others are not.</p>
+      <table>
+        <thead>
+          <tr><th>Inherited by default</th><th>Not inherited</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>color</code></td><td><code>background</code></td></tr>
+          <tr><td><code>font-family</code></td><td><code>border</code></td></tr>
+          <tr><td><code>font-size</code></td><td><code>margin</code></td></tr>
+          <tr><td><code>font-weight</code></td><td><code>padding</code></td></tr>
+          <tr><td><code>line-height</code></td><td><code>width</code> / <code>height</code></td></tr>
+          <tr><td><code>letter-spacing</code></td><td><code>display</code></td></tr>
+          <tr><td><code>text-align</code></td><td><code>position</code></td></tr>
+          <tr><td><code>visibility</code></td><td><code>transform</code></td></tr>
+          <tr><td><code>cursor</code></td><td><code>overflow</code></td></tr>
+          <tr><td><code>list-style</code></td><td><code>box-shadow</code></td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">body {
+  color: #111827;         /* all children inherit */
+  font-family: sans-serif; /* all children inherit */
+}
+
+.btn {
+  /* .btn already has the inherited font */
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>9. Global keywords — inherit, initial, unset, revert</h3>
+      <table>
+        <thead>
+          <tr><th>Keyword</th><th>Meaning</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>inherit</code></td><td>Use the parent's computed value</td></tr>
+          <tr><td><code>initial</code></td><td>Use the CSS specification's initial value</td></tr>
+          <tr><td><code>unset</code></td><td>Inherited if normally inherited، else initial</td></tr>
+          <tr><td><code>revert</code></td><td>Revert to the user-agent (browser) style</td></tr>
+          <tr><td><code>revert-layer</code></td><td>Revert to the previous cascade layer</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Make a link look like normal text */
+.link-as-text {
+  color: inherit;              /* match the surrounding text */
+  text-decoration: inherit;
+}
+
+/* Reset a heading inside a card */
+.card h2 {
+  font-size: initial;
+  margin: unset;
+}
+
+/* Remove browser default button styling */
+button {
+  all: unset;      /* nukes everything (use with care) */
+}</code></pre>
+      </div>
+      <div class="warning">
+        <p><code>all: unset</code> removes everything — including focus outlines and default sizing. Use only when you fully restyle the element.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>10. Cascade layers — @layer</h3>
+      <p>Layers let you organize styles into named groups. Layers later in the list win over earlier ones — regardless of specificity.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* 1. Declare layer order up front (lowest to highest) */
+@layer reset, base, components, utilities;
+
+/* 2. Add styles to each layer */
+@layer reset {
+  * { box-sizing: border-box; margin: 0; }
+}
+
+@layer base {
+  body { font-family: system-ui, sans-serif; }
+  h1   { font-size: 2rem; }
+}
+
+@layer components {
+  .btn { padding: 10px 18px; border-radius: 6px; }
+  .card { border: 1px solid #e5e7eb; border-radius: 12px; }
+}
+
+@layer utilities {
+  .hidden { display: none; }   /* always wins over components */
+  .text-center { text-align: center; }
+}</code></pre>
+      </div>
+      <ul>
+        <li>Later layers beat earlier layers — even if the earlier selector has higher specificity.</li>
+        <li>Styles outside any layer are treated as belonging to an implicit final layer — they win over everything except <code>!important</code>.</li>
+        <li>Ideal for design systems and third-party resets.</li>
+      </ul>
+      <div class="note">
+        <p><strong>Common layer order:</strong> <code>reset → base → layout → components → utilities</code>. Utilities should almost always win.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>11. A practical specificity strategy</h3>
+      <p>Keep specificity low and predictable by using a simple system:</p>
+      <ul>
+        <li><strong>Single-class selectors for almost everything</strong> — <code>.card {}</code>، <code>.btn {}</code>.</li>
+        <li><strong>No IDs in CSS</strong> — reserve IDs for JavaScript and anchors.</li>
+        <li><strong>Flat structure</strong> — avoid <code>.card .body .title span</code>.</li>
+        <li><strong>Use CSS variables</strong> instead of overrides to change theme values.</li>
+        <li><strong>Use modifiers</strong> — <code>.btn.primary</code>، not <code>.card .btn</code>.</li>
+        <li><strong>Use layers</strong> if you have a design system.</li>
+        <li><strong>Almost never use <code>!important</code>.</strong></li>
+      </ul>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* ❌ High specificity, hard to override */
+#sidebar .nav ul li a.active { color: red; }
+
+/* ✅ Flat, reusable, easy to override */
+.nav-link { color: #111827; }
+.nav-link.is-active { color: #1e40af; }</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>12. Inspecting specificity in DevTools</h3>
+      <ol>
+        <li>Open DevTools → <strong>Elements</strong>.</li>
+        <li>Click the element in the DOM tree.</li>
+        <li>On the right, look at the <strong>Styles</strong> pane.</li>
+        <li>Rules that are overridden appear struck-through.</li>
+        <li>Hover over a selector — DevTools shows a tooltip with the specificity score.</li>
+        <li>Open the <strong>Computed</strong> tab to see which rule finally applied to each property.</li>
+        <li>The order top to bottom is the order the cascade applied them.</li>
+      </ol>
+      <div class="note">
+        <p><strong>Pro tip:</strong> In the Computed tab, hover over a value's arrow to see the exact selector that produced it.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>13. Complete example — cascade playground</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+  &lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport"
+          content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;Specificity Playground&lt;/title&gt;
+    &lt;link rel="stylesheet" href="style.css"&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+
+    &lt;div class="demo"&gt;
+      &lt;h1&gt;Specificity Demo&lt;/h1&gt;
+
+      &lt;p class="note"&gt;This paragraph has class="note".&lt;/p&gt;
+
+      &lt;p id="special" class="note"&gt;
+        This one has id="special" and class="note".
+      &lt;/p&gt;
+
+      &lt;p class="note" style="color: purple;"&gt;
+        This one has an inline style.
+      &lt;/p&gt;
+    &lt;/div&gt;
+
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Specificity: (0, 0, 1) */
+p {
+  color: #6b7280;
+}
+
+/* Specificity: (0, 1, 0) — beats element selector */
+.note {
+  color: #1e40af;
+  background: #eff6ff;
+  padding: 8px 12px;
+  border-radius: 6px;
+  margin: 8px 0;
+}
+
+/* Specificity: (1, 0, 0) — beats class selector */
+#special {
+  color: #e11d48;
+  font-weight: bold;
+}
+
+/* Inline style wins over everything above */
+/* Nothing to write here — it's in the HTML */
+
+/* Specificity: (0, 0, 1) */
+h1 {
+  color: #111827;
+}
+
+/* Playground layout */
+.demo {
+  max-width: 600px;
+  margin: 40px auto;
+  padding: 24px;
+  font-family: system-ui, sans-serif;
+  line-height: 1.6;
+}</code></pre>
+      </div>
+      <p>Open the page and hover each paragraph in DevTools. You will see exactly which rule wins and why — the cascade explained in real time.</p>
+    </li>
+
+    <li>
+      <h3>14. Best practices</h3>
+      <ul>
+        <li>✅ Keep specificity low: single-class selectors for most rules.</li>
+        <li>✅ Avoid IDs in CSS — reserve them for JS and anchors.</li>
+        <li>✅ Avoid deep selector chains (<code>.a .b .c .d</code>).</li>
+        <li>✅ Avoid <code>!important</code> — refactor instead.</li>
+        <li>✅ Use CSS layers for large projects.</li>
+        <li>✅ Let inheritance do its job — style the body once.</li>
+        <li>✅ Use <code>inherit</code> and <code>unset</code> over hard-coded values.</li>
+        <li>✅ Prefer modifier classes (<code>.btn.primary</code>) over nested selectors.</li>
+        <li>✅ Use CSS variables to theme, not overrides.</li>
+        <li>✅ Debug with DevTools — it shows exactly which rule wins.</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>My style is ignored</strong> — A more specific selector wins. Check DevTools → Styles pane; overridden rules appear struck-through.</li>
+    <li><strong>Removing <code>!important</code> breaks the page</strong> — The original rule was covering a specificity problem. Refactor instead of adding more.</li>
+    <li><strong>Everything needs <code>!important</code></strong> — Your selectors are too specific. Flatten them.</li>
+    <li><strong>Inline style blocks my rule</strong> — Only <code>!important</code> beats inline styles. Move the style out of HTML.</li>
+    <li><strong>Rule works locally but not after bundling</strong> — CSS load order changed. Use <code>@layer</code> to control order explicitly.</li>
+    <li><strong>Hover style won't change</strong> — <code>:hover</code> may be losing to a more specific selector. Increase specificity carefully or reorder.</li>
+    <li><strong>Child ignores parent's color</strong> — That property is not inherited by default. Use <code>color: inherit;</code> on the child or set the property directly.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now understand the cascade: origin and importance, specificity (a, b, c), source order, inheritance, global keywords, and layers. You know when <code>!important</code> is legitimate, when to use <code>inherit</code> and <code>unset</code>، and how to keep your CSS predictable. This is the concept that separates people who fight CSS from people who control it. In the next lesson, you will learn about CSS variables (custom properties) — one of the most powerful modern features.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="css-lesson-8.html">← Lesson 8: CSS Units</a><a href="css-lesson-10.html">Lesson 10: CSS Variables (Custom Properties) →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/css.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 4: Links &amp; Images – CodeSteps</title>
+<meta name="description" content="Learn HTML links and images: anchor tags, image tags, href, src, alt, target=_blank and relative vs absolute paths. Beginner-friendly tutorial.">
+<!-- highlight.js theme -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#html">HTML</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 4: Links &amp; Images</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>HTML Links and Images</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Beginner</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor (Notepad, VS Code), any web browser, one image file</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time> (update this when you test the steps)</dd>
+  </dl>
+
+  <p>Navigating from one page to another and connecting websites forms the basis of the "Internet" or "Web". HTML handles this using <strong>hyperlinks</strong>, and also lets you embed <strong>images</strong> to make web pages engaging.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>Important tags and attributes</h3>
+      <ul>
+        <li><strong>Anchor tag (<code>&lt;a&gt;</code>):</strong> Used to create a link to a page, file, or external website.</li>
+        <li><strong>Image tag (<code>&lt;img&gt;</code>):</strong> Used to display an image on the page.</li>
+        <li><strong>Key attributes:</strong>
+          <ul>
+            <li><strong>href:</strong> Specifies the destination URL or file path in an anchor tag.</li>
+            <li><strong>src:</strong> Specifies the source path or file name of an image.</li>
+            <li><strong>alt:</strong> Alternative text shown if the image fails to load — also crucial for screen readers.</li>
+            <li><strong>target="_blank":</strong> Opens the link in a new browser tab.</li>
+            <li><strong>width</strong> and <strong>height:</strong> Set the display size of an image in pixels.</li>
+          </ul>
+        </li>
+      </ul>
+      <div class="note">
+        <p><strong>Empty tag:</strong> <code>&lt;img&gt;</code> has no closing tag — it is an empty (self-closing) tag, like <code>&lt;br&gt;</code> and <code>&lt;hr&gt;</code>.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>Code example — links</h3>
+      <p>Save this as <code>links.html</code> and open it in your browser:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+  &lt;head&gt;
+    &lt;title&gt;Links and Images&lt;/title&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;h1&gt;Adding Links&lt;/h1&gt;
+    &lt;p&gt;
+      Click below to visit the link:
+      &lt;a href="https://google.com"&gt;GOOGLE&lt;/a&gt;
+    &lt;/p&gt;
+    &lt;p&gt;
+      Click below to open the link in a new window:
+      &lt;a href="https://google.com" target="_blank"&gt;Open in New Window&lt;/a&gt;
+    &lt;/p&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+      <p>You should see two links. The first opens in the same tab, the second opens in a new tab.</p>
+    </li>
+
+    <li>
+      <h3>Code example — images</h3>
+      <p>Save this as <code>images.html</code>. Make sure an image file (e.g. <code>myimage.jpg</code>) is in the same folder as the HTML file:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+  &lt;head&gt;
+    &lt;title&gt;Images Example&lt;/title&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;h1&gt;Adding Images&lt;/h1&gt;
+    &lt;p&gt;
+      See the image below:
+      &lt;img src="myimage.jpg" alt="My Image" width="300" height="200"&gt;
+    &lt;/p&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+      <p>You should see the image displayed on the page. If the file is missing, the <code>alt</code> text will be shown instead.</p>
+    </li>
+
+    <li>
+      <h3>Relative vs absolute paths</h3>
+      <p>The <code>href</code> and <code>src</code> attributes can point to different kinds of locations:</p>
+      <ul>
+        <li><strong>Absolute URL:</strong> Full web address — <code>https://example.com/page.html</code></li>
+        <li><strong>Relative path:</strong> File inside your project — <code>images/photo.jpg</code></li>
+        <li><strong>Root-relative:</strong> Starts from site root — <code>/images/photo.jpg</code></li>
+        <li><strong>Email link:</strong> Opens the mail app — <code>mailto:hello@example.com</code></li>
+        <li><strong>Phone link:</strong> Opens the dialer on mobile — <code>tel:+1234567890</code></li>
+      </ul>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;a href="https://example.com"&gt;Absolute&lt;/a&gt;
+&lt;a href="about.html"&gt;Relative&lt;/a&gt;
+&lt;a href="/contact.html"&gt;Root-relative&lt;/a&gt;
+&lt;a href="mailto:hello@example.com"&gt;Email me&lt;/a&gt;
+&lt;a href="tel:+1234567890"&gt;Call me&lt;/a&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>Making an image clickable</h3>
+      <p>Wrap the <code>&lt;img&gt;</code> tag inside an <code>&lt;a&gt;</code> tag to make the image act as a link:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;a href="https://example.com"&gt;
+  &lt;img src="logo.png" alt="Visit Example" width="200"&gt;
+&lt;/a&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>Try it yourself</h3>
+      <p>Create a small "profile card" page with your photo, your name as a link to a website you like, and an email link:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+  &lt;head&gt;
+    &lt;title&gt;My Profile&lt;/title&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;h1&gt;About Me&lt;/h1&gt;
+    &lt;img src="myphoto.jpg" alt="My photo" width="150"&gt;
+    &lt;p&gt;
+      Hi, I am learning HTML.
+      Visit my favorite site:
+      &lt;a href="https://developer.mozilla.org" target="_blank"&gt;MDN Web Docs&lt;/a&gt;
+    &lt;/p&gt;
+    &lt;p&gt;
+      Contact me:
+      &lt;a href="mailto:me@example.com"&gt;me@example.com&lt;/a&gt;
+    &lt;/p&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+      <p>Change the image, name, and links to make it your own.</p>
+    </li>
+
+    <li>
+      <h3>Common mistakes to avoid</h3>
+      <ul>
+        <li>Forgetting the closing <code>&lt;/a&gt;</code> tag — everything after it becomes part of the link.</li>
+        <li>Using <code>src</code> for links or <code>href</code> for images — <code>href</code> is for <code>&lt;a&gt;</code>, <code>src</code> is for <code>&lt;img&gt;</code>.</li>
+        <li>Forgetting <code>alt</code> on images — bad for accessibility and SEO.</li>
+        <li>Using <code>target="_blank"</code> without a reason — it can be annoying for users. Use it only for external links.</li>
+        <li>Wrong file path — case matters on many servers, so <code>Image.jpg</code> is not the same as <code>image.jpg</code>.</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>Image not showing</strong> — Check the file name and folder path. Also make sure the file extension is correct (<code>.jpg</code>, <code>.png</code>, etc.).</li>
+    <li><strong>Broken image icon</strong> — The <code>src</code> path is wrong or the file does not exist in that location.</li>
+    <li><strong>Link goes to wrong page</strong> — Check that <code>href</code> starts with <code>https://</code> for external sites.</li>
+    <li><strong>New tab not opening</strong> — Make sure it is spelled <code>target="_blank"</code> with quotes and an underscore.</li>
+    <li><strong>Image is huge or tiny</strong> — Use <code>width</code> and <code>height</code> attributes to set display size. In later lessons you will learn how to do this with CSS.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now know how to create links with <code>&lt;a&gt;</code> and display images with <code>&lt;img&gt;</code>, plus how to use attributes like <code>href</code>, <code>src</code>, <code>alt</code>, and <code>target</code>. These two tags are the backbone of the web — they are what turn plain pages into a connected experience. In the next lesson, you will learn about lists and tables.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="html-lesson-3.html">← Lesson 3: Text Formatting Tags</a><a href="html-lesson-5.html">Lesson 5: Lists in HTML →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+<script>
+// Copy button
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => {
+    console.error("Failed to copy code: ", err);
+  });
+}
+
+// Start highlight.js
+document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll("pre code").forEach((block) => {
+    hljs.highlightElement(block);
+  });
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 29: Internationalization (i18n) — RTL, Urdu &amp; Arabic – CodeSteps</title>
+<meta name="description" content="Learn HTML internationalization: lang and dir attributes, RTL layouts for Urdu and Arabic, bdi, bdo, hreflang and best practices for multilingual sites.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#html">HTML</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 29: Internationalization (i18n) — RTL, Urdu &amp; Arabic</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>Internationalization (i18n)</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Intermediate</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor, any modern browser</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>The web is global — your pages will be read by people using different languages, scripts, and writing directions. <strong>Internationalization</strong> (abbreviated <strong>i18n</strong> — "i" + 18 letters + "n") is the practice of writing HTML that works correctly for any language, including <strong>RTL</strong> (Right-to-Left) scripts like Urdu, Arabic, Hebrew, Persian, and Farsi.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. What is i18n vs L10n?</h3>
+      <ul>
+        <li><strong>i18n (internationalization)</strong> — making your code <em>ready</em> for many languages.</li>
+        <li><strong>L10n (localization)</strong> — actually <em>translating</em> content into a specific language.</li>
+      </ul>
+      <div class="note">
+        <p>i18n is what developers do once. L10n is what translators do per language. This lesson is about i18n.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. LTR vs RTL — the two writing directions</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Direction</th>
+            <th>Value</th>
+            <th>Languages</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Left-to-Right</td>
+            <td><code>ltr</code></td>
+            <td>English, French, German, Spanish, Hindi, Chinese, Japanese</td>
+          </tr>
+          <tr>
+            <td>Right-to-Left</td>
+            <td><code>rtl</code></td>
+            <td>Urdu, Arabic, Hebrew, Persian (Farsi), Pashto, Sindhi</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>In an RTL language, the entire page flow is mirrored — text starts on the right, lists and menus are right-aligned, and layouts flip horizontally.</p>
+    </li>
+
+    <li>
+      <h3>3. The lang attribute</h3>
+      <p>Every HTML page should declare its primary language on <code class="tag-name">&lt;html&gt;</code>:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;html lang="en"&gt;   &lt;!-- English --&gt;
+&lt;html lang="ur"&gt;   &lt;!-- Urdu --&gt;
+&lt;html lang="ar"&gt;   &lt;!-- Arabic --&gt;
+&lt;html lang="he"&gt;   &lt;!-- Hebrew --&gt;
+&lt;html lang="fa"&gt;   &lt;!-- Persian --&gt;</code></pre>
+      </div>
+      <p>You can override the language on any element:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;p&gt;This is English text.&lt;/p&gt;
+
+&lt;p lang="ur"&gt;
+  یہ اردو میں لکھا ہوا متن ہے۔
+&lt;/p&gt;
+
+&lt;p lang="ar" dir="rtl"&gt;
+  هذا نص باللغة العربية.
+&lt;/p&gt;</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Why it matters:</strong> screen readers choose the right pronunciation voice, browsers pick correct fonts, and search engines index pages correctly.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. The dir attribute</h3>
+      <p>Use <code class="attr-name">dir</code> to set text direction:</p>
+      <table>
+        <thead>
+          <tr><th>Value</th><th>Meaning</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>ltr</code></td><td>Left-to-right</td></tr>
+          <tr><td><code>rtl</code></td><td>Right-to-left</td></tr>
+          <tr><td><code>auto</code></td><td>Auto-detect from first strong character</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!-- RTL page --&gt;
+&lt;!DOCTYPE html&gt;
+&lt;html lang="ur" dir="rtl"&gt;
+  &lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;title&gt;اردو صفحہ&lt;/title&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;h1&gt;خوش آمدید&lt;/h1&gt;
+    &lt;p&gt;یہ اردو میں لکھی گئی ایک مثال ہے۔&lt;/p&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+      <div class="note">
+        <p>Setting <code class="attr-name">dir="rtl"</code> on <code class="tag-name">&lt;html&gt;</code> mirrors the entire page: text alignment, scroll position, list markers, and the order of inline elements.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>5. Mixing LTR and RTL in one page</h3>
+      <p>What happens when English appears inside an Urdu paragraph? The Unicode <strong>Bidi Algorithm</strong> handles it — but sometimes you need to help it.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;p dir="rtl" lang="ur"&gt;
+  میرا نام &lt;span dir="ltr" lang="en"&gt;Ali Khan&lt;/span&gt; ہے۔
+&lt;/p&gt;</code></pre>
+      </div>
+      <p>The <code class="tag-name">&lt;span dir="ltr"&gt;</code> keeps the English name in the correct order while the surrounding Urdu stays RTL.</p>
+    </li>
+
+    <li>
+      <h3>6. The &lt;bdi&gt; tag — bidirectional isolation</h3>
+      <p><code class="tag-name">&lt;bdi&gt;</code> (Bidirectional Isolate) is the modern, safe way to insert user-generated content into an RTL page. It prevents the surrounding text direction from being disturbed.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;ul dir="rtl"&gt;
+  &lt;li&gt;صارف کا نام: &lt;bdi&gt;Ali Khan&lt;/bdi&gt;&lt;/li&gt;
+  &lt;li&gt;صارف کا نام: &lt;bdi&gt;محمد احمد&lt;/bdi&gt;&lt;/li&gt;
+  &lt;li&gt;صارف کا نام: &lt;bdi&gt;David 42&lt;/bdi&gt;&lt;/li&gt;
+&lt;/ul&gt;</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Always use <code class="tag-name">&lt;bdi&gt;</code> for usernames, comments, tweets, or any user input shown in your page.</strong> Without it, punctuation and numbers can jump to the wrong side of the text.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>7. The &lt;bdo&gt; tag — force a direction</h3>
+      <p><code class="tag-name">&lt;bdo&gt;</code> (Bidirectional Override) forces a specific direction, ignoring the algorithm:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;p&gt;Normal: Ali Khan&lt;/p&gt;
+
+&lt;p&gt;Reversed: &lt;bdo dir="rtl"&gt;Ali Khan&lt;/bdo&gt;&lt;/p&gt;
+
+&lt;p&gt;Reversed Arabic: &lt;bdo dir="ltr"&gt;محمد&lt;/bdo&gt;&lt;/p&gt;</code></pre>
+      </div>
+      <p>Use <code class="tag-name">&lt;bdo&gt;</code> only when you <em>really</em> want to override the direction — for testing or special effects. It is rarely used in production.</p>
+    </li>
+
+    <li>
+      <h3>8. RTL layout — what mirrors and what does not</h3>
+      <p>When <code class="attr-name">dir="rtl"</code> is set on <code class="tag-name">&lt;html&gt;</code>, the browser automatically mirrors:</p>
+      <ul>
+        <li>Text alignment (left ↔ right)</li>
+        <li>List markers (bullets، numbers)</li>
+        <li>Scrollbar position</li>
+        <li>Order of inline elements</li>
+        <li>Table column order</li>
+        <li>Blockquote borders</li>
+      </ul>
+      <p>But <strong>you must handle manually in CSS</strong>:</p>
+      <ul>
+        <li><code>margin-left</code> / <code>margin-right</code> → use <code>margin-inline-start</code> / <code>margin-inline-end</code></li>
+        <li><code>padding-left</code> / <code>padding-right</code> → use <code>padding-inline-start</code> / <code>padding-inline-end</code></li>
+        <li><code>left</code> / <code>right</code> → use <code>inset-inline-start</code> / <code>inset-inline-end</code></li>
+        <li><code>text-align: left</code> → use <code>text-align: start</code></li>
+        <li><code>border-left</code> / <code>border-right</code> → use <code>border-inline-start</code> / <code>border-inline-end</code></li>
+      </ul>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* ❌ Breaks in RTL */
+.card {
+  margin-left: 20px;
+  padding-right: 10px;
+  text-align: left;
+  border-left: 4px solid blue;
+}
+
+/* ✅ Works in both directions */
+.card {
+  margin-inline-start: 20px;
+  padding-inline-end: 10px;
+  text-align: start;
+  border-inline-start: 4px solid blue;
+}</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Use logical properties</strong> (<code>inline-start</code> / <code>inline-end</code>) instead of physical (<code>left</code> / <code>right</code>) so your CSS works in both LTR and RTL without extra code.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>9. Numbers and mixed content</h3>
+      <ul>
+        <li>Arabic-Indic digits (<code>٠١٢٣</code>) and Western digits (<code>0123</code>) both exist.</li>
+        <li>In RTL layouts, numbers still read left-to-right.</li>
+        <li>Percentages, currencies, and phone numbers can look wrong without proper isolation.</li>
+        <li>Use <code class="tag-name">&lt;bdi&gt;</code> or <code class="tag-name">&lt;span dir="ltr"&gt;</code> to fix.</li>
+      </ul>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;p dir="rtl"&gt;
+  قیمت: &lt;span dir="ltr"&gt;Rs. 1,500&lt;/span&gt; ہے۔
+&lt;/p&gt;
+
+&lt;p dir="rtl"&gt;
+  فون نمبر: &lt;bdi&gt;+92 300 1234567&lt;/bdi&gt;
+&lt;/p&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>10. Fonts for Urdu and Arabic</h3>
+      <p>Some fonts render Urdu beautifully, others do not support the script at all. Common safe choices:</p>
+      <table>
+        <thead>
+          <tr><th>Purpose</th><th>Font family</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>System default</td><td>serif / sans-serif (browser picks the right one)</td></tr>
+          <tr><td>Nastaliq (traditional Urdu)</td><td>Noto Nastaliq Urdu، Jameel Noori Nastaleeq</td></tr>
+          <tr><td>Naskh (modern Urdu/Arabic)</td><td>Noto Naskh Arabic، Amiri، Cairo</td></tr>
+          <tr><td>Web-safe fallback</td><td>Tahoma، Arial</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">body {
+  font-family:
+    "Noto Nastaliq Urdu",
+    "Jameel Noori Nastaleeq",
+    Tahoma,
+    sans-serif;
+  line-height: 2.2;  /* Nastaliq needs more line height */
+}</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Google Fonts</strong> hosts Noto Nastaliq Urdu and Noto Naskh Arabic — free to use with <code class="tag-name">&lt;link&gt;</code>.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>11. hreflang — for multi-language sites</h3>
+      <p>If your site has the same page in multiple languages, tell search engines with <code class="tag-name">&lt;link rel="alternate" hreflang="..."&gt;</code>:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;head&gt;
+  &lt;link rel="alternate" hreflang="en"
+        href="https://example.com/en/page"&gt;
+  &lt;link rel="alternate" hreflang="ur"
+        href="https://example.com/ur/page"&gt;
+  &lt;link rel="alternate" hreflang="ar"
+        href="https://example.com/ar/page"&gt;
+
+  &lt;!-- Default fallback --&gt;
+  &lt;link rel="alternate" hreflang="x-default"
+        href="https://example.com/page"&gt;
+&lt;/head&gt;</code></pre>
+      </div>
+      <ul>
+        <li><code>hreflang</code> uses ISO 639-1 language codes (<code>en</code>، <code>ur</code>، <code>ar</code>).</li>
+        <li>Optional region suffix: <code>en-US</code>، <code>en-GB</code>، <code>pt-BR</code>.</li>
+        <li><code>x-default</code> — the fallback page for unmatched languages.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>12. Language switcher in HTML</h3>
+      <p>A simple, accessible language switcher using landmarks and proper labels:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;nav aria-label="Language"&gt;
+  &lt;ul&gt;
+    &lt;li&gt;&lt;a href="/en/" hreflang="en" lang="en"&gt;English&lt;/a&gt;&lt;/li&gt;
+    &lt;li&gt;&lt;a href="/ur/" hreflang="ur" lang="ur"&gt;اردو&lt;/a&gt;&lt;/li&gt;
+    &lt;li&gt;&lt;a href="/ar/" hreflang="ar" lang="ar"&gt;العربية&lt;/a&gt;&lt;/li&gt;
+  &lt;/ul&gt;
+&lt;/nav&gt;</code></pre>
+      </div>
+      <ul>
+        <li>Each link uses <code class="attr-name">lang</code> for its own label — the language name reads correctly.</li>
+        <li><code class="attr-name">hreflang</code> hints the target language to search engines.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>13. Dates, times, and numbers</h3>
+      <p>Use the <code class="tag-name">&lt;time&gt;</code> element with a machine-readable <code class="attr-name">datetime</code>:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;p&gt;
+  تاریخ:
+  &lt;time datetime="2026-01-15"&gt;15 جنوری 2026&lt;/time&gt;
+&lt;/p&gt;
+
+&lt;p&gt;
+  وقت:
+  &lt;time datetime="2026-01-15T14:30"&gt;2:30 بجے&lt;/time&gt;
+&lt;/p&gt;</code></pre>
+      </div>
+      <p>For dynamic formatting, JavaScript's <code>Intl</code> API handles it automatically:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const date = new Date('2026-01-15');
+
+// Urdu
+new Intl.DateTimeFormat('ur-PK').format(date);
+// "15 جنوری، 2026"
+
+// Arabic (Saudi)
+new Intl.DateTimeFormat('ar-SA').format(date);
+
+// Numbers in Urdu
+new Intl.NumberFormat('ur-PK').format(1500);
+// "1,500"</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>14. Testing RTL</h3>
+      <ul>
+        <li>Change <code class="attr-name">dir="rtl"</code> on <code class="tag-name">&lt;html&gt;</code> and refresh — the whole page flips.</li>
+        <li>Use a browser extension (RTL Toggle) to test quickly.</li>
+        <li>Check that images with text are not mirrored (logos should not flip).</li>
+        <li>Check form inputs align correctly.</li>
+        <li>Check that icons with directional meaning (arrows، back button) flip too.</li>
+        <li>Test with a real screen reader set to Urdu or Arabic.</li>
+      </ul>
+      <div class="warning">
+        <p><strong>Do not mirror logos or photos.</strong> Only icons with directional meaning (back arrow، next arrow) should flip. Use CSS <code>transform: scaleX(-1)</code> or a separate asset.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>15. Complete example — bilingual page</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en" dir="ltr"&gt;
+  &lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport"
+          content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;Bilingual Page&lt;/title&gt;
+    &lt;style&gt;
+      body {
+        font-family: system-ui, sans-serif;
+        margin: 2rem;
+        line-height: 1.8;
+      }
+      .urdu {
+        font-family:
+          "Noto Nastaliq Urdu",
+          "Jameel Noori Nastaleeq",
+          Tahoma,
+          sans-serif;
+        line-height: 2.4;
+      }
+      .card {
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        padding: 1rem 1.5rem;
+        margin-bottom: 1rem;
+        border-inline-start: 4px solid #1e40af;
+      }
+    &lt;/style&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+
+    &lt;h1&gt;Internationalization Demo&lt;/h1&gt;
+
+    &lt;div class="card" lang="en" dir="ltr"&gt;
+      &lt;p&gt;
+        Welcome, &lt;bdi&gt;Ali Khan&lt;/bdi&gt;. Your balance is
+        &lt;bdi&gt;Rs. 1,500&lt;/bdi&gt;.
+      &lt;/p&gt;
+    &lt;/div&gt;
+
+    &lt;div class="card urdu" lang="ur" dir="rtl"&gt;
+      &lt;p&gt;
+        خوش آمدید، &lt;bdi&gt;Ali Khan&lt;/bdi&gt;۔
+        آپ کا بیلنس &lt;bdi&gt;Rs. 1,500&lt;/bdi&gt; ہے۔
+      &lt;/p&gt;
+    &lt;/div&gt;
+
+    &lt;nav aria-label="Language"&gt;
+      &lt;ul&gt;
+        &lt;li&gt;&lt;a href="#" hreflang="en" lang="en"&gt;English&lt;/a&gt;&lt;/li&gt;
+        &lt;li&gt;&lt;a href="#" hreflang="ur" lang="ur"&gt;اردو&lt;/a&gt;&lt;/li&gt;
+        &lt;li&gt;&lt;a href="#" hreflang="ar" lang="ar"&gt;العربية&lt;/a&gt;&lt;/li&gt;
+      &lt;/ul&gt;
+    &lt;/nav&gt;
+
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+      <p>Notice that both cards align correctly، the numbers and names stay in the right order، and the border uses a logical property so it appears on the correct side in each direction.</p>
+    </li>
+
+    <li>
+      <h3>16. Best practices checklist</h3>
+      <ul>
+        <li>✅ Always set <code class="attr-name">lang</code> on <code class="tag-name">&lt;html&gt;</code>.</li>
+        <li>✅ Set <code class="attr-name">dir</code> on <code class="tag-name">&lt;html&gt;</code> — <code>rtl</code> for Urdu، Arabic، Hebrew، Persian.</li>
+        <li>✅ Override <code class="attr-name">lang</code> and <code class="attr-name">dir</code> on any element that switches language.</li>
+        <li>✅ Use <code class="tag-name">&lt;bdi&gt;</code> for user-generated content (names، comments، IDs).</li>
+        <li>✅ Use logical CSS properties (<code>inline-start</code> / <code>inline-end</code>) not physical (<code>left</code> / <code>right</code>).</li>
+        <li>✅ Use <code class="attr-name">text-align: start</code> / <code>end</code> instead of <code>left</code> / <code>right</code>.</li>
+        <li>✅ Do not mirror logos or photos — only directional icons.</li>
+        <li>✅ Use <code class="tag-name">&lt;time&gt;</code> with <code class="attr-name">datetime</code> for dates.</li>
+        <li>✅ Use <code>Intl.DateTimeFormat</code> and <code>Intl.NumberFormat</code> for dynamic content.</li>
+        <li>✅ Add <code class="tag-name">&lt;link rel="alternate" hreflang="..."&gt;</code> for multilingual SEO.</li>
+        <li>✅ Choose fonts with proper Urdu/Arabic glyph support.</li>
+        <li>✅ Test with <code class="attr-name">dir="rtl"</code> and a real screen reader.</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>Urdu text appears left-aligned</strong> — You forgot <code class="attr-name">dir="rtl"</code> on <code class="tag-name">&lt;html&gt;</code> or on the containing element.</li>
+    <li><strong>English name appears backward in Urdu paragraph</strong> — Wrap it in <code class="tag-name">&lt;bdi&gt;</code> or <code>&lt;span dir="ltr"&gt;</code>.</li>
+    <li><strong>Numbers appear on the wrong side</strong> — Wrap in <code class="tag-name">&lt;bdi&gt;</code>. Bidi numbers are tricky.</li>
+    <li><strong>Padding appears on the wrong side after switching to RTL</strong> — You used <code>padding-left</code>. Use <code>padding-inline-start</code>.</li>
+    <li><strong>Urdu letters disconnected</strong> — The font does not support the script. Use a Nastaliq or Naskh font.</li>
+    <li><strong>Page barely readable in Urdu</strong> — Increase line-height (2.0–2.5) — Nastaliq needs more vertical space.</li>
+    <li><strong>Search engines show wrong language version</strong> — Add <code class="tag-name">&lt;link rel="alternate" hreflang="..."&gt;</code> for each language.</li>
+    <li><strong>Screen reader reads Urdu with English voice</strong> — Set <code class="attr-name">lang="ur"</code> on the element, not just <code class="attr-name">dir</code>.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now know how to build HTML that works correctly for LTR and RTL languages: <code class="attr-name">lang</code> and <code class="attr-name">dir</code>، <code class="tag-name">&lt;bdi&gt;</code> for user content، logical CSS properties، proper fonts for Urdu and Arabic، <code class="attr-name">hreflang</code> for multilingual SEO، and the <code>Intl</code> API for dates and numbers. This makes your pages usable for hundreds of millions of Urdu, Arabic, Hebrew, and Persian speakers worldwide.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="html-lesson-28.html">← Lesson 28: HTTP Basics for Front-End Developers</a><a href="html-lesson-30.html">Lesson 30: Progressive Web Apps (PWA) →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/css.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

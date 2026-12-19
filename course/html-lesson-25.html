@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 25: HTML + Web APIs – CodeSteps</title>
+<meta name="description" content="Learn HTML + Web APIs: LocalStorage, Geolocation, Fetch, Drag and Drop, FileReader, Clipboard, Notification and more with practical examples.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#html">HTML</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 25: HTML + Web APIs</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>Browser Web APIs</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Advanced</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor, modern browser, basic JavaScript knowledge</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>The browser gives HTML pages access to powerful <strong>Web APIs</strong> — ways to save data, get the user's location, talk to servers, read files, and much more. This lesson covers the ten most useful APIs with working examples.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. LocalStorage — save data in the browser</h3>
+      <p>Store key/value pairs that survive page reloads and browser restarts. Data is stored per origin (domain).</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Save
+localStorage.setItem('username', 'Ali');
+localStorage.setItem('theme', 'dark');
+
+// Read
+const user = localStorage.getItem('username');   // "Ali"
+
+// Remove one
+localStorage.removeItem('theme');
+
+// Clear everything
+localStorage.clear();</code></pre>
+      </div>
+      <p>Save objects as JSON:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const settings = { theme: 'dark', lang: 'en' };
+localStorage.setItem('settings', JSON.stringify(settings));
+
+const loaded = JSON.parse(localStorage.getItem('settings'));
+console.log(loaded.theme);   // "dark"</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Never store sensitive data</strong> (passwords, tokens) in LocalStorage — it is accessible to any script on the page. Also, storage is limited to about 5–10 MB per origin.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. SessionStorage — like LocalStorage, but temporary</h3>
+      <p>Identical API to LocalStorage, but the data is cleared when the tab is closed.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">sessionStorage.setItem('cartId', '12345');
+const id = sessionStorage.getItem('cartId');</code></pre>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Feature</th><th>LocalStorage</th><th>SessionStorage</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Persists after closing tab</td><td>Yes</td><td>No</td></tr>
+          <tr><td>Size limit</td><td>~5–10 MB</td><td>~5–10 MB</td></tr>
+          <tr><td>Shared across tabs</td><td>Yes (same origin)</td><td>No</td></tr>
+          <tr><td>Sent to server</td><td>No</td><td>No</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>3. Geolocation API — user's location</h3>
+      <p>Ask the user for permission and get their latitude/longitude. Browsers require HTTPS or localhost.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;button id="locBtn"&gt;Get my location&lt;/button&gt;
+&lt;p id="locOut"&gt;&lt;/p&gt;
+
+&lt;script&gt;
+  const btn = document.getElementById('locBtn');
+  const out = document.getElementById('locOut');
+
+  btn.addEventListener('click', () =&gt; {
+    if (!navigator.geolocation) {
+      out.textContent = 'Geolocation is not supported.';
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      (pos) =&gt; {
+        const { latitude, longitude } = pos.coords;
+        out.textContent = `Lat: ${latitude}, Lon: ${longitude}`;
+      },
+      (err) =&gt; {
+        out.textContent = 'Error: ' + err.message;
+      }
+    );
+  });
+&lt;/script&gt;</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Privacy:</strong> Always explain why you need the location, and never request it without user action.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. Fetch API — load data from a server</h3>
+      <p>Modern way to fetch data or send form data using promises.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// GET request
+fetch('https://api.example.com/posts')
+  .then(res =&gt; {
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return res.json();
+  })
+  .then(data =&gt; console.log(data))
+  .catch(err =&gt; console.error(err));
+
+// POST request with JSON
+fetch('https://api.example.com/posts', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ title: 'Hello', body: 'World' })
+})
+  .then(res =&gt; res.json())
+  .then(data =&gt; console.log('Created:', data));</code></pre>
+      </div>
+      <p>With <code>async / await</code>:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">async function loadPosts() {
+  try {
+    const res = await fetch('https://api.example.com/posts');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    console.log(data);
+  } catch (err) {
+    console.error('Fetch failed:', err);
+  }
+}</code></pre>
+      </div>
+      <div class="note">
+        <p>Fetch only works over <strong>http</strong> or <strong>https</strong>. If your page is opened with <code>file://</code>, use a local server (e.g. <code>python -m http.server</code>).</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>5. Drag and Drop API</h3>
+      <p>Let users drag elements or files on the page. Requires handling several events:</p>
+      <table>
+        <thead>
+          <tr><th>Event</th><th>Fires on</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>dragstart</code></td><td>The item being dragged</td></tr>
+          <tr><td><code>drag</code></td><td>Continuously while dragging</td></tr>
+          <tr><td><code>dragenter</code></td><td>The drop target when the item enters</td></tr>
+          <tr><td><code>dragover</code></td><td>Continuously over the drop target</td></tr>
+          <tr><td><code>drop</code></td><td>When the item is dropped</td></tr>
+          <tr><td><code>dragend</code></td><td>When dragging stops</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;div id="draggable" draggable="true"&gt;Drag me&lt;/div&gt;
+&lt;div id="dropzone"&gt;Drop here&lt;/div&gt;
+
+&lt;script&gt;
+  const item = document.getElementById('draggable');
+  const zone = document.getElementById('dropzone');
+
+  item.addEventListener('dragstart', (e) =&gt; {
+    e.dataTransfer.setData('text/plain', 'draggable');
+  });
+
+  zone.addEventListener('dragover', (e) =&gt; {
+    e.preventDefault();          // required to allow drop
+    zone.style.background = '#dbeafe';
+  });
+
+  zone.addEventListener('dragleave', () =&gt; {
+    zone.style.background = '';
+  });
+
+  zone.addEventListener('drop', (e) =&gt; {
+    e.preventDefault();
+    zone.style.background = '';
+    zone.textContent = 'Dropped!';
+  });
+&lt;/script&gt;</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Important:</strong> you must call <code>e.preventDefault()</code> on <code>dragover</code> for the drop event to fire.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>6. FileReader — read files without a server</h3>
+      <p>Read local files (images, text, JSON) directly in the browser:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;input type="file" id="fileInput" accept="image/*"&gt;
+&lt;img id="preview" alt="Preview"&gt;
+
+&lt;script&gt;
+  const input = document.getElementById('fileInput');
+  const img = document.getElementById('preview');
+
+  input.addEventListener('change', () =&gt; {
+    const file = input.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (e) =&gt; {
+      img.src = e.target.result;   // data URL for image
+    };
+    reader.readAsDataURL(file);
+  });
+&lt;/script&gt;</code></pre>
+      </div>
+      <p>For text files use <code>reader.readAsText(file)</code> instead.</p>
+    </li>
+
+    <li>
+      <h3>7. Clipboard API — copy and paste</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;button id="copyBtn"&gt;Copy code&lt;/button&gt;
+
+&lt;script&gt;
+  document.getElementById('copyBtn').addEventListener('click', async () =&gt; {
+    try {
+      await navigator.clipboard.writeText('Hello, copied!');
+      alert('Copied!');
+    } catch (err) {
+      console.error('Copy failed:', err);
+    }
+  });
+&lt;/script&gt;</code></pre>
+      </div>
+      <p>Read clipboard:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const text = await navigator.clipboard.readText();
+console.log(text);</code></pre>
+      </div>
+      <div class="note">
+        <p>Clipboard API requires a <strong>secure context</strong> (HTTPS or localhost) and usually a user gesture (click).</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. Notification API — desktop notifications</h3>
+      <p>Show notifications outside the browser window. Always ask permission first.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;button id="notifyBtn"&gt;Notify me&lt;/button&gt;
+
+&lt;script&gt;
+  document.getElementById('notifyBtn').addEventListener('click', async () =&gt; {
+    const perm = await Notification.requestPermission();
+    if (perm === 'granted') {
+      new Notification('Tech Learn', {
+        body: 'Your lesson is ready!',
+        icon: '/icon.png'
+      });
+    }
+  });
+&lt;/script&gt;</code></pre>
+      </div>
+      <div class="warning">
+        <p>Do not ask for notification permission on page load — it annoys users and browsers may block your site. Ask only after a user action.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>9. History API — control browser navigation</h3>
+      <p>Add or change browser history entries without reloading the page:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Push a new entry
+history.pushState({ page: 'about' }, '', '/about');
+
+// Replace current entry
+history.replaceState({ page: 'home' }, '', '/');
+
+// Listen for back/forward buttons
+window.addEventListener('popstate', (e) =&gt; {
+  console.log('Navigated to:', location.pathname, e.state);
+});</code></pre>
+      </div>
+      <p>Used by single-page applications (SPAs) to fake navigation.</p>
+    </li>
+
+    <li>
+      <h3>10. IntersectionObserver — detect visibility</h3>
+      <p>Run code when an element enters or leaves the viewport. Perfect for lazy loading, animations on scroll, and infinite scrolling.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;div class="box" style="height: 1200px; background:#eee"&gt;
+  &lt;p style="padding:20px"&gt;Scroll down...&lt;/p&gt;
+&lt;/div&gt;
+&lt;div id="target"&gt;I will fade in when visible&lt;/div&gt;
+
+&lt;script&gt;
+  const target = document.getElementById('target');
+  target.style.opacity = 0;
+  target.style.transition = 'opacity 0.5s';
+
+  const observer = new IntersectionObserver((entries) =&gt; {
+    entries.forEach(entry =&gt; {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = 1;
+        observer.unobserve(entry.target);   // stop watching after first time
+      }
+    });
+  }, { threshold: 0.5 });
+
+  observer.observe(target);
+&lt;/script&gt;</code></pre>
+      </div>
+      <ul>
+        <li><code>threshold</code> — how much of the element must be visible (0–1).</li>
+        <li><code>rootMargin</code> — pre-load before it enters (e.g. <code>"100px"</code>).</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>11. Complete example — notes app with LocalStorage</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+  &lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;title&gt;Notes App&lt;/title&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;h1&gt;My Notes&lt;/h1&gt;
+
+    &lt;form id="noteForm"&gt;
+      &lt;input type="text" id="noteInput"
+             placeholder="Write a note..." required&gt;
+      &lt;button type="submit"&gt;Add&lt;/button&gt;
+    &lt;/form&gt;
+
+    &lt;ul id="noteList"&gt;&lt;/ul&gt;
+
+    &lt;script&gt;
+      const form = document.getElementById('noteForm');
+      const input = document.getElementById('noteInput');
+      const list = document.getElementById('noteList');
+
+      let notes = JSON.parse(localStorage.getItem('notes') || '[]');
+
+      function save() {
+        localStorage.setItem('notes', JSON.stringify(notes));
+      }
+
+      function render() {
+        list.innerHTML = '';
+        notes.forEach((note, i) =&gt; {
+          const li = document.createElement('li');
+          li.textContent = note + ' ';
+
+          const del = document.createElement('button');
+          del.textContent = '✕';
+          del.addEventListener('click', () =&gt; {
+            notes.splice(i, 1);
+            save();
+            render();
+          });
+
+          li.appendChild(del);
+          list.appendChild(li);
+        });
+      }
+
+      form.addEventListener('submit', (e) =&gt; {
+        e.preventDefault();
+        notes.push(input.value.trim());
+        input.value = '';
+        save();
+        render();
+      });
+
+      render();
+    &lt;/script&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+      <p>Add notes, reload the page — they persist. This is a real, working app with ~30 lines of code.</p>
+    </li>
+
+    <li>
+      <h3>12. Best practices</h3>
+      <ul>
+        <li>✅ Feature-detect before using an API: <code>if (navigator.geolocation) { ... }</code></li>
+        <li>✅ Always handle errors — APIs can fail or be blocked.</li>
+        <li>✅ Ask for permissions only after a user action.</li>
+        <li>✅ HTTPS is required for most APIs (Clipboard, Geolocation, Notifications, Service Workers).</li>
+        <li>✅ Never store secrets in LocalStorage.</li>
+        <li>✅ Prefer <code>fetch</code> over old <code>XMLHttpRequest</code>.</li>
+        <li>✅ Use <code>async / await</code> for cleaner async code.</li>
+        <li>✅ Debounce expensive APIs (scroll, resize, input).</li>
+        <li>✅ Remember that APIs are not available in all browsers — check <a href="https://caniuse.com/" target="_blank">caniuse.com</a>.</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>Fetch fails with "Failed to fetch"</strong> — Server unreachable, CORS blocked, or you are opening the file via <code>file://</code>. Run a local server.</li>
+    <li><strong>Geolocation permission denied</strong> — The user blocked it, or the page is not on HTTPS.</li>
+    <li><strong>LocalStorage quota exceeded</strong> — Storage limit reached (5–10 MB). Remove unused keys.</li>
+    <li><strong>Clipboard API does nothing</strong> — Requires HTTPS and a user gesture (click event).</li>
+    <li><strong>Notifications not showing</strong> — Permission not granted, or user dismissed the prompt.</li>
+    <li><strong>dragstart not firing</strong> — The element needs <code class="attr-name">draggable="true"</code>.</li>
+    <li><strong>IntersectionObserver never triggers</strong> — The element is not in a scrollable container, or the threshold is too high.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now know the ten most useful Web APIs: LocalStorage, SessionStorage, Geolocation, Fetch, Drag and Drop, FileReader, Clipboard, Notifications, History, and IntersectionObserver. Together with what you learned about DOM manipulation and Web Components, this gives you everything needed to build real, data-driven apps in plain HTML and JavaScript.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="html-lesson-24.html">← Lesson 24: Web Components — Custom HTML Elements</a><a href="html-lesson-26.html">Lesson 26: SEO for HTML — Structured Data &amp;amp; Best Practices →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

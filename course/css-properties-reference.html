@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSS Properties Reference — Complete List – CodeSteps</title>
+<meta name="description" content="Complete CSS properties reference: layout, box model, typography, colors, flexbox, grid, transitions, transforms, filters and modern CSS.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#css">CSS</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>CSS Properties Reference</h1>
+
+  <dl class="guide-meta">
+    <dt>Type</dt>
+    <dd>Quick Reference</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">All Levels</span></dd>
+    <dt>Use</dt>
+    <dd>Bookmark — search (Ctrl+F) to find any property fast</dd>
+    <dt>Last updated</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>Every CSS property you will actually use، grouped by category. Each entry shows the property، its common values, and the shorthand equivalents when they exist.</p>
+
+  <h2>Reference</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. Box model</h3>
+      <table>
+        <thead>
+          <tr><th>Property</th><th>Common values</th><th>Shorthand</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>width</code></td><td><code>100%</code>، <code>200px</code>، <code>min(90%, 1200px)</code></td><td>—</td></tr>
+          <tr><td><code>height</code></td><td><code>auto</code>، <code>200px</code>، <code>100dvh</code></td><td>—</td></tr>
+          <tr><td><code>min-width</code> / <code>max-width</code></td><td><code>0</code>، <code>1200px</code></td><td>—</td></tr>
+          <tr><td><code>min-height</code> / <code>max-height</code></td><td><code>100vh</code>، <code>600px</code></td><td>—</td></tr>
+          <tr><td><code>margin</code></td><td><code>0 auto</code>، <code>20px</code>، <code>10px 20px</code></td><td>top right bottom left</td></tr>
+          <tr><td><code>padding</code></td><td><code>16px</code>، <code>8px 12px</code></td><td>top right bottom left</td></tr>
+          <tr><td><code>box-sizing</code></td><td><code>border-box</code> (always)، <code>content-box</code></td><td>—</td></tr>
+          <tr><td><code>overflow</code></td><td><code>visible</code>، <code>hidden</code>، <code>scroll</code>، <code>auto</code></td><td>—</td></tr>
+          <tr><td><code>overflow-x</code> / <code>overflow-y</code></td><td><code>hidden auto</code></td><td>—</td></tr>
+          <tr><td><code>aspect-ratio</code></td><td><code>16 / 9</code>، <code>1 / 1</code></td><td>—</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Modern container */
+.container {
+  width: min(100% - 2rem, 1200px);
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+
+/* Card */
+.card {
+  padding: 1.5rem;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+}
+
+/* Video embed */
+.video {
+  aspect-ratio: 16 / 9;
+  width: 100%;
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. Borders and outlines</h3>
+      <table>
+        <thead>
+          <tr><th>Property</th><th>Common values</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>border</code></td><td><code>1px solid #e5e7eb</code></td></tr>
+          <tr><td><code>border-width</code></td><td><code>1px</code>، <code>thin</code></td></tr>
+          <tr><td><code>border-style</code></td><td><code>solid</code>، <code>dashed</code>، <code>dotted</code>، <code>none</code></td></tr>
+          <tr><td><code>border-color</code></td><td>any color</td></tr>
+          <tr><td><code>border-radius</code></td><td><code>8px</code>، <code>50%</code>، <code>12px 0 12px 0</code></td></tr>
+          <tr><td><code>outline</code></td><td><code>2px solid #3b82f6</code></td></tr>
+          <tr><td><code>outline-offset</code></td><td><code>2px</code></td></tr>
+          <tr><td><code>border-inline</code></td><td>Logical — flips in RTL</td></tr>
+          <tr><td><code>border-block</code></td><td>Logical</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Circle avatar */
+.avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+}
+
+/* Accent bar (RTL-friendly) */
+.callout {
+  border-inline-start: 4px solid #3b82f6;
+  padding-inline-start: 12px;
+}
+
+/* Focus ring */
+:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>3. Colors and backgrounds</h3>
+      <table>
+        <thead>
+          <tr><th>Property</th><th>Common values</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>color</code></td><td><code>#111827</code>، <code>rgb(0,0,0)</code>، <code>hsl(0 0% 0%)</code></td></tr>
+          <tr><td><code>background</code></td><td>Shorthand</td></tr>
+          <tr><td><code>background-color</code></td><td>any color</td></tr>
+          <tr><td><code>background-image</code></td><td><code>url()</code>، gradient</td></tr>
+          <tr><td><code>background-size</code></td><td><code>cover</code>، <code>contain</code>، <code>100% auto</code></td></tr>
+          <tr><td><code>background-position</code></td><td><code>center</code>، <code>top left</code>، <code>50% 20%</code></td></tr>
+          <tr><td><code>background-repeat</code></td><td><code>no-repeat</code>، <code>repeat</code></td></tr>
+          <tr><td><code>background-attachment</code></td><td><code>fixed</code>، <code>scroll</code></td></tr>
+          <tr><td><code>background-clip</code></td><td><code>text</code>، <code>border-box</code></td></tr>
+          <tr><td><code>opacity</code></td><td><code>0</code>–<code>1</code></td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Linear gradient */
+.brand {
+  background: linear-gradient(135deg, #1e40af, #7c3aed);
+}
+
+/* Radial gradient */
+.glow {
+  background: radial-gradient(circle, #fbbf24, #dc2626);
+}
+
+/* Gradient text */
+.gradient-text {
+  background: linear-gradient(90deg, #f97316, #e11d48);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Hero with overlay */
+.hero {
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.7)),
+    url("hero.jpg") center / cover no-repeat;
+  color: white;
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. Typography</h3>
+      <table>
+        <thead>
+          <tr><th>Property</th><th>Common values</th><th>Shorthand</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>font-family</code></td><td>Font stack</td><td><code>font</code></td></tr>
+          <tr><td><code>font-size</code></td><td><code>1rem</code>، <code>clamp(1rem, 2.5vw, 2rem)</code></td><td><code>font</code></td></tr>
+          <tr><td><code>font-weight</code></td><td><code>400</code>–<code>700</code></td><td><code>font</code></td></tr>
+          <tr><td><code>font-style</code></td><td><code>italic</code>، <code>normal</code></td><td><code>font</code></td></tr>
+          <tr><td><code>line-height</code></td><td><code>1.5</code>، <code>1.2</code></td><td><code>font</code></td></tr>
+          <tr><td><code>letter-spacing</code></td><td><code>0.05em</code>، <code>-0.02em</code></td><td>—</td></tr>
+          <tr><td><code>word-spacing</code></td><td><code>0.1em</code></td><td>—</td></tr>
+          <tr><td><code>text-align</code></td><td><code>start</code>، <code>center</code>، <code>end</code></td><td>—</td></tr>
+          <tr><td><code>text-decoration</code></td><td><code>underline</code>، <code>none</code></td><td>—</td></tr>
+          <tr><td><code>text-transform</code></td><td><code>uppercase</code>، <code>lowercase</code>، <code>capitalize</code></td><td>—</td></tr>
+          <tr><td><code>text-overflow</code></td><td><code>ellipsis</code></td><td>—</td></tr>
+          <tr><td><code>text-shadow</code></td><td><code>0 2px 4px rgba(0,0,0,0.5)</code></td><td>—</td></tr>
+          <tr><td><code>white-space</code></td><td><code>nowrap</code>، <code>pre</code>، <code>pre-wrap</code></td><td>—</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Fluid heading */
+h1 {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(2rem, 5vw, 4rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+/* Truncate with ellipsis */
+.truncate {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Multi-line clamp */
+.clamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>5. Display and positioning</h3>
+      <table>
+        <thead>
+          <tr><th>Property</th><th>Common values</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>display</code></td><td><code>block</code>، <code>inline</code>، <code>inline-block</code>، <code>none</code>، <code>flex</code>، <code>grid</code></td></tr>
+          <tr><td><code>position</code></td><td><code>static</code>، <code>relative</code>، <code>absolute</code>، <code>fixed</code>، <code>sticky</code></td></tr>
+          <tr><td><code>top</code> / <code>right</code> / <code>bottom</code> / <code>left</code></td><td><code>0</code>، <code>20px</code>، <code>50%</code></td></tr>
+          <tr><td><code>inset</code></td><td><code>0</code>، <code>10px 20px</code></td></tr>
+          <tr><td><code>z-index</code></td><td><code>0</code>، <code>10</code>، <code>100</code></td></tr>
+          <tr><td><code>float</code></td><td><code>left</code>، <code>right</code>، <code>none</code></td></tr>
+          <tr><td><code>clear</code></td><td><code>both</code>، <code>left</code></td></tr>
+          <tr><td><code>visibility</code></td><td><code>visible</code>، <code>hidden</code></td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Sticky header */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+/* Absolute badge inside a card */
+.card {
+  position: relative;
+}
+.badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+
+/* Full-screen overlay */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>6. Flexbox</h3>
+      <table>
+        <thead>
+          <tr><th>Property</th><th>Common values</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>display</code></td><td><code>flex</code>، <code>inline-flex</code></td></tr>
+          <tr><td><code>flex-direction</code></td><td><code>row</code> (default)، <code>column</code>، <code>row-reverse</code></td></tr>
+          <tr><td><code>justify-content</code></td><td><code>flex-start</code>، <code>center</code>، <code>space-between</code>، <code>space-around</code>، <code>space-evenly</code></td></tr>
+          <tr><td><code>align-items</code></td><td><code>stretch</code>، <code>center</code>، <code>flex-start</code>، <code>flex-end</code>، <code>baseline</code></td></tr>
+          <tr><td><code>align-content</code></td><td>Spacing of wrapped lines</td></tr>
+          <tr><td><code>flex-wrap</code></td><td><code>nowrap</code>، <code>wrap</code>، <code>wrap-reverse</code></td></tr>
+          <tr><td><code>gap</code></td><td><code>16px</code>، <code>20px 40px</code></td></tr>
+          <tr><td><code>flex</code> (item)</td><td><code>1</code>، <code>auto</code>، <code>none</code>، <code>0 0 260px</code></td></tr>
+          <tr><td><code>flex-grow</code></td><td><code>0</code>، <code>1</code></td></tr>
+          <tr><td><code>flex-shrink</code></td><td><code>1</code>، <code>0</code></td></tr>
+          <tr><td><code>flex-basis</code></td><td><code>auto</code>، <code>260px</code></td></tr>
+          <tr><td><code>align-self</code></td><td>Override <code>align-items</code> for one item</td></tr>
+          <tr><td><code>order</code></td><td>Visual order</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Centering */
+.center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100dvh;
+}
+
+/* Toolbar */
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Equal-height cards with pinned button */
+.card {
+  display: flex;
+  flex-direction: column;
+}
+.card p { flex: 1; }</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>7. Grid</h3>
+      <table>
+        <thead>
+          <tr><th>Property</th><th>Common values</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>display</code></td><td><code>grid</code>، <code>inline-grid</code></td></tr>
+          <tr><td><code>grid-template-columns</code></td><td><code>repeat(3, 1fr)</code>، <code>repeat(auto-fit, minmax(220px, 1fr))</code></td></tr>
+          <tr><td><code>grid-template-rows</code></td><td><code>auto 1fr auto</code>، <code>repeat(3, 100px)</code></td></tr>
+          <tr><td><code>grid-template-areas</code></td><td>ASCII art layout</td></tr>
+          <tr><td><code>gap</code> / <code>row-gap</code> / <code>column-gap</code></td><td><code>20px</code></td></tr>
+          <tr><td><code>grid-column</code></td><td><code>span 2</code>، <code>1 / 3</code>، <code>1 / -1</code></td></tr>
+          <tr><td><code>grid-row</code></td><td><code>span 2</code>، <code>1 / 3</code></td></tr>
+          <tr><td><code>grid-area</code></td><td><code>header</code>، <code>1 / 2 / 3 / 4</code></td></tr>
+          <tr><td><code>grid-auto-rows</code></td><td><code>minmax(120px, auto)</code></td></tr>
+          <tr><td><code>grid-auto-flow</code></td><td><code>row</code>، <code>column</code>، <code>row dense</code></td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Responsive card grid — one line */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+/* Page layout */
+.page {
+  display: grid;
+  grid-template-areas:
+    "header  header"
+    "sidebar main"
+    "footer  footer";
+  grid-template-columns: 240px 1fr;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100dvh;
+}
+
+.site-header { grid-area: header; }
+.sidebar     { grid-area: sidebar; }
+.main        { grid-area: main; }
+.site-footer { grid-area: footer; }
+
+/* Full-width item inside a grid */
+.feature {
+  grid-column: 1 / -1;
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. Transitions</h3>
+      <table>
+        <thead>
+          <tr><th>Property</th><th>Common values</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>transition</code></td><td><code>all 0.3s ease</code>، <code>transform 0.2s</code></td></tr>
+          <tr><td><code>transition-property</code></td><td><code>transform</code>، <code>opacity</code>، <code>background-color</code></td></tr>
+          <tr><td><code>transition-duration</code></td><td><code>0.2s</code>، <code>300ms</code></td></tr>
+          <tr><td><code>transition-timing-function</code></td><td><code>ease</code>، <code>ease-out</code>، <code>cubic-bezier()</code></td></tr>
+          <tr><td><code>transition-delay</code></td><td><code>0.1s</code></td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Hover lift */
+.card {
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
+}
+
+/* Multiple properties */
+.button {
+  transition:
+    background-color 0.2s ease,
+    transform        0.15s ease-out,
+    box-shadow       0.3s ease;
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>9. Transforms</h3>
+      <table>
+        <thead>
+          <tr><th>Property</th><th>Common values</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>transform</code></td><td><code>translate(x, y)</code>، <code>rotate(45deg)</code>، <code>scale(1.2)</code>، <code>skewX(15deg)</code></td></tr>
+          <tr><td><code>transform-origin</code></td><td><code>center</code>، <code>top left</code>، <code>50% 100%</code></td></tr>
+          <tr><td><code>transform-style</code></td><td><code>preserve-3d</code></td></tr>
+          <tr><td><code>perspective</code></td><td><code>1000px</code></td></tr>
+          <tr><td><code>backface-visibility</code></td><td><code>hidden</code></td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Combine transforms */
+.moved {
+  transform: translateX(20px) rotate(10deg) scale(1.1);
+}
+
+/* Flip card */
+.flip-card { perspective: 1000px; }
+.flip-inner {
+  transform-style: preserve-3d;
+  transition: transform 0.6s;
+}
+.flip-card:hover .flip-inner {
+  transform: rotateY(180deg);
+}
+.flip-front,
+.flip-back { backface-visibility: hidden; }
+.flip-back { transform: rotateY(180deg); }</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>10. Animations</h3>
+      <table>
+        <thead>
+          <tr><th>Property</th><th>Common values</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>animation</code></td><td>Shorthand: <code>name duration timing delay iteration direction fill-mode play-state</code></td></tr>
+          <tr><td><code>animation-name</code></td><td>Keyframes name</td></tr>
+          <tr><td><code>animation-duration</code></td><td><code>1s</code>، <code>300ms</code></td></tr>
+          <tr><td><code>animation-timing-function</code></td><td><code>ease</code>، <code>linear</code>، <code>steps(4)</code></td></tr>
+          <tr><td><code>animation-delay</code></td><td><code>0s</code>، <code>0.2s</code></td></tr>
+          <tr><td><code>animation-iteration-count</code></td><td><code>1</code>، <code>infinite</code></td></tr>
+          <tr><td><code>animation-direction</code></td><td><code>normal</code>، <code>reverse</code>، <code>alternate</code></td></tr>
+          <tr><td><code>animation-fill-mode</code></td><td><code>forwards</code>، <code>backwards</code>، <code>both</code></td></tr>
+          <tr><td><code>animation-play-state</code></td><td><code>running</code>، <code>paused</code></td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Spinner */
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+.spinner {
+  animation: spin 0.8s linear infinite;
+}
+
+/* Fade-in-up */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.card {
+  animation: fade-up 0.5s ease-out backwards;
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>11. Effects — shadows and filters</h3>
+      <table>
+        <thead>
+          <tr><th>Property</th><th>Common values</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>box-shadow</code></td><td><code>0 1px 3px rgba(0,0,0,0.1)</code>، <code>inset 0 2px 4px</code></td></tr>
+          <tr><td><code>text-shadow</code></td><td><code>0 2px 4px rgba(0,0,0,0.5)</code></td></tr>
+          <tr><td><code>filter</code></td><td><code>blur(4px)</code>، <code>brightness(1.2)</code>، <code>grayscale(1)</code>، <code>hue-rotate(90deg)</code></td></tr>
+          <tr><td><code>backdrop-filter</code></td><td><code>blur(12px) saturate(180%)</code></td></tr>
+          <tr><td><code>mix-blend-mode</code></td><td><code>multiply</code>، <code>screen</code>، <code>overlay</code>، <code>difference</code></td></tr>
+          <tr><td><code>background-blend-mode</code></td><td>How backgrounds blend</td></tr>
+          <tr><td><code>clip-path</code></td><td><code>circle(50%)</code>، <code>polygon(...)</code></td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Elevation scale */
+.card { box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); }
+.card:hover { box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15); }
+
+/* Glassmorphism */
+.glass {
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(14px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 16px;
+}
+
+/* Filter utilities */
+.blur   { filter: blur(4px); }
+.gray   { filter: grayscale(1); }
+.bright { filter: brightness(1.2); }
+
+/* Circle mask */
+.circle { clip-path: circle(50%); }</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>12. Logical properties</h3>
+      <table>
+        <thead>
+          <tr><th>Physical</th><th>Logical (RTL-friendly)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>margin-left</code></td><td><code>margin-inline-start</code></td></tr>
+          <tr><td><code>margin-right</code></td><td><code>margin-inline-end</code></td></tr>
+          <tr><td><code>padding-left</code></td><td><code>padding-inline-start</code></td></tr>
+          <tr><td><code>border-left</code></td><td><code>border-inline-start</code></td></tr>
+          <tr><td><code>width</code></td><td><code>inline-size</code></td></tr>
+          <tr><td><code>height</code></td><td><code>block-size</code></td></tr>
+          <tr><td><code>top</code> / <code>left</code></td><td><code>inset-block-start</code> / <code>inset-inline-start</code></td></tr>
+          <tr><td><code>text-align: left</code></td><td><code>text-align: start</code></td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Works in LTR and RTL */
+.card {
+  padding-inline: 20px;
+  padding-block: 16px;
+  border-inline-start: 4px solid #3b82f6;
+  text-align: start;
+}
+
+/* Logical shorthand */
+.centered {
+  inline-size: min(100% - 2rem, 1200px);
+  margin-inline: auto;
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>13. Modern CSS features</h3>
+      <table>
+        <thead>
+          <tr><th>Property / at-rule</th><th>Purpose</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>--custom-property</code></td><td>CSS variable</td></tr>
+          <tr><td><code>var(--x, fallback)</code></td><td>Read a variable</td></tr>
+          <tr><td><code>calc()</code></td><td>Math with units</td></tr>
+          <tr><td><code>min()</code> / <code>max()</code> / <code>clamp()</code></td><td>Fluid sizing</td></tr>
+          <tr><td><code>@container</code></td><td>Container queries</td></tr>
+          <tr><td><code>@layer</code></td><td>Cascade layers</td></tr>
+          <tr><td><code>@supports</code></td><td>Feature queries</td></tr>
+          <tr><td><code>@media</code></td><td>Media queries</td></tr>
+          <tr><td><code>:is()</code> / <code>:where()</code> / <code>:has()</code></td><td>Modern selectors</td></tr>
+          <tr><td><code>content-visibility</code></td><td>Skip off-screen rendering</td></tr>
+          <tr><td><code>contain</code></td><td>Isolate layout / paint</td></tr>
+          <tr><td><code>will-change</code></td><td>Hint a layer change</td></tr>
+          <tr><td><code>scroll-snap-type</code></td><td>Scroll snapping</td></tr>
+          <tr><td><code>@property</code></td><td>Typed custom properties</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* CSS variables */
+:root {
+  --brand: #1e40af;
+  --space-md: 1rem;
+  --radius: 10px;
+}
+
+.button {
+  background: var(--brand);
+  padding: var(--space-md);
+  border-radius: var(--radius);
+}
+
+/* Fluid sizing */
+.container {
+  width: min(100% - 2rem, 1200px);
+  margin-inline: auto;
+}
+
+h1 { font-size: clamp(2rem, 5vw, 4rem); }
+
+/* Container query */
+.card-wrapper { container-type: inline-size; }
+
+@container (min-width: 400px) {
+  .card { display: flex; gap: 20px; }
+}
+
+/* Cascade layers */
+@layer reset, base, components, utilities;
+
+@layer components {
+  .card { padding: 1rem; }
+}
+
+/* Feature query */
+@supports (display: grid) {
+  .grid { display: grid; }
+}
+
+/* Modern selectors */
+:is(h1, h2, h3) { line-height: 1.2; }
+:where(ul, ol)   { padding-inline-start: 1.25rem; }
+.card:has(img)   { padding: 0; }</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>14. Quick lookup by task</h3>
+      <table>
+        <thead>
+          <tr><th>I want to…</th><th>Use</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Center text</td><td><code>text-align: center</code></td></tr>
+          <tr><td>Center a block</td><td><code>margin-inline: auto</code> + <code>max-width</code></td></tr>
+          <tr><td>Center both axes</td><td><code>display: grid; place-items: center</code></td></tr>
+          <tr><td>Row of items</td><td><code>display: flex; gap: 12px</code></td></tr>
+          <tr><td>Equal-width columns</td><td><code>display: grid; grid-template-columns: repeat(3, 1fr)</code></td></tr>
+          <tr><td>Responsive grid</td><td><code>repeat(auto-fit, minmax(220px, 1fr))</code></td></tr>
+          <tr><td>Sticky header</td><td><code>position: sticky; top: 0</code></td></tr>
+          <tr><td>Absolute badge</td><td>Parent <code>position: relative</code> + child <code>position: absolute</code></td></tr>
+          <tr><td>Full-screen section</td><td><code>min-height: 100dvh</code></td></tr>
+          <tr><td>Circle</td><td><code>border-radius: 50%; aspect-ratio: 1</code></td></tr>
+          <tr><td>Pill</td><td><code>border-radius: 9999px</code></td></tr>
+          <tr><td>Rounded card</td><td><code>border-radius: 12px</code></td></tr>
+          <tr><td>Soft shadow</td><td><code>box-shadow: 0 1px 3px rgba(0,0,0,0.1)</code></td></tr>
+          <tr><td>Lift on hover</td><td><code>transition: transform 0.2s</code> + <code>transform: translateY(-4px)</code></td></tr>
+          <tr><td>Gradient background</td><td><code>background: linear-gradient(...)</code></td></tr>
+          <tr><td>Gradient text</td><td><code>background-clip: text</code> + <code>color: transparent</code></td></tr>
+          <tr><td>Frosted glass</td><td><code>backdrop-filter: blur(12px)</code></td></tr>
+          <tr><td>Fluid heading</td><td><code>font-size: clamp(2rem, 5vw, 4rem)</code></td></tr>
+          <tr><td>Readable line length</td><td><code>max-width: 65ch</code></td></tr>
+          <tr><td>Truncate with ellipsis</td><td><code>white-space: nowrap; overflow: hidden; text-overflow: ellipsis</code></td></tr>
+          <tr><td>Skip off-screen rendering</td><td><code>content-visibility: auto</code></td></tr>
+          <tr><td>Isolate layout</td><td><code>contain: layout paint</code></td></tr>
+          <tr><td>Scroll snapping</td><td><code>scroll-snap-type: x mandatory</code></td></tr>
+          <tr><td>Hide element visually but keep for screen readers</td><td><code>.sr-only</code> pattern</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>15. Values cheat sheet</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Sizes */
+font-size: 1rem;                /* 16px if root is 16px */
+font-size: clamp(2rem, 5vw, 4rem);
+
+padding: 1rem;                  /* 16px */
+padding: 8px 12px;              /* vertical | horizontal */
+
+/* Colors */
+color: #1e40af;
+color: rgb(30, 64, 175);
+color: hsl(220 80% 40%);
+color: oklch(60% 0.15 240);
+color: rgb(30 64 175 / 50%);    /* 50% alpha */
+
+/* Position */
+inset: 0;                       /* top right bottom left all 0 */
+inset: 10px 20px;               /* block | inline */
+
+/* Grid */
+grid-template-columns: repeat(3, 1fr);
+grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+grid-column: 1 / -1;            /* full width */
+
+/* Flex */
+flex: 1;                        /* grow: 1, shrink: 1, basis: 0 */
+flex: none;                     /* fixed size, no grow/shrink */
+flex: 0 0 260px;                /* fixed 260px */
+
+/* Transitions */
+transition: all 0.2s ease;
+transition:
+  transform 0.2s ease,
+  opacity 0.3s ease;
+
+/* Easing */
+ease، ease-in، ease-out، ease-in-out، linear
+cubic-bezier(0.4, 0, 0.2, 1)
+
+/* Animation */
+animation: spin 1s linear infinite;
+animation-fill-mode: forwards;
+
+/* Shadows */
+box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+
+/* Modern */
+aspect-ratio: 16 / 9;
+gap: 20px;
+place-items: center;
+place-content: center;
+isolate: isolate;
+scroll-behavior: smooth;
+scroll-margin-top: 80px;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>16. Complete property list (alphabetical)</h3>
+      <table>
+        <thead>
+          <tr><th>Property</th><th>Purpose</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>align-content</code></td><td>Wrapped lines alignment</td></tr>
+          <tr><td><code>align-items</code></td><td>Cross-axis alignment</td></tr>
+          <tr><td><code>align-self</code></td><td>Per-item alignment</td></tr>
+          <tr><td><code>animation</code></td><td>Shorthand for keyframe animations</td></tr>
+          <tr><td><code>aspect-ratio</code></td><td>Width-to-height ratio</td></tr>
+          <tr><td><code>backdrop-filter</code></td><td>Filter behind an element</td></tr>
+          <tr><td><code>background</code></td><td>All background properties</td></tr>
+          <tr><td><code>border</code></td><td>Border shorthand</td></tr>
+          <tr><td><code>border-radius</code></td><td>Rounded corners</td></tr>
+          <tr><td><code>box-shadow</code></td><td>Shadow around the box</td></tr>
+          <tr><td><code>box-sizing</code></td><td>What width/height includes</td></tr>
+          <tr><td><code>color</code></td><td>Text color</td></tr>
+          <tr><td><code>column-gap</code></td><td>Gap between columns</td></tr>
+          <tr><td><code>content-visibility</code></td><td>Skip off-screen rendering</td></tr>
+          <tr><td><code>contain</code></td><td>Isolate layout / paint</td></tr>
+          <tr><td><code>cursor</code></td><td>Pointer style</td></tr>
+          <tr><td><code>display</code></td><td>How an element is laid out</td></tr>
+          <tr><td><code>filter</code></td><td>Visual effects (blur، brightness)</td></tr>
+          <tr><td><code>flex</code></td><td>Shorthand for flex-grow/shrink/basis</td></tr>
+          <tr><td><code>flex-direction</code></td><td>Row or column</td></tr>
+          <tr><td><code>flex-grow</code></td><td>How much extra space to take</td></tr>
+          <tr><td><code>flex-shrink</code></td><td>How much to shrink</td></tr>
+          <tr><td><code>flex-basis</code></td><td>Starting size</td></tr>
+          <tr><td><code>flex-wrap</code></td><td>Allow wrapping</td></tr>
+          <tr><td><code>font</code></td><td>Font shorthand</td></tr>
+          <tr><td><code>font-family</code></td><td>Font stack</td></tr>
+          <tr><td><code>font-size</code></td><td>Text size</td></tr>
+          <tr><td><code>font-weight</code></td><td>Bold level</td></tr>
+          <tr><td><code>gap</code></td><td>Row and column gap</td></tr>
+          <tr><td><code>grid</code></td><td>Grid shorthand</td></tr>
+          <tr><td><code>grid-area</code></td><td>Named / numeric grid position</td></tr>
+          <tr><td><code>grid-column</code></td><td>Column span / position</td></tr>
+          <tr><td><code>grid-row</code></td><td>Row span / position</td></tr>
+          <tr><td><code>grid-template-areas</code></td><td>Named layout areas</td></tr>
+          <tr><td><code>grid-template-columns</code></td><td>Column tracks</td></tr>
+          <tr><td><code>grid-template-rows</code></td><td>Row tracks</td></tr>
+          <tr><td><code>height</code></td><td>Height</td></tr>
+          <tr><td><code>inset</code></td><td>Shorthand for top/right/bottom/left</td></tr>
+          <tr><td><code>justify-content</code></td><td>Main-axis alignment</td></tr>
+          <tr><td><code>justify-items</code></td><td>Inline axis item alignment (grid)</td></tr>
+          <tr><td><code>justify-self</code></td><td>Per-item inline alignment</td></tr>
+          <tr><td><code>letter-spacing</code></td><td>Space between letters</td></tr>
+          <tr><td><code>line-height</code></td><td>Line spacing</td></tr>
+          <tr><td><code>margin</code></td><td>Outer spacing</td></tr>
+          <tr><td><code>max-width</code></td><td>Maximum width</td></tr>
+          <tr><td><code>min-height</code></td><td>Minimum height</td></tr>
+          <tr><td><code>min-width</code></td><td>Minimum width</td></tr>
+          <tr><td><code>mix-blend-mode</code></td><td>How element blends with what's behind</td></tr>
+          <tr><td><code>object-fit</code></td><td>How images / videos fit their box</td></tr>
+          <tr><td><code>object-position</code></td><td>Position of the fitted content</td></tr>
+          <tr><td><code>opacity</code></td><td>Transparency</td></tr>
+          <tr><td><code>order</code></td><td>Flex / grid visual order</td></tr>
+          <tr><td><code>outline</code></td><td>Focus outline</td></tr>
+          <tr><td><code>overflow</code></td><td>Content overflow behavior</td></tr>
+          <tr><td><code>padding</code></td><td>Inner spacing</td></tr>
+          <tr><td><code>place-content</code></td><td>Shorthand for align-content + justify-content</td></tr>
+          <tr><td><code>place-items</code></td><td>Shorthand for align-items + justify-items</td></tr>
+          <tr><td><code>position</code></td><td>Layout positioning</td></tr>
+          <tr><td><code>row-gap</code></td><td>Gap between rows</td></tr>
+          <tr><td><code>scroll-behavior</code></td><td>Smooth scrolling</td></tr>
+          <tr><td><code>scroll-snap-align</code></td><td>Snap position for children</td></tr>
+          <tr><td><code>scroll-snap-type</code></td><td>Scroll snapping container</td></tr>
+          <tr><td><code>text-align</code></td><td>Text alignment</td></tr>
+          <tr><td><code>text-decoration</code></td><td>Underline، line-through</td></tr>
+          <tr><td><code>text-overflow</code></td><td>Ellipsis on overflow</td></tr>
+          <tr><td><code>text-shadow</code></td><td>Shadow on text</td></tr>
+          <tr><td><code>text-transform</code></td><td>Uppercase، lowercase, capitalize</td></tr>
+          <tr><td><code>transform</code></td><td>Move, rotate, scale, skew</td></tr>
+          <tr><td><code>transition</code></td><td>Smoothly animate property changes</td></tr>
+          <tr><td><code>user-select</code></td><td>Prevent text selection</td></tr>
+          <tr><td><code>vertical-align</code></td><td>Inline / table-cell alignment</td></tr>
+          <tr><td><code>visibility</code></td><td>Show / hide (keeps space)</td></tr>
+          <tr><td><code>white-space</code></td><td>Line break behavior</td></tr>
+          <tr><td><code>width</code></td><td>Width</td></tr>
+          <tr><td><code>will-change</code></td><td>Hint a future change (for animation)</td></tr>
+          <tr><td><code>word-break</code></td><td>Break long words</td></tr>
+          <tr><td><code>z-index</code></td><td>Stacking order</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>17. Common gotchas</h3>
+      <ul>
+        <li><strong>Height percentage needs a fixed parent height.</strong> Use <code>100dvh</code> or set the parent's height.</li>
+        <li><strong>Margin collapse</strong> — vertical margins merge. Use <code>gap</code> in flex/grid instead.</li>
+        <li><strong>Inline elements ignore width/height.</strong> Change to <code>inline-block</code> or <code>block</code>.</li>
+        <li><strong>transform is not animated with <code>top</code> / <code>left</code>.</strong> Use <code>translate()</code> instead.</li>
+        <li><strong>z-index needs positioning.</strong> It only works on <code>position: relative/absolute/fixed/sticky</code>.</li>
+        <li><strong>Flexbox items shrink below content size.</strong> Add <code>min-width: 0</code>.</li>
+        <li><strong>100vh on mobile overflows.</strong> Use <code>100dvh</code> or <code>100svh</code>.</li>
+        <li><strong>Never remove focus outlines</strong> without a replacement.</li>
+        <li><strong>Animating <code>box-shadow</code> is slow.</strong> Prefer <code>transform</code> or <code>opacity</code>.</li>
+        <li><strong>Inline styles override stylesheets</strong> (except <code>!important</code>). Prefer classes.</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <div class="note">
+    <p><strong>Tip:</strong> bookmark this page and use <kbd>Ctrl</kbd>+<kbd>F</kbd> to search any property in seconds. For syntax on the CSS side, see the CSS Cheatsheet and individual lessons.</p>
+  </div>
+
+  <div class="related">
+    <h2>Related guides</h2>
+    <ul>
+      <li><a href="css-cheatsheet.html">CSS Cheatsheet</a></li>
+      <li><a href="css-colors-reference.html">CSS Colors Reference</a></li>
+      <li><a href="css-units-reference.html">CSS Units Reference</a></li>
+      <li>Lesson 5: The Box Model</li>
+      <li>Lesson 11: Flexbox Basics</li>
+      <li>Lesson 13: CSS Grid Basics</li>
+      <li>Lesson 20: Modern CSS Selectors</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/css.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

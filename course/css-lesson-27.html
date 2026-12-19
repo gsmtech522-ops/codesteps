@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 27: Accessibility in CSS – CodeSteps</title>
+<meta name="description" content="Learn CSS accessibility: focus management, focus-visible, prefers-reduced-motion, contrast ratios, tap targets, text zoom and CSS-only accessible patterns.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#css">CSS</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 27: Accessibility in CSS</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>CSS Accessibility (a11y)</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Advanced</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor, modern browser, keyboard + screen reader (optional)</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>Accessibility is not just an HTML concern. CSS decides whether focus is visible, whether text is readable, whether animations are safe, and whether tap targets are usable. This lesson covers every CSS technique that makes your interface usable by everyone — including users with low vision, motor impairments, and vestibular disorders.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. Why CSS matters for accessibility</h3>
+      <ul>
+        <li><strong>Contrast</strong> — CSS decides text and background colors.</li>
+        <li><strong>Focus visibility</strong> — CSS decides whether keyboard users can see where they are.</li>
+        <li><strong>Motion safety</strong> — CSS decides whether animations trigger vestibular symptoms.</li>
+        <li><strong>Tap targets</strong> — CSS decides how big clickable areas are.</li>
+        <li><strong>Text scaling</strong> — CSS decides whether text respects user font-size settings.</li>
+        <li><strong>Reflow</strong> — CSS decides whether content works when zoomed to 400%.</li>
+      </ul>
+      <div class="note">
+        <p><strong>WCAG</strong> (Web Content Accessibility Guidelines) is the standard. The four principles: <strong>POUR</strong> — Perceivable, Operable, Understandable, Robust.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. Focus is not optional</h3>
+      <p>Keyboard users navigate with <kbd>Tab</kbd>. If you remove the focus ring, they cannot see where they are — the page becomes unusable.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* ❌ NEVER do this */
+*:focus { outline: none; }
+
+/* ✅ Modern: style a better focus ring */
+:focus-visible {
+  outline: 2px solid #1e40af;
+  outline-offset: 2px;
+  border-radius: 2px;
+}</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Accessibility fail:</strong> removing focus outlines without replacing them is one of the most common — and most damaging — CSS mistakes.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>3. :focus vs :focus-visible</h3>
+      <table>
+        <thead>
+          <tr><th></th><th><code>:focus</code></th><th><code>:focus-visible</code></th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Triggers on mouse click</td><td>✅ Yes</td><td>❌ No</td></tr>
+          <tr><td>Triggers on keyboard</td><td>✅ Yes</td><td>✅ Yes</td></tr>
+          <tr><td>Triggers on programmatic focus</td><td>✅ Yes</td><td>⚠️ Depends</td></tr>
+          <tr><td>Best for</td><td>All focus states</td><td>Visible focus rings</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Best practice — focus ring only when the user needs it */
+.btn:focus {
+  outline: none;
+}
+
+.btn:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+/* Or a shadow-based ring — never clips */
+.btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.5);
+}
+
+/* Combined with hover for consistent visual language */
+.btn:hover,
+.btn:focus-visible {
+  background: #1d4ed8;
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. Focus-within — style the parent</h3>
+      <p>Highlight the whole card or field when a child is focused.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Search input inside a card highlights the whole card */
+.search-card:focus-within {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+}
+
+/* Navigation group gets a subtle outline */
+.nav-group:focus-within {
+  background: #f3f4f6;
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>5. prefers-reduced-motion — protect users from motion</h3>
+      <p>Some users get vertigo, nausea, or migraines from animation. The OS has a setting for it — your CSS must respect it.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Global safe default — reduces motion for everyone who asks */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Better: keep meaningful motion but remove the risky kind */
+@media (prefers-reduced-motion: reduce) {
+  .hero-animation,
+  .parallax,
+  .auto-carousel {
+    display: none;
+  }
+
+  /* Replace decorative motion with a fade */
+  .fade-in {
+    animation: fade 0.2s ease;
+  }
+}</code></pre>
+      </div>
+      <ul>
+        <li>Do not remove all motion — small transitions (150 ms) are usually fine.</li>
+        <li>Remove: large zooming، parallax, auto-playing carousels, spinning spinners, shake effects.</li>
+        <li>Keep: quick color changes, focus transitions, small fades.</li>
+      </ul>
+      <div class="note">
+        <p><strong>Test:</strong> In Chrome DevTools → Rendering → Emulate CSS media feature <code>prefers-reduced-motion</code> → reduce.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>6. Color contrast — WCAG minimums</h3>
+      <table>
+        <thead>
+          <tr><th>Level</th><th>Normal text</th><th>Large text (18pt+/14pt bold)</th><th>UI components</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>AA</strong> (minimum)</td><td>4.5:1</td><td>3:1</td><td>3:1</td></tr>
+          <tr><td><strong>AAA</strong> (enhanced)</td><td>7:1</td><td>4.5:1</td><td>—</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* ❌ Fails contrast */
+.light-gray-on-white {
+  color: #cccccc;
+  background: #ffffff;
+}
+
+/* ✅ Passes contrast */
+.dark-on-white {
+  color: #111827;
+  background: #ffffff;
+}
+
+/* ✅ Passes on dark */
+.light-on-dark {
+  color: #f1f5f9;
+  background: #0f172a;
+}</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Semantic color tokens help keep contrast consistent */
+:root {
+  --text-on-brand: #ffffff;   /* always white on dark brand color */
+  --text-primary: #111827;    /* dark gray, not pure black */
+  --text-muted:   #6b7280;    /* still passes 4.5:1 on white */
+}
+
+/* Never set muted text lighter than #6b7280 on white */
+/* Never set muted text darker than #94a3b8 on #0f172a */</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Free tools:</strong> WebAIM Contrast Checker, Polypane, Chrome DevTools (shows ratio on color swatches).</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>7. Never rely on color alone</h3>
+      <p>Color-blind users (8% of men) cannot distinguish red/green, or blue/purple. Always pair color with a second signal.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* ❌ Only red shows the error */
+input.invalid {
+  border-color: #dc2626;
+}
+
+/* ✅ Red + border thickness + an icon */
+input.invalid {
+  border-color: #dc2626;
+  border-width: 2px;
+  background-image: url("icon-error.svg");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 40px;
+}
+
+/* ✅ Text message next to the field too */
+.form-error {
+  color: #dc2626;
+  font-weight: 600;
+}</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;input type="email" class="invalid"
+       aria-invalid="true"
+       aria-describedby="emailError"&gt;
+&lt;p id="emailError" class="form-error"&gt;
+  ⚠ Please enter a valid email.
+&lt;/p&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. Tap targets — at least 44×44 px</h3>
+      <p>WCAG 2.5.5 requires touch targets to be at least 44 × 44 CSS pixels. Small links and icons are a common failure.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* ❌ Icon-only button too small */
+.icon-btn {
+  width: 20px;
+  height: 20px;
+}
+
+/* ✅ Clickable area is bigger than the visible icon */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  padding: 0;
+}
+
+.icon-btn svg {
+  width: 20px;
+  height: 20px;
+  pointer-events: none;   /* ensures the button receives the click */
+}</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Links in paragraphs — make the clickable area bigger */
+.article a {
+  padding: 4px 2px;
+}
+
+/* Navigation items */
+.nav a {
+  display: block;
+  padding: 12px 16px;    /* big enough to tap */
+}</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Spacing matters too:</strong> targets need at least 8px of space between them — otherwise users accidentally tap the wrong one.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>9. Text scaling and reflow</h3>
+      <p>WCAG requires the page to remain usable at 200% zoom and 400% reflow. Use relative units and let layouts break gracefully.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* ❌ Breaks when text is enlarged */
+.fixed {
+  font-size: 14px;
+  height: 40px;        /* text overflows when enlarged */
+  width: 200px;        /* container too narrow */
+}
+
+/* ✅ Scales gracefully */
+.flexible {
+  font-size: 0.875rem;   /* users can enlarge root size */
+  min-height: 40px;      /* grows if needed */
+  max-width: 100%;       /* never overflows */
+  padding: 0.5em 1em;    /* scales with font size */
+}
+
+/* Reflow — one-column layout on narrow viewports */
+@media (max-width: 320px) {
+  .layout {
+    grid-template-columns: 1fr;   /* stack everything */
+  }
+}</code></pre>
+      </div>
+      <ul>
+        <li>Use <code>rem</code> for font sizes — respects user's browser setting.</li>
+        <li>Use <code>min-height</code> instead of <code>height</code> on text containers.</li>
+        <li>Use <code>em</code> for padding inside buttons — scales with text.</li>
+        <li>Use <code>clamp()</code> for headings — fluid without breaking.</li>
+        <li>Test with the browser's "Zoom text only" setting (Firefox) at 200%.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>10. Hidden content — for screen readers only</h3>
+      <p>Sometimes you want content visually hidden but still read by screen readers.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Visually hidden but accessible */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Reveal when focused (skip links) */
+.sr-only-focusable:focus {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  width: auto;
+  height: auto;
+  padding: 8px 16px;
+  margin: 0;
+  clip: auto;
+  background: #1e40af;
+  color: white;
+  border-radius: 6px;
+}</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;a href="#main" class="sr-only sr-only-focusable"&gt;
+  Skip to main content
+&lt;/a&gt;
+
+&lt;button&gt;
+  &lt;svg aria-hidden="true"&gt;...&lt;/svg&gt;
+  &lt;span class="sr-only"&gt;Close menu&lt;/span&gt;
+&lt;/button&gt;</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Do not use <code>display: none</code></strong> for screen-reader-only content — it hides it from screen readers too. Use the <code>.sr-only</code> pattern.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>11. CSS-only accessible patterns</h3>
+
+      <p><strong>Custom checkbox with keyboard support:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;label class="check"&gt;
+  &lt;input type="checkbox"&gt;
+  &lt;span&gt;Accept terms&lt;/span&gt;
+&lt;/label&gt;</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  min-height: 44px;
+}
+
+.check input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.check span {
+  position: relative;
+  padding-left: 30px;
+  line-height: 24px;
+}
+
+.check span::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 20px;
+  height: 20px;
+  border: 2px solid #9ca3af;
+  border-radius: 4px;
+  background: white;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.check input:checked + span::before {
+  background: #1e40af;
+  border-color: #1e40af;
+}
+
+/* ✅ Focus ring visible for keyboard users */
+.check input:focus-visible + span::before {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+/* Text stays readable */
+.check input:checked + span {
+  color: #111827;
+}</code></pre>
+      </div>
+
+      <p><strong>Accessible tooltip (works on hover AND focus):</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.tooltip-trigger::after {
+  content: attr(data-tooltip);
+  /* ...positioning... */
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+
+/* Show on hover AND focus */
+.tooltip-trigger:hover::after,
+.tooltip-trigger:focus-visible::after {
+  opacity: 1;
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>12. Link and button distinction</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Inline links — keep underlined text */
+p a {
+  color: #1e40af;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1.5px;
+}
+
+/* Underline on hover — thicker */
+p a:hover {
+  text-decoration-thickness: 3px;
+}
+
+/* Nav links can be styled as buttons (they are grouped) */
+.nav a {
+  text-decoration: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+}
+
+.nav a:hover {
+  text-decoration: underline;   /* restore signal on hover */
+}</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Best practice:</strong> keep inline link underlines. Removing them forces users to hover to tell links from plain text — a poor experience.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>13. Complete example — accessible page</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+  &lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport"
+          content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;Accessible CSS&lt;/title&gt;
+    &lt;link rel="stylesheet" href="style.css"&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+
+    &lt;!-- Skip link for keyboard users --&gt;
+    &lt;a href="#main" class="sr-only sr-only-focusable"&gt;
+      Skip to main content
+    &lt;/a&gt;
+
+    &lt;header class="site-header"&gt;
+      &lt;h1&gt;Accessible Page&lt;/h1&gt;
+
+      &lt;nav aria-label="Main"&gt;
+        &lt;a href="#" aria-current="page"&gt;Home&lt;/a&gt;
+        &lt;a href="#"&gt;About&lt;/a&gt;
+        &lt;a href="#"&gt;Contact&lt;/a&gt;
+      &lt;/nav&gt;
+
+      &lt;!-- Icon-only button with accessible name --&gt;
+      &lt;button class="icon-btn" aria-label="Open menu"&gt;
+        &lt;svg viewBox="0 0 24 24" width="20" height="20"
+             aria-hidden="true"&gt;
+          &lt;path d="M3 6h18M3 12h18M3 18h18"
+                stroke="currentColor" stroke-width="2"
+                fill="none" stroke-linecap="round"/&gt;
+        &lt;/svg&gt;
+      &lt;/button&gt;
+    &lt;/header&gt;
+
+    &lt;main id="main" class="content"&gt;
+
+      &lt;section&gt;
+        &lt;h2&gt;Form&lt;/h2&gt;
+
+        &lt;form&gt;
+          &lt;div class="field"&gt;
+            &lt;label for="email"&gt;Email&lt;/label&gt;
+            &lt;input type="email" id="email"
+                   placeholder="you@example.com" required&gt;
+          &lt;/div&gt;
+
+          &lt;label class="check"&gt;
+            &lt;input type="checkbox" required&gt;
+            &lt;span&gt;I agree to the terms&lt;/span&gt;
+          &lt;/label&gt;
+
+          &lt;button type="submit" class="btn"&gt;
+            Submit
+          &lt;/button&gt;
+        &lt;/form&gt;
+      &lt;/section&gt;
+
+      &lt;section&gt;
+        &lt;h2&gt;Animated Card&lt;/h2&gt;
+
+        &lt;div class="card"&gt;
+          &lt;p&gt;
+            This card has hover and focus styles,
+            respects reduced motion, and meets contrast.
+          &lt;/p&gt;
+          &lt;a href="#"&gt;Read more&lt;/a&gt;
+        &lt;/div&gt;
+      &lt;/section&gt;
+
+    &lt;/main&gt;
+
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* ===== Respect reduced motion — first rule in the file ===== */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ===== Reset ===== */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+/* ===== Tokens with accessible contrast ===== */
+:root {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-soft: #f3f4f6;
+  --text: #111827;           /* 16:1 on white */
+  --text-muted: #4b5563;     /* 7:1 on white */
+  --border: #d1d5db;
+  --brand: #1e40af;          /* 9:1 on white */
+  --brand-hover: #1d4ed8;
+  --focus: #2563eb;
+  --danger: #b91c1c;         /* passes on white */
+  --radius: 10px;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  font-size: 1rem;           /* scales with user setting */
+  line-height: 1.6;
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* ===== Screen-reader-only utility ===== */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.sr-only-focusable:focus {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  width: auto;
+  height: auto;
+  padding: 10px 16px;
+  margin: 0;
+  clip: auto;
+  background: var(--brand);
+  color: white;
+  border-radius: 6px;
+  z-index: 1000;
+  text-decoration: none;
+}
+
+/* ===== Focus ring ===== */
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* ===== Header ===== */
+.site-header {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 16px 32px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.site-header h1 {
+  margin: 0;
+  font-size: clamp(1.125rem, 2vw, 1.375rem);
+}
+
+.site-header nav {
+  margin-inline-start: auto;
+  display: flex;
+  gap: 4px;
+}
+
+.site-header nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 16px;
+  color: var(--text);
+  text-decoration: none;
+  border-radius: 8px;
+  font-weight: 500;
+}
+
+.site-header nav a:hover {
+  background: var(--surface-soft);
+}
+
+.site-header nav a[aria-current="page"] {
+  background: var(--brand);
+  color: white;
+}
+
+/* ===== Icon button — 44x44 tap target ===== */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.icon-btn:hover {
+  background: var(--surface-soft);
+  border-color: var(--text-muted);
+}
+
+/* ===== Content ===== */
+.content {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 40px 20px;
+}
+
+.content h2 {
+  font-size: clamp(1.25rem, 3vw, 1.5rem);
+  margin: 32px 0 16px;
+}
+
+/* ===== Form ===== */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.field label {
+  font-weight: 500;
+  color: var(--text);
+  font-size: 0.9rem;
+}
+
+.field input {
+  padding: 12px 14px;
+  font-size: 1rem;
+  font-family: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  min-height: 44px;
+}
+
+.field input:focus {
+  border-color: var(--brand);
+}
+
+/* Error state — color PLUS border thickness PLUS message */
+.field input:invalid:not(:placeholder-shown) {
+  border-color: var(--danger);
+  border-width: 2px;
+  background: #fef2f2;
+}
+
+/* Checkbox with big tap target */
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  cursor: pointer;
+  margin-bottom: 16px;
+}
+
+.check input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--brand);
+}
+
+/* Submit button */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 12px 24px;
+  background: var(--brand);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.btn:hover {
+  background: var(--brand-hover);
+}
+
+/* ===== Card ===== */
+.card {
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+}
+
+/* Keep underline on inline links */
+.card a {
+  color: var(--brand);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.card a:hover {
+  text-decoration-thickness: 2.5px;
+}
+
+/* ===== High contrast support ===== */
+@media (prefers-contrast: more) {
+  :root {
+    --text: #000000;
+    --bg: #ffffff;
+    --border: #000000;
+    --text-muted: #333333;
+  }
+
+  .btn,
+  .icon-btn {
+    border: 2px solid currentColor;
+  }
+
+  .card {
+    border-width: 2px;
+  }
+}
+
+/* ===== Windows high contrast / forced-colors ===== */
+@media (forced-colors: active) {
+  .btn {
+    border: 1px solid ButtonText;
+    background: ButtonFace;
+    color: ButtonText;
+  }
+
+  .card,
+  .field input,
+  .icon-btn {
+    border: 1px solid CanvasText;
+  }
+
+  :focus-visible {
+    outline: 2px solid Highlight;
+  }
+}</code></pre>
+      </div>
+      <p>Tab through the page — every interactive element has a visible focus ring. Try zooming to 200% — the layout stays usable. Enable reduced motion — the animations calm down. This is accessible CSS in practice.</p>
+    </li>
+
+    <li>
+      <h3>14. Testing accessibility</h3>
+      <ol>
+        <li><strong>Keyboard only:</strong> unplug the mouse, <kbd>Tab</kbd> through the page. Can you reach everything? Can you see where you are?</li>
+        <li><strong>Zoom:</strong> set browser zoom to 200% and 400%. Does the layout reflow without horizontal scroll?</li>
+        <li><strong>Reduced motion:</strong> enable the OS setting and reload. Do animations calm down?</li>
+        <li><strong>Contrast checker:</strong> test every text/background pair. Aim for 4.5:1 minimum.</li>
+        <li><strong>Lighthouse:</strong> DevTools → Lighthouse → Accessibility audit.</li>
+        <li><strong>axe DevTools:</strong> free extension with detailed ARIA and contrast checks.</li>
+        <li><strong>Screen reader:</strong> NVDA (Windows), VoiceOver (macOS)، TalkBack (Android).</li>
+        <li><strong>High contrast mode:</strong> enable Windows high contrast or macOS increase contrast.</li>
+        <li><strong>Text-only zoom:</strong> Firefox → View → Zoom → Zoom Text Only.</li>
+        <li><strong>Real device:</strong> test on a real phone with VoiceOver or TalkBack.</li>
+      </ol>
+    </li>
+
+    <li>
+      <h3>15. Best practices</h3>
+      <ul>
+        <li>✅ Never remove focus outlines without a replacement.</li>
+        <li>✅ Use <code>:focus-visible</code> for clean, keyboard-only focus rings.</li>
+        <li>✅ Use <code>box-shadow</code> or <code>outline-offset</code> so focus rings never clip.</li>
+        <li>✅ Respect <code>prefers-reduced-motion</code> — always.</li>
+        <li>✅ Meet WCAG AA contrast minimums (4.5:1 for text، 3:1 for UI).</li>
+        <li>✅ Never use color alone to convey meaning.</li>
+        <li>✅ Make tap targets at least 44 × 44 px with 8px spacing.</li>
+        <li>✅ Use <code>rem</code> for font sizes and <code>min-height</code> for containers.</li>
+        <li>✅ Keep inline link underlines.</li>
+        <li>✅ Test with keyboard، screen reader، and reduced motion — every release.</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>Focus ring clipped</strong> — Use <code>outline-offset</code> or a <code>box-shadow</code> instead of <code>outline</code> when the parent has <code>overflow: hidden</code>.</li>
+    <li><strong>Focus ring invisible on dark background</strong> — Adjust the color to meet 3:1 contrast against the surrounding background.</li>
+    <li><strong>Animations still run with reduced motion</strong> — Add the media query <em>at the top</em> of the file, with <code>!important</code> on animation-duration and transition-duration.</li>
+    <li><strong>Text overflows when enlarged</strong> — Replace fixed heights with <code>min-height</code>، and fixed widths with <code>max-width: 100%</code>.</li>
+    <li><strong>Tap targets too small</strong> — Add padding to make the box at least 44 × 44 px, and space targets at least 8 px apart.</li>
+    <li><strong>Contrast checker fails on muted text</strong> — Darken the muted color. In light mode, <code>#6b7280</code> is safe on white; in dark mode, <code>#94a3b8</code> is safe on <code>#0f172a</code>.</li>
+    <li><strong>Custom checkbox not focusable</strong> — The <code>input</code> must not have <code>display: none</code> or <code>visibility: hidden</code>. Use <code>opacity: 0</code> and <code>position: absolute</code> instead.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now know how to make CSS accessible: visible focus rings with <code>:focus-visible</code>، <code>prefers-reduced-motion</code> support، WCAG contrast minimums، tap target sizing، text scaling with <code>rem</code> and <code>min-height</code>، screen-reader-only utilities، and high-contrast and forced-colors support. Accessibility is not a feature you add — it is a quality of the code you write from day one. This completes the CSS course.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="css-lesson-26.html">← Lesson 26: Dark Mode &amp;amp; Color Schemes</a><a href="index.html">Back to course</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/css.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/html.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

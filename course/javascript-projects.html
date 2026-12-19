@@ -1,0 +1,2343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JavaScript Projects — 10 Practice Projects with Full Code – CodeSteps</title>
+<meta name="description" content="10 complete JavaScript practice projects with full HTML, CSS and JS code: to-do, calculator, weather, notes, quiz, memory game, chat, and more.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#javascript">JavaScript</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>JavaScript Projects — 10 Practice Projects</h1>
+
+  <dl class="guide-meta">
+    <dt>Type</dt>
+    <dd>Practice Projects</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Beginner → Intermediate</span></dd>
+    <dt>Use</dt>
+    <dd>Build each project from scratch — do not copy-paste. Type every line.</dd>
+    <dt>Last updated</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>Ten complete projects، ordered from easiest to hardest. Each one is a single HTML file you can open in any browser. Every project uses only the JavaScript you have already learned in Lessons 1–27.</p>
+
+  <div class="note">
+    <p><strong>How to learn from these:</strong> read the description, close the code, and try to build it yourself. Only look at the code when you are stuck. Then build it again the next day from scratch.</p>
+  </div>
+
+  <h2>Projects</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>Project 1 — Digital Clock</h3>
+      <p><strong>What it teaches:</strong> Date, setInterval, DOM updates, text formatting.</p>
+      <p><strong>Features:</strong> live clock updating every second, shows date, AM/PM, works in any timezone.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;title&gt;Digital Clock&lt;/title&gt;
+  &lt;style&gt;
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      font-family: system-ui, sans-serif;
+      background: linear-gradient(135deg, #1e40af, #7c3aed);
+      color: white;
+    }
+    .clock {
+      text-align: center;
+      padding: 40px 60px;
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 16px;
+      backdrop-filter: blur(10px);
+    }
+    .time {
+      font-size: 72px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 4px;
+    }
+    .date {
+      margin-top: 12px;
+      font-size: 20px;
+      opacity: 0.85;
+    }
+    .ampm {
+      font-size: 24px;
+      opacity: 0.7;
+      margin-left: 8px;
+    }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;div class="clock"&gt;
+    &lt;div class="time"&gt;
+      &lt;span id="hours"&gt;00&lt;/span&gt;:&lt;span id="minutes"&gt;00&lt;/span&gt;:&lt;span id="seconds"&gt;00&lt;/span&gt;&lt;span class="ampm" id="ampm"&gt;AM&lt;/span&gt;
+    &lt;/div&gt;
+    &lt;div class="date" id="date"&gt;&lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;script&gt;
+    const hoursEl = document.getElementById('hours');
+    const minutesEl = document.getElementById('minutes');
+    const secondsEl = document.getElementById('seconds');
+    const ampmEl = document.getElementById('ampm');
+    const dateEl = document.getElementById('date');
+
+    function pad(n) {
+      return String(n).padStart(2, '0');
+    }
+
+    function update() {
+      const now = new Date();
+      let h = now.getHours();
+      const ampm = h &gt;= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+
+      hoursEl.textContent = pad(h);
+      minutesEl.textContent = pad(now.getMinutes());
+      secondsEl.textContent = pad(now.getSeconds());
+      ampmEl.textContent = ampm;
+
+      const options = {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      };
+      dateEl.textContent = now.toLocaleDateString('en-US', options);
+    }
+
+    update();
+    setInterval(update, 1000);
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>Project 2 — To-Do List</h3>
+      <p><strong>What it teaches:</strong> DOM manipulation, events, LocalStorage, arrays of objects.</p>
+      <p><strong>Features:</strong> add, complete, delete tasks; persists in LocalStorage; filter by status; item count.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;title&gt;To-Do List&lt;/title&gt;
+  &lt;style&gt;
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, sans-serif;
+      background: #f3f4f6;
+      color: #111827;
+      max-width: 500px;
+      margin: 40px auto;
+      padding: 20px;
+    }
+    h1 { text-align: center; }
+    form { display: flex; gap: 8px; }
+    input[type="text"] {
+      flex: 1;
+      padding: 12px 16px;
+      border: 2px solid #e5e7eb;
+      border-radius: 10px;
+      font-size: 15px;
+      outline: none;
+    }
+    input[type="text"]:focus { border-color: #1e40af; }
+    button {
+      padding: 12px 20px;
+      background: #1e40af;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    button:hover { background: #1d4ed8; }
+    .filters {
+      display: flex;
+      gap: 8px;
+      margin: 16px 0;
+      justify-content: center;
+    }
+    .filters button {
+      background: white;
+      color: #374151;
+      border: 1px solid #e5e7eb;
+      padding: 8px 16px;
+      font-size: 14px;
+    }
+    .filters button.active {
+      background: #1e40af;
+      color: white;
+      border-color: #1e40af;
+    }
+    ul { list-style: none; padding: 0; }
+    li {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      background: white;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      border: 1px solid #e5e7eb;
+    }
+    li input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
+      accent-color: #1e40af;
+    }
+    li span {
+      flex: 1;
+      cursor: pointer;
+    }
+    li.done span {
+      text-decoration: line-through;
+      color: #9ca3af;
+    }
+    li button {
+      background: none;
+      color: #dc2626;
+      padding: 4px 8px;
+      font-size: 18px;
+    }
+    .empty {
+      text-align: center;
+      color: #9ca3af;
+      padding: 40px 0;
+      font-style: italic;
+    }
+    .count {
+      text-align: center;
+      color: #6b7280;
+      font-size: 14px;
+      margin-top: 16px;
+    }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;My Todos&lt;/h1&gt;
+
+  &lt;form id="form"&gt;
+    &lt;input type="text" id="input" placeholder="What needs doing?"&gt;
+    &lt;button type="submit"&gt;Add&lt;/button&gt;
+  &lt;/form&gt;
+
+  &lt;div class="filters"&gt;
+    &lt;button data-filter="all" class="active"&gt;All&lt;/button&gt;
+    &lt;button data-filter="active"&gt;Active&lt;/button&gt;
+    &lt;button data-filter="done"&gt;Done&lt;/button&gt;
+  &lt;/div&gt;
+
+  &lt;ul id="list"&gt;&lt;/ul&gt;
+  &lt;p class="count" id="count"&gt;&lt;/p&gt;
+
+  &lt;script&gt;
+    let todos = JSON.parse(localStorage.getItem('todos') || '[]');
+    let filter = 'all';
+
+    const form = document.getElementById('form');
+    const input = document.getElementById('input');
+    const list = document.getElementById('list');
+    const countEl = document.getElementById('count');
+
+    function save() {
+      localStorage.setItem('todos', JSON.stringify(todos));
+    }
+
+    function filtered() {
+      if (filter === 'active') return todos.filter(t =&gt; !t.done);
+      if (filter === 'done') return todos.filter(t =&gt; t.done);
+      return todos;
+    }
+
+    function render() {
+      list.replaceChildren();
+
+      const visible = filtered();
+      if (visible.length === 0) {
+        const p = document.createElement('li');
+        p.className = 'empty';
+        p.textContent = filter === 'all'
+          ? 'No todos yet. Add one above!'
+          : `No ${filter} todos.`;
+        p.style.background = 'transparent';
+        p.style.border = 'none';
+        list.appendChild(p);
+      } else {
+        visible.forEach(todo =&gt; {
+          const li = document.createElement('li');
+          if (todo.done) li.classList.add('done');
+
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.checked = todo.done;
+          cb.addEventListener('change', () =&gt; {
+            todo.done = cb.checked;
+            save();
+            render();
+          });
+
+          const span = document.createElement('span');
+          span.textContent = todo.text;
+          span.addEventListener('dblclick', () =&gt; {
+            const next = prompt('Edit task:', todo.text);
+            if (next !== null &amp;&amp; next.trim()) {
+              todo.text = next.trim();
+              save();
+              render();
+            }
+          });
+
+          const del = document.createElement('button');
+          del.textContent = '✕';
+          del.addEventListener('click', () =&gt; {
+            todos = todos.filter(t =&gt; t.id !== todo.id);
+            save();
+            render();
+          });
+
+          li.append(cb, span, del);
+          list.appendChild(li);
+        });
+      }
+
+      const active = todos.filter(t =&gt; !t.done).length;
+      countEl.textContent = todos.length === 0
+        ? ''
+        : `${active} of ${todos.length} remaining`;
+    }
+
+    form.addEventListener('submit', (e) =&gt; {
+      e.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+
+      todos.push({ id: Date.now(), text, done: false });
+      input.value = '';
+      input.focus();
+      save();
+      render();
+    });
+
+    document.querySelectorAll('.filters button').forEach(btn =&gt; {
+      btn.addEventListener('click', () =&gt; {
+        document.querySelectorAll('.filters button')
+          .forEach(b =&gt; b.classList.remove('active'));
+        btn.classList.add('active');
+        filter = btn.dataset.filter;
+        render();
+      });
+    });
+
+    render();
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>Project 3 — Calculator</h3>
+      <p><strong>What it teaches:</strong> event delegation, keyboard input, numeric formatting, error states.</p>
+      <p><strong>Features:</strong> +، −، ×، ÷، decimal, negative numbers, backspace, keyboard support.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;title&gt;Calculator&lt;/title&gt;
+  &lt;style&gt;
+    * { box-sizing: border-box; }
+    body {
+      display: grid;
+      place-items: center;
+      min-height: 100vh;
+      margin: 0;
+      font-family: system-ui, sans-serif;
+      background: #1e293b;
+    }
+    .calc {
+      width: 320px;
+      background: #0f172a;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    }
+    .display {
+      background: #1e293b;
+      color: white;
+      font-size: 40px;
+      text-align: right;
+      padding: 20px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      min-height: 80px;
+      word-break: break-all;
+      font-variant-numeric: tabular-nums;
+    }
+    .keys {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    button {
+      font-size: 22px;
+      padding: 18px 0;
+      border: none;
+      border-radius: 10px;
+      background: #334155;
+      color: white;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    button:hover { background: #475569; }
+    button.op { background: #1e40af; }
+    button.op:hover { background: #1d4ed8; }
+    button.equal {
+      background: #16a34a;
+      grid-column: span 2;
+    }
+    button.equal:hover { background: #15803d; }
+    button.clear { background: #dc2626; }
+    button.clear:hover { background: #b91c1c; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;div class="calc"&gt;
+    &lt;div class="display" id="display"&gt;0&lt;/div&gt;
+    &lt;div class="keys"&gt;
+      &lt;button class="clear" data-key="AC"&gt;AC&lt;/button&gt;
+      &lt;button data-key="back"&gt;⌫&lt;/button&gt;
+      &lt;button class="op" data-key="%"&gt;%&lt;/button&gt;
+      &lt;button class="op" data-key="/"&gt;÷&lt;/button&gt;
+
+      &lt;button data-key="7"&gt;7&lt;/button&gt;
+      &lt;button data-key="8"&gt;8&lt;/button&gt;
+      &lt;button data-key="9"&gt;9&lt;/button&gt;
+      &lt;button class="op" data-key="*"&gt;×&lt;/button&gt;
+
+      &lt;button data-key="4"&gt;4&lt;/button&gt;
+      &lt;button data-key="5"&gt;5&lt;/button&gt;
+      &lt;button data-key="6"&gt;6&lt;/button&gt;
+      &lt;button class="op" data-key="-"&gt;−&lt;/button&gt;
+
+      &lt;button data-key="1"&gt;1&lt;/button&gt;
+      &lt;button data-key="2"&gt;2&lt;/button&gt;
+      &lt;button data-key="3"&gt;3&lt;/button&gt;
+      &lt;button class="op" data-key="+"&gt;+&lt;/button&gt;
+
+      &lt;button data-key="0"&gt;0&lt;/button&gt;
+      &lt;button data-key="."&gt;.&lt;/button&gt;
+      &lt;button class="equal" data-key="="&gt;=&lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;script&gt;
+    const display = document.getElementById('display');
+    let current = '0';
+    let previous = null;
+    let operator = null;
+    let justEvaluated = false;
+
+    function update() {
+      display.textContent = current;
+    }
+
+    function inputDigit(d) {
+      if (justEvaluated) { current = d; justEvaluated = false; return; }
+      current = current === '0' ? d : current + d;
+    }
+
+    function inputDot() {
+      if (justEvaluated) { current = '0.'; justEvaluated = false; return; }
+      if (!current.includes('.')) current += '.';
+    }
+
+    function compute() {
+      const a = parseFloat(previous);
+      const b = parseFloat(current);
+      if (isNaN(a) || isNaN(b)) return;
+
+      let result;
+      switch (operator) {
+        case '+': result = a + b; break;
+        case '-': result = a - b; break;
+        case '*': result = a * b; break;
+        case '/':
+          if (b === 0) { current = 'Error'; previous = null; operator = null; return; }
+          result = a / b;
+          break;
+        case '%': result = a % b; break;
+        default: return;
+      }
+
+      // Round to avoid floating point surprises
+      current = String(Math.round(result * 1e10) / 1e10);
+    }
+
+    function handle(key) {
+      if (key &gt;= '0' &amp;&amp; key &lt;= '9') { inputDigit(key); }
+      else if (key === '.') { inputDot(); }
+      else if (key === 'AC') { current = '0'; previous = null; operator = null; }
+      else if (key === 'back') { current = current.length &gt; 1 ? current.slice(0, -1) : '0'; }
+      else if (key === '=') {
+        if (operator !== null) { compute(); }
+        previous = null; operator = null; justEvaluated = true;
+      }
+      else {
+        // operator
+        if (operator !== null &amp;&amp; !justEvaluated) compute();
+        previous = current;
+        operator = key;
+        current = '0';
+      }
+      update();
+    }
+
+    document.querySelector('.keys').addEventListener('click', (e) =&gt; {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      handle(btn.dataset.key);
+    });
+
+    document.addEventListener('keydown', (e) =&gt; {
+      const map = { '/': '/', '*': '*', '-': '-', '+': '+', 'Enter': '=', '=': '=', 'Escape': 'AC', 'Backspace': 'back', '%': '%', '.': '.' };
+      if (e.key &gt;= '0' &amp;&amp; e.key &lt;= '9') handle(e.key);
+      else if (map[e.key]) { e.preventDefault(); handle(map[e.key]); }
+    });
+
+    update();
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>Project 4 — Quiz App</h3>
+      <p><strong>What it teaches:</strong> state management, arrays of objects, timers, conditional rendering.</p>
+      <p><strong>Features:</strong> multiple choice، score، timer per question، progress bar، replay.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;title&gt;Quiz App&lt;/title&gt;
+  &lt;style&gt;
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, sans-serif;
+      background: #eff6ff;
+      color: #111827;
+      max-width: 600px;
+      margin: 40px auto;
+      padding: 20px;
+    }
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    }
+    h1 { margin: 0 0 8px; text-align: center; }
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      color: #6b7280;
+      margin-bottom: 20px;
+    }
+    .progress {
+      height: 6px;
+      background: #e5e7eb;
+      border-radius: 3px;
+      margin-bottom: 24px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      background: #1e40af;
+      width: 0;
+      transition: width 0.3s;
+    }
+    .question {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+    .answers { display: grid; gap: 10px; }
+    .answer {
+      padding: 14px 18px;
+      border: 2px solid #e5e7eb;
+      border-radius: 10px;
+      background: white;
+      cursor: pointer;
+      font-size: 15px;
+      text-align: left;
+      transition: all 0.15s;
+    }
+    .answer:hover:not(:disabled) {
+      border-color: #1e40af;
+      background: #eff6ff;
+    }
+    .answer.correct {
+      border-color: #16a34a;
+      background: #dcfce7;
+      color: #14532d;
+    }
+    .answer.wrong {
+      border-color: #dc2626;
+      background: #fee2e2;
+      color: #7f1d1d;
+    }
+    .answer:disabled { cursor: default; }
+    .timer {
+      text-align: center;
+      font-size: 14px;
+      color: #dc2626;
+      margin-top: 16px;
+    }
+    .result {
+      text-align: center;
+    }
+    .result h2 { font-size: 32px; margin: 0 0 8px; }
+    .result p { color: #6b7280; margin: 0 0 24px; }
+    .result button {
+      padding: 12px 24px;
+      background: #1e40af;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      cursor: pointer;
+    }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;div class="card" id="card"&gt;&lt;/div&gt;
+
+  &lt;script&gt;
+    const QUESTIONS = [
+      { q: 'What does HTML stand for?', a: ['HyperText Markup Language', 'High Tech Modern Language', 'Home Tool Markup Language'], correct: 0 },
+      { q: 'Which keyword declares a constant in JavaScript?', a: ['let', 'var', 'const'], correct: 2 },
+      { q: 'What is the result of 2 + "2"?', a: ['4', '"22"', 'NaN'], correct: 1 },
+      { q: 'Which method adds to the end of an array?', a: ['push()', 'pop()', 'shift()'], correct: 0 },
+      { q: 'What does JSON stand for?', a: ['Java Standard Object Notation', 'JavaScript Object Notation', 'Just Some Object Name'], correct: 1 }
+    ];
+
+    const SECONDS = 15;
+
+    let current = 0;
+    let score = 0;
+    let timer;
+    let secondsLeft;
+
+    const card = document.getElementById('card');
+
+    function renderQuestion() {
+      if (current &gt;= QUESTIONS.length) { renderResult(); return; }
+
+      const q = QUESTIONS[current];
+      card.innerHTML = `
+        &lt;h1&gt;Question ${current + 1} of ${QUESTIONS.length}&lt;/h1&gt;
+        &lt;div class="meta"&gt;
+          &lt;span&gt;Score: &lt;strong&gt;${score}&lt;/strong&gt;&lt;/span&gt;
+          &lt;span&gt;Question ${current + 1}/${QUESTIONS.length}&lt;/span&gt;
+        &lt;/div&gt;
+        &lt;div class="progress"&gt;
+          &lt;div class="progress-bar" id="bar"&gt;&lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div class="question"&gt;${q.q}&lt;/div&gt;
+        &lt;div class="answers" id="answers"&gt;&lt;/div&gt;
+        &lt;div class="timer"&gt;⏱ &lt;strong id="timer"&gt;${SECONDS}&lt;/strong&gt;s&lt;/div&gt;
+      `;
+
+      document.getElementById('bar').style.width =
+        ((current / QUESTIONS.length) * 100) + '%';
+
+      const answers = document.getElementById('answers');
+      q.a.forEach((text, i) =&gt; {
+        const btn = document.createElement('button');
+        btn.className = 'answer';
+        btn.textContent = text;
+        btn.addEventListener('click', () =&gt; selectAnswer(i, btn));
+        answers.appendChild(btn);
+      });
+
+      startTimer();
+    }
+
+    function startTimer() {
+      clearInterval(timer);
+      secondsLeft = SECONDS;
+      const timerEl = document.getElementById('timer');
+
+      timer = setInterval(() =&gt; {
+        secondsLeft--;
+        timerEl.textContent = secondsLeft;
+        if (secondsLeft &lt;= 0) {
+          clearInterval(timer);
+          revealAnswer(-1);      // timeout → show correct
+          next();
+        }
+      }, 1000);
+    }
+
+    function selectAnswer(index, btn) {
+      clearInterval(timer);
+
+      const q = QUESTIONS[current];
+      const isCorrect = index === q.correct;
+      if (isCorrect) score++;
+
+      revealAnswer(index);
+
+      // Show feedback briefly, then next
+      setTimeout(() =&gt; next(), 900);
+    }
+
+    function revealAnswer(selectedIndex) {
+      const q = QUESTIONS[current];
+      const buttons = document.querySelectorAll('.answer');
+
+      buttons.forEach((btn, i) =&gt; {
+        btn.disabled = true;
+        if (i === q.correct) btn.classList.add('correct');
+        else if (i === selectedIndex) btn.classList.add('wrong');
+      });
+    }
+
+    function next() {
+      current++;
+      renderQuestion();
+    }
+
+    function renderResult() {
+      const pct = Math.round((score / QUESTIONS.length) * 100);
+
+      card.innerHTML = `
+        &lt;div class="result"&gt;
+          &lt;h2&gt;${score} / ${QUESTIONS.length}&lt;/h2&gt;
+          &lt;p&gt;You scored ${pct}%&lt;/p&gt;
+          &lt;button id="replay"&gt;Play again&lt;/button&gt;
+        &lt;/div&gt;
+      `;
+
+      document.getElementById('replay')
+        .addEventListener('click', () =&gt; {
+          current = 0;
+          score = 0;
+          renderQuestion();
+        });
+    }
+
+    renderQuestion();
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>Project 5 — Weather App</h3>
+      <p><strong>What it teaches:</strong> fetch, async/await, error handling, URL params.</p>
+      <p><strong>Features:</strong> search by city، real weather data، error handling، remembers last search.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;title&gt;Weather App&lt;/title&gt;
+  &lt;style&gt;
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, sans-serif;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      color: white;
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+    .app {
+      width: 100%;
+      max-width: 500px;
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: 20px;
+      padding: 32px;
+      backdrop-filter: blur(20px);
+    }
+    h1 { margin: 0 0 20px; text-align: center; }
+    form {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+    input {
+      flex: 1;
+      padding: 14px 18px;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      outline: none;
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+    }
+    input::placeholder { color: rgba(255, 255, 255, 0.7); }
+    input:focus { background: rgba(255, 255, 255, 0.3); }
+    button {
+      padding: 14px 24px;
+      background: white;
+      color: #0ea5e9;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .result {
+      padding: 24px;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 16px;
+      text-align: center;
+      min-height: 180px;
+      display: grid;
+      place-content: center;
+    }
+    .city { font-size: 20px; margin-bottom: 4px; }
+    .temp { font-size: 64px; font-weight: 700; line-height: 1; }
+    .desc { font-size: 18px; opacity: 0.9; margin-top: 8px; }
+    .extra {
+      display: flex;
+      gap: 24px;
+      justify-content: center;
+      margin-top: 16px;
+      font-size: 14px;
+      opacity: 0.85;
+    }
+    .error { color: #fecaca; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;div class="app"&gt;
+    &lt;h1&gt;Weather&lt;/h1&gt;
+    &lt;form id="form"&gt;
+      &lt;input type="text" id="city" placeholder="Enter city..." autocomplete="off"&gt;
+      &lt;button type="submit"&gt;Search&lt;/button&gt;
+    &lt;/form&gt;
+    &lt;div class="result" id="result"&gt;
+      &lt;p&gt;Type a city to see the weather&lt;/p&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;script&gt;
+    const form = document.getElementById('form');
+    const input = document.getElementById('city');
+    const result = document.getElementById('result');
+
+    // Coordinates for a few common cities — no API key needed
+    const CITIES = {
+      karachi:   { lat: 24.86, lon: 67.01, name: 'Karachi' },
+      lahore:    { lat: 31.52, lon: 74.35, name: 'Lahore' },
+      islamabad: { lat: 33.68, lon: 73.04, name: 'Islamabad' },
+      london:    { lat: 51.51, lon: -0.13, name: 'London' },
+      'new york':{ lat: 40.71, lon: -74.01, name: 'New York' },
+      tokyo:     { lat: 35.68, lon: 139.69, name: 'Tokyo' },
+      dubai:     { lat: 25.20, lon: 55.27, name: 'Dubai' }
+    };
+
+    async function fetchWeather(coords) {
+      const url = new URL('https://api.open-meteo.com/v1/forecast');
+      url.searchParams.set('latitude', coords.lat);
+      url.searchParams.set('longitude', coords.lon);
+      url.searchParams.set('current_weather', 'true');
+      url.searchParams.set('hourly', 'relativehumidity_2m');
+
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    }
+
+    function renderWeather(data, cityName) {
+      const w = data.current_weather;
+      const humidity = data.hourly?.relativehumidity_2m?.[0] ?? '—';
+
+      result.innerHTML = `
+        &lt;div class="city"&gt;${cityName}&lt;/div&gt;
+        &lt;div class="temp"&gt;${Math.round(w.temperature)}°C&lt;/div&gt;
+        &lt;div class="desc"&gt;Wind: ${w.windspeed} km/h&lt;/div&gt;
+        &lt;div class="extra"&gt;
+          &lt;span&gt;Humidity: ${humidity}%&lt;/span&gt;
+          &lt;span&gt;Updated: ${new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}&lt;/span&gt;
+        &lt;/div&gt;
+      `;
+    }
+
+    function renderError(msg) {
+      result.innerHTML = `&lt;p class="error"&gt;⚠ ${msg}&lt;/p&gt;`;
+    }
+
+    async function search(city) {
+      const key = city.toLowerCase().trim();
+      const coords = CITIES[key];
+
+      if (!coords) {
+        renderError(`City "${city}" not in list. Try: ${Object.keys(CITIES).join(', ')}`);
+        return;
+      }
+
+      result.innerHTML = '&lt;p&gt;Loading...&lt;/p&gt;';
+
+      try {
+        const data = await fetchWeather(coords);
+        renderWeather(data, coords.name);
+        localStorage.setItem('lastCity', city);
+      } catch (err) {
+        renderError('Could not load weather — check your connection.');
+      }
+    }
+
+    form.addEventListener('submit', (e) =&gt; {
+      e.preventDefault();
+      const city = input.value.trim();
+      if (city) search(city);
+    });
+
+    // Load last searched city
+    const last = localStorage.getItem('lastCity');
+    if (last) {
+      input.value = last;
+      search(last);
+    }
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>Project 6 — Notes App</h3>
+      <p><strong>What it teaches:</strong> objects, editing content, two-panel layout, autosave.</p>
+      <p><strong>Features:</strong> create, edit, delete notes; live preview; autosave to LocalStorage; search.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;title&gt;Notes App&lt;/title&gt;
+  &lt;style&gt;
+    * { box-sizing: border-box; }
+    html, body {
+      height: 100%;
+      margin: 0;
+      font-family: system-ui, sans-serif;
+    }
+    .app {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      height: 100vh;
+    }
+    .sidebar {
+      background: #111827;
+      color: white;
+      display: flex;
+      flex-direction: column;
+    }
+    .sidebar-header {
+      padding: 16px;
+      border-bottom: 1px solid #1f2937;
+    }
+    .sidebar-header button {
+      width: 100%;
+      padding: 12px;
+      background: #1e40af;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .sidebar-header button:hover { background: #1d4ed8; }
+    .search {
+      padding: 12px 16px;
+      border-bottom: 1px solid #1f2937;
+    }
+    .search input {
+      width: 100%;
+      padding: 10px 14px;
+      background: #1f2937;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      outline: none;
+      font-size: 14px;
+    }
+    .list {
+      flex: 1;
+      overflow-y: auto;
+    }
+    .note-item {
+      padding: 14px 16px;
+      border-bottom: 1px solid #1f2937;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .note-item:hover { background: #1f2937; }
+    .note-item.active { background: #1e40af; }
+    .note-item .title {
+      font-weight: 600;
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .note-item .preview {
+      font-size: 12px;
+      opacity: 0.6;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .editor {
+      display: flex;
+      flex-direction: column;
+      background: #f9fafb;
+    }
+    .editor-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 24px;
+      background: white;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .editor-header h2 { margin: 0; font-size: 16px; color: #6b7280; }
+    .editor-header button {
+      background: none;
+      border: 1px solid #e5e7eb;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      color: #dc2626;
+      font-size: 13px;
+    }
+    .editor-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 24px;
+      gap: 16px;
+      overflow: auto;
+    }
+    .editor-body input,
+    .editor-body textarea {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+      resize: none;
+    }
+    .editor-body input:focus,
+    .editor-body textarea:focus { border-color: #1e40af; }
+    .editor-body input { font-size: 22px; font-weight: 600; }
+    .editor-body textarea { flex: 1; min-height: 300px; line-height: 1.6; }
+    .empty-state {
+      display: grid;
+      place-content: center;
+      height: 100%;
+      color: #9ca3af;
+      text-align: center;
+    }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;div class="app"&gt;
+    &lt;aside class="sidebar"&gt;
+      &lt;div class="sidebar-header"&gt;
+        &lt;button id="newBtn"&gt;+ New Note&lt;/button&gt;
+      &lt;/div&gt;
+      &lt;div class="search"&gt;
+        &lt;input id="search" placeholder="Search notes..."&gt;
+      &lt;/div&gt;
+      &lt;div class="list" id="list"&gt;&lt;/div&gt;
+    &lt;/aside&gt;
+
+    &lt;main class="editor" id="editor"&gt;
+      &lt;div class="empty-state"&gt;
+        &lt;p&gt;Select a note or create a new one&lt;/p&gt;
+      &lt;/div&gt;
+    &lt;/main&gt;
+  &lt;/div&gt;
+
+  &lt;script&gt;
+    let notes = JSON.parse(localStorage.getItem('notes') || '[]');
+    let activeId = null;
+    let searchTerm = '';
+
+    const list = document.getElementById('list');
+    const editor = document.getElementById('editor');
+    const searchInput = document.getElementById('search');
+
+    function save() {
+      localStorage.setItem('notes', JSON.stringify(notes));
+    }
+
+    function newNote() {
+      const note = {
+        id: crypto.randomUUID(),
+        title: 'Untitled',
+        body: '',
+        updated: Date.now()
+      };
+      notes.unshift(note);
+      save();
+      activeId = note.id;
+      render();
+    }
+
+    function deleteNote(id) {
+      if (!confirm('Delete this note?')) return;
+      notes = notes.filter(n =&gt; n.id !== id);
+      if (activeId === id) activeId = null;
+      save();
+      render();
+    }
+
+    function selectNote(id) {
+      activeId = id;
+      render();
+    }
+
+    function updateNote(patch) {
+      const note = notes.find(n =&gt; n.id === activeId);
+      if (!note) return;
+      Object.assign(note, patch, { updated: Date.now() });
+      save();
+      renderList();
+    }
+
+    function renderList() {
+      list.replaceChildren();
+
+      const visible = searchTerm
+        ? notes.filter(n =&gt;
+            (n.title + ' ' + n.body).toLowerCase()
+              .includes(searchTerm.toLowerCase()))
+        : notes;
+
+      visible
+        .sort((a, b) =&gt; b.updated - a.updated)
+        .forEach(note =&gt; {
+          const div = document.createElement('div');
+          div.className = 'note-item';
+          if (note.id === activeId) div.classList.add('active');
+
+          const title = document.createElement('div');
+          title.className = 'title';
+          title.textContent = note.title || 'Untitled';
+
+          const preview = document.createElement('div');
+          preview.className = 'preview';
+          preview.textContent = note.body.slice(0, 40) || 'Empty';
+
+          div.append(title, preview);
+          div.addEventListener('click', () =&gt; selectNote(note.id));
+          list.appendChild(div);
+        });
+    }
+
+    function renderEditor() {
+      const note = notes.find(n =&gt; n.id === activeId);
+
+      if (!note) {
+        editor.innerHTML = `
+          &lt;div class="empty-state"&gt;
+            &lt;p&gt;Select a note or create a new one&lt;/p&gt;
+          &lt;/div&gt;
+        `;
+        return;
+      }
+
+      editor.innerHTML = `
+        &lt;div class="editor-header"&gt;
+          &lt;h2&gt;Editing&lt;/h2&gt;
+          &lt;button id="delBtn"&gt;Delete&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;div class="editor-body"&gt;
+          &lt;input id="titleInput" value="${escapeAttr(note.title)}" placeholder="Title"&gt;
+          &lt;textarea id="bodyInput" placeholder="Start typing..."&gt;${escapeHtml(note.body)}&lt;/textarea&gt;
+        &lt;/div&gt;
+      `;
+
+      const titleInput = document.getElementById('titleInput');
+      const bodyInput = document.getElementById('bodyInput');
+
+      titleInput.addEventListener('input', () =&gt; updateNote({ title: titleInput.value }));
+      bodyInput.addEventListener('input', () =&gt; updateNote({ body: bodyInput.value }));
+
+      document.getElementById('delBtn')
+        .addEventListener('click', () =&gt; deleteNote(note.id));
+
+      // Refocus the editor
+      titleInput.focus();
+    }
+
+    function escapeHtml(s) {
+      return s.replace(/[&amp;&lt;&gt;"]/g, c =&gt; ({
+        '&amp;': '&amp;amp;', '&lt;': '&amp;lt;', '&gt;': '&amp;gt;', '"': '&amp;quot;'
+      }[c]));
+    }
+
+    function escapeAttr(s) {
+      return escapeHtml(s);
+    }
+
+    function render() {
+      renderList();
+      renderEditor();
+    }
+
+    document.getElementById('newBtn').addEventListener('click', newNote);
+
+    searchInput.addEventListener('input', (e) =&gt; {
+      searchTerm = e.target.value;
+      renderList();
+    });
+
+    render();
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>Project 7 — Image Gallery with Lightbox</h3>
+      <p><strong>What it teaches:</strong> event delegation, keyboard navigation, modals, custom data attributes.</p>
+      <p><strong>Features:</strong> grid gallery، lightbox on click، next/prev buttons، ESC to close، arrow keys.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;title&gt;Image Gallery&lt;/title&gt;
+  &lt;style&gt;
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, sans-serif;
+      background: #0f172a;
+      color: white;
+      padding: 40px 20px;
+    }
+    h1 { text-align: center; margin: 0 0 32px; }
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .item {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+      border-radius: 12px;
+      cursor: pointer;
+      background: #1e293b;
+    }
+    .item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.3s;
+    }
+    .item:hover img { transform: scale(1.08); }
+    .item::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.7), transparent 60%);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .item:hover::after { opacity: 1; }
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.92);
+      display: none;
+      place-items: center;
+      z-index: 100;
+      padding: 40px;
+    }
+    .lightbox.open { display: grid; }
+    .lightbox img {
+      max-width: 90vw;
+      max-height: 80vh;
+      border-radius: 8px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+    }
+    .lightbox button {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.15);
+      color: white;
+      border: none;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      font-size: 24px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .lightbox button:hover { background: rgba(255, 255, 255, 0.3); }
+    .close { top: 24px; right: 24px; }
+    .prev { left: 24px; top: 50%; transform: translateY(-50%); }
+    .next { right: 24px; top: 50%; transform: translateY(-50%); }
+    .counter {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.15);
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 14px;
+    }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Gallery&lt;/h1&gt;
+  &lt;div class="gallery" id="gallery"&gt;&lt;/div&gt;
+
+  &lt;div class="lightbox" id="lightbox"&gt;
+    &lt;button class="close" id="closeBtn"&gt;×&lt;/button&gt;
+    &lt;button class="prev" id="prevBtn"&gt;‹&lt;/button&gt;
+    &lt;img id="lightboxImg" alt=""&gt;
+    &lt;button class="next" id="nextBtn"&gt;›&lt;/button&gt;
+    &lt;div class="counter" id="counter"&gt;&lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;script&gt;
+    const IMAGES = Array.from({ length: 12 }, (_, i) =&gt; ({
+      thumb: `https://picsum.photos/id/${10 + i}/400/300`,
+      full:  `https://picsum.photos/id/${10 + i}/1200/900`,
+      alt: `Image ${i + 1}`
+    }));
+
+    const gallery = document.getElementById('gallery');
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightboxImg');
+    const counter = document.getElementById('counter');
+
+    let currentIndex = 0;
+
+    // Build gallery
+    IMAGES.forEach((img, i) =&gt; {
+      const item = document.createElement('div');
+      item.className = 'item';
+      item.dataset.index = i;
+
+      const image = document.createElement('img');
+      image.src = img.thumb;
+      image.alt = img.alt;
+      image.loading = 'lazy';
+
+      item.appendChild(image);
+      gallery.appendChild(item);
+    });
+
+    // Event delegation — one listener for the whole gallery
+    gallery.addEventListener('click', (e) =&gt; {
+      const item = e.target.closest('.item');
+      if (!item) return;
+      openLightbox(Number(item.dataset.index));
+    });
+
+    function openLightbox(index) {
+      currentIndex = index;
+      updateLightbox();
+      lightbox.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox() {
+      lightbox.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    function updateLightbox() {
+      const img = IMAGES[currentIndex];
+      lightboxImg.src = img.full;
+      lightboxImg.alt = img.alt;
+      counter.textContent = `${currentIndex + 1} / ${IMAGES.length}`;
+    }
+
+    function next() {
+      currentIndex = (currentIndex + 1) % IMAGES.length;
+      updateLightbox();
+    }
+
+    function prev() {
+      currentIndex = (currentIndex - 1 + IMAGES.length) % IMAGES.length;
+      updateLightbox();
+    }
+
+    document.getElementById('closeBtn').addEventListener('click', closeLightbox);
+    document.getElementById('nextBtn').addEventListener('click', next);
+    document.getElementById('prevBtn').addEventListener('click', prev);
+
+    // Click the backdrop to close
+    lightbox.addEventListener('click', (e) =&gt; {
+      if (e.target === lightbox) closeLightbox();
+    });
+
+    // Keyboard
+    document.addEventListener('keydown', (e) =&gt; {
+      if (!lightbox.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowRight') next();
+      if (e.key === 'ArrowLeft') prev();
+    });
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>Project 8 — Memory Card Game</h3>
+      <p><strong>What it teaches:</strong> game state, timers, shuffling, comparison logic, animations.</p>
+      <p><strong>Features:</strong> 4×4 grid، flip two cards، match detection، move counter، timer، win state.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;title&gt;Memory Game&lt;/title&gt;
+  &lt;style&gt;
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      font-family: system-ui, sans-serif;
+      background: #111827;
+      color: white;
+      padding: 20px;
+    }
+    .game { width: 100%; max-width: 480px; }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .stat { font-size: 14px; color: #9ca3af; }
+    .stat strong { color: white; font-size: 18px; }
+    .restart {
+      background: #1e40af;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    .card {
+      aspect-ratio: 1;
+      perspective: 800px;
+      cursor: pointer;
+    }
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.5s;
+      transform-style: preserve-3d;
+    }
+    .card.flipped .card-inner,
+    .card.matched .card-inner {
+      transform: rotateY(180deg);
+    }
+    .face {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      backface-visibility: hidden;
+      font-size: 40px;
+    }
+    .back { background: #1e40af; color: white; font-size: 24px; }
+    .front { background: #f3f4f6; color: #111827; transform: rotateY(180deg); }
+    .card.matched .front { background: #16a34a; color: white; }
+    .win {
+      text-align: center;
+      padding: 32px;
+      background: #1e293b;
+      border-radius: 16px;
+    }
+    .win h2 { margin: 0 0 12px; }
+    .win p { margin: 0 0 20px; color: #9ca3af; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;div class="game" id="game"&gt;&lt;/div&gt;
+
+  &lt;script&gt;
+    const SYMBOLS = ['🍎', '🍌', '🍇', '🍓', '🍒', '🥝', '🍑', '🍍'];
+
+    let deck = [];
+    let flipped = [];
+    let matched = 0;
+    let moves = 0;
+    let timerId = null;
+    let seconds = 0;
+    let locked = false;
+
+    const game = document.getElementById('game');
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i &gt; 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function startGame() {
+      clearInterval(timerId);
+      deck = shuffle([...SYMBOLS, ...SYMBOLS]);
+      flipped = [];
+      matched = 0;
+      moves = 0;
+      seconds = 0;
+      locked = false;
+
+      render();
+      timerId = setInterval(() =&gt; {
+        seconds++;
+        updateStats();
+      }, 1000);
+    }
+
+    function render() {
+      game.innerHTML = `
+        &lt;div class="header"&gt;
+          &lt;div&gt;
+            &lt;div class="stat"&gt;Moves: &lt;strong id="moves"&gt;0&lt;/strong&gt;&lt;/div&gt;
+            &lt;div class="stat"&gt;Time: &lt;strong id="time"&gt;0:00&lt;/strong&gt;&lt;/div&gt;
+          &lt;/div&gt;
+          &lt;button class="restart" id="restartBtn"&gt;Restart&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;div class="grid" id="grid"&gt;&lt;/div&gt;
+      `;
+
+      const grid = document.getElementById('grid');
+
+      deck.forEach((symbol, i) =&gt; {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.dataset.index = i;
+        card.innerHTML = `
+          &lt;div class="card-inner"&gt;
+            &lt;div class="face back"&gt;?&lt;/div&gt;
+            &lt;div class="face front"&gt;${symbol}&lt;/div&gt;
+          &lt;/div&gt;
+        `;
+        grid.appendChild(card);
+      });
+
+      grid.addEventListener('click', onClick);
+      document.getElementById('restartBtn').addEventListener('click', startGame);
+      updateStats();
+    }
+
+    function onClick(e) {
+      if (locked) return;
+
+      const card = e.target.closest('.card');
+      if (!card) return;
+      if (card.classList.contains('flipped') || card.classList.contains('matched')) return;
+
+      card.classList.add('flipped');
+      flipped.push(card);
+
+      if (flipped.length === 2) {
+        moves++;
+        updateStats();
+        checkMatch();
+      }
+    }
+
+    function checkMatch() {
+      const [a, b] = flipped;
+      const match = deck[a.dataset.index] === deck[b.dataset.index];
+
+      if (match) {
+        a.classList.add('matched');
+        b.classList.add('matched');
+        matched++;
+        flipped = [];
+
+        if (matched === SYMBOLS.length) {
+          setTimeout(win, 400);
+        }
+      } else {
+        locked = true;
+        setTimeout(() =&gt; {
+          a.classList.remove('flipped');
+          b.classList.remove('flipped');
+          flipped = [];
+          locked = false;
+        }, 800);
+      }
+    }
+
+    function updateStats() {
+      const movesEl = document.getElementById('moves');
+      const timeEl = document.getElementById('time');
+      if (!movesEl) return;
+
+      movesEl.textContent = moves;
+      const m = Math.floor(seconds / 60);
+      const s = String(seconds % 60).padStart(2, '0');
+      timeEl.textContent = `${m}:${s}`;
+    }
+
+    function win() {
+      clearInterval(timerId);
+
+      game.innerHTML = `
+        &lt;div class="win"&gt;
+          &lt;h2&gt;🎉 You win!&lt;/h2&gt;
+          &lt;p&gt;${moves} moves — ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}&lt;/p&gt;
+          &lt;button class="restart" id="playAgain"&gt;Play again&lt;/button&gt;
+        &lt;/div&gt;
+      `;
+
+      document.getElementById('playAgain')
+        .addEventListener('click', startGame);
+    }
+
+    startGame();
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>Project 9 — Expense Tracker</h3>
+      <p><strong>What it teaches:</strong> forms, arrays of objects, reduce, Intl.NumberFormat, filters, charts (with CSS bars).</p>
+      <p><strong>Features:</strong> add income/expenses، balance، filter، summary by category، delete, persist to LocalStorage.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;title&gt;Expense Tracker&lt;/title&gt;
+  &lt;style&gt;
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, sans-serif;
+      background: #f9fafb;
+      color: #111827;
+      max-width: 600px;
+      margin: 40px auto;
+      padding: 20px;
+    }
+    h1 { text-align: center; margin: 0 0 24px; }
+    .balance {
+      text-align: center;
+      padding: 24px;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+      margin-bottom: 20px;
+    }
+    .balance .label {
+      font-size: 14px;
+      color: #6b7280;
+      margin-bottom: 4px;
+    }
+    .balance .amount {
+      font-size: 36px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .balance .amount.positive { color: #16a34a; }
+    .balance .amount.negative { color: #dc2626; }
+    .summary {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .card {
+      padding: 16px;
+      background: white;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    }
+    .card .label {
+      font-size: 13px;
+      color: #6b7280;
+      margin-bottom: 4px;
+    }
+    .card .value {
+      font-size: 20px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .card.income .value { color: #16a34a; }
+    .card.expense .value { color: #dc2626; }
+
+    form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    form input,
+    form select,
+    form button {
+      padding: 12px 14px;
+      border: 2px solid #e5e7eb;
+      border-radius: 10px;
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+    }
+    form input:focus,
+    form select:focus { border-color: #1e40af; }
+    form button {
+      grid-column: span 2;
+      background: #1e40af;
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    form button:hover { background: #1d4ed8; }
+
+    ul { list-style: none; padding: 0; }
+    li {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      background: white;
+      border-radius: 12px;
+      margin-bottom: 8px;
+      border-left: 4px solid #e5e7eb;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+    li.income { border-left-color: #16a34a; }
+    li.expense { border-left-color: #dc2626; }
+    li .text { flex: 1; }
+    li .text .desc { font-weight: 500; }
+    li .text .cat { font-size: 12px; color: #6b7280; }
+    li .amt {
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    li.income .amt { color: #16a34a; }
+    li.expense .amt { color: #dc2626; }
+    li button {
+      background: none;
+      border: none;
+      color: #9ca3af;
+      font-size: 18px;
+      cursor: pointer;
+    }
+    li button:hover { color: #dc2626; }
+    .empty {
+      text-align: center;
+      color: #9ca3af;
+      padding: 40px 0;
+      font-style: italic;
+    }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Expense Tracker&lt;/h1&gt;
+
+  &lt;div class="balance"&gt;
+    &lt;div class="label"&gt;Current Balance&lt;/div&gt;
+    &lt;div class="amount" id="balance"&gt;PKR 0.00&lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;div class="summary"&gt;
+    &lt;div class="card income"&gt;
+      &lt;div class="label"&gt;Income&lt;/div&gt;
+      &lt;div class="value" id="income"&gt;PKR 0.00&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class="card expense"&gt;
+      &lt;div class="label"&gt;Expenses&lt;/div&gt;
+      &lt;div class="value" id="expense"&gt;PKR 0.00&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;form id="form"&gt;
+    &lt;input type="text" id="desc" placeholder="Description" required&gt;
+    &lt;input type="number" id="amount" placeholder="Amount" step="0.01" min="0" required&gt;
+    &lt;select id="type"&gt;
+      &lt;option value="expense"&gt;Expense&lt;/option&gt;
+      &lt;option value="income"&gt;Income&lt;/option&gt;
+    &lt;/select&gt;
+    &lt;select id="category"&gt;
+      &lt;option value="food"&gt;Food&lt;/option&gt;
+      &lt;option value="transport"&gt;Transport&lt;/option&gt;
+      &lt;option value="shopping"&gt;Shopping&lt;/option&gt;
+      &lt;option value="bills"&gt;Bills&lt;/option&gt;
+      &lt;option value="salary"&gt;Salary&lt;/option&gt;
+      &lt;option value="other"&gt;Other&lt;/option&gt;
+    &lt;/select&gt;
+    &lt;button type="submit"&gt;Add Transaction&lt;/button&gt;
+  &lt;/form&gt;
+
+  &lt;ul id="list"&gt;&lt;/ul&gt;
+
+  &lt;script&gt;
+    let transactions = JSON.parse(localStorage.getItem('txns') || '[]');
+
+    const form = document.getElementById('form');
+    const descInput = document.getElementById('desc');
+    const amountInput = document.getElementById('amount');
+    const typeInput = document.getElementById('type');
+    const categoryInput = document.getElementById('category');
+    const list = document.getElementById('list');
+
+    const fmt = new Intl.NumberFormat('en-PK', {
+      style: 'currency',
+      currency: 'PKR'
+    });
+
+    function save() {
+      localStorage.setItem('txns', JSON.stringify(transactions));
+    }
+
+    function addTransaction(e) {
+      e.preventDefault();
+      const amount = Math.abs(Number(amountInput.value));
+      if (!amount) return;
+
+      transactions.push({
+        id: crypto.randomUUID(),
+        desc: descInput.value.trim(),
+        amount,
+        type: typeInput.value,
+        category: categoryInput.value,
+        at: Date.now()
+      });
+
+      form.reset();
+      descInput.focus();
+      save();
+      render();
+    }
+
+    function remove(id) {
+      transactions = transactions.filter(t =&gt; t.id !== id);
+      save();
+      render();
+    }
+
+    function totals() {
+      const income = transactions
+        .filter(t =&gt; t.type === 'income')
+        .reduce((s, t) =&gt; s + t.amount, 0);
+
+      const expense = transactions
+        .filter(t =&gt; t.type === 'expense')
+        .reduce((s, t) =&gt; s + t.amount, 0);
+
+      return { income, expense, balance: income - expense };
+    }
+
+    function render() {
+      const { income, expense, balance } = totals();
+
+      const balanceEl = document.getElementById('balance');
+      balanceEl.textContent = fmt.format(balance);
+      balanceEl.className = 'amount ' +
+        (balance &gt;= 0 ? 'positive' : 'negative');
+
+      document.getElementById('income').textContent = fmt.format(income);
+      document.getElementById('expense').textContent = fmt.format(expense);
+
+      list.replaceChildren();
+
+      if (transactions.length === 0) {
+        const li = document.createElement('li');
+        li.className = 'empty';
+        li.textContent = 'No transactions yet.';
+        li.style.borderLeft = 'none';
+        li.style.background = 'transparent';
+        li.style.boxShadow = 'none';
+        list.appendChild(li);
+        return;
+      }
+
+      [...transactions]
+        .sort((a, b) =&gt; b.at - a.at)
+        .forEach(t =&gt; {
+          const li = document.createElement('li');
+          li.className = t.type;
+
+          const text = document.createElement('div');
+          text.className = 'text';
+
+          const desc = document.createElement('div');
+          desc.className = 'desc';
+          desc.textContent = t.desc || 'Untitled';
+
+          const cat = document.createElement('div');
+          cat.className = 'cat';
+          cat.textContent = t.category;
+
+          text.append(desc, cat);
+
+          const amt = document.createElement('div');
+          amt.className = 'amt';
+          amt.textContent = (t.type === 'income' ? '+' : '-') + fmt.format(t.amount);
+
+          const del = document.createElement('button');
+          del.textContent = '✕';
+          del.addEventListener('click', () =&gt; remove(t.id));
+
+          li.append(text, amt, del);
+          list.appendChild(li);
+        });
+    }
+
+    form.addEventListener('submit', addTransaction);
+    render();
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>Project 10 — Chat Simulator with localStorage</h3>
+      <p><strong>What it teaches:</strong> combining everything — state, DOM, events, storage, timers, custom events.</p>
+      <p><strong>Features:</strong> send messages، a fake bot replies after a delay، typing indicator، timestamps، clear chat، persists across reloads.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;title&gt;Chat Simulator&lt;/title&gt;
+  &lt;style&gt;
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      font-family: system-ui, sans-serif;
+      background: #0f172a;
+      color: white;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+    .chat {
+      width: 100%;
+      max-width: 500px;
+      height: 100%;
+      max-height: 700px;
+      background: #1e293b;
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .chat-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 20px;
+      background: #111827;
+      border-bottom: 1px solid #1f2937;
+    }
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      display: grid;
+      place-items: center;
+      font-weight: bold;
+    }
+    .chat-header .info { flex: 1; }
+    .chat-header .name { font-weight: 600; font-size: 15px; }
+    .chat-header .status { font-size: 12px; color: #9ca3af; }
+    .chat-header button {
+      background: none;
+      border: 1px solid #334155;
+      color: #9ca3af;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .message {
+      max-width: 75%;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      animation: fade-in 0.25s ease-out;
+    }
+    @keyframes fade-in {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .message.user { align-self: flex-end; align-items: flex-end; }
+    .message.bot { align-self: flex-start; }
+
+    .bubble {
+      padding: 10px 14px;
+      border-radius: 16px;
+      font-size: 15px;
+      line-height: 1.4;
+      word-wrap: break-word;
+    }
+    .message.user .bubble {
+      background: #1e40af;
+      border-bottom-right-radius: 4px;
+    }
+    .message.bot .bubble {
+      background: #334155;
+      border-bottom-left-radius: 4px;
+    }
+    .time {
+      font-size: 11px;
+      color: #64748b;
+      padding: 0 4px;
+    }
+    .typing {
+      display: flex;
+      gap: 4px;
+      padding: 12px 16px;
+      background: #334155;
+      border-radius: 16px;
+      width: fit-content;
+    }
+    .typing span {
+      width: 6px;
+      height: 6px;
+      background: #94a3b8;
+      border-radius: 50%;
+      animation: bounce 1.2s infinite;
+    }
+    .typing span:nth-child(2) { animation-delay: 0.2s; }
+    .typing span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes bounce {
+      0%, 60%, 100% { transform: translateY(0); }
+      30% { transform: translateY(-6px); }
+    }
+    form {
+      display: flex;
+      gap: 8px;
+      padding: 16px;
+      background: #111827;
+      border-top: 1px solid #1f2937;
+    }
+    form input {
+      flex: 1;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 24px;
+      background: #1e293b;
+      color: white;
+      font-size: 15px;
+      outline: none;
+    }
+    form input::placeholder { color: #64748b; }
+    form button {
+      padding: 12px 20px;
+      background: #1e40af;
+      color: white;
+      border: none;
+      border-radius: 24px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    form button:hover { background: #1d4ed8; }
+    form button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .messages::-webkit-scrollbar { width: 6px; }
+    .messages::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 3px;
+    }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;div class="chat"&gt;
+    &lt;header class="chat-header"&gt;
+      &lt;div class="avatar"&gt;AI&lt;/div&gt;
+      &lt;div class="info"&gt;
+        &lt;div class="name"&gt;Support Bot&lt;/div&gt;
+        &lt;div class="status" id="status"&gt;Online&lt;/div&gt;
+      &lt;/div&gt;
+      &lt;button id="clearBtn"&gt;Clear&lt;/button&gt;
+    &lt;/header&gt;
+
+    &lt;div class="messages" id="messages"&gt;&lt;/div&gt;
+
+    &lt;form id="form"&gt;
+      &lt;input id="input" placeholder="Type a message..." autocomplete="off" required&gt;
+      &lt;button type="submit" id="sendBtn"&gt;Send&lt;/button&gt;
+    &lt;/form&gt;
+  &lt;/div&gt;
+
+  &lt;script&gt;
+    const STORAGE_KEY = 'chatMessages';
+
+    const form = document.getElementById('form');
+    const input = document.getElementById('input');
+    const messages = document.getElementById('messages');
+    const sendBtn = document.getElementById('sendBtn');
+    const status = document.getElementById('status');
+
+    let messages_ = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    let isTyping = false;
+
+    const BOT_REPLIES = [
+      'That sounds interesting. Tell me more!',
+      'I see. Could you give an example?',
+      'Great question! The answer depends on the context.',
+      'Got it. Anything else I can help with?',
+      'Nice! Have you tried looking at the docs?',
+      'Hmm, let me think about that...',
+      'I am here to help! Ask me anything.',
+      'That makes sense to me.'
+    ];
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(messages_));
+    }
+
+    function formatTime(ts) {
+      return new Intl.DateTimeFormat('en-US', {
+        hour: '2-digit',
+        minute: '2-digit'
+      }).format(new Date(ts));
+    }
+
+    function addMessage(role, text) {
+      messages_.push({
+        id: crypto.randomUUID(),
+        role,
+        text,
+        at: Date.now()
+      });
+      save();
+      renderMessages();
+    }
+
+    function renderMessages() {
+      messages.replaceChildren();
+
+      messages_.forEach(msg =&gt; {
+        const wrapper = document.createElement('div');
+        wrapper.className = `message ${msg.role}`;
+
+        const bubble = document.createElement('div');
+        bubble.className = 'bubble';
+        bubble.textContent = msg.text;
+
+        const time = document.createElement('div');
+        time.className = 'time';
+        time.textContent = formatTime(msg.at);
+
+        wrapper.append(bubble, time);
+        messages.appendChild(wrapper);
+      });
+
+      if (isTyping) {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'message bot';
+        wrapper.id = 'typingIndicator';
+        wrapper.innerHTML = `&lt;div class="typing"&gt;&lt;span&gt;&lt;/span&gt;&lt;span&gt;&lt;/span&gt;&lt;span&gt;&lt;/span&gt;&lt;/div&gt;`;
+        messages.appendChild(wrapper);
+      }
+
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    function botReply(userText) {
+      isTyping = true;
+      status.textContent = 'Typing...';
+      sendBtn.disabled = true;
+      renderMessages();
+
+      const delay = 700 + Math.random() * 800;
+
+      setTimeout(() =&gt; {
+        // Pick a reply — sometimes echo the user
+        let text;
+        if (userText.toLowerCase().includes('hello') || userText.toLowerCase().includes('hi')) {
+          text = 'Hello! How can I help you today?';
+        } else if (userText.toLowerCase().includes('bye')) {
+          text = 'Goodbye! Come back anytime.';
+        } else if (userText.endsWith('?')) {
+          text = 'Good question! Let me think...';
+        } else {
+          text = BOT_REPLIES[Math.floor(Math.random() * BOT_REPLIES.length)];
+        }
+
+        isTyping = false;
+        status.textContent = 'Online';
+        sendBtn.disabled = false;
+        addMessage('bot', text);
+      }, delay);
+    }
+
+    form.addEventListener('submit', (e) =&gt; {
+      e.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+
+      addMessage('user', text);
+      input.value = '';
+      input.focus();
+      botReply(text);
+    });
+
+    document.getElementById('clearBtn').addEventListener('click', () =&gt; {
+      if (!confirm('Clear all messages?')) return;
+      messages_ = [];
+      save();
+      renderMessages();
+    });
+
+    // Greet on first visit
+    if (messages_.length === 0) {
+      addMessage('bot', 'Hi! I am a demo bot. Try saying hello or ask me a question.');
+    } else {
+      renderMessages();
+    }
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>Where to go next</h3>
+      <p>These 10 projects cover every core JavaScript concept. When you finish them, you are ready for:</p>
+      <ul>
+        <li><strong>Larger projects:</strong> combine multiple features into one app (e.g. a note-taking app with tags، search, and cloud sync).</li>
+        <li><strong>Frameworks:</strong> rebuild the to-do list in React، Vue, or Svelte and compare (Lesson 27).</li>
+        <li><strong>Full-stack:</strong> add a backend with Node.js + Express + a database (see the Node.js lessons).</li>
+        <li><strong>Real APIs:</strong> replace the mock data with live APIs (weather، news، movies).</li>
+        <li><strong>Testing:</strong> add unit tests for your logic with Vitest.</li>
+        <li><strong>Portfolio:</strong> publish 3 of these on GitHub Pages، Vercel, or Netlify.</li>
+      </ul>
+      <div class="note">
+        <p><strong>The best way to learn is to build your own version.</strong> Change one thing in each project — different colors, new features, better error handling — until it becomes yours.</p>
+      </div>
+    </li>
+
+  </ol>
+
+  <div class="related">
+    <h2>Related guides</h2>
+    <ul>
+      <li><a href="js-cheatsheet.html">JavaScript Cheatsheet</a></li>
+      <li><a href="js-array-methods-reference.html">Array Methods Reference</a></li>
+      <li><a href="js-dom-methods-reference.html">DOM Methods Reference</a></li>
+      <li><a href="js-web-apis-reference.html">Web APIs Reference</a></li>
+      <li><a href="js-promise-async-reference.html">Promise &amp; Async Reference</a></li>
+      <li>Lesson 16: DOM Basics</li>
+      <li>Lesson 17: Events &amp; Event Listeners</li>
+      <li>Lesson 19: Browser APIs</li>
+      <li>Lesson 20: Async JavaScript</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/css.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

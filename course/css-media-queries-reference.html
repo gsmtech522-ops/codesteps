@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSS Media Queries Reference — Complete Guide with Examples – CodeSteps</title>
+<meta name="description" content="Complete CSS media queries reference: syntax, breakpoints, range queries, media features, mobile-first vs desktop-first, container queries, and modern responsive patterns.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#css">CSS</a></li></ol></nav>
+
+<article>
+  <h1>CSS Media Queries Reference</h1>
+
+  <dl class="guide-meta">
+    <dt>Type</dt>
+    <dd>Quick Reference</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">All Levels</span></dd>
+    <dt>Use</dt>
+    <dd>Bookmark — search (Ctrl+F) to find any media feature fast</dd>
+    <dt>Last updated</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>Media queries apply CSS conditionally based on viewport size, device capabilities, user preferences, and more. This reference covers every media feature, modern range syntax, and mobile-first strategy.</p>
+
+  <h2>Reference</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. Basic syntax</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">@media media-type and (feature: value) {
+  /* rules */
+}
+
+/* Examples */
+@media screen and (min-width: 768px) { /* … */ }
+@media print { /* … */ }
+@media (prefers-color-scheme: dark) { /* … */ }</code></pre>
+      </div>
+      <ul>
+        <li><strong>media-type</strong> — <code>all</code>, <code>screen</code>, <code>print</code>. Optional.</li>
+        <li><strong>feature</strong> — the condition in parentheses.</li>
+        <li><strong>and / or / not</strong> — combine conditions.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>2. Media types</h3>
+      <table>
+        <thead>
+          <tr><th>Type</th><th>Applies to</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>all</code></td><td>Every device (default)</td></tr>
+          <tr><td><code>screen</code></td><td>Screens (desktop, tablet, phone)</td></tr>
+          <tr><td><code>print</code></td><td>Printed pages and print preview</td></tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <p><strong>Deprecated types:</strong> <code>tv</code>, <code>projection</code>, <code>handheld</code>, <code>speech</code>, <code>braille</code>, <code>embossed</code>, <code>aural</code>, <code>tty</code> — no longer recommended.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>3. Logical operators</h3>
+      <table>
+        <thead>
+          <tr><th>Operator</th><th>Meaning</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>and</code></td><td>Both conditions must be true</td></tr>
+          <tr><td><code>,</code></td><td>OR — either query matches</td></tr>
+          <tr><td><code>or</code></td><td>Same as comma</td></tr>
+          <tr><td><code>not</code></td><td>Negates the whole query</td></tr>
+          <tr><td><code>only</code></td><td>Hides from ancient browsers</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* AND */
+@media screen and (min-width: 600px) and (orientation: landscape) { }
+
+/* OR — comma */
+@media (max-width: 480px), (orientation: portrait) { }
+
+/* NOT */
+@media not print { }
+
+/* ONLY — legacy safety */
+@media only screen and (min-width: 768px) { }</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. Width queries — min &amp; max</h3>
+      <table>
+        <thead>
+          <tr><th>Feature</th><th>Meaning</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>width</code></td><td>Exact viewport width</td></tr>
+          <tr><td><code>min-width</code></td><td>Viewport ≥ value</td></tr>
+          <tr><td><code>max-width</code></td><td>Viewport ≤ value</td></tr>
+          <tr><td><code>height</code></td><td>Exact viewport height</td></tr>
+          <tr><td><code>min-height</code> / <code>max-height</code></td><td>Height thresholds</td></tr>
+          <tr><td><code>aspect-ratio</code></td><td>Width ÷ height</td></tr>
+          <tr><td><code>orientation</code></td><td><code>portrait</code> or <code>landscape</code></td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Mobile-first — layer on top of base styles */
+.container { padding: 1rem; }
+@media (min-width: 640px)  { .container { padding: 2rem; } }
+@media (min-width: 1024px) { .container { max-width: 960px; margin: 0 auto; } }
+
+/* Desktop-first — start big, subtract */
+@media (max-width: 768px) { /* … */ }</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>5. Range syntax (modern)</h3>
+      <p>Cleaner than <code>min-width</code>/<code>max-width</code> combos. Uses math comparison operators.</p>
+      <table>
+        <thead>
+          <tr><th>Operator</th><th>Meaning</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>&lt;</code></td><td>Less than</td></tr>
+          <tr><td><code>&lt;=</code></td><td>Less than or equal</td></tr>
+          <tr><td><code>&gt;</code></td><td>Greater than</td></tr>
+          <tr><td><code>&gt;=</code></td><td>Greater than or equal</td></tr>
+          <tr><td><code>=</code></td><td>Equal</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Old */
+@media (min-width: 600px) and (max-width: 900px) { }
+
+/* New — same meaning */
+@media (600px <= width <= 900px) { }
+
+/* Single-sided */
+@media (width >= 1024px) { }
+@media (width < 480px)    { }</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Browser support:</strong> range syntax works in all modern browsers. Safe to use in 2024+ projects.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>6. Resolution &amp; pixel density</h3>
+      <table>
+        <thead>
+          <tr><th>Feature</th><th>Meaning</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>resolution</code></td><td>Device pixel density (dpi, dpcm, dppx)</td></tr>
+          <tr><td><code>min-resolution</code> / <code>max-resolution</code></td><td>Thresholds</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Retina / high-DPI screens */
+@media (min-resolution: 2dppx) {
+  .logo { background-image: url("logo@2x.png"); background-size: 100px 40px; }
+}
+
+/* Common shorthand via -webkit */
+@media (-webkit-min-device-pixel-ratio: 2) { }</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>7. Hover &amp; pointer capabilities</h3>
+      <table>
+        <thead>
+          <tr><th>Feature</th><th>Values</th><th>Meaning</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>hover</code></td><td><code>none</code> / <code>hover</code></td><td>Can the primary input hover?</td></tr>
+          <tr><td><code>any-hover</code></td><td><code>none</code> / <code>hover</code></td><td>Can <em>any</em> input hover?</td></tr>
+          <tr><td><code>pointer</code></td><td><code>none</code> / <code>coarse</code> / <code>fine</code></td><td>Accuracy of primary pointer</td></tr>
+          <tr><td><code>any-pointer</code></td><td><code>none</code> / <code>coarse</code> / <code>fine</code></td><td>Any pointer available</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Only apply hover effects on devices that support hover */
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover { background: #1d4ed8; }
+}
+
+/* Bigger tap targets on touch */
+@media (pointer: coarse) {
+  .btn { padding: 14px 20px; }
+}</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Why this matters:</strong> on touch screens, <code>:hover</code> sticks after a tap — annoying. Wrapping hover styles in <code>@media (hover: hover)</code> prevents this.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. User preference queries</h3>
+      <table>
+        <thead>
+          <tr><th>Feature</th><th>Values</th><th>Detects</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>prefers-color-scheme</code></td><td><code>light</code> / <code>dark</code></td><td>OS dark mode</td></tr>
+          <tr><td><code>prefers-reduced-motion</code></td><td><code>no-preference</code> / <code>reduce</code></td><td>Motion sensitivity</td></tr>
+          <tr><td><code>prefers-contrast</code></td><td><code>no-preference</code> / <code>more</code> / <code>less</code> / <code>custom</code></td><td>Contrast preference</td></tr>
+          <tr><td><code>prefers-reduced-transparency</code></td><td><code>no-preference</code> / <code>reduce</code></td><td>Transparency sensitivity</td></tr>
+          <tr><td><code>forced-colors</code></td><td><code>none</code> / <code>active</code></td><td>High-contrast mode</td></tr>
+          <tr><td><code>inverted-colors</code></td><td><code>none</code> / <code>inverted</code></td><td>System inversion</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Dark mode */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f172a;
+    --text: #f1f5f9;
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important; }
+}
+
+/* More contrast */
+@media (prefers-contrast: more) {
+  .btn { border: 2px solid currentColor; }
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>9. Common breakpoints</h3>
+      <table>
+        <thead>
+          <tr><th>Name</th><th>Width</th><th>Typical device</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>xs</td><td>&lt; 480px</td><td>Phones</td></tr>
+          <tr><td>sm</td><td>≥ 480px</td><td>Large phones</td></tr>
+          <tr><td>md</td><td>≥ 768px</td><td>Tablets</td></tr>
+          <tr><td>lg</td><td>≥ 1024px</td><td>Laptops</td></tr>
+          <tr><td>xl</td><td>≥ 1280px</td><td>Desktops</td></tr>
+          <tr><td>2xl</td><td>≥ 1536px</td><td>Large monitors</td></tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <p><strong>Breakpoints are not device sizes</strong> — they are points where your <em>content</em> starts to break. Resize the browser and add a breakpoint where the design looks wrong.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>10. Mobile-first vs desktop-first</h3>
+      <table>
+        <thead>
+          <tr><th>Aspect</th><th>Mobile-first</th><th>Desktop-first</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Base styles</td><td>Mobile</td><td>Desktop</td></tr>
+          <tr><td>Query type</td><td><code>min-width</code></td><td><code>max-width</code></td></tr>
+          <tr><td>Direction</td><td>Progressive enhancement</td><td>Graceful degradation</td></tr>
+          <tr><td>CSS size</td><td>Usually smaller</td><td>Can grow with exceptions</td></tr>
+          <tr><td>Recommended</td><td>✅ Yes</td><td>⚠️ Only for legacy</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Mobile-first */
+.card { padding: 1rem; font-size: 0.95rem; }
+
+@media (min-width: 768px) {
+  .card { padding: 2rem; font-size: 1rem; }
+}
+
+@media (min-width: 1024px) {
+  .card { padding: 3rem; }
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>11. Print styles</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">@media print {
+  /* Hide non-essential UI */
+  nav, footer, .ads, .social-share { display: none; }
+
+  /* Force black text on white */
+  body { background: white; color: black; font-size: 12pt; }
+
+  /* Show link URLs */
+  a::after { content: " (" attr(href) ")"; font-size: 0.8em; }
+
+  /* Avoid breaks inside items */
+  h1, h2, h3 { page-break-after: avoid; }
+  img, table { page-break-inside: avoid; }
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>12. @import with media</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">@import url("print.css") print;
+@import url("mobile.css") screen and (max-width: 600px);</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>@import is slow</strong> — it blocks rendering. Prefer <code>&lt;link media="…"&gt;</code> in HTML instead.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>13. Nesting media queries</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Native CSS nesting */
+.card {
+  padding: 1rem;
+
+  @media (min-width: 768px) {
+    padding: 2rem;
+
+    @media (orientation: landscape) {
+      max-width: 800px;
+    }
+  }
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>14. Container queries (modern)</h3>
+      <p>Query the <strong>parent container's</strong> size instead of the viewport. Perfect for reusable components.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Define a container */
+.card-wrapper {
+  container-type: inline-size;
+  container-name: card;
+}
+
+/* Query it */
+@container card (min-width: 400px) {
+  .card { display: grid; grid-template-columns: 200px 1fr; }
+}
+
+/* Anonymous container */
+.sidebar { container-type: inline-size; }
+@container (min-width: 300px) {
+  .widget { font-size: 1.1rem; }
+}</code></pre>
+      </div>
+      <table>
+        <thead>
+          <tr><th><code>container-type</code></th><th>Queries allowed</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>inline-size</code></td><td>Width only — most common</td></tr>
+          <tr><td><code>size</code></td><td>Width + height (needs fixed size)</td></tr>
+          <tr><td><code>normal</code></td><td>No size queries</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>15. Media query units</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* em-based queries scale with user font size — more accessible */
+@media (min-width: 48em) { }   /* ≈ 768px at 16px base */
+
+/* px is fine but ignores user font preference */
+@media (min-width: 768px) { }</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Best practice:</strong> use <code>em</code> for breakpoints so the layout scales when users increase their base font size — a WCAG accessibility win.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>16. Feature detection with @supports</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Apply modern layout only if supported */
+@supports (display: grid) {
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); }
+}
+
+/* Negation */
+@supports not (backdrop-filter: blur(10px)) {
+  .glass { background: rgb(255 255 255 / 0.9); }
+}
+
+/* Combining */
+@supports (display: grid) and (gap: 1rem) { }</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>17. Real-world patterns</h3>
+
+      <p><strong>Responsive typography:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">html { font-size: 16px; }
+
+@media (min-width: 768px)  { html { font-size: 17px; } }
+@media (min-width: 1024px) { html { font-size: 18px; } }
+
+/* Or clamp() — no media query needed */
+h1 { font-size: clamp(1.5rem, 4vw, 3rem); }</code></pre>
+      </div>
+
+      <p><strong>Responsive nav (hamburger ↔ horizontal):</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.hamburger { display: block; }
+.nav-list  { display: none; }
+
+@media (min-width: 768px) {
+  .hamburger { display: none; }
+  .nav-list  { display: flex; gap: 1rem; }
+}</code></pre>
+      </div>
+
+      <p><strong>Responsive grid:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* No media queries needed */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+}</code></pre>
+      </div>
+
+      <p><strong>Dark mode with variables:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">:root {
+  --bg: white;
+  --text: #111;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f172a;
+    --text: #f1f5f9;
+  }
+}
+body { background: var(--bg); color: var(--text); }</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>18. Quick lookup by task</h3>
+      <table>
+        <thead>
+          <tr><th>I want to…</th><th>Query</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Detect mobile</td><td><code>(max-width: 480px)</code></td></tr>
+          <tr><td>Detect tablet+</td><td><code>(min-width: 768px)</code></td></tr>
+          <tr><td>Detect desktop</td><td><code>(min-width: 1024px)</code></td></tr>
+          <tr><td>Range</td><td><code>(600px <= width <= 900px)</code></td></tr>
+          <tr><td>Landscape</td><td><code>(orientation: landscape)</code></td></tr>
+          <tr><td>Dark mode</td><td><code>(prefers-color-scheme: dark)</code></td></tr>
+          <tr><td>Reduced motion</td><td><code>(prefers-reduced-motion: reduce)</code></td></tr>
+          <tr><td>Hover-capable device</td><td><code>(hover: hover)</code></td></tr>
+          <tr><td>Touch device</td><td><code>(pointer: coarse)</code></td></tr>
+          <tr><td>Retina screen</td><td><code>(min-resolution: 2dppx)</code></td></tr>
+          <tr><td>Print layout</td><td><code>@media print</code></td></tr>
+          <tr><td>High contrast</td><td><code>(prefers-contrast: more)</code></td></tr>
+          <tr><td>Component-based</td><td><code>@container (min-width: …)</code></td></tr>
+          <tr><td>Feature check</td><td><code>@supports (display: grid)</code></td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>19. Best practices &amp; gotchas</h3>
+      <p><strong>Best practices:</strong></p>
+      <ul>
+        <li>✅ Use mobile-first (<code>min-width</code>) as the default.</li>
+        <li>✅ Choose breakpoints based on content, not devices.</li>
+        <li>✅ Use <code>em</code> units for accessibility.</li>
+        <li>✅ Prefer <code>clamp()</code> and <code>auto-fit</code> grids over many breakpoints.</li>
+        <li>✅ Use <code>@container</code> for component-level responsiveness.</li>
+        <li>✅ Group all queries for the same breakpoint together.</li>
+        <li>✅ Test with real devices, not just DevTools.</li>
+      </ul>
+      <p><strong>Gotchas:</strong></p>
+      <ul>
+        <li><strong>Missing viewport meta tag</strong> — everything breaks on mobile. Always include <code>&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;</code>.</li>
+        <li><strong><code>max-width</code> and <code>min-width</code> overlap</strong> — at exactly 768px, both match. Use consistent values.</li>
+        <li><strong>Device-specific breakpoints</strong> (e.g. 375px for iPhone) become stale — go by content.</li>
+        <li><strong>Hover styles on touch</strong> stick after tap. Wrap in <code>@media (hover: hover)</code>.</li>
+        <li><strong>Forgetting print styles</strong> — users waste ink on navbars and ads.</li>
+        <li><strong>Container queries on unsized parent</strong> — <code>inline-size</code> needs a definite width.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>20. Complete reference — quick syntax</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* ---- MEDIA QUERIES ---- */
+@media media-type and (feature: value) { }
+@media (min-width: 768px) { }
+@media (600px <= width <= 900px) { }
+@media not print { }
+@media (prefers-color-scheme: dark) { }
+@media (prefers-reduced-motion: reduce) { }
+@media (hover: hover) and (pointer: fine) { }
+@media (orientation: landscape) { }
+@media (min-resolution: 2dppx) { }
+@media print { }
+
+/* ---- MEDIA TYPES ---- */
+all | screen | print
+
+/* ---- COMMON FEATURES ---- */
+width, min-width, max-width
+height, min-height, max-height
+aspect-ratio
+orientation: portrait | landscape
+resolution: <dppx> | <dpi> | <dpcm>
+hover: none | hover
+any-hover: none | hover
+pointer: none | coarse | fine
+any-pointer: none | coarse | fine
+prefers-color-scheme: light | dark
+prefers-reduced-motion: no-preference | reduce
+prefers-contrast: no-preference | more | less | custom
+prefers-reduced-transparency: no-preference | reduce
+forced-colors: none | active
+inverted-colors: none | inverted
+color, min-color, max-color
+grid: 0 | 1
+scan: interlace | progressive
+update: none | slow | fast
+overflow-block, overflow-inline
+display-mode: fullscreen | standalone | minimal-ui | browser
+dynamic-range: standard | high
+video-dynamic-range: standard | high
+
+/* ---- CONTAINER QUERIES ---- */
+.parent {
+  container-type: inline-size | size | normal;
+  container-name: card;
+  container: card / inline-size;  /* shorthand */
+}
+@container card (min-width: 400px) { }
+@container (min-width: 300px) { }
+
+/* ---- FEATURE DETECTION ---- */
+@supports (display: grid) { }
+@supports not (backdrop-filter: blur(10px)) { }
+@supports (display: grid) and (gap: 1rem) { }</code></pre>
+      </div>
+    </li>
+
+  </ol>
+
+  <div class="note">
+    <p><strong>Tip:</strong> bookmark this page and use <kbd>Ctrl</kbd>+<kbd>F</kbd> to search any media feature. In DevTools, the <em>Device Toolbar</em> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd>) lets you test every breakpoint, and the <em>Rendering</em> panel can simulate dark mode, reduced motion, and high contrast.</p>
+  </div>
+
+  <div class="related">
+    <h2>Related guides</h2>
+    <ul>
+      <li><a href="css-selectors-reference.html">CSS Selectors Reference</a></li>
+      <li><a href="css-position-display-reference.html">CSS Position &amp; Display Reference</a></li>
+      <li><a href="css-modern-features-reference.html">CSS Modern Features Reference</a></li>
+      <li><a href="css-flexbox-reference.html">CSS Flexbox Reference</a></li>
+      <li><a href="css-grid-reference.html">CSS Grid Reference</a></li>
+      <li>Lesson 25: Responsive Design</li>
+      <li>Lesson 26: Media Queries</li>
+      <li>Lesson 27: Container Queries</li>
+      <li>Lesson 28: Dark Mode &amp; User Preferences</li>
+    </ul>
+  </div>
+</article>
+
+<footer><a href="index.html">Web development course</a></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/css.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/xml.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

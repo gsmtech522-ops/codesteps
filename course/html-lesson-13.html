@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 13: HTML Iframes (Complete) – CodeSteps</title>
+<meta name="description" content="Complete guide to HTML iframes: src, name, title, sandbox, allow, loading, referrerpolicy, srcdoc and security best practices.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#html">HTML</a></li></ol></nav>
+
+<article>
+  <h1>Lesson 13: HTML Iframes (Complete)</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>HTML Iframes</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Beginner</span></dd>
+    <dt>Requires</dt>
+    <dd>Two HTML files</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>An iframe embeds another page inside the current one. This lesson covers every attribute, security rules, and real-world uses like offline guides and embedded content.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>All iframe attributes</h3>
+      <table>
+        <thead><tr><th>Attribute</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td><code class="attr-name">src</code></td><td>URL of the page to embed</td></tr>
+          <tr><td><code class="attr-name">srcdoc</code></td><td>Inline HTML content (instead of src)</td></tr>
+          <tr><td><code class="attr-name">width</code> / <code class="attr-name">height</code></td><td>Dimensions in px or %</td></tr>
+          <tr><td><code class="attr-name">title</code></td><td>Accessibility — required</td></tr>
+          <tr><td><code class="attr-name">name</code></td><td>Target name for links</td></tr>
+          <tr><td><code class="attr-name">loading</code></td><td><code>lazy</code> or <code>eager</code></td></tr>
+          <tr><td><code class="attr-name">sandbox</code></td><td>Restrict permissions (security)</td></tr>
+          <tr><td><code class="attr-name">allow</code></td><td>Feature policy (camera, mic, fullscreen)</td></tr>
+          <tr><td><code class="attr-name">allowfullscreen</code></td><td>Enable fullscreen</td></tr>
+          <tr><td><code class="attr-name">referrerpolicy</code></td><td>Control referrer header</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>Loading links into an iframe</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;p&gt;
+  &lt;a href="lesson1.html" target="viewer"&gt;Lesson 1&lt;/a&gt; |
+  &lt;a href="lesson2.html" target="viewer"&gt;Lesson 2&lt;/a&gt; |
+  &lt;a href="lesson3.html" target="viewer"&gt;Lesson 3&lt;/a&gt;
+&lt;/p&gt;
+
+&lt;iframe name="viewer"
+        src="lesson1.html"
+        width="100%" height="400"
+        title="Lesson viewer"
+        loading="lazy"&gt;
+&lt;/iframe&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>Embedding YouTube</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;iframe width="560" height="315"
+        src="https://www.youtube.com/embed/VIDEO_ID"
+        title="YouTube video player"
+        frameborder="0"
+        allow="accelerometer; autoplay; clipboard-write;
+               encrypted-media; gyroscope; picture-in-picture"
+        allowfullscreen&gt;
+&lt;/iframe&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>sandbox — the security attribute</h3>
+      <p>Use <code class="attr-name">sandbox</code> for untrusted content. It is a whitelist — anything not listed is blocked:</p>
+      <table>
+        <thead><tr><th>Value</th><th>Allows</th></tr></thead>
+        <tbody>
+          <tr><td><code class="attr-name">sandbox=""</code></td><td>Nothing (maximum restriction)</td></tr>
+          <tr><td><code class="attr-name">allow-scripts</code></td><td>JavaScript</td></tr>
+          <tr><td><code class="attr-name">allow-forms</code></td><td>Form submission</td></tr>
+          <tr><td><code class="attr-name">allow-same-origin</code></td><td>Treat content as same origin</td></tr>
+          <tr><td><code class="attr-name">allow-popups</code></td><td>Open popups / new windows</td></tr>
+          <tr><td><code class="attr-name">allow-modals</code></td><td>alert(), confirm(), prompt()</td></tr>
+          <tr><td><code class="attr-name">allow-downloads</code></td><td>File downloads</td></tr>
+          <tr><td><code class="attr-name">allow-top-navigation</code></td><td>Navigate the top window</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;iframe src="untrusted.html"
+        sandbox="allow-scripts"
+        title="Restricted content"&gt;
+&lt;/iframe&gt;</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Do not</strong> combine <code class="attr-name">allow-scripts</code> and <code class="attr-name">allow-same-origin</code> for untrusted content — it defeats the sandbox.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>Inline HTML with srcdoc</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;iframe srcdoc="&lt;h1&gt;Hello&lt;/h1&gt;&lt;p&gt;Inline content&lt;/p&gt;"
+        title="Inline demo"
+        width="300" height="150"&gt;
+&lt;/iframe&gt;</code></pre>
+      </div>
+      <div class="note">
+        <p>Useful when you want to embed a small HTML snippet without an extra file.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>Full offline guide layout</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+  &lt;head&gt;
+    &lt;title&gt;Offline Guide&lt;/title&gt;
+    &lt;style&gt;
+      .layout { display: flex; gap: 20px; }
+      .sidebar a { display: block; padding: 8px; }
+      iframe { width: 100%; height: 500px; border: 1px solid #ccc; }
+    &lt;/style&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;h1&gt;My Guide&lt;/h1&gt;
+
+    &lt;div class="layout"&gt;
+      &lt;aside class="sidebar"&gt;
+        &lt;a href="lesson1.html" target="viewer"&gt;Lesson 1&lt;/a&gt;
+        &lt;a href="lesson2.html" target="viewer"&gt;Lesson 2&lt;/a&gt;
+      &lt;/aside&gt;
+
+      &lt;main&gt;
+        &lt;iframe name="viewer"
+                src="lesson1.html"
+                title="Lesson viewer"&gt;
+        &lt;/iframe&gt;
+      &lt;/main&gt;
+    &lt;/div&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>Blank iframe</strong> — Check <code class="attr-name">src</code> path and whether the site blocks framing (X-Frame-Options).</li>
+    <li><strong>Link opens in new tab</strong> — <code class="attr-name">target</code> and <code class="attr-name">name</code> must match exactly.</li>
+    <li><strong>Sandbox blocks needed features</strong> — Add specific <code class="attr-name">allow-*</code> values.</li>
+    <li><strong>Fullscreen not working</strong> — Add <code class="attr-name">allowfullscreen</code>.</li>
+    <li><strong>Slow page</strong> — Add <code class="attr-name">loading="lazy"</code>.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now know every iframe attribute — src, srcdoc, sandbox, allow, loading — plus security best practices. This makes iframes safe and useful for offline guides, dashboards, and third-party content. Next: Lesson 16 — HTML Comments &amp; Best Practices.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="html-lesson-12.html">← Lesson 12: Media Elements (Complete)</a><a href="html-lesson-14.html">Lesson 14: HTML Attributes &amp;amp; Global Attributes →</a></nav>
+</article>
+
+<footer><a href="index.html">Web development course</a></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => { button.innerText = "Copy"; button.classList.remove("copied"); }, 2000);
+  }).catch(err => console.error("Copy failed: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

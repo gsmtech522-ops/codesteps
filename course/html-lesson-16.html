@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 16: HTML Comments &amp; Best Practices – CodeSteps</title>
+<meta name="description" content="Learn HTML comments and best practices: how to write clean, readable, and maintainable HTML with proper indentation, naming, and structure.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#html">HTML</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 16: HTML Comments &amp; Best Practices</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>HTML Comments &amp; Clean Code</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Beginner</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor, any modern browser</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>Clean HTML is easier to read, debug, and maintain — especially when you come back to the code weeks later, or when another developer joins the project. This lesson covers <strong>comments</strong> and the most important <strong>best practices</strong>.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>HTML comments — the basics</h3>
+      <p>Comments are notes for yourself and other developers. They are not shown on the page and are ignored by the browser.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!-- This is a single-line comment --&gt;
+
+&lt;p&gt;Visible content&lt;/p&gt;
+
+&lt;!--
+  This is a
+  multi-line comment
+  spanning several lines.
+--&gt;</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Syntax:</strong> <code>&lt;!--</code> starts a comment, <code>--&gt;</code> ends it. No spaces are needed but they improve readability.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>When to use comments</h3>
+      <ul>
+        <li><strong>Section markers:</strong> <code>&lt;!-- Header --&gt;</code>, <code>&lt;!-- Footer --&gt;</code> — helps you scan large files.</li>
+        <li><strong>Temporary disabling:</strong> wrap code in comments to test without it.</li>
+        <li><strong>Explanations:</strong> describe why a tricky piece of code exists.</li>
+        <li><strong>TODOs:</strong> mark work to do later — <code>&lt;!-- TODO: add social links --&gt;</code>.</li>
+      </ul>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!-- ========== HEADER ========== --&gt;
+&lt;header&gt;
+  &lt;h1&gt;My Site&lt;/h1&gt;
+&lt;/header&gt;
+
+&lt;!-- ========== MAIN CONTENT ========== --&gt;
+&lt;main&gt;
+  &lt;!-- TODO: replace placeholder image --&gt;
+  &lt;img src="placeholder.jpg" alt="Temporary"&gt;
+&lt;/main&gt;
+
+&lt;!-- ========== FOOTER ========== --&gt;
+&lt;footer&gt;
+  &lt;p&gt;&amp;copy; 2026&lt;/p&gt;
+&lt;/footer&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>Comments — things to avoid</h3>
+      <ul>
+        <li><strong>Do not nest comments.</strong> <code>&lt;!-- ... &lt;!-- nested --&gt; ... --&gt;</code> breaks the page.</li>
+        <li><strong>Do not put sensitive info</strong> in comments — anyone can view them with "View Source".</li>
+        <li><strong>Do not overuse them</strong> for obvious things — comments should explain <em>why</em>, not <em>what</em>.</li>
+        <li><strong>Do not use comments to hide large broken code</strong> — remove it or use a version control system like Git.</li>
+      </ul>
+      <div class="warning">
+        <p><strong>Security:</strong> Never put passwords, API keys, or personal data in HTML comments. They are visible to every visitor.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>Indentation and formatting</h3>
+      <p>Indent child elements inside their parent. Use <strong>2 spaces</strong> or <strong>tabs</strong> — pick one and stay consistent.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!-- Good — clear hierarchy --&gt;
+&lt;div class="card"&gt;
+  &lt;h2&gt;Title&lt;/h2&gt;
+  &lt;p&gt;
+    Description text.
+  &lt;/p&gt;
+  &lt;ul&gt;
+    &lt;li&gt;Item one&lt;/li&gt;
+    &lt;li&gt;Item two&lt;/li&gt;
+  &lt;/ul&gt;
+&lt;/div&gt;
+
+&lt;!-- Bad — flat, hard to read --&gt;
+&lt;div class="card"&gt;
+&lt;h2&gt;Title&lt;/h2&gt;
+&lt;p&gt;Description text.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Item one&lt;/li&gt;
+&lt;li&gt;Item two&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>Naming conventions</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th>Convention</th>
+            <th>Example</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Tags</td><td>lowercase</td><td><code>&lt;div&gt;</code> not <code>&lt;DIV&gt;</code></td></tr>
+          <tr><td>Classes</td><td>kebab-case</td><td><code>main-header</code>, <code>card-title</code></td></tr>
+          <tr><td>IDs</td><td>kebab-case</td><td><code>page-title</code>, <code>login-form</code></td></tr>
+          <tr><td>Attributes</td><td>lowercase</td><td><code>src</code>, <code>href</code>, <code>data-id</code></td></tr>
+          <tr><td>Files</td><td>lowercase with dashes</td><td><code>my-page.html</code>, <code>style.css</code></td></tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <p>Always use <strong>kebab-case</strong> for classes and IDs — it is the most common convention in modern HTML.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>Quote your attributes</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!-- Good --&gt;
+&lt;img src="photo.jpg" alt="A cat"&gt;
+&lt;a href="https://example.com" target="_blank"&gt;Link&lt;/a&gt;
+
+&lt;!-- Bad — unquoted values --&gt;
+&lt;img src=photo.jpg alt="A cat"&gt;
+&lt;a href=https://example.com&gt;Link&lt;/a&gt;</code></pre>
+      </div>
+      <div class="note">
+        <p>Unquoted values work in simple cases but fail when the value contains a space.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>Always close your tags</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!-- Good --&gt;
+&lt;p&gt;Hello&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;Item&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;!-- Bad — missing closing tags --&gt;
+&lt;p&gt;Hello
+&lt;ul&gt;
+  &lt;li&gt;Item
+&lt;/ul&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>Use semantic tags instead of div soup</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!-- Good — semantic --&gt;
+&lt;header&gt;
+  &lt;nav&gt;&lt;a href="#"&gt;Home&lt;/a&gt;&lt;/nav&gt;
+&lt;/header&gt;
+&lt;main&gt;
+  &lt;article&gt;&lt;h1&gt;Title&lt;/h1&gt;&lt;/article&gt;
+&lt;/main&gt;
+&lt;footer&gt;&lt;p&gt;&amp;copy; 2026&lt;/p&gt;&lt;/footer&gt;
+
+&lt;!-- Bad — all divs --&gt;
+&lt;div class="header"&gt;
+  &lt;div class="nav"&gt;&lt;a href="#"&gt;Home&lt;/a&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class="main"&gt;
+  &lt;div class="article"&gt;&lt;h1&gt;Title&lt;/h1&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class="footer"&gt;&lt;p&gt;&amp;copy; 2026&lt;/p&gt;&lt;/div&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>Write meaningful alt text on images</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!-- Good — describes the image --&gt;
+&lt;img src="team.jpg" alt="Five team members standing in an office"&gt;
+
+&lt;!-- Bad — no alt, or meaningless --&gt;
+&lt;img src="team.jpg"&gt;
+&lt;img src="team.jpg" alt="image"&gt;
+&lt;img src="team.jpg" alt="IMG_2026.jpg"&gt;
+
+&lt;!-- Decorative image — empty alt (correct) --&gt;
+&lt;img src="line.png" alt=""&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>Set language and character encoding</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+  &lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport"
+          content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;My Page&lt;/title&gt;
+  &lt;/head&gt;
+  &lt;body&gt;&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+      <ul>
+        <li><code class="attr-name">lang="en"</code> — tells screen readers and translation tools the language.</li>
+        <li><code class="attr-name">charset="UTF-8"</code> — required for international characters.</li>
+        <li><code class="attr-name">viewport</code> — makes the page mobile-friendly.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>Validate your HTML</h3>
+      <p>Use the official <a href="https://validator.w3.org/" target="_blank">W3C HTML Validator</a> to catch missing tags, typos, and deprecated attributes. Always validate before publishing.</p>
+      <div class="note">
+        <p>Valid HTML is more predictable across browsers, more accessible, and better for SEO.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>Complete example — clean, commented page</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+  &lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport"
+          content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;Clean HTML Example&lt;/title&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+
+    &lt;!-- ========== HEADER ========== --&gt;
+    &lt;header&gt;
+      &lt;h1&gt;My Site&lt;/h1&gt;
+      &lt;nav aria-label="Main navigation"&gt;
+        &lt;a href="#home"&gt;Home&lt;/a&gt;
+        &lt;a href="#about"&gt;About&lt;/a&gt;
+      &lt;/nav&gt;
+    &lt;/header&gt;
+
+    &lt;!-- ========== MAIN CONTENT ========== --&gt;
+    &lt;main&gt;
+      &lt;article class="post"&gt;
+        &lt;h2&gt;Welcome&lt;/h2&gt;
+        &lt;p&gt;This is a clean, semantic HTML page.&lt;/p&gt;
+
+        &lt;!-- TODO: replace with real photo --&gt;
+        &lt;img src="placeholder.jpg"
+             alt="Temporary placeholder image"
+             width="400" height="300"
+             loading="lazy"&gt;
+      &lt;/article&gt;
+    &lt;/main&gt;
+
+    &lt;!-- ========== FOOTER ========== --&gt;
+    &lt;footer&gt;
+      &lt;p&gt;&amp;copy; 2026 My Site&lt;/p&gt;
+    &lt;/footer&gt;
+
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>Best practices — quick checklist</h3>
+      <ul>
+        <li>✅ Use lowercase for tags and attributes.</li>
+        <li>✅ Always quote attribute values.</li>
+        <li>✅ Close every tag (except empty ones like <code>&lt;br&gt;</code>).</li>
+        <li>✅ Use <strong>kebab-case</strong> for classes and IDs.</li>
+        <li>✅ Prefer semantic tags over <code>&lt;div&gt;</code>.</li>
+        <li>✅ Write meaningful <code class="attr-name">alt</code> text on every image.</li>
+        <li>✅ Include <code class="attr-name">lang</code>, <code class="attr-name">charset</code>, and <code class="attr-name">viewport</code>.</li>
+        <li>✅ Keep indentation consistent (2 spaces or tabs).</li>
+        <li>✅ Comment section boundaries in large files.</li>
+        <li>✅ Never put sensitive data in comments.</li>
+        <li>✅ Validate with W3C before publishing.</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>Page breaks after adding a comment</strong> — You probably wrote <code>--</code> inside the comment. Avoid double hyphens inside comment text.</li>
+    <li><strong>Nested comment fails</strong> — HTML does not support nested comments. Remove the inner comment markers.</li>
+    <li><strong>Comment visible on the page</strong> — You forgot the closing <code>--&gt;</code>, or used <code>&lt;!</code> without a full opener.</li>
+    <li><strong>Indentation ignored by browser</strong> — Browsers ignore whitespace; indentation is for humans, not for the browser.</li>
+    <li><strong>Validator reports errors</strong> — Often missing closing tags or unquoted attributes. Fix them one by one.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now know how to write comments correctly and how to structure HTML that is clean, readable, and future-proof. Good practices save hours of debugging and make your code easy to share with others. In the next lesson, you will learn advanced form techniques and validation.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="html-lesson-15.html">← Lesson 15: HTML Entities &amp;amp; Special Characters</a><a href="html-lesson-17.html">Lesson 17: Advanced Forms &amp;amp; Validation →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

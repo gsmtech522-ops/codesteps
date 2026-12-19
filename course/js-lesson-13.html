@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 13: Destructuring &amp; Spread – CodeSteps</title>
+<meta name="description" content="Learn JavaScript destructuring and spread: array/object destructuring, defaults, renaming, rest, spread in calls and objects, shallow vs deep copy.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#javascript">JavaScript</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 13: Destructuring &amp; Spread</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>Destructuring &amp; Spread</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Intermediate</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor, any modern browser</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>Two ES6 features changed how JavaScript is written. <strong>Destructuring</strong> pulls values out of arrays and objects in one line. <strong>Spread</strong> and <strong>rest</strong> copy, merge, and collect values effortlessly. Together they appear in nearly every modern codebase — especially React, Vue, and Node.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. Array destructuring</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Without destructuring
+const colors = ['red', 'green', 'blue'];
+const first = colors[0];
+const second = colors[1];
+
+// With destructuring — one line
+const [a, b, c] = ['red', 'green', 'blue'];
+console.log(a, b, c);   // "red" "green" "blue"
+
+// Position matters, not name
+const [x, y] = [10, 20];
+console.log(x, y);      // 10 20</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Arrays destructure by position.</strong> The names you choose are arbitrary.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. Array destructuring — skip, default, rest</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Skip elements with commas
+const [, , third] = ['a', 'b', 'c'];
+console.log(third);       // "c"
+
+// Default values
+const [p = 'red', q = 'blue'] = ['green'];
+console.log(p, q);        // "green" "blue"
+
+// Rest — collect remaining items
+const [head, ...tail] = [1, 2, 3, 4, 5];
+console.log(head);        // 1
+console.log(tail);        // [2, 3, 4, 5]
+
+// Nested
+const [[a1, a2], [b1, b2]] = [[1, 2], [3, 4]];
+console.log(a1, b1);      // 1 3</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>3. Object destructuring</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const user = {
+  name: 'Ali',
+  age: 25,
+  city: 'Karachi'
+};
+
+// Without destructuring
+const n = user.name;
+const a = user.age;
+
+// With destructuring — by property name
+const { name, age, city } = user;
+console.log(name, age, city);   // "Ali" 25 "Karachi"
+
+// Rename with a colon
+const { name: userName, age: userAge } = user;
+console.log(userName);          // "Ali"
+
+// Default values
+const { country = 'Pakistan' } = user;
+console.log(country);           // "Pakistan"
+
+// Both rename and default
+const { email: userEmail = 'none@x.com' } = user;
+console.log(userEmail);         // "none@x.com"
+
+// Rest — remaining properties
+const { name: n2, ...rest } = user;
+console.log(n2);                // "Ali"
+console.log(rest);              // { age: 25, city: 'Karachi' }</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Objects destructure by key name.</strong> The variable name must match the property unless you rename with <code>:</code>.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. Nested destructuring</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const user = {
+  name: 'Ali',
+  address: {
+    city: 'Karachi',
+    coords: { lat: 24.86, lng: 67.01 }
+  },
+  hobbies: ['coding', 'reading']
+};
+
+// Pull out the deeply nested value
+const {
+  address: {
+    city,
+    coords: { lat, lng }
+  }
+} = user;
+
+console.log(city, lat, lng);   // "Karachi" 24.86 67.01
+
+// Mixed array + object
+const {
+  hobbies: [firstHobby, secondHobby]
+} = user;
+console.log(firstHobby);       // "coding"
+
+// With defaults at nested levels
+const {
+  profile: { bio = 'No bio' } = {}
+} = user;
+console.log(bio);              // "No bio" — safe because of the = {}</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Nested destructuring crashes on missing parents.</strong> Add <code>= {}</code> at each level you are unsure about, or use optional chaining <code>user.profile?.bio</code>.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>5. Destructuring in function parameters</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Without — repetitive
+function greet1(user) {
+  console.log(`Hi ${user.name} from ${user.city}`);
+}
+
+// With object destructuring
+function greet2({ name, city }) {
+  console.log(`Hi ${name} from ${city}`);
+}
+greet2({ name: 'Ali', city: 'Karachi' });   // "Hi Ali from Karachi"
+
+// With defaults — the pattern for options objects
+function createUser({
+  name = 'Guest',
+  age = 0,
+  role = 'viewer'
+} = {}) {
+  return { name, age, role };
+}
+
+console.log(createUser());
+// { name: 'Guest', age: 0, role: 'viewer' }
+
+console.log(createUser({ name: 'Ali', role: 'admin' }));
+// { name: 'Ali', age: 0, role: 'admin' }
+
+// Array parameter destructuring
+function firstAndLast([first, ...rest]) {
+  return { first, last: rest[rest.length - 1] };
+}
+console.log(firstAndLast([1, 2, 3, 4]));   // { first: 1, last: 4 }</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>The <code>= {}</code> default</strong> is crucial — without it, calling the function with no arguments throws "Cannot destructure property".</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>6. Swapping variables</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// ❌ Old way — needs a temporary variable
+let a = 1;
+let b = 2;
+let temp = a;
+a = b;
+b = temp;
+console.log(a, b);   // 2 1
+
+// ✅ Destructuring — one line
+let x = 1;
+let y = 2;
+[x, y] = [y, x];
+console.log(x, y);   // 2 1
+
+// Works with any two variables
+let firstName = 'Ali';
+let lastName = 'Khan';
+[firstName, lastName] = [lastName, firstName];
+console.log(firstName, lastName);   // "Khan" "Ali"</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>7. Spread — the essential idea</h3>
+      <p>Spread <code>...</code> "explodes" an iterable into individual items. Rest <code>...</code> "collects" items into a container. They look the same but do opposite things.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Spread — expands
+const arr = [1, 2, 3];
+console.log(...arr);   // 1 2 3
+console.log(Math.max(...arr));   // 3
+
+// Rest — collects
+function sum(...nums) {
+  return nums.reduce((a, b) =&gt; a + b, 0);
+}
+console.log(sum(1, 2, 3, 4));   // 10</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. Spread with arrays</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Copy — shallow
+const original = [1, 2, 3];
+const copy = [...original];
+
+// Merge
+const a = [1, 2];
+const b = [3, 4];
+const merged = [...a, ...b];        // [1, 2, 3, 4]
+
+// Insert in the middle
+const inserted = [...a, 99, ...b];  // [1, 2, 99, 3, 4]
+
+// Clone and modify
+const updated = [...a, 5];          // [1, 2, 5]
+
+// Convert iterables to arrays
+const str = 'hello';
+console.log([...str]);              // ['h', 'e', 'l', 'l', 'o']
+
+const set = new Set([1, 2, 2, 3]);
+console.log([...set]);              // [1, 2, 3]
+
+// Spread into function calls
+const nums = [5, 2, 8, 1];
+console.log(Math.max(...nums));     // 8
+console.log(Math.min(...nums));     // 1
+
+// Array.from — alternative (not spread syntax)
+console.log(Array.from(str));       // ['h', 'e', 'l', 'l', 'o']</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>9. Spread with objects</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const user = { name: 'Ali', age: 25 };
+
+// Copy — shallow
+const copy = { ...user };
+
+// Add a property
+const withCity = { ...user, city: 'Karachi' };
+
+// Override a property
+const older = { ...user, age: 26 };
+
+// Merge multiple objects — later overrides earlier
+const defaults = { theme: 'light', lang: 'en', region: 'PK' };
+const prefs = { theme: 'dark' };
+const settings = { ...defaults, ...prefs };
+// { theme: 'dark', lang: 'en', region: 'PK' }
+
+// Order matters
+const a = { ...{ x: 1 }, ...{ x: 2 } };   // { x: 2 }
+const b = { ...{ x: 2 }, ...{ x: 1 } };   // { x: 1 }
+
+// Spread is only for own enumerable properties
+const proto = { inherited: true };
+const child = Object.create(proto);
+child.own = true;
+console.log({ ...child });   // { own: true } — inherited is not copied</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Spread is shallow.</strong> Nested objects are still shared. Use <code>structuredClone(obj)</code> for a deep copy.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>10. Shallow vs deep copy — the crucial difference</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const original = {
+  name: 'Ali',
+  address: { city: 'Karachi' }
+};
+
+// Shallow copy — top-level is copied, nested is shared
+const shallow = { ...original };
+shallow.name = 'Sara';                  // does NOT affect original ✅
+shallow.address.city = 'Lahore';        // DOES affect original ❌
+console.log(original.name);             // "Ali"
+console.log(original.address.city);     // "Lahore" — changed!
+
+// Deep copy — everything is independent
+const deep = structuredClone(original);
+deep.address.city = 'Islamabad';
+console.log(original.address.city);     // "Lahore" — unchanged ✅
+
+// Alternative deep copy via JSON (loses functions, dates become strings)
+const jsonCopy = JSON.parse(JSON.stringify(original));</code></pre>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Method</th><th>Depth</th><th>Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>{ ...obj }</code></td><td>Shallow</td><td>Fast، common</td></tr>
+          <tr><td><code>Object.assign({}, obj)</code></td><td>Shallow</td><td>Older، same result</td></tr>
+          <tr><td><code>structuredClone(obj)</code></td><td>Deep</td><td>Modern, handles Map/Set/Date</td></tr>
+          <tr><td><code>JSON.parse(JSON.stringify(obj))</code></td><td>Deep</td><td>Loses functions, symbols, undefined</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>11. Rest properties and parameters</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Rest in function parameters — variadic functions
+function logAll(level, ...messages) {
+  console.log(`[${level}]`, ...messages);
+}
+logAll('INFO', 'User logged in', 'at 10:30');
+// [INFO] User logged in at 10:30
+
+// Rest in array destructuring
+const [first, second, ...others] = [1, 2, 3, 4, 5];
+console.log(others);   // [3, 4, 5]
+
+// Rest in object destructuring — "omit" pattern
+const user = {
+  id: 1,
+  name: 'Ali',
+  password: 'secret123',
+  email: 'ali@example.com'
+};
+
+// Send user to client without the password
+const { password, ...safeUser } = user;
+console.log(safeUser);
+// { id: 1, name: 'Ali', email: 'ali@example.com' }</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>The "omit password" pattern</strong> is one of the most common uses of rest — pull out what you do not want, keep everything else.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>12. Real-world patterns</h3>
+
+      <p><strong>Config merging:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const DEFAULT_CONFIG = {
+  theme: 'light',
+  lang: 'en',
+  timeout: 5000,
+  api: {
+    url: 'https://api.example.com',
+    version: 'v1'
+  }
+};
+
+function createConfig(userConfig = {}) {
+  return {
+    ...DEFAULT_CONFIG,
+    ...userConfig,
+    api: {
+      ...DEFAULT_CONFIG.api,
+      ...(userConfig.api || {})
+    }
+  };
+}
+
+console.log(createConfig({ theme: 'dark', api: { version: 'v2' } }));
+// {
+//   theme: 'dark',
+//   lang: 'en',
+//   timeout: 5000,
+//   api: { url: 'https://api.example.com', version: 'v2' }
+// }</code></pre>
+      </div>
+
+      <p><strong>React-style props:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Simulate passing props to a component-like function
+function Button({
+  label,
+  variant = 'primary',
+  size = 'md',
+  onClick = () =&gt; {},
+  ...rest
+}) {
+  console.log({ label, variant, size });
+  console.log('Other attributes:', rest);
+}
+
+Button({
+  label: 'Save',
+  variant: 'success',
+  id: 'save-btn',
+  disabled: false,
+  'aria-label': 'Save changes'
+});
+// { label: 'Save', variant: 'success', size: 'md' }
+// Other attributes: { id: 'save-btn', disabled: false, 'aria-label': 'Save changes' }</code></pre>
+      </div>
+
+      <p><strong>API response extraction:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">async function loadUser(id) {
+  const res = await fetch(`/api/users/${id}`);
+  const {
+    data: {
+      user: { name, email, avatar: { url: avatarUrl } = {} } = {}
+    } = {}
+  } = await res.json();
+
+  return { name, email, avatarUrl };
+}</code></pre>
+      </div>
+
+      <p><strong>Grouping with reduce + rest:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const people = [
+  { name: 'Ali', city: 'Karachi' },
+  { name: 'Sara', city: 'Lahore' },
+  { name: 'Bilal', city: 'Karachi' }
+];
+
+const byCity = people.reduce((acc, { city, ...rest }) =&gt; {
+  (acc[city] ||= []).push(rest);
+  return acc;
+}, {});
+
+console.log(byCity);
+// {
+//   Karachi: [{ name: 'Ali' }, { name: 'Bilal' }],
+//   Lahore: [{ name: 'Sara' }]
+// }</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>13. Complete example — a state update function</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const initialState = {
+  user: {
+    name: 'Guest',
+    email: null,
+    preferences: {
+      theme: 'light',
+      notifications: true
+    }
+  },
+  cart: {
+    items: [],
+    total: 0
+  }
+};
+
+function updateState(state, action) {
+  const { type, payload } = action;
+
+  switch (type) {
+    case 'LOGIN':
+      return {
+        ...state,
+        user: {
+          ...state.user,
+          ...payload,
+          preferences: { ...state.user.preferences }
+        }
+      };
+
+    case 'UPDATE_PREFS':
+      return {
+        ...state,
+        user: {
+          ...state.user,
+          preferences: {
+            ...state.user.preferences,
+            ...payload
+          }
+        }
+      };
+
+    case 'ADD_TO_CART': {
+      const { item } = payload;
+      const items = [...state.cart.items, item];
+      const total = items.reduce((sum, i) =&gt; sum + i.price, 0);
+      return {
+        ...state,
+        cart: { items, total }
+      };
+    }
+
+    case 'REMOVE_FROM_CART': {
+      const { id } = payload;
+      const items = state.cart.items.filter(i =&gt; i.id !== id);
+      const total = items.reduce((sum, i) =&gt; sum + i.price, 0);
+      return {
+        ...state,
+        cart: { items, total }
+      };
+    }
+
+    default:
+      return state;
+  }
+}
+
+let state = initialState;
+
+state = updateState(state, {
+  type: 'LOGIN',
+  payload: { name: 'Ali', email: 'ali@example.com' }
+});
+
+state = updateState(state, {
+  type: 'UPDATE_PREFS',
+  payload: { theme: 'dark' }
+});
+
+state = updateState(state, {
+  type: 'ADD_TO_CART',
+  payload: { item: { id: 1, name: 'Laptop', price: 1200 } }
+});
+
+state = updateState(state, {
+  type: 'ADD_TO_CART',
+  payload: { item: { id: 2, name: 'Mouse', price: 25 } }
+});
+
+console.log(JSON.stringify(state, null, 2));
+// {
+//   "user": {
+//     "name": "Ali",
+//     "email": "ali@example.com",
+//     "preferences": { "theme": "dark", "notifications": true }
+//   },
+//   "cart": {
+//     "items": [ { "id": 1, "name": "Laptop", "price": 1200 },
+//                { "id": 2, "name": "Mouse", "price": 25 } ],
+//     "total": 1225
+//   }
+// }</code></pre>
+      </div>
+      <p>This pattern — immutable state updates with spread — is the foundation of Redux, Zustand, and every modern state manager. Notice how every update creates new objects rather than mutating the existing ones.</p>
+    </li>
+
+    <li>
+      <h3>14. Best practices</h3>
+      <ul>
+        <li>✅ Destructure in function parameters for options objects.</li>
+        <li>✅ Use default values in destructuring instead of <code>x = x || default</code>.</li>
+        <li>✅ Use <code>= {}</code> as a function parameter default to avoid crashes on missing argument.</li>
+        <li>✅ Use spread to copy and merge — never mutate.</li>
+        <li>✅ Remember spread is shallow — use <code>structuredClone()</code> for deep copies.</li>
+        <li>✅ Use the rest pattern <code>const { password, ...safe } = user</code> to omit fields.</li>
+        <li>✅ Use array rest <code>const [first, ...rest] = arr</code> for head/tail logic.</li>
+        <li>✅ Keep destructuring to 2–3 levels max — deeper becomes hard to read.</li>
+        <li>✅ Prefer object destructuring over repeated <code>obj.prop</code> access.</li>
+        <li>✅ Never spread <code>undefined</code> / <code>null</code> — it throws.</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>"Cannot destructure property of undefined"</strong> — The parent object is missing. Add <code>= {}</code> at that level or use <code>?.</code>.</li>
+    <li><strong>Destructured value is <code>undefined</code></strong> — For objects, the property name does not match. For arrays, the index does not exist.</li>
+    <li><strong>Default does not apply</strong> — Only <code>undefined</code> triggers a default — <code>null</code>، <code>0</code>، <code>''</code> do not.</li>
+    <li><strong>Original object changed after spreading</strong> — Spread is shallow. Nested objects are shared. Use <code>structuredClone()</code>.</li>
+    <li><strong><code>[...obj]</code> throws</strong> — Objects are not iterable. Use <code>{ ...obj }</code> for object spread.</li>
+    <li><strong>Spread inside function call breaks</strong> — You passed a non-iterable value. Spread only works on iterables (arrays, strings, sets, maps).</li>
+    <li><strong>TypeScript complains about rest types</strong> — Annotate the object: <code>function f({ a, ...rest }: Props) { }</code>.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now know destructuring — array and object، with defaults، renaming، nesting, and rest — and spread — for copying, merging, and passing arguments. You know the crucial shallow vs deep copy difference and how to omit properties safely. These features appear everywhere in modern JavaScript — React props، Redux reducers، API responses, and function options. In the next lesson, you will learn about closures and higher-order functions — the concepts that make JavaScript truly functional.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="js-lesson-12.html">← Lesson 12: Dates &amp;amp; Time</a><a href="js-lesson-14.html">Lesson 14: Closures &amp;amp; Higher-Order Functions →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

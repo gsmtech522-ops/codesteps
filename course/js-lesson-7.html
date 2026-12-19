@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 7: Scope &amp; Hoisting – CodeSteps</title>
+<meta name="description" content="Learn JavaScript scope and hoisting: global, function, block scope, lexical scope, scope chain, temporal dead zone and hoisting rules.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#javascript">JavaScript</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 7: Scope &amp; Hoisting</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>Scope &amp; Hoisting</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Intermediate</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor, any modern browser</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>Scope decides where a variable is visible. Hoisting decides when it becomes available. Together they explain the two most confusing behaviors in JavaScript — why a variable inside a function cannot be seen outside, and why <code>var</code> sometimes works before it is declared. Master this lesson and the language stops surprising you.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. What is scope?</h3>
+      <p><strong>Scope</strong> is the region of your code where a variable exists and can be used.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const global = 'I am everywhere';
+
+function sayHi() {
+  const local = 'I am only here';
+  console.log(global);   // ✅ visible
+  console.log(local);    // ✅ visible
+}
+
+sayHi();
+console.log(global);     // ✅ visible
+console.log(local);      // ❌ ReferenceError: local is not defined</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Rule:</strong> inner scopes can see outer scopes, but outer scopes cannot see inner scopes.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. The three kinds of scope</h3>
+      <table>
+        <thead>
+          <tr><th>Scope</th><th>Created by</th><th>Where the variable is visible</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Global</strong></td><td>Top-level code</td><td>Everywhere in the file</td></tr>
+          <tr><td><strong>Function</strong></td><td>Inside a function</td><td>Only inside that function</td></tr>
+          <tr><td><strong>Block</strong></td><td><code>{ }</code> — if، for، while</td><td>Only inside the block</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Global
+const appName = 'MyApp';
+
+function run() {
+  // Function scope
+  const version = '1.0';
+
+  if (true) {
+    // Block scope
+    const message = 'inside the block';
+    console.log(message);        // ✅
+    console.log(version);        // ✅ outer
+    console.log(appName);        // ✅ outer
+  }
+
+  // console.log(message);         // ❌ — message is out of scope
+}
+
+run();
+// console.log(version);          // ❌ — version is out of scope</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>3. Global scope</h3>
+      <p>Variables declared at the top level of a file are global — every function and block can read them.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Global
+const APP_NAME = 'TechLearn';
+let counter = 0;
+
+function increment() {
+  counter++;               // modifies the global
+  console.log(counter);
+}
+
+increment();  // 1
+increment();  // 2
+console.log(counter);      // 2</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Avoid too many globals.</strong> They can be overwritten by any part of the code and cause hard-to-find bugs. Prefer keeping data inside functions or modules.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. Function scope</h3>
+      <p>Anything declared inside a function — with <code>var</code>، <code>let</code>، or <code>const</code> — is only visible inside that function.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">function calculateTotal() {
+  const tax = 0.17;
+  let subtotal = 100;
+  var discount = 10;    // var is function-scoped too
+
+  return subtotal + subtotal * tax - discount;
+}
+
+console.log(calculateTotal());   // 107
+
+// console.log(tax);       // ❌ ReferenceError
+// console.log(subtotal);  // ❌ ReferenceError
+// console.log(discount);  // ❌ ReferenceError</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>5. Block scope — the modern default</h3>
+      <p><code>let</code> and <code>const</code> are <strong>block-scoped</strong>. A block is any pair of curly braces <code>{ }</code>.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">if (true) {
+  let a = 1;
+  const b = 2;
+  var c = 3;      // ← var ignores blocks
+
+  console.log(a, b, c);   // 1 2 3
+}
+
+// console.log(a);   // ❌ ReferenceError
+// console.log(b);   // ❌ ReferenceError
+console.log(c);      // ✅ 3 — var leaked out</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Loop variable — classic example
+for (let i = 0; i &lt; 3; i++) {
+  // i is only visible inside the loop
+}
+// console.log(i);   // ❌ ReferenceError
+
+for (var j = 0; j &lt; 3; j++) {
+}
+console.log(j);      // ✅ 3 — leaked out</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Always use <code>let</code> or <code>const</code>.</strong> Block scoping prevents variables from leaking into the wrong place.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>6. Lexical scope (also called static scope)</h3>
+      <p>A function can see variables from where it was <strong>defined</strong>, not where it is called.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const x = 'global';
+
+function outer() {
+  const x = 'outer';
+
+  function inner() {
+    console.log(x);   // ← refers to outer's x
+  }
+
+  inner();
+}
+
+outer();   // "outer"</code></pre>
+      </div>
+      <p>Because <code>inner</code> was defined inside <code>outer</code>، it can always see <code>outer</code>'s variables — regardless of where <code>inner</code> is called.</p>
+    </li>
+
+    <li>
+      <h3>7. The scope chain</h3>
+      <p>When JavaScript looks up a variable, it searches up the chain: current scope → enclosing scope → global → not found → <code>ReferenceError</code>.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const level1 = 'A';
+
+function outer() {
+  const level2 = 'B';
+
+  function middle() {
+    const level3 = 'C';
+
+    function inner() {
+      console.log(level3);   // ✅ own scope
+      console.log(level2);   // ✅ outer
+      console.log(level1);   // ✅ outer-outer (global)
+      // console.log(level4); // ❌ nowhere
+    }
+
+    inner();
+  }
+
+  middle();
+}
+
+outer();
+// A? Wait — the order inside inner() decides what prints.</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>The scope chain is defined by the code structure, not by call order.</strong> Because each function was written inside the previous one, all three variables are visible from <code>inner</code>.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. Shadowing</h3>
+      <p>When an inner variable has the same name as an outer one, the inner one "shadows" the outer.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">let name = 'Global Ali';
+
+function greet() {
+  let name = 'Local Sara';   // shadows the global
+  console.log(name);         // "Local Sara"
+}
+
+greet();
+console.log(name);           // "Global Ali" — unchanged</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Avoid shadowing.</strong> Two variables with the same name in different scopes cause real confusion. Use distinct names.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>9. What is hoisting?</h3>
+      <p>Hoisting is JavaScript's behavior of moving <strong>declarations</strong> to the top of their scope <em>before</em> the code runs. Only the declaration moves — not the initialization.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// What you write
+console.log(a);
+var a = 5;
+
+// What JavaScript sees
+var a;              // ← declaration hoisted
+console.log(a);     // undefined
+a = 5;              // assignment stays here</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>10. Hoisting rules by declaration type</h3>
+      <table>
+        <thead>
+          <tr><th>Declaration</th><th>Hoisted?</th><th>Initialized?</th><th>Usable before line?</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>function declaration</code></td><td>✅ Yes</td><td>✅ Yes — full function</td><td>✅ Yes</td></tr>
+          <tr><td><code>var</code></td><td>✅ Yes</td><td>❌ No — <code>undefined</code></td><td>⚠️ Yes, but undefined</td></tr>
+          <tr><td><code>let</code></td><td>✅ Yes</td><td>❌ No — TDZ</td><td>❌ ReferenceError</td></tr>
+          <tr><td><code>const</code></td><td>✅ Yes</td><td>❌ No — TDZ</td><td>❌ ReferenceError</td></tr>
+          <tr><td><code>class</code></td><td>✅ Yes</td><td>❌ No — TDZ</td><td>❌ ReferenceError</td></tr>
+          <tr><td>Function expression</td><td>Depends on var/let/const</td><td>❌ No</td><td>❌ (unless var, undefined)</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// ✅ Function declarations are fully hoisted
+greet();          // "Hi!"
+function greet() {
+  console.log('Hi!');
+}
+
+// ⚠️ var — hoisted but undefined
+console.log(x);   // undefined
+var x = 5;
+
+// ❌ let / const — Temporal Dead Zone
+// console.log(y); // ReferenceError
+let y = 5;
+
+// ❌ Function expressions — not hoisted
+// console.log(square(2)); // ReferenceError
+const square = function (n) { return n * n; };</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>11. The Temporal Dead Zone (TDZ)</h3>
+      <p>From the start of the block until the <code>let</code> / <code>const</code> declaration line, the variable is in a "dead zone" — it exists but cannot be touched.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">{
+  // ---- TDZ for x starts here ----
+  // console.log(x);   // ReferenceError: Cannot access 'x' before initialization
+  // console.log(y);   // ReferenceError: Cannot access 'y' before initialization
+
+  let x = 1;
+  const y = 2;
+
+  console.log(x, y);   // 1 2
+}</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>The TDZ is a feature, not a bug.</strong> It catches real mistakes — using a variable before it is declared — instead of silently giving <code>undefined</code>.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>12. Hoisting inside functions</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">function example() {
+  console.log(a);   // undefined (var is hoisted)
+  console.log(b);   // ReferenceError (let is in TDZ)
+
+  var a = 1;
+  let b = 2;
+}
+
+example();</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Function declarations hoist to the top of the enclosing function
+function outer() {
+  inner();    // ✅ works
+  function inner() {
+    console.log('called');
+  }
+}
+outer();</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>13. Real-world gotcha — closures and loops</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// ❌ Classic bug with var
+for (var i = 0; i &lt; 3; i++) {
+  setTimeout(() =&gt; console.log(i), 0);
+}
+// 3
+// 3
+// 3   ← all closures share the same `i`
+
+// ✅ Fixed with let
+for (let i = 0; i &lt; 3; i++) {
+  setTimeout(() =&gt; console.log(i), 0);
+}
+// 0
+// 1
+// 2</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Why?</strong> <code>var</code> creates one variable for the whole function scope. <code>let</code> creates a new binding for each iteration of the loop.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>14. Complete example — scope in action</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Global
+const APP_NAME = 'TechLearn';
+let requestCount = 0;
+
+function processRequest(user) {
+  // Function scope
+  let requestId = ++requestCount;
+
+  if (!user) {
+    // Block scope
+    let reason = 'no user';
+    console.log(`[${requestId}] Rejected: ${reason}`);
+    return;
+  }
+
+  if (user.role === 'admin') {
+    let message = 'Admin request';
+    console.log(`[${requestId}] ${message} for ${user.name}`);
+  } else {
+    let message = 'Regular request';
+    console.log(`[${requestId}] ${message} for ${user.name}`);
+  }
+}
+
+processRequest(null);                     // [1] Rejected: no user
+processRequest({ name: 'Ali', role: 'admin' });  // [2] Admin request for Ali
+processRequest({ name: 'Sara', role: 'user' });  // [3] Regular request for Sara
+
+console.log(`Total requests: ${requestCount}`);  // Total requests: 3</code></pre>
+      </div>
+      <p>Notice how <code>requestCount</code> (global) accumulates across calls, <code>requestId</code> (function-scoped) is fresh each call, and <code>message</code> (block-scoped) never leaks.</p>
+    </li>
+
+    <li>
+      <h3>15. Best practices</h3>
+      <ul>
+        <li>✅ Use <code>const</code> by default, <code>let</code> when reassignment is needed.</li>
+        <li>✅ Never use <code>var</code> in new code.</li>
+        <li>✅ Declare variables close to where they are used.</li>
+        <li>✅ Avoid global variables — keep data inside functions or modules.</li>
+        <li>✅ Avoid name shadowing — use distinct variable names.</li>
+        <li>✅ Understand that function declarations are hoisted but function expressions are not.</li>
+        <li>✅ Do not rely on hoisting — write code that reads top-to-bottom.</li>
+        <li>✅ The TDZ is your friend — it catches mistakes early.</li>
+        <li>✅ Use <code>let</code> in loop headers to prevent closure bugs.</li>
+        <li>✅ When in doubt, ask: "which scope does this variable belong to?"</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>"x is not defined"</strong> — The variable is outside the current scope. Move it to an outer scope or pass it as a parameter.</li>
+    <li><strong>"Cannot access 'x' before initialization"</strong> — Temporal Dead Zone. Move the <code>let</code> or <code>const</code> declaration above its use.</li>
+    <li><strong>Variable is <code>undefined</code> instead of the expected value</strong> — You are relying on <code>var</code> hoisting. Declare before use.</li>
+    <li><strong>Loop closures all show the same value</strong> — You used <code>var</code>. Switch to <code>let</code>.</li>
+    <li><strong>Two variables with the same name confuse you</strong> — Shadowing. Rename one of them.</li>
+    <li><strong>Function not found</strong> — Function expressions and arrow functions are not hoisted. Define them before calling.</li>
+    <li><strong>Global variable disappeared between files</strong> — ES modules have their own scope. Use <code>export</code> / <code>import</code> instead of relying on globals.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now understand scope — global, function, and block — the lexical scope chain, shadowing, and hoisting rules for every kind of declaration. You know what the Temporal Dead Zone is and why <code>let</code> in a loop fixes a classic closure bug. These ideas explain the "why" behind almost every confusing JavaScript error you will see. In the next lesson, you will learn about arrays — the most-used data structure in JavaScript.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="js-lesson-6.html">← Lesson 6: Functions</a><a href="js-lesson-8.html">Lesson 8: Arrays →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

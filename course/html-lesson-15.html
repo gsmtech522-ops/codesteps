@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 15: HTML Entities &amp; Special Characters – CodeSteps</title>
+<meta name="description" content="Learn HTML entities and special characters: reserved characters, symbols, nbsp, currency, arrows and emoji. Beginner-friendly tutorial with examples.">
+<!-- highlight.js theme -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#html">HTML</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 15: HTML Entities &amp; Special Characters</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>HTML Entities</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Beginner</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor (Notepad, VS Code), any modern browser</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time> (update this when you test the steps)</dd>
+  </dl>
+
+  <p>Certain characters in HTML are <strong>reserved</strong> (like less-than <code>&lt;</code> and greater-than <code>&gt;</code>) because they are used to write tags. To display these special characters safely without confusing the browser, we use <strong>HTML entities</strong>.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>What is an HTML entity?</h3>
+      <p>An entity starts with an ampersand <code>&amp;</code> and ends with a semicolon <code>;</code>. For example, <code>&amp;lt;</code> renders as the character <code>&lt;</code>.</p>
+      <ul>
+        <li><strong>Named entities:</strong> easy to remember — <code>&amp;lt;</code>, <code>&amp;gt;</code>, <code>&amp;copy;</code>.</li>
+        <li><strong>Numeric entities:</strong> use a code — <code>&amp;#60;</code> (same as <code>&amp;lt;</code>).</li>
+        <li><strong>Hexadecimal entities:</strong> start with <code>&amp;#x</code> — <code>&amp;#x3C;</code> (same as <code>&amp;lt;</code>).</li>
+      </ul>
+      <div class="note">
+        <p><strong>Always end with a semicolon.</strong> <code>&amp;lt</code> (no semicolon) may render incorrectly in some contexts.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>Reserved characters (must-use entities)</h3>
+      <p>These are the characters that <em>must</em> be written as entities when you want them to appear as text:</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Character</th>
+            <th>Entity</th>
+            <th>Meaning</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>&lt;</td>
+            <td><code>&amp;lt;</code></td>
+            <td>less than</td>
+          </tr>
+          <tr>
+            <td>&gt;</td>
+            <td><code>&amp;gt;</code></td>
+            <td>greater than</td>
+          </tr>
+          <tr>
+            <td>&amp;</td>
+            <td><code>&amp;amp;</code></td>
+            <td>ampersand</td>
+          </tr>
+          <tr>
+            <td>"</td>
+            <td><code>&amp;quot;</code></td>
+            <td>double quote</td>
+          </tr>
+          <tr>
+            <td>'</td>
+            <td><code>&amp;#39;</code></td>
+            <td>single quote</td>
+          </tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>Common symbols and punctuation</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Symbol</th>
+            <th>Entity</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>&copy;</td>
+            <td><code>&amp;copy;</code></td>
+            <td>copyright</td>
+          </tr>
+          <tr>
+            <td>&reg;</td>
+            <td><code>&amp;reg;</code></td>
+            <td>registered trademark</td>
+          </tr>
+          <tr>
+            <td>&trade;</td>
+            <td><code>&amp;trade;</code></td>
+            <td>trademark</td>
+          </tr>
+          <tr>
+            <td>&nbsp;</td>
+            <td><code>&amp;nbsp;</code></td>
+            <td>non-breaking space</td>
+          </tr>
+          <tr>
+            <td>&mdash;</td>
+            <td><code>&amp;mdash;</code></td>
+            <td>em dash — long dash</td>
+          </tr>
+          <tr>
+            <td>&ndash;</td>
+            <td><code>&amp;ndash;</code></td>
+            <td>en dash – short dash</td>
+          </tr>
+          <tr>
+            <td>&hellip;</td>
+            <td><code>&amp;hellip;</code></td>
+            <td>ellipsis …</td>
+          </tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>Currency and math symbols</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Symbol</th>
+            <th>Entity</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>&euro;</td>
+            <td><code>&amp;euro;</code></td>
+            <td>euro</td>
+          </tr>
+          <tr>
+            <td>&pound;</td>
+            <td><code>&amp;pound;</code></td>
+            <td>pound</td>
+          </tr>
+          <tr>
+            <td>&yen;</td>
+            <td><code>&amp;yen;</code></td>
+            <td>yen</td>
+          </tr>
+          <tr>
+            <td>&times;</td>
+            <td><code>&amp;times;</code></td>
+            <td>multiplication ×</td>
+          </tr>
+          <tr>
+            <td>&divide;</td>
+            <td><code>&amp;divide;</code></td>
+            <td>division ÷</td>
+          </tr>
+          <tr>
+            <td>&deg;</td>
+            <td><code>&amp;deg;</code></td>
+            <td>degree °</td>
+          </tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>Arrows</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Arrow</th>
+            <th>Entity</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>&larr;</td><td><code>&amp;larr;</code></td></tr>
+          <tr><td>&rarr;</td><td><code>&amp;rarr;</code></td></tr>
+          <tr><td>&uarr;</td><td><code>&amp;uarr;</code></td></tr>
+          <tr><td>&darr;</td><td><code>&amp;darr;</code></td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>Code example — using entities</h3>
+      <p>Save this as <code>entities.html</code> and open it in your browser:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+  &lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;title&gt;HTML Entities Example&lt;/title&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;h1&gt;Proper Use of Special Characters&lt;/h1&gt;
+
+    &lt;p&gt;
+      To create a paragraph in HTML, the
+      &lt;code&gt;&amp;lt;p&amp;gt;&lt;/code&gt; tag is used.
+    &lt;/p&gt;
+
+    &lt;p&gt;The number 5 is less than 10: 5 &amp;lt; 10&lt;/p&gt;
+
+    &lt;p&gt;
+      This is the first word&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;
+      and this is spaced out.
+    &lt;/p&gt;
+
+    &lt;hr&gt;
+
+    &lt;footer&gt;
+      &lt;p&gt;&amp;copy; 2026 Offline HTML Guide Project&lt;/p&gt;
+      &lt;p&gt;Price: &amp;euro; 49 &amp;mdash; 20&amp;percnt; off&lt;/p&gt;
+    &lt;/footer&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+      <p>You should see the literal <code>&lt;p&gt;</code> tag as text, an ampersand, a copyright symbol, and an em dash.</p>
+    </li>
+
+    <li>
+      <h3>Why &amp;nbsp; matters</h3>
+      <p>By default, browsers collapse multiple spaces into one. To force extra spaces, use <code>&amp;nbsp;</code>:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!-- These render the same (one space) --&gt;
+&lt;p&gt;Hello     world&lt;/p&gt;
+
+&lt;!-- This shows the extra spaces --&gt;
+&lt;p&gt;Hello&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;world&lt;/p&gt;</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Tip:</strong> Use <code>&amp;nbsp;</code> sparingly. For real spacing and layout, use CSS <code>margin</code> or <code>padding</code>.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>Try it yourself</h3>
+      <p>Create a file called <code>special.html</code> and display a math formula, currency prices, and a copyright notice using entities:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+  &lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;title&gt;Special Characters Practice&lt;/title&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;h1&gt;Special Characters in Action&lt;/h1&gt;
+
+    &lt;h2&gt;Math&lt;/h2&gt;
+    &lt;p&gt;Area of a circle: &amp;pi; &amp;times; r&lt;sup&gt;2&lt;/sup&gt;&lt;/p&gt;
+    &lt;p&gt;Temperature: 25 &amp;deg;C&lt;/p&gt;
+    &lt;p&gt;Ratio: 3 &amp;divide; 4 = 0.75&lt;/p&gt;
+
+    &lt;h2&gt;Currency&lt;/h2&gt;
+    &lt;p&gt;Price: &amp;euro; 99 &amp;mdash; sale&lt;/p&gt;
+    &lt;p&gt;Price: &amp;pound; 79&lt;/p&gt;
+
+    &lt;h2&gt;Arrows&lt;/h2&gt;
+    &lt;p&gt;Steps: Start &amp;rarr; Middle &amp;rarr; End&lt;/p&gt;
+
+    &lt;footer&gt;
+      &lt;p&gt;&amp;copy; 2026 &amp;trade; My Company&lt;/p&gt;
+    &lt;/footer&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+      <p>Try adding more symbols: &amp;hearts;, &amp;star;, &amp;check; (these are also valid entities).</p>
+    </li>
+
+    <li>
+      <h3>Common mistakes to avoid</h3>
+      <ul>
+        <li>Writing <code>&lt;</code> or <code>&gt;</code> as literal text — the browser thinks a tag is starting.</li>
+        <li>Forgetting the semicolon — <code>&amp;lt</code> may render incorrectly.</li>
+        <li>Using a capital letter where it does not exist — most named entities are lowercase (<code>&amp;lt;</code>, <code>&amp;gt;</code>).</li>
+        <li>Abusing <code>&amp;nbsp;</code> to create layout spacing — use CSS instead.</li>
+        <li>Using smart quotes (<code>""</code>) directly — they may render differently; use <code>&amp;ldquo;</code> and <code>&amp;rdquo;</code> if needed.</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>Entity appears as literal text</strong> — You forgot the trailing semicolon. Use <code>&amp;lt;</code>, not <code>&amp;lt</code>.</li>
+    <li><strong>© symbol shows as boxes or question marks</strong> — Add <code>&lt;meta charset="UTF-8"&gt;</code> inside <code>&lt;head&gt;</code>.</li>
+    <li><strong>Multiple spaces still collapse</strong> — Regular spaces collapse in HTML. Use <code>&amp;nbsp;</code> or CSS <code>white-space: pre;</code>.</li>
+    <li><strong>Entities inside a code block display as symbols</strong> — That is correct. Inside <code>&lt;pre&gt;&lt;code&gt;</code>, entities are shown as they would render, unless you escape the ampersand (<code>&amp;amp;lt;</code>).</li>
+    <li><strong>Emoji in entities</strong> — Emoji can also be written as numeric entities, e.g. <code>&amp;#128512;</code> (😀). Use them sparingly for readability.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now know how to use HTML entities for reserved characters like <code>&lt;</code> and <code>&amp;</code>, plus symbols for copyright, trademarks, currency, math, arrows, and non-breaking spaces. These are essential for displaying text safely and accurately on the web. In the next lesson, you will learn about HTML comments and best practices for clean, readable markup.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="html-lesson-14.html">← Lesson 14: HTML Attributes &amp;amp; Global Attributes</a><a href="html-lesson-16.html">Lesson 16: HTML Comments &amp;amp; Best Practices →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+<script>
+// Copy button
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => {
+    console.error("Failed to copy code: ", err);
+  });
+}
+
+// Start highlight.js
+document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll("pre code").forEach((block) => {
+    hljs.highlightElement(block);
+  });
+});
+</script>
+
+</body>
+</html>

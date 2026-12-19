@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 8: Containers &amp; Block Elements (div &amp; span) – CodeSteps</title>
+<meta name="description" content="Learn HTML container elements: div and span, block vs inline elements, when to use them, and semantic alternatives. Beginner-friendly tutorial.">
+<!-- highlight.js theme -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#html">HTML</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 8: Containers &amp; Block Elements (<code>&lt;div&gt;</code> &amp; <code>&lt;span&gt;</code>)</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>HTML Containers</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Beginner</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor (Notepad, VS Code), any web browser</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time> (update this when you test the steps)</dd>
+  </dl>
+
+  <p>When we need to partition a page or style a specific text segment where no specific semantic tag exists, we use <strong>container elements</strong>. The two main containers in HTML are <code>&lt;div&gt;</code> and <code>&lt;span&gt;</code>.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>What are <code>&lt;div&gt;</code> and <code>&lt;span&gt;</code>?</h3>
+      <ul>
+        <li><strong><code>&lt;div&gt;</code>:</strong> A <strong>block-level</strong> element. It takes the full available width and starts on a new line. Used to group larger sections, boxes, or content blocks.</li>
+        <li><strong><code>&lt;span&gt;</code>:</strong> An <strong>inline</strong> element. It takes only as much space as its inner content requires and does not break lines. Used to style a small part of a sentence or word.</li>
+      </ul>
+      <div class="note">
+        <p><strong>Key idea:</strong> <code>&lt;div&gt;</code> = a box. <code>&lt;span&gt;</code> = a label on a piece of text.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>Block vs inline — the difference</h3>
+      <ul>
+        <li><strong>Block elements</strong> start on a new line and take full width: <code>&lt;div&gt;</code>, <code>&lt;p&gt;</code>, <code>&lt;h1&gt;</code>, <code>&lt;ul&gt;</code>, <code>&lt;table&gt;</code>.</li>
+        <li><strong>Inline elements</strong> flow inside a line: <code>&lt;span&gt;</code>, <code>&lt;a&gt;</code>, <code>&lt;strong&gt;</code>, <code>&lt;em&gt;</code>, <code>&lt;img&gt;</code>.</li>
+      </ul>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!-- Block: each div starts on its own line --&gt;
+&lt;div&gt;First box&lt;/div&gt;
+&lt;div&gt;Second box&lt;/div&gt;
+
+&lt;!-- Inline: spans stay on the same line --&gt;
+&lt;span&gt;First label&lt;/span&gt;
+&lt;span&gt;Second label&lt;/span&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>Code example — div and span together</h3>
+      <p>Save this as <code>containers.html</code> and open it in your browser:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+  &lt;head&gt;
+    &lt;title&gt;Div and Span Example&lt;/title&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;div class="card"&gt;
+      &lt;h1&gt;Web Development&lt;/h1&gt;
+      &lt;p&gt;
+        By learning HTML and CSS, you can build
+        &lt;span class="highlight"&gt;professional&lt;/span&gt; websites.
+      &lt;/p&gt;
+    &lt;/div&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+      <p>The <code>&lt;div&gt;</code> wraps the whole card, and the <code>&lt;span&gt;</code> wraps just one word inside the paragraph.</p>
+    </li>
+
+    <li>
+      <h3>Using <code>class</code> and <code>id</code> with containers</h3>
+      <p>Containers are mostly useful with the <code>class</code> and <code>id</code> attributes, which let you style them with CSS:</p>
+      <ul>
+        <li><code>class</code> — can be used on many elements (e.g. <code>class="card"</code>).</li>
+        <li><code>id</code> — must be unique on the page (e.g. <code>id="main-header"</code>).</li>
+      </ul>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;div id="main-header" class="card"&gt;
+  &lt;h1&gt;Welcome&lt;/h1&gt;
+  &lt;p&gt;A &lt;span class="highlight"&gt;friendly&lt;/span&gt; welcome message.&lt;/p&gt;
+&lt;/div&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>When NOT to use <code>&lt;div&gt;</code></h3>
+      <p>HTML5 introduced <strong>semantic</strong> tags that replace many <code>&lt;div&gt;</code> uses. Prefer these when they fit the meaning:</p>
+      <ul>
+        <li><code>&lt;header&gt;</code> — top of a page or section</li>
+        <li><code>&lt;nav&gt;</code> — navigation menu</li>
+        <li><code>&lt;main&gt;</code> — main content of the page</li>
+        <li><code>&lt;section&gt;</code> — a themed section</li>
+        <li><code>&lt;article&gt;</code> — a standalone piece of content</li>
+        <li><code>&lt;aside&gt;</code> — sidebar or related info</li>
+        <li><code>&lt;footer&gt;</code> — bottom of a page or section</li>
+      </ul>
+      <div class="note">
+        <p><strong>Rule of thumb:</strong> if a semantic tag matches your content, use it. Otherwise, use <code>&lt;div&gt;</code>.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>Try it yourself</h3>
+      <p>Create a file called <code>profile-card.html</code> and build a small profile card using <code>&lt;div&gt;</code> and <code>&lt;span&gt;</code>:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+  &lt;head&gt;
+    &lt;title&gt;Profile Card&lt;/title&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;div class="profile"&gt;
+      &lt;h2&gt;Ali Khan&lt;/h2&gt;
+      &lt;p&gt;
+        Web developer from
+        &lt;span class="city"&gt;Karachi&lt;/span&gt;.
+      &lt;/p&gt;
+
+      &lt;div class="skills"&gt;
+        &lt;span&gt;HTML&lt;/span&gt;
+        &lt;span&gt;CSS&lt;/span&gt;
+        &lt;span&gt;JavaScript&lt;/span&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+      <p>Notice how the outer <code>&lt;div&gt;</code> wraps the whole card, and the inner <code>&lt;div class="skills"&gt;</code> holds the skill tags.</p>
+    </li>
+
+    <li>
+      <h3>Common mistakes to avoid</h3>
+      <ul>
+        <li>Using <code>&lt;div&gt;</code> for every single piece of content — use semantic tags where possible.</li>
+        <li>Using <code>&lt;span&gt;</code> for large blocks of content — it is inline only.</li>
+        <li>Repeating the same <code>id</code> on multiple elements — use <code>class</code> instead.</li>
+        <li>Nesting too many <code>&lt;div&gt;</code>s without a reason — this is called "divitis" and makes the code hard to read.</li>
+        <li>Forgetting to close <code>&lt;div&gt;</code> and <code>&lt;span&gt;</code> — this can break the whole layout.</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>Two divs appear on the same line</strong> — By default, <code>&lt;div&gt;</code> is block-level. If you want them side by side, use CSS (Flexbox or Grid) in a later lesson.</li>
+    <li><strong>Span breaks the line</strong> — Make sure you are using <code>&lt;span&gt;</code>, not <code>&lt;div&gt;</code>, for inline text.</li>
+    <li><strong>Styling not applied</strong> — Check that the <code>class</code> name in HTML matches exactly the selector in CSS (case-sensitive).</li>
+    <li><strong>Layout looks messy</strong> — Count your opening and closing <code>&lt;div&gt;</code> tags. A missing <code>&lt;/div&gt;</code> often breaks everything.</li>
+    <li><strong>Content disappears</strong> — You may have accidentally placed it outside the <code>&lt;body&gt;</code> tag.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now understand the two most used container tags in HTML: <code>&lt;div&gt;</code> for block-level grouping, and <code>&lt;span&gt;</code> for inline styling. These are the workhorses of layout and styling. You also learned when to use semantic tags instead. In the next lesson, you will learn about semantic HTML in more depth.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="html-lesson-7.html">← Lesson 7: Forms &amp;amp; Inputs (Complete)</a><a href="html-lesson-9.html">Lesson 9: Semantic HTML5 →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+<script>
+// Copy button
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => {
+    console.error("Failed to copy code: ", err);
+  });
+}
+
+// Start highlight.js
+document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll("pre code").forEach((block) => {
+    hljs.highlightElement(block);
+  });
+});
+</script>
+
+</body>
+</html>

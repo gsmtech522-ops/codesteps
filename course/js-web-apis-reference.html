@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JavaScript Web APIs Reference — Complete Guide – CodeSteps</title>
+<meta name="description" content="Complete JavaScript Web APIs reference: LocalStorage, Fetch, Clipboard, Geolocation, Notifications, History, IntersectionObserver and more.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#javascript">JavaScript</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>JavaScript Web APIs Reference</h1>
+
+  <dl class="guide-meta">
+    <dt>Type</dt>
+    <dd>Quick Reference</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">All Levels</span></dd>
+    <dt>Use</dt>
+    <dd>Bookmark — search (Ctrl+F) to find any API fast</dd>
+    <dt>Last updated</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>Every browser Web API you will actually use: storage، networking, location, clipboard, notifications, history, observers, and more. Each section shows the API, its methods, and the "gotchas" that only appear in production.</p>
+
+  <h2>Reference</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. LocalStorage — persistent storage</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Save / read / remove
+localStorage.setItem('key', 'value');
+localStorage.getItem('key');       // null if missing
+localStorage.removeItem('key');
+localStorage.clear();              // wipe everything
+
+// Iterate
+localStorage.length;
+localStorage.key(0);
+
+// Save objects — JSON round-trip
+localStorage.setItem('user', JSON.stringify({ name: 'Ali' }));
+const user = JSON.parse(localStorage.getItem('user') || 'null');
+
+// Safe helper
+const storage = {
+  get(key, fallback = null) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch {
+      return fallback;
+    }
+  },
+  set(key, value) {
+    localStorage.setItem(key, JSON.stringify(value));
+  },
+  remove(key) {
+    localStorage.removeItem(key);
+  }
+};</code></pre>
+      </div>
+      <table>
+        <thead>
+          <tr><th></th><th>LocalStorage</th><th>SessionStorage</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Lifetime</td><td>Forever</td><td>Until tab closes</td></tr>
+          <tr><td>Shared across tabs</td><td>✅ Yes</td><td>❌ No</td></tr>
+          <tr><td>Size</td><td>~5–10 MB</td><td>~5–10 MB</td></tr>
+          <tr><td>Data type</td><td>Strings only</td><td>Strings only</td></tr>
+          <tr><td>Blocking?</td><td>Synchronous</td><td>Synchronous</td></tr>
+        </tbody>
+      </table>
+      <div class="warning">
+        <p><strong>Never store passwords, tokens, or PII in LocalStorage.</strong> Any script on the page can read it — this is a real security risk. Use HttpOnly cookies for session tokens.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. SessionStorage — temporary storage</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Exact same API as LocalStorage
+sessionStorage.setItem('cartId', '12345');
+sessionStorage.getItem('cartId');
+sessionStorage.removeItem('cartId');
+sessionStorage.clear();
+
+// Use for:
+// — Multi-step form progress
+// — Session-specific filters
+// — Temporary auth state for a tab</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>3. IndexedDB — large structured data</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Open (or create) a database
+const request = indexedDB.open('MyDB', 1);
+
+// Schema setup — runs only when the version changes
+request.onupgradeneeded = (event) =&gt; {
+  const db = event.target.result;
+  const store = db.createObjectStore('users', { keyPath: 'id' });
+  store.createIndex('name', 'name', { unique: false });
+};
+
+// Handle success / error
+request.onsuccess = (event) =&gt; {
+  const db = event.target.result;
+
+  // Add data
+  const tx = db.transaction('users', 'readwrite');
+  tx.objectStore('users').add({ id: 1, name: 'Ali' });
+  tx.oncomplete = () =&gt; console.log('Saved');
+
+  // Read
+  const readTx = db.transaction('users', 'readonly');
+  const req = readTx.objectStore('users').get(1);
+  req.onsuccess = () =&gt; console.log(req.result);
+};
+
+request.onerror = () =&gt; console.error('DB open failed');</code></pre>
+      </div>
+      <table>
+        <thead>
+          <tr><th></th><th>LocalStorage</th><th>IndexedDB</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Size</td><td>~5–10 MB</td><td>Hundreds of MB+</td></tr>
+          <tr><td>Data types</td><td>Strings only</td><td>Any structured data</td></tr>
+          <tr><td>Sync / async</td><td>Sync (blocks)</td><td>Async (callbacks / promises)</td></tr>
+          <tr><td>Queries</td><td>None</td><td>Indexes، cursors</td></tr>
+          <tr><td>Transactions</td><td>No</td><td>Yes</td></tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <p><strong>Use LocalStorage for small key/value data، IndexedDB for large datasets or offline-first apps.</strong> For a nicer API over IndexedDB، try <code>idb</code> or <code>Dexie</code>.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. Fetch API — networking</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// GET
+const res = await fetch('/api/users');
+if (!res.ok) throw new Error(`HTTP ${res.status}`);
+const users = await res.json();
+
+// POST JSON
+await fetch('/api/users', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ name: 'Ali', age: 25 })
+});
+
+// POST form data (files)
+const formData = new FormData(form);
+await fetch('/api/upload', { method: 'POST', body: formData });
+
+// Query string
+const params = new URLSearchParams({ q: 'js', page: 1 });
+await fetch(`/api/search?${params}`);
+
+// Custom headers
+await fetch('/api/secure', {
+  headers: {
+    'Authorization': 'Bearer ' + token,
+    'X-Request-ID': crypto.randomUUID()
+  }
+});
+
+// Timeout with AbortController
+const controller = new AbortController();
+const timer = setTimeout(() =&gt; controller.abort(), 5000);
+
+try {
+  const res = await fetch('/api', { signal: controller.signal });
+} catch (err) {
+  if (err.name === 'AbortError') console.log('Timed out');
+} finally {
+  clearTimeout(timer);
+}
+
+// Read the body in different formats
+const json = await res.json();
+const text = await res.text();
+const blob = await res.blob();
+const buffer = await res.arrayBuffer();</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Fetch does NOT reject on HTTP errors.</strong> A 404 or 500 still resolves. Always check <code>res.ok</code> and throw manually.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>5. XMLHttpRequest — the classic</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// ✅ Modern code uses fetch — but XHR still works and shows upload progress
+const xhr = new XMLHttpRequest();
+
+xhr.open('POST', '/api/upload');
+xhr.responseType = 'json';
+
+xhr.upload.addEventListener('progress', (e) =&gt; {
+  const pct = (e.loaded / e.total) * 100;
+  console.log(`Uploaded ${pct.toFixed(0)}%`);
+});
+
+xhr.onload = () =&gt; {
+  if (xhr.status &gt;= 200 &amp;&amp; xhr.status &lt; 300) {
+    console.log(xhr.response);
+  } else {
+    console.error('Failed:', xhr.status);
+  }
+};
+
+xhr.onerror = () =&gt; console.error('Network error');
+xhr.send(formData);</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>When to use XHR today:</strong> only when you need <code>upload.progress</code> — fetch does not expose upload progress (yet). For everything else، use <code>fetch</code>.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>6. Geolocation API</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Feature detect — always
+if (!('geolocation' in navigator)) {
+  console.log('Not supported');
+}
+
+// One-shot position
+navigator.geolocation.getCurrentPosition(
+  (position) =&gt; {
+    const { latitude, longitude, accuracy } = position.coords;
+    console.log(latitude, longitude, accuracy);
+  },
+  (error) =&gt; {
+    switch (error.code) {
+      case 1: console.log('Permission denied'); break;
+      case 2: console.log('Position unavailable'); break;
+      case 3: console.log('Timed out'); break;
+    }
+  },
+  {
+    enableHighAccuracy: true,     // try GPS
+    timeout: 10_000,
+    maximumAge: 60_000            // accept a cached position up to 1 min old
+  }
+);
+
+// Watch continuous position changes
+const watchId = navigator.geolocation.watchPosition(
+  (pos) =&gt; console.log(pos.coords),
+  (err) =&gt; console.error(err)
+);
+
+// Stop watching
+navigator.geolocation.clearWatch(watchId);</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Requires HTTPS (or localhost) and a user gesture.</strong> Never request on page load — always after the user clicks something, and explain why.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>7. Clipboard API</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Write text
+await navigator.clipboard.writeText('Copied text');
+
+// Read text (needs permission)
+const text = await navigator.clipboard.readText();
+
+// Copy HTML (Chrome، Edge، Safari)
+const blob = new Blob(['&lt;b&gt;Bold&lt;/b&gt;'], { type: 'text/html' });
+const item = new ClipboardItem({
+  'text/plain': new Blob(['Bold'], { type: 'text/plain' }),
+  'text/html': blob
+});
+await navigator.clipboard.write([item]);
+
+// Legacy fallback for old browsers
+function legacyCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  document.execCommand('copy');
+  ta.remove();
+}
+
+// The classic "Copy" button
+async function copyToClipboard(text, btn) {
+  try {
+    await navigator.clipboard.writeText(text);
+    btn.textContent = 'Copied!';
+    setTimeout(() =&gt; (btn.textContent = 'Copy'), 2000);
+  } catch (err) {
+    console.error('Copy failed:', err);
+  }
+}</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Requires HTTPS and a user gesture.</strong> Copy from a button click, not from page load.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. Notifications API</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Check support
+if (!('Notification' in window)) {
+  console.log('Not supported');
+}
+
+// Current permission: "default" | "granted" | "denied"
+Notification.permission;
+
+// Ask permission — after a user action
+const permission = await Notification.requestPermission();
+if (permission === 'granted') {
+  const n = new Notification('Tech Learn', {
+    body: 'Your lesson is ready!',
+    icon: '/icon.png',
+    tag: 'lesson',            // replaces a previous notification with the same tag
+    badge: '/badge.png',
+    requireInteraction: false
+  });
+
+  n.onclick = () =&gt; {
+    window.focus();
+    n.close();
+  };
+}
+
+// Close programmatically
+n.close();</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Never ask for permission on page load.</strong> Browsers block it, and users hate it. Ask only after a user action, and only if notifications are a core feature.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>9. History API</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Add a new history entry
+history.pushState(
+  { page: 'about' },         // state object
+  '',                        // unused (title)
+  '/about'                   // new URL
+);
+
+// Replace the current entry
+history.replaceState({ page: 'home' }, '', '/');
+
+// Read the current state
+history.state;               // { page: 'about' }
+
+// Navigate
+history.back();
+history.forward();
+history.go(-2);              // back 2
+
+// Respond to back / forward
+window.addEventListener('popstate', (event) =&gt; {
+  console.log('Navigated to:', location.pathname);
+  console.log('State:', event.state);
+  renderPage(location.pathname);
+});
+
+// SPA navigation — replace the current tab's URL without reloading
+function navigateTo(path, state = {}) {
+  history.pushState(state, '', path);
+  renderPage(path);
+}</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>For real SPAs, use a router</strong> (React Router، Vue Router). The raw API is useful for lightweight SPAs or when you want to control one specific URL change.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>10. IntersectionObserver</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Watch when elements enter / leave the viewport
+const observer = new IntersectionObserver((entries) =&gt; {
+  entries.forEach(entry =&gt; {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      observer.unobserve(entry.target);      // stop watching after first time
+    }
+  });
+}, {
+  threshold: 0.25,                            // 25% visible
+  rootMargin: '100px'                         // start 100px early
+});
+
+// Observe
+document.querySelectorAll('.fade-in').forEach(el =&gt; observer.observe(el));
+
+// Stop observing
+observer.unobserve(el);
+observer.disconnect();
+
+// Read an entry
+entry.target;              // the element
+entry.isIntersecting;      // true / false
+entry.intersectionRatio;   // 0–1
+entry.boundingClientRect;
+entry.intersectionRect;
+entry.rootBounds;
+entry.time;                // high-res timestamp</code></pre>
+      </div>
+      <p><strong>Common uses:</strong> lazy-load images، infinite scroll, fade-in animations on scroll, ad viewability, video autoplay when visible.</p>
+    </li>
+
+    <li>
+      <h3>11. MutationObserver</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Watch DOM changes on a target
+const observer = new MutationObserver((mutations) =&gt; {
+  mutations.forEach((mutation) =&gt; {
+    if (mutation.type === 'childList') {
+      console.log('Children changed');
+    }
+    if (mutation.type === 'attributes') {
+      console.log('Attribute changed:', mutation.attributeName);
+    }
+    if (mutation.type === 'characterData') {
+      console.log('Text changed');
+    }
+  });
+});
+
+observer.observe(document.body, {
+  childList: true,
+  subtree: true,
+  attributes: true,
+  attributeFilter: ['class'],        // only watch these attributes
+  characterData: true
+});
+
+// Disconnect
+observer.disconnect();
+
+// Take a snapshot of pending mutations
+observer.takeRecords();</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Observers can cause performance issues</strong> if the callback does too much work. Batch updates or debounce inside the callback.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>12. ResizeObserver</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Watch element size changes — not the viewport!
+const observer = new ResizeObserver((entries) =&gt; {
+  for (const entry of entries) {
+    const { width, height } = entry.contentRect;
+    console.log(entry.target, width, height);
+  }
+});
+
+observer.observe(el);
+
+// Watch the content-box only
+observer.observe(el, { box: 'content-box' });
+// Or: 'border-box'، 'device-pixel-content-box'
+
+observer.unobserve(el);
+observer.disconnect();
+
+// Perfect for components — replaces window.addEventListener('resize')</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>13. Web Storage Events</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Fired in OTHER tabs of the same origin
+window.addEventListener('storage', (event) =&gt; {
+  console.log('key:', event.key);
+  console.log('oldValue:', event.oldValue);
+  console.log('newValue:', event.newValue);
+  console.log('url:', event.url);
+  console.log('storageArea:', event.storageArea);
+});
+
+// Real use — sync login state across tabs
+localStorage.setItem('loggedIn', 'true');   // fires 'storage' in other tabs
+
+// Do not fire in the tab that made the change!</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Use it to sync state across tabs</strong> — logging out one tab can log out every open tab.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>14. Online / Offline detection</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Current status
+navigator.onLine;              // true / false
+
+// React to changes
+window.addEventListener('online', () =&gt; {
+  console.log('Back online');
+  syncPendingData();
+});
+
+window.addEventListener('offline', () =&gt; {
+  console.log('Lost connection');
+  showOfflineBanner();
+});
+
+// Note: this reflects the OS's network state, not server reachability.
+// A page can be "online" but the API can still be down.</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>15. Page Visibility</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Is the tab visible?
+document.visibilityState;      // "visible" | "hidden"
+
+// React to changes
+document.addEventListener('visibilitychange', () =&gt; {
+  if (document.hidden) {
+    pauseVideo();
+    stopAnimation();
+  } else {
+    resumeVideo();
+    refreshIfStale();
+  }
+});
+
+// Perfect for:
+// — Pausing auto-carousels when hidden
+// — Throttling background work
+// — Refreshing data when the user comes back</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>16. BroadcastChannel — cross-tab messaging</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Same-origin tabs and iframes can communicate
+const channel = new BroadcastChannel('app-updates');
+
+// Send
+channel.postMessage({ type: 'user:logout' });
+
+// Receive
+channel.onmessage = (event) =&gt; {
+  if (event.data.type === 'user:logout') {
+    clearSession();
+    location.reload();
+  }
+};
+
+// Cleanup
+channel.close();</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>BroadcastChannel is cleaner than the <code>storage</code> event</strong> for cross-tab messaging. Widely supported (Chrome، Firefox، Safari).</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>17. Other useful APIs</h3>
+
+      <p><strong>AbortController:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const controller = new AbortController();
+
+// Cancel a fetch
+fetch('/api', { signal: controller.signal });
+controller.abort();
+
+// Remove multiple listeners
+el.addEventListener('click', fn1, { signal: controller.signal });
+el.addEventListener('input', fn2, { signal: controller.signal });
+controller.abort();   // both removed</code></pre>
+      </div>
+
+      <p><strong>Crypto — secure random and UUID:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Secure random integer
+const arr = new Uint32Array(1);
+crypto.getRandomValues(arr);
+
+// UUID v4
+crypto.randomUUID();
+// "3d4c87e9-1f9b-4c56-9e7a-8c2d5b1a7f3e"</code></pre>
+      </div>
+
+      <p><strong>Performance:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">performance.now();               // high-resolution time
+performance.mark('start');
+// ...work...
+performance.mark('end');
+performance.measure('work', 'start', 'end');
+
+performance.getEntriesByType('measure').forEach(e =&gt;
+  console.log(e.name, e.duration)
+);
+
+// Navigation timing
+performance.getEntriesByType('navigation')[0].domContentLoadedEventEnd;</code></pre>
+      </div>
+
+      <p><strong>URL and URLSearchParams:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const url = new URL('https://example.com/path?x=1&amp;y=2#top');
+
+url.protocol;                    // "https:"
+url.hostname;                    // "example.com"
+url.pathname;                    // "/path"
+url.search;                      // "?x=1&amp;y=2"
+url.hash;                        // "#top"
+
+url.searchParams.get('x');       // "1"
+url.searchParams.set('z', '3');
+url.searchParams.append('y', '99');
+
+url.toString();                  // full URL string
+
+// Build a query string
+const params = new URLSearchParams({ q: 'js', page: 1 });
+params.toString();               // "q=js&amp;page=1"</code></pre>
+      </div>
+
+      <p><strong>Web Storage of files (File API):</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">input.addEventListener('change', () =&gt; {
+  const file = input.files[0];
+
+  console.log(file.name, file.size, file.type);
+
+  // Preview with FileReader
+  const reader = new FileReader();
+  reader.onload = (e) =&gt; { img.src = e.target.result; };
+  reader.readAsDataURL(file);
+
+  // Or read as text
+  reader.readAsText(file);
+});</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>18. Quick lookup by task</h3>
+      <table>
+        <thead>
+          <tr><th>I want to…</th><th>API</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Save data permanently</td><td>LocalStorage</td></tr>
+          <tr><td>Save data for one tab</td><td>SessionStorage</td></tr>
+          <tr><td>Save large structured data</td><td>IndexedDB</td></tr>
+          <tr><td>Fetch data from a server</td><td>Fetch API</td></tr>
+          <tr><td>Upload with progress</td><td>XMLHttpRequest</td></tr>
+          <tr><td>Cancel a request</td><td>AbortController</td></tr>
+          <tr><td>Get user location</td><td>Geolocation API</td></tr>
+          <tr><td>Copy text to clipboard</td><td>Clipboard API</td></tr>
+          <tr><td>Read from clipboard</td><td>Clipboard API</td></tr>
+          <tr><td>Show a desktop notification</td><td>Notifications API</td></tr>
+          <tr><td>Navigate without reload</td><td>History API</td></tr>
+          <tr><td>Detect when an element is visible</td><td>IntersectionObserver</td></tr>
+          <tr><td>Detect DOM changes</td><td>MutationObserver</td></tr>
+          <tr><td>Detect size changes</td><td>ResizeObserver</td></tr>
+          <tr><td>Sync across tabs</td><td>BroadcastChannel or storage event</td></tr>
+          <tr><td>Detect online / offline</td><td>navigator.onLine + events</td></tr>
+          <tr><td>Pause when tab is hidden</td><td>Page Visibility API</td></tr>
+          <tr><td>Generate a UUID</td><td>crypto.randomUUID()</td></tr>
+          <tr><td>Secure random numbers</td><td>crypto.getRandomValues()</td></tr>
+          <tr><td>Measure performance</td><td>performance.now() / marks</td></tr>
+          <tr><td>Parse and build URLs</td><td>URL and URLSearchParams</td></tr>
+          <tr><td>Read a file the user picks</td><td>File API + FileReader</td></tr>
+          <tr><td>Track drag and drop</td><td>HTML5 Drag and Drop</td></tr>
+          <tr><td>Draw graphics</td><td>Canvas API</td></tr>
+          <tr><td>Draw vector graphics</td><td>SVG + DOM</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>19. Complete example — offline notes app with sync</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Combines LocalStorage، Fetch, BroadcastChannel, Online/Offline, Visibility
+
+const STORAGE_KEY = 'notes';
+const channel = new BroadcastChannel('notes-sync');
+
+// ---------- Storage helpers ----------
+function load() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  } catch {
+    return [];
+  }
+}
+
+function save(notes) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+  channel.postMessage({ type: 'sync', notes });
+}
+
+// ---------- State ----------
+let notes = load();
+
+// ---------- UI ----------
+const list = document.getElementById('list');
+const form = document.getElementById('form');
+const input = document.getElementById('input');
+const status = document.getElementById('status');
+
+function render() {
+  list.replaceChildren();
+  notes.forEach((note, i) =&gt; {
+    const li = document.createElement('li');
+    li.textContent = note.text;
+    li.onclick = () =&gt; {
+      notes.splice(i, 1);
+      save(notes);
+      render();
+    };
+    list.appendChild(li);
+  });
+}
+
+// ---------- Add ----------
+form.addEventListener('submit', (e) =&gt; {
+  e.preventDefault();
+  const text = input.value.trim();
+  if (!text) return;
+  notes.push({ text, at: Date.now() });
+  input.value = '';
+  save(notes);
+  render();
+  syncToServer();
+});
+
+// ---------- Server sync (best-effort) ----------
+async function syncToServer() {
+  if (!navigator.onLine) {
+    status.textContent = 'Offline — will sync later';
+    return;
+  }
+
+  try {
+    await fetch('/api/notes', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(notes)
+    });
+    status.textContent = 'Synced';
+  } catch {
+    status.textContent = 'Sync failed — will retry';
+  }
+}
+
+// ---------- Cross-tab sync ----------
+channel.onmessage = (e) =&gt; {
+  if (e.data.type === 'sync') {
+    notes = e.data.notes;
+    render();
+  }
+};
+
+// ---------- Online / offline ----------
+window.addEventListener('online', () =&gt; {
+  status.textContent = 'Back online — syncing';
+  syncToServer();
+});
+
+window.addEventListener('offline', () =&gt; {
+  status.textContent = 'Offline';
+});
+
+// ---------- Refresh on visible ----------
+document.addEventListener('visibilitychange', () =&gt; {
+  if (!document.hidden &amp;&amp; navigator.onLine) {
+    syncToServer();
+  }
+});
+
+// ---------- Boot ----------
+render();
+status.textContent = navigator.onLine ? 'Ready' : 'Offline';</code></pre>
+      </div>
+      <p>Every API in this reference works together: LocalStorage for persistence، BroadcastChannel for cross-tab sync، Fetch for the server، online/offline detection، and visibilitychange for refresh on return.</p>
+    </li>
+
+  </ol>
+
+  <div class="note">
+    <p><strong>Tip:</strong> bookmark this page and use <kbd>Ctrl</kbd>+<kbd>F</kbd> to search any API in seconds. Some APIs require HTTPS and user permission — always feature-detect first with <code>if ('api' in navigator)</code> or <code>if ('API' in window)</code>.</p>
+  </div>
+
+  <div class="related">
+    <h2>Related guides</h2>
+    <ul>
+      <li><a href="js-promise-async-reference.html">Promise &amp; Async Reference</a></li>
+      <li><a href="json-reference.html">JSON Reference</a></li>
+      <li><a href="js-error-handling-reference.html">Error Handling Reference</a></li>
+      <li><a href="js-dom-methods-reference.html">DOM Methods Reference</a></li>
+      <li><a href="js-object-methods-reference.html">Object Methods Reference</a></li>
+      <li><a href="js-cheatsheet.html">JavaScript Cheatsheet</a></li>
+      <li>Lesson 19: Browser APIs</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

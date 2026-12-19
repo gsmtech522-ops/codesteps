@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 12: Flexbox Advanced – CodeSteps</title>
+<meta name="description" content="Advanced Flexbox: flex-grow, flex-shrink, flex-basis, the flex shorthand, align-self, order, auto margins and real-world layout patterns.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#css">CSS</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 12: Flexbox Advanced</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>Flexbox Item Properties</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Advanced</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor, any modern browser, DevTools</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>Lesson 11 covered flex containers. This lesson is about the <strong>items</strong> — how they grow, shrink, and share space. Once you understand <code>flex-grow</code>، <code>flex-shrink</code> and <code>flex-basis</code>، you can build any layout Flexbox is capable of — sidebars, sticky headers، split panes, and equal-height grids.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. The three flex item properties</h3>
+      <table>
+        <thead>
+          <tr><th>Property</th><th>Default</th><th>Meaning</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>flex-grow</code></td><td>0</td><td>How much extra space this item takes</td></tr>
+          <tr><td><code>flex-shrink</code></td><td>1</td><td>How much this item shrinks when space is tight</td></tr>
+          <tr><td><code>flex-basis</code></td><td><code>auto</code></td><td>The starting size before growth or shrinking</td></tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <p><strong>Key idea:</strong> Flexbox first lays out items at their <code>flex-basis</code>. Then it distributes leftover space (grow) or removes space (shrink) proportionally.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. flex-grow</h3>
+      <p>If there is extra space in the container, items with <code>flex-grow</code> greater than <code>0</code> share it proportionally.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Item 1 takes 1 share, item 2 takes 2 shares */
+.a { flex-grow: 1; }
+.b { flex-grow: 2; }
+.c { flex-grow: 0; }   /* default — does not grow */</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;div class="row"&gt;
+  &lt;div class="a"&gt;A (grow 1)&lt;/div&gt;
+  &lt;div class="b"&gt;B (grow 2)&lt;/div&gt;
+  &lt;div class="c"&gt;C (grow 0)&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+      </div>
+      <p>If the container has 300px of extra space, A gets 100px and B gets 200px. C stays at its content size.</p>
+      <div class="note">
+        <p><strong>Classic pattern:</strong> <code>.main { flex-grow: 1; }</code> to fill all remaining space beside a fixed-width sidebar.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>3. flex-shrink</h3>
+      <p>If the container is too small, items shrink proportionally based on <code>flex-shrink</code> and their base size.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Prevent an avatar from shrinking */
+.avatar {
+  flex-shrink: 0;
+}
+
+/* Icon in a toolbar — never compress */
+.icon {
+  flex-shrink: 0;
+}
+
+/* Long text column — allow it to shrink */
+.body {
+  flex-shrink: 1;   /* default */
+}</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Text truncation — needs both flex-shrink and min-width */
+.row {
+  display: flex;
+  gap: 12px;
+}
+
+.title {
+  flex: 1;
+  min-width: 0;         /* allow it to shrink below content size */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.time {
+  flex-shrink: 0;
+}</code></pre>
+      </div>
+      <div class="warning">
+        <p>Even with <code>flex-shrink: 1</code>، an item cannot shrink below its minimum content size unless you set <code>min-width: 0</code>. This is the #1 Flexbox gotcha.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. flex-basis</h3>
+      <p>The starting size before grow or shrink. Accepts lengths, percentages, or keywords.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.a { flex-basis: 200px; }     /* start at 200px */
+.b { flex-basis: 30%; }       /* 30% of container */
+.c { flex-basis: auto; }      /* use the item's own width/height */
+.d { flex-basis: content; }   /* size to fit content */
+.e { flex-basis: 0; }         /* start at zero — grow from scratch */</code></pre>
+      </div>
+      <p><strong>Difference between <code>width</code> and <code>flex-basis</code>:</strong> in a flex row، <code>flex-basis</code> takes priority over <code>width</code>. In a column، <code>flex-basis</code> behaves like <code>height</code>.</p>
+    </li>
+
+    <li>
+      <h3>5. The flex shorthand — the only thing you need</h3>
+      <p><code>flex</code> sets <code>flex-grow flex-shrink flex-basis</code> in that order. Use it instead of the three longhand properties.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Common flex shorthands */
+
+/* flex: grow shrink basis */
+.a { flex: 1 1 0; }        /* equal widths, share space proportionally */
+.b { flex: 1; }            /* same as 1 1 0 — the most common value */
+.c { flex: auto; }         /* same as 1 1 auto — grow from content size */
+.d { flex: none; }         /* same as 0 0 auto — fixed size, no grow/shrink */
+.e { flex: 0 1 auto; }     /* default — grow: no, shrink: yes, basis: auto */
+.f { flex: 2 1 200px; }    /* grow 2x, shrink 1x, start at 200px */
+.g { flex: 0 0 220px; }    /* fixed-width sidebar */</code></pre>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Shorthand</th><th>Means</th><th>Use for</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>flex: 1</code></td><td>Grow equally، start at 0</td><td>Equal-width columns</td></tr>
+          <tr><td><code>flex: auto</code></td><td>Grow، keep content size as base</td><td>Fluid items with natural width</td></tr>
+          <tr><td><code>flex: none</code></td><td>Fixed at content size</td><td>Icons، avatars، buttons</td></tr>
+          <tr><td><code>flex: 0 0 200px</code></td><td>Fixed at exactly 200px</td><td>Sidebars، fixed toolbars</td></tr>
+          <tr><td><code>flex: 1 1 260px</code></td><td>Grow/shrink around 260px base</td><td>Responsive cards</td></tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <p><strong>Rule of thumb:</strong> if you want items to <em>share space equally</em>، use <code>flex: 1</code>. If you want them to <em>grow from their content size</em>، use <code>flex: auto</code>.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>6. flex: 1 vs flex: auto — the crucial difference</h3>
+      <p>This is the most confusing part of Flexbox. Here is the difference in one picture:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;div class="row"&gt;
+  &lt;div class="a"&gt;Short&lt;/div&gt;
+  &lt;div class="a"&gt;A longer piece of content&lt;/div&gt;
+  &lt;div class="a"&gt;Mid&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+      </div>
+      <p><strong><code>flex: 1</code></strong> — all items get the same width regardless of content:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.a { flex: 1; }
+/* Result: |---equal---|---equal---|---equal---| */</code></pre>
+      </div>
+      <p><strong><code>flex: auto</code></strong> — items start at content size, then share leftover space:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.a { flex: auto; }
+/* Result: content size differences remain */</code></pre>
+      </div>
+      <div class="warning">
+        <p>Choosing the wrong one is a common cause of "why is my layout wrong". Remember: <code>flex: 1</code> for equal columns، <code>flex: auto</code> for content-sized items.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>7. align-self — per-item override</h3>
+      <p>Overrides the container's <code>align-items</code> for one item.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.row {
+  display: flex;
+  align-items: center;         /* all items centered by default */
+}
+
+.badge {
+  align-self: flex-start;      /* this one sticks to the top */
+}
+
+.price {
+  align-self: flex-end;        /* this one sticks to the bottom */
+}</code></pre>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Value</th><th>Effect</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>auto</code> (default)</td><td>Uses the container's <code>align-items</code></td></tr>
+          <tr><td><code>flex-start</code></td><td>Align to cross-axis start</td></tr>
+          <tr><td><code>center</code></td><td>Center on cross axis</td></tr>
+          <tr><td><code>flex-end</code></td><td>Align to cross-axis end</td></tr>
+          <tr><td><code>stretch</code></td><td>Stretch to fill the cross axis</td></tr>
+          <tr><td><code>baseline</code></td><td>Align by text baseline</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>8. order — visual reordering</h3>
+      <p>By default, items appear in source order. <code>order</code> changes the visual position without touching the HTML. Default value is 0; lower numbers come first.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;div class="row"&gt;
+  &lt;div class="a"&gt;A&lt;/div&gt;
+  &lt;div class="b"&gt;B&lt;/div&gt;
+  &lt;div class="c"&gt;C&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.row { display: flex; }
+.a { order: 3; }   /* appears last */
+.b { order: 1; }   /* appears first */
+.c { order: 2; }   /* appears second */</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Accessibility warning:</strong> <code>order</code> changes visual order only. Screen readers, tab order and copy-paste still follow source order. Use it carefully.</p>
+      </div>
+      <p><strong>Legitimate use:</strong> on mobile, move an image above the headline without changing the HTML:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">@media (max-width: 600px) {
+  .hero-image { order: -1; }
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>9. Auto margins — the hidden superpower</h3>
+      <p>In Flexbox، <code>margin: auto</code> absorbs all leftover space in a direction. This gives you powerful alignment with almost no code.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Push everything else away on both sides */
+.center-item {
+  margin-inline: auto;
+}
+
+/* Push this item to the far right */
+.push-right {
+  margin-inline-start: auto;   /* all extra space goes before it */
+}
+
+/* Push this item to the far left */
+.push-left {
+  margin-inline-end: auto;
+}
+
+/* Vertically center a single item */
+.center-vertical {
+  margin-block: auto;
+}</code></pre>
+      </div>
+      <p><strong>Real-world example — navbar with logo left, links in the middle, button on the right:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;nav class="navbar"&gt;
+  &lt;div class="logo"&gt;TechLearn&lt;/div&gt;
+  &lt;ul class="links"&gt;...&lt;/ul&gt;
+  &lt;button class="cta"&gt;Sign up&lt;/button&gt;
+&lt;/nav&gt;</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.navbar {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.links {
+  margin-inline: auto;   /* centered between logo and button */
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>10. Sticky footer — flexbox layout</h3>
+      <p>Make the footer stick to the bottom of the page even when content is short:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;body&gt;
+  &lt;header&gt;Header&lt;/header&gt;
+  &lt;main&gt;Content&lt;/main&gt;
+  &lt;footer&gt;Footer&lt;/footer&gt;
+&lt;/body&gt;</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">body {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1;   /* main takes all remaining space */
+}</code></pre>
+      </div>
+      <p>If the content is short, the footer sticks to the bottom. If content is long, the footer follows naturally.</p>
+    </li>
+
+    <li>
+      <h3>11. Sidebar + main — the split layout</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;div class="layout"&gt;
+  &lt;aside class="sidebar"&gt;Sidebar&lt;/aside&gt;
+  &lt;main class="content"&gt;Main content&lt;/main&gt;
+&lt;/div&gt;</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.layout {
+  display: flex;
+  gap: 24px;
+  min-height: 100dvh;
+}
+
+.sidebar {
+  flex: 0 0 260px;   /* fixed width, no grow, no shrink */
+}
+
+.content {
+  flex: 1;           /* takes all remaining space */
+  min-width: 0;      /* allow truncation inside */
+}
+
+/* Stack on mobile */
+@media (max-width: 768px) {
+  .layout {
+    flex-direction: column;
+  }
+  .sidebar {
+    flex: 0 0 auto;
+  }
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>12. Equal-height cards with a pushed-down button</h3>
+      <p>A very common pattern — cards in a row, all the same height, button always at the bottom:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.card-row {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.card {
+  flex: 1 1 260px;
+  display: flex;              /* nested flex */
+  flex-direction: column;
+  padding: 24px;
+  background: white;
+  border-radius: 12px;
+}
+
+.card h2 { margin: 0 0 8px; }
+.card p {
+  flex: 1;                    /* body takes the space */
+  margin: 0 0 16px;
+}
+
+.card button {
+  align-self: flex-start;     /* keep the button compact */
+}</code></pre>
+      </div>
+      <p>However tall the content, the button stays pinned at the bottom of each card.</p>
+    </li>
+
+    <li>
+      <h3>13. Complete example — three-pane app layout</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+  &lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport"
+          content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;Flexbox Advanced&lt;/title&gt;
+    &lt;link rel="stylesheet" href="style.css"&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+
+    &lt;header class="topbar"&gt;
+      &lt;div class="logo"&gt;TechLearn&lt;/div&gt;
+      &lt;nav class="nav"&gt;
+        &lt;a href="#"&gt;Courses&lt;/a&gt;
+        &lt;a href="#"&gt;Blog&lt;/a&gt;
+      &lt;/nav&gt;
+      &lt;button class="cta"&gt;Sign up&lt;/button&gt;
+    &lt;/header&gt;
+
+    &lt;div class="layout"&gt;
+      &lt;aside class="sidebar"&gt;
+        &lt;h3&gt;Menu&lt;/h3&gt;
+        &lt;ul&gt;
+          &lt;li&gt;&lt;a href="#"&gt;Dashboard&lt;/a&gt;&lt;/li&gt;
+          &lt;li&gt;&lt;a href="#"&gt;Lessons&lt;/a&gt;&lt;/li&gt;
+          &lt;li&gt;&lt;a href="#"&gt;Settings&lt;/a&gt;&lt;/li&gt;
+        &lt;/ul&gt;
+      &lt;/aside&gt;
+
+      &lt;main class="content"&gt;
+        &lt;h1&gt;Dashboard&lt;/h1&gt;
+
+        &lt;div class="card-row"&gt;
+          &lt;article class="card"&gt;
+            &lt;h2&gt;Progress&lt;/h2&gt;
+            &lt;p&gt;
+              You have completed 7 of 12 lessons.
+              Keep going — you are over halfway.
+            &lt;/p&gt;
+            &lt;button&gt;Continue&lt;/button&gt;
+          &lt;/article&gt;
+
+          &lt;article class="card"&gt;
+            &lt;h2&gt;Next up&lt;/h2&gt;
+            &lt;p&gt;
+              Flexbox Advanced — how items share
+              space in a flexible layout.
+            &lt;/p&gt;
+            &lt;button&gt;Start lesson&lt;/button&gt;
+          &lt;/article&gt;
+
+          &lt;article class="card"&gt;
+            &lt;h2&gt;Short&lt;/h2&gt;
+            &lt;p&gt;A short description.&lt;/p&gt;
+            &lt;button&gt;Open&lt;/button&gt;
+          &lt;/article&gt;
+        &lt;/div&gt;
+      &lt;/main&gt;
+    &lt;/div&gt;
+
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* ===== Reset ===== */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: #f9fafb;
+  color: #111827;
+  line-height: 1.6;
+
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ===== Topbar ===== */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 16px 32px;
+  background: white;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.logo {
+  font-weight: bold;
+  font-size: 20px;
+  color: #1e40af;
+}
+
+.nav {
+  display: flex;
+  gap: 24px;
+  margin-inline: auto;   /* auto margin centers the nav */
+}
+
+.nav a {
+  color: #374151;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.nav a:hover {
+  color: #1e40af;
+}
+
+.cta {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  background: #1e40af;
+  color: white;
+  cursor: pointer;
+}
+
+/* ===== Layout ===== */
+.layout {
+  flex: 1;               /* fill remaining vertical space */
+  display: flex;
+  gap: 0;
+  min-height: 0;         /* important for flex children that scroll */
+}
+
+/* ===== Sidebar ===== */
+.sidebar {
+  flex: 0 0 240px;       /* fixed width sidebar */
+  background: white;
+  border-right: 1px solid #e5e7eb;
+  padding: 24px;
+}
+
+.sidebar h3 {
+  margin: 0 0 12px;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #6b7280;
+}
+
+.sidebar ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sidebar a {
+  display: block;
+  padding: 8px 12px;
+  color: #374151;
+  text-decoration: none;
+  border-radius: 6px;
+}
+
+.sidebar a:hover {
+  background: #f3f4f6;
+  color: #1e40af;
+}
+
+/* ===== Content ===== */
+.content {
+  flex: 1;
+  min-width: 0;          /* allow truncation inside */
+  padding: 32px;
+}
+
+.content h1 {
+  margin: 0 0 24px;
+  font-size: 28px;
+}
+
+/* ===== Card row ===== */
+.card-row {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.card {
+  flex: 1 1 260px;
+  display: flex;
+  flex-direction: column;    /* nested flex column */
+  padding: 24px;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.card h2 {
+  margin: 0 0 12px;
+  font-size: 18px;
+  color: #1e40af;
+}
+
+.card p {
+  flex: 1;                    /* pushes button to bottom */
+  margin: 0 0 16px;
+  color: #6b7280;
+}
+
+.card button {
+  align-self: flex-start;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  background: #1e40af;
+  color: white;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.card button:hover {
+  background: #1d4ed8;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 768px) {
+  .layout {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    flex: 0 0 auto;
+    border-right: none;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  .nav {
+    display: none;   /* simplify mobile nav */
+  }
+
+  .content {
+    padding: 20px;
+  }
+}</code></pre>
+      </div>
+      <p>Resize the browser — the sidebar and topbar nav collapse on mobile، the cards wrap، and the buttons stay pinned to the bottom of each card thanks to the nested flex column with <code>flex: 1</code> on the paragraph.</p>
+    </li>
+
+    <li>
+      <h3>14. Best practices</h3>
+      <ul>
+        <li>✅ Use the <code>flex</code> shorthand, not the three longhands.</li>
+        <li>✅ Use <code>flex: 1</code> for equal-width columns.</li>
+        <li>✅ Use <code>flex: auto</code> when items should start at content size.</li>
+        <li>✅ Use <code>flex: none</code> for icons، avatars، and buttons that must not shrink.</li>
+        <li>✅ Add <code>min-width: 0</code> to flex items that contain truncatable text.</li>
+        <li>✅ Use <code>align-self</code> to override alignment for one item, not new containers.</li>
+        <li>✅ Use <code>margin-inline: auto</code> to push items — cheaper than empty spacers.</li>
+        <li>✅ Avoid <code>order</code> unless you have an accessibility-safe reason.</li>
+        <li>✅ Use nested flex columns for equal-height cards with pinned buttons.</li>
+        <li>✅ Debug with DevTools' flex overlay — you can see each item's grow/shrink live.</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>Item will not shrink</strong> — Add <code>min-width: 0</code> (row) or <code>min-height: 0</code> (column). Content has a minimum size by default.</li>
+    <li><strong><code>flex: 1</code> makes items different widths</strong> — Check that all items have the same <code>flex</code> value and no fixed <code>width</code>.</li>
+    <li><strong>Sidebar collapses when content is long</strong> — Use <code>flex: 0 0 260px</code> instead of <code>width: 260px</code>.</li>
+    <li><strong>Scroll inside a flex child does nothing</strong> — The parent needs <code>min-height: 0</code> on itself and the child needs <code>overflow: auto</code>.</li>
+    <li><strong>align-self does not work</strong> — It only applies to flex items. Check that the parent is a flex container.</li>
+    <li><strong>order causes keyboard focus jump</strong> — Visual order changed but DOM order did not. This is an accessibility bug — reorder the HTML instead.</li>
+    <li><strong>Equal-height cards stop being equal</strong> — <code>align-items: stretch</code> must be on the row container and the cards must not have a fixed height.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now understand flex items in depth: how <code>flex-grow</code>، <code>flex-shrink</code> and <code>flex-basis</code> interact، how to use the <code>flex</code> shorthand، when to override alignment with <code>align-self</code>، how to reorder with <code>order</code>، and the auto-margin trick that solves most "push this to the far side" problems. Combined with Lesson 11, this gives you the full Flexbox toolkit. In the next lesson, you will learn CSS Grid — the two-dimensional layout system.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="css-lesson-11.html">← Lesson 11: Flexbox Basics</a><a href="css-lesson-13.html">Lesson 13: CSS Grid Basics →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/css.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

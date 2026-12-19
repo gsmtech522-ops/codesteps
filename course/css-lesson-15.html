@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 15: Responsive Design &amp; Media Queries – CodeSteps</title>
+<meta name="description" content="Learn responsive design: mobile-first strategy, media queries, breakpoints, prefers-color-scheme, prefers-reduced-motion, fluid design and container queries.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#css">CSS</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 15: Responsive Design &amp; Media Queries</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>Responsive Design</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Intermediate</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor, any modern browser, DevTools</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>The web is viewed on screens from 320px to 4K — phones, tablets, laptops, desktop monitors, TVs. <strong>Responsive design</strong> means one HTML structure that adapts beautifully to any of them. It combines fluid layouts, media queries, responsive images and modern CSS features.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. The viewport meta tag — the foundation</h3>
+      <p>Without this single line, no responsive design works — mobile browsers pretend the screen is 980px wide and shrink everything.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;meta name="viewport"
+      content="width=device-width, initial-scale=1.0"&gt;</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Never add <code>user-scalable=no</code></strong> — it blocks pinch-zoom and fails accessibility.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. Mobile-first vs desktop-first</h3>
+      <table>
+        <thead>
+          <tr><th></th><th>Mobile-first</th><th>Desktop-first</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Base styles</td><td>For small screens</td><td>For large screens</td></tr>
+          <tr><td>Media queries</td><td><code>min-width</code> — grow up</td><td><code>max-width</code> — shrink down</td></tr>
+          <tr><td>File size on mobile</td><td>Smallest — no overrides needed</td><td>Largest — many resets required</td></tr>
+          <tr><td>Modern best practice</td><td>✅ Recommended</td><td>Legacy pattern</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* ✅ Mobile-first */
+.card { padding: 16px; }               /* base — mobile */
+
+@media (min-width: 768px) {
+  .card { padding: 24px; }             /* tablet and up */
+}
+
+@media (min-width: 1024px) {
+  .card { padding: 32px; }             /* desktop */
+}</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Why mobile-first?</strong> The base CSS is the simplest version, and each media query only <em>adds</em>. Less code, faster on phones, easier to reason about.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>3. Media query syntax</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Basic */
+@media (min-width: 768px) { /* ... */ }
+@media (max-width: 1023px) { /* ... */ }
+
+/* Range (modern) */
+@media (768px &lt;= width &lt; 1024px) { /* ... */ }
+
+/* Orientation */
+@media (orientation: landscape) { /* ... */ }
+@media (orientation: portrait)  { /* ... */ }
+
+/* Combining conditions */
+@media (min-width: 768px) and (max-width: 1023px) { /* ... */ }
+@media (min-width: 768px), (orientation: landscape) { /* OR */ }
+
+/* Print */
+@media print { /* ... */ }
+
+/* Modern feature queries */
+@media (hover: hover) { /* real mouse hover */ }
+@media (pointer: fine) { /* precise pointer */ }</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Modern range syntax</strong> — <code>(768px &lt;= width &lt; 1024px)</code> — is more readable than <code>(min-width: 768px) and (max-width: 1023px)</code>. Supported in all modern browsers.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. Choosing breakpoints</h3>
+      <p>Do not copy breakpoints from a list — choose based on when your layout breaks.</p>
+      <p><strong>Common industry breakpoints</strong> (as a starting point only):</p>
+      <table>
+        <thead>
+          <tr><th>Name</th><th>Width</th><th>Device</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>xs</td><td>&lt; 480px</td><td>Small phones</td></tr>
+          <tr><td>sm</td><td>480 – 767px</td><td>Large phones</td></tr>
+          <tr><td>md</td><td>768 – 1023px</td><td>Tablets</td></tr>
+          <tr><td>lg</td><td>1024 – 1279px</td><td>Small laptops</td></tr>
+          <tr><td>xl</td><td>1280 – 1535px</td><td>Desktops</td></tr>
+          <tr><td>2xl</td><td>≥ 1536px</td><td>Large monitors</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Set your own breakpoints once as variables */
+:root {
+  --bp-sm: 480px;
+  --bp-md: 768px;
+  --bp-lg: 1024px;
+  --bp-xl: 1280px;
+}
+
+/* Then use them consistently */
+@media (min-width: 768px) { /* ... */ }</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Best practice:</strong> resize your browser slowly. When the layout looks awkward, <em>that</em> is your breakpoint — not a device size.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>5. Fluid design — before media queries</h3>
+      <p>Modern CSS lets elements scale smoothly with no media queries at all.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Fluid container — never wider than 1200px, always with 2rem of side space */
+.container {
+  width: min(100% - 2rem, 1200px);
+  margin-inline: auto;
+}
+
+/* Fluid typography with clamp() */
+h1 {
+  font-size: clamp(2rem, 5vw, 4rem);
+}
+
+/* Fluid spacing */
+.section {
+  padding-block: clamp(2rem, 8vw, 6rem);
+}
+
+/* Responsive grid — no media query needed */
+.cards {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Rule:</strong> use fluid techniques first — reach for media queries only when the layout needs to <em>change shape</em>، not just resize.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>6. Responsive images — srcset and picture</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!-- Let the browser choose the smallest image that fits -->
+&lt;img src="photo-800.jpg"
+     srcset="photo-400.jpg   400w,
+             photo-800.jpg   800w,
+             photo-1200.jpg 1200w,
+             photo-1600.jpg 1600w"
+     sizes="(max-width: 600px) 100vw,
+            (max-width: 1200px) 50vw,
+            600px"
+     alt="Mountain landscape"
+     loading="lazy"
+     width="1200" height="800"&gt;</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!-- Art direction — different crops for different screens -->
+&lt;picture&gt;
+  &lt;source media="(max-width: 600px)"
+          srcset="hero-tall.webp" type="image/webp"&gt;
+  &lt;source media="(min-width: 601px)"
+          srcset="hero-wide.webp" type="image/webp"&gt;
+  &lt;img src="hero-wide.jpg"
+       alt="Team working"
+       width="1200" height="600"&gt;
+&lt;/picture&gt;</code></pre>
+      </div>
+      <ul>
+        <li><strong>srcset</strong> — the list of image widths.</li>
+        <li><strong>sizes</strong> — how wide the image will be displayed at each breakpoint.</li>
+        <li><strong>picture</strong> — different crops or formats per media query.</li>
+        <li>Always add <code>width</code> and <code>height</code> to prevent layout shift.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>7. User-preference media queries</h3>
+      <p>Some of the most important media queries are not about screen size — they are about the user.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Dark mode */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f172a;
+    --text: #e5e7eb;
+  }
+}
+
+/* Reduced motion — accessibility */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* High contrast */
+@media (prefers-contrast: more) {
+  body { color: #000; background: #fff; }
+  a { text-decoration: underline; }
+}
+
+/* Reduced transparency */
+@media (prefers-reduced-transparency: reduce) {
+  .glass { background: #f3f4f6; backdrop-filter: none; }
+}
+
+/* Hover capability */
+@media (hover: hover) {
+  .btn:hover { background: var(--color-primary); }
+}
+
+/* Data saver */
+@media (prefers-reduced-data: reduce) {
+  .hero { background-image: none; }
+}</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Very important:</strong> <code>prefers-reduced-motion</code> protects users with vestibular disorders. Always respect it for animations.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. Print styles</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">@media print {
+  /* Hide non-essential UI */
+  nav, footer, .no-print, button {
+    display: none !important;
+  }
+
+  /* Print-friendly colors */
+  body {
+    color: #000;
+    background: #fff;
+    font-size: 12pt;
+  }
+
+  /* Expand link URLs after the text */
+  a::after {
+    content: " (" attr(href) ")";
+    font-size: 90%;
+    color: #555;
+  }
+
+  /* Avoid breaking inside a card */
+  .card {
+    break-inside: avoid;
+    border: 1px solid #ccc;
+  }
+
+  /* Remove backgrounds to save ink */
+  * {
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>9. Container queries — the future of responsiveness</h3>
+      <p>Media queries ask "how wide is the viewport?" Container queries ask "how wide is my parent container?" — much better for reusable components.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* 1. Mark the parent as a container */
+.card-wrapper {
+  container-type: inline-size;
+  container-name: card;
+}
+
+/* 2. Style children based on the container's size */
+@container card (min-width: 400px) {
+  .card {
+    display: flex;
+    gap: 20px;
+  }
+}
+
+@container card (max-width: 399px) {
+  .card {
+    display: block;
+  }
+}</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Container query units */
+.card-title {
+  font-size: clamp(1rem, 5cqi, 2rem);
+  /* scales with the container, not the viewport */
+}</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Why it matters:</strong> the same card component can look different in the sidebar and in the main content — without caring about the viewport width.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>10. Testing responsive designs</h3>
+      <ol>
+        <li>Open Chrome/Edge DevTools → <kbd>F12</kbd>.</li>
+        <li>Click the <strong>device toolbar</strong> icon (top-left of DevTools) or press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd>.</li>
+        <li>Pick a device from the dropdown — iPhone، Pixel, iPad, etc.</li>
+        <li>Drag the edges to resize freely.</li>
+        <li>Rotate via the toolbar to test landscape/portrait.</li>
+        <li>Test on a <strong>real device</strong> — emulators miss touch quirks, font rendering and performance.</li>
+        <li>Throttle the network to "Slow 3G" to catch performance issues.</li>
+      </ol>
+      <div class="note">
+        <p><strong>Always test at these widths:</strong> 320px، 375px، 414px، 768px، 1024px، 1280px، 1440px، and up to 4K.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>11. Complete example — responsive landing page</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+  &lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport"
+          content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;Responsive Page&lt;/title&gt;
+    &lt;link rel="stylesheet" href="style.css"&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+
+    &lt;header class="site-header"&gt;
+      &lt;div class="logo"&gt;TechLearn&lt;/div&gt;
+
+      &lt;nav class="nav"&gt;
+        &lt;a href="#"&gt;Home&lt;/a&gt;
+        &lt;a href="#"&gt;Courses&lt;/a&gt;
+        &lt;a href="#"&gt;About&lt;/a&gt;
+      &lt;/nav&gt;
+    &lt;/header&gt;
+
+    &lt;section class="hero"&gt;
+      &lt;h1&gt;Learn Web Development&lt;/h1&gt;
+      &lt;p&gt;
+        A modern, responsive course built for every screen.
+      &lt;/p&gt;
+      &lt;button&gt;Start learning&lt;/button&gt;
+    &lt;/section&gt;
+
+    &lt;main class="container"&gt;
+      &lt;h2&gt;Featured courses&lt;/h2&gt;
+      &lt;div class="cards"&gt;
+        &lt;article class="card"&gt;
+          &lt;h3&gt;HTML&lt;/h3&gt;
+          &lt;p&gt;The structure of every page.&lt;/p&gt;
+        &lt;/article&gt;
+        &lt;article class="card"&gt;
+          &lt;h3&gt;CSS&lt;/h3&gt;
+          &lt;p&gt;The style and layout.&lt;/p&gt;
+        &lt;/article&gt;
+        &lt;article class="card"&gt;
+          &lt;h3&gt;JavaScript&lt;/h3&gt;
+          &lt;p&gt;The interactivity.&lt;/p&gt;
+        &lt;/article&gt;
+      &lt;/div&gt;
+    &lt;/main&gt;
+
+    &lt;footer class="site-footer"&gt;
+      &lt;p&gt;&amp;copy; 2026 TechLearn&lt;/p&gt;
+    &lt;/footer&gt;
+
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* ===== Tokens ===== */
+:root {
+  --color-bg:      #ffffff;
+  --color-text:    #111827;
+  --color-muted:   #6b7280;
+  --color-border:  #e5e7eb;
+  --color-primary: #1e40af;
+  --radius-md: 10px;
+
+  /* Fluid type */
+  --text-md:  clamp(1rem, 2vw, 1.125rem);
+  --text-2xl: clamp(1.5rem, 4vw, 2rem);
+  --text-4xl: clamp(2rem, 6vw, 4rem);
+
+  /* Fluid space */
+  --space-sm: clamp(0.75rem, 1.5vw, 1rem);
+  --space-md: clamp(1rem, 3vw, 2rem);
+  --space-lg: clamp(2rem, 6vw, 4rem);
+}
+
+/* ===== Dark mode ===== */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg:     #0f172a;
+    --color-text:   #e5e7eb;
+    --color-muted:  #94a3b8;
+    --color-border: #334155;
+    --color-primary: #3b82f6;
+  }
+}
+
+/* ===== Reduced motion ===== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ===== Reset ===== */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  font-size: var(--text-md);
+  line-height: 1.6;
+  background: var(--color-bg);
+  color: var(--color-text);
+  transition: background 0.3s, color 0.3s;
+}
+
+/* ===== Header ===== */
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-bg);
+}
+
+.logo {
+  font-weight: bold;
+  font-size: 1.25rem;
+  color: var(--color-primary);
+}
+
+.nav {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.nav a {
+  color: var(--color-text);
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 0.95rem;
+}
+
+.nav a:hover { color: var(--color-primary); }
+
+/* ===== Hero ===== */
+.hero {
+  text-align: center;
+  padding: var(--space-lg) var(--space-md);
+}
+
+.hero h1 {
+  font-size: var(--text-4xl);
+  line-height: 1.1;
+  margin: 0 0 var(--space-sm);
+}
+
+.hero p {
+  font-size: var(--text-md);
+  color: var(--color-muted);
+  max-width: 50ch;
+  margin: 0 auto var(--space-md);
+}
+
+.hero button {
+  padding: var(--space-sm) var(--space-md);
+  font-size: var(--text-md);
+  background: var(--color-primary);
+  color: white;
+  border: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: filter 0.2s;
+}
+
+.hero button:hover { filter: brightness(1.1); }
+
+/* ===== Main ===== */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--space-lg) var(--space-md);
+}
+
+.container h2 {
+  font-size: var(--text-2xl);
+  margin: 0 0 var(--space-md);
+}
+
+/* ===== Cards — fluid grid, no media query needed ===== */
+.cards {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--space-md);
+}
+
+.card {
+  padding: var(--space-md);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+.card h3 {
+  margin: 0 0 8px;
+  color: var(--color-primary);
+}
+
+.card p {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+/* ===== Footer ===== */
+.site-footer {
+  padding: var(--space-md);
+  text-align: center;
+  border-top: 1px solid var(--color-border);
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}</code></pre>
+      </div>
+      <p>Resize the browser — everything scales with <code>clamp()</code>، the cards reflow with <code>auto-fit</code>، and the page auto-switches to dark mode if your system does.</p>
+    </li>
+
+    <li>
+      <h3>12. Best practices</h3>
+      <ul>
+        <li>✅ Always include the viewport meta tag.</li>
+        <li>✅ Design mobile-first — base CSS for small screens.</li>
+        <li>✅ Use <code>min-width</code> media queries (grow up), not <code>max-width</code>.</li>
+        <li>✅ Choose breakpoints where the layout actually breaks, not by device.</li>
+        <li>✅ Prefer fluid techniques (<code>clamp()</code>، <code>min()</code>، <code>max()</code>، <code>auto-fit</code>) over media queries.</li>
+        <li>✅ Respect <code>prefers-color-scheme</code> and <code>prefers-reduced-motion</code>.</li>
+        <li>✅ Use responsive images with <code>srcset</code> and <code>picture</code>.</li>
+        <li>✅ Always set <code>width</code> and <code>height</code> on images to avoid layout shift.</li>
+        <li>✅ Use container queries for truly reusable components.</li>
+        <li>✅ Test on real devices — emulators miss a lot.</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>Page still tiny on mobile</strong> — Missing or misspelled viewport meta tag.</li>
+    <li><strong>Horizontal scroll on mobile</strong> — An element is wider than the viewport. Check <code>100vw</code>، fixed widths, and long unbroken text (<code>overflow-wrap: break-word;</code>).</li>
+    <li><strong>Media query does not apply</strong> — Check the syntax, the units (px vs em), and that the query appears after the base rule.</li>
+    <li><strong>Images stretch or distort</strong> — Use <code>width: 100%; height: auto;</code> or <code>object-fit: cover;</code> for cropped fills.</li>
+    <li><strong>Font too large on iOS landscape</strong> — Add <code>-webkit-text-size-adjust: 100%;</code> to the html rule.</li>
+    <li><strong>Layout looks fine in DevTools but breaks on phone</strong> — Real device width differs, and touch interactions differ. Test with real hardware.</li>
+    <li><strong>Container query does nothing</strong> — The parent needs <code>container-type: inline-size;</code>، and the rule must use <code>@container</code>، not <code>@media</code>.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now know how to build responsive pages: mobile-first strategy, media queries (min-width، range, print, preferences), fluid typography with <code>clamp()</code>، responsive images، container queries، and testing practices. Together with Flexbox and Grid, this makes your layouts work on any device — from small phones to wide monitors. In the next lesson, you will learn about transitions and transforms — adding motion that feels smooth and professional.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="css-lesson-14.html">← Lesson 14: CSS Grid Advanced</a><a href="css-lesson-16.html">Lesson 16: Transitions &amp;amp; Transforms →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/css.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

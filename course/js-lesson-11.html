@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 11: Numbers &amp; Math – CodeSteps</title>
+<meta name="description" content="Learn JavaScript numbers and Math: parsing, precision, Math object, random numbers, BigInt, Intl.NumberFormat and currency formatting.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#javascript">JavaScript</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 11: Numbers &amp; Math</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>Numbers &amp; Math</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Beginner</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor, any modern browser</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>JavaScript has one numeric type for everyday use: <code>number</code>. It handles integers, decimals, negatives, and huge values — with a few famous quirks. This lesson covers numbers in depth, the built-in <code>Math</code> object, random values, BigInt, and how to format currency and percentages correctly.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. The number type</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Integers
+const a = 42;
+const b = -7;
+const c = 0;
+
+// Decimals (called "floats")
+const pi = 3.14159;
+const half = 0.5;
+
+// Scientific notation
+const big = 1e6;           // 1000000
+const small = 1e-6;        // 0.000001
+
+// Numeric separators — for readability
+const million = 1_000_000;
+const budget = 1_500_000.50;
+
+// Different bases
+const binary = 0b1010;     // 10
+const octal  = 0o755;      // 493
+const hex    = 0xff;       // 255
+
+console.log(typeof a);     // "number"
+console.log(binary, octal, hex);   // 10 493 255</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>All numbers in JavaScript are 64-bit floating-point.</strong> There is no separate "int" type at runtime (except BigInt).</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. Special numeric values</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Infinity
+console.log(1 / 0);          // Infinity
+console.log(-1 / 0);         // -Infinity
+console.log(Infinity + 1);   // Infinity
+console.log(Infinity - Infinity);   // NaN
+
+// NaN — Not a Number
+console.log(0 / 0);                 // NaN
+console.log('abc' * 2);             // NaN
+console.log(Math.sqrt(-1));         // NaN
+console.log(NaN === NaN);           // false — famously unique
+console.log(Number.isNaN(NaN));     // true — the correct check
+console.log(Number.isNaN('abc'));   // false (not a number, but not NaN value)
+
+// Maximum and minimum
+console.log(Number.MAX_SAFE_INTEGER);   // 9007199254740991
+console.log(Number.MIN_SAFE_INTEGER);   // -9007199254740991
+console.log(Number.MAX_VALUE);          // ~1.79e+308
+console.log(Number.EPSILON);            // ~2.22e-16</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong><code>isNaN()</code> (global) is not the same as <code>Number.isNaN()</code>.</strong> The global version coerces to number first — <code>isNaN('abc')</code> is <code>true</code>. Always use <code>Number.isNaN()</code>.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>3. The floating-point problem</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">console.log(0.1 + 0.2);            // 0.30000000000000004
+console.log(0.1 + 0.2 === 0.3);    // false!
+
+console.log(0.1 + 0.7);            // 0.7999999999999999
+console.log(1.005 * 100);          // 100.49999999999999
+console.log((0.1 + 0.2).toFixed(1)); // "0.3"
+
+// Comparing with a tolerance (epsilon)
+const equal = (a, b) =&gt; Math.abs(a - b) &lt; Number.EPSILON;
+console.log(equal(0.1 + 0.2, 0.3));   // true
+
+// Currency-safe: work in integer cents
+const price = 1999;               // 19.99 in cents
+const tax = Math.round(price * 0.17);
+const total = (price + tax) / 100;
+console.log(total);               // 23.38 — exact enough</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Never use raw floats for money.</strong> Store cents as integers, or use a library like decimal.js / dinero.js.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. Converting to numbers</h3>
+      <table>
+        <thead>
+          <tr><th>Method</th><th>Behavior</th><th>Example</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>Number(x)</code></td><td>Strict — whole string must be numeric</td><td><code>Number('42') → 42</code></td></tr>
+          <tr><td><code>parseInt(x, radix)</code></td><td>Reads leading digits, ignores rest</td><td><code>parseInt('42px') → 42</code></td></tr>
+          <tr><td><code>parseFloat(x)</code></td><td>Reads leading decimal, ignores rest</td><td><code>parseFloat('3.14abc') → 3.14</code></td></tr>
+          <tr><td><code>+x</code></td><td>Same as <code>Number(x)</code></td><td><code>+'42' → 42</code></td></tr>
+          <tr><td><code>Math.floor / ceil / round</code></td><td>Rounds to integer</td><td><code>Math.floor(4.7) → 4</code></td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">console.log(Number('42'));       // 42
+console.log(Number('3.14'));     // 3.14
+console.log(Number(''));         // 0
+console.log(Number('  42  '));   // 42 (trims whitespace)
+console.log(Number('42px'));     // NaN
+console.log(Number('abc'));      // NaN
+console.log(Number(true));       // 1
+console.log(Number(false));      // 0
+console.log(Number(null));       // 0
+console.log(Number(undefined));  // NaN
+
+console.log(parseInt('42px'));   // 42
+console.log(parseInt('ff', 16)); // 255
+console.log(parseInt('101', 2)); // 5
+console.log(parseInt('abc'));    // NaN
+console.log(parseFloat('3.14abc')); // 3.14
+console.log(parseFloat('3'));    // 3</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Use <code>Number()</code> when the whole value must be numeric.</strong> Use <code>parseInt</code> / <code>parseFloat</code> when you want to extract a leading number, like <code>"42px"</code>.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>5. Checking numbers</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Number.isFinite — is it a finite number?
+console.log(Number.isFinite(42));       // true
+console.log(Number.isFinite(Infinity)); // false
+console.log(Number.isFinite(NaN));      // false
+console.log(Number.isFinite('42'));     // false (no coercion)
+
+// Number.isInteger — whole number?
+console.log(Number.isInteger(42));      // true
+console.log(Number.isInteger(42.0));    // true — same value
+console.log(Number.isInteger(42.5));    // false
+
+// Number.isSafeInteger — within ±2^53
+console.log(Number.isSafeInteger(9007199254740991));   // true
+console.log(Number.isSafeInteger(9007199254740992));   // false
+
+// Number.isNaN — the real NaN?
+console.log(Number.isNaN(NaN));         // true
+console.log(Number.isNaN('abc'));       // false — not NaN value</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>6. Number methods — formatting</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const n = 1234.56789;
+
+// toFixed(digits) — fixed decimals, returns string
+console.log(n.toFixed(2));         // "1234.57"
+console.log(n.toFixed(0));         // "1235"
+console.log((3.1).toFixed(2));     // "3.10"
+console.log((1.005).toFixed(2));   // "1.00" ⚠️ precision gotcha
+
+// toPrecision(digits) — significant digits
+console.log(n.toPrecision(4));     // "1235"
+console.log(n.toPrecision(8));     // "1234.5679"
+
+// toString(radix) — different bases
+console.log((255).toString(16));   // "ff"
+console.log((255).toString(2));    // "11111111"
+console.log((255).toString(8));    // "377"
+
+// Exponential
+console.log(n.toExponential(2));   // "1.23e+3"</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong><code>toFixed</code> rounds, it does not truncate.</strong> And it has precision surprises with floats — <code>(1.005).toFixed(2)</code> gives <code>"1.00"</code>، not <code>"1.01"</code>.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>7. The Math object — rounding</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">console.log(Math.round(4.5));   // 5 — nearest integer
+console.log(Math.round(4.4));   // 4
+console.log(Math.round(-4.5));  // -4 (rounds towards +∞)
+
+console.log(Math.floor(4.9));   // 4 — always down
+console.log(Math.floor(-4.1));  // -5
+
+console.log(Math.ceil(4.1));    // 5 — always up
+console.log(Math.ceil(-4.9));   // -4
+
+console.log(Math.trunc(4.9));   // 4 — drop decimals
+console.log(Math.trunc(-4.9));  // -4
+
+console.log(Math.abs(-42));     // 42
+console.log(Math.sign(-5));     // -1
+console.log(Math.sign(0));      // 0
+console.log(Math.sign(7));      // 1</code></pre>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Method</th><th>Behavior</th><th>Example</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>round</code></td><td>Nearest integer (half up)</td><td><code>4.5 → 5</code></td></tr>
+          <tr><td><code>floor</code></td><td>Always down</td><td><code>4.9 → 4</code></td></tr>
+          <tr><td><code>ceil</code></td><td>Always up</td><td><code>4.1 → 5</code></td></tr>
+          <tr><td><code>trunc</code></td><td>Drop decimal part</td><td><code>4.9 → 4</code></td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>8. Math — power, roots, and trigonometry</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Powers and roots
+console.log(Math.pow(2, 10));    // 1024
+console.log(2 ** 10);            // 1024 — modern operator
+console.log(Math.sqrt(16));      // 4
+console.log(Math.cbrt(27));      // 3
+console.log(Math.hypot(3, 4));   // 5
+
+// Min and max
+console.log(Math.min(3, 7, 1));  // 1
+console.log(Math.max(3, 7, 1));  // 7
+console.log(Math.max(...[1, 2, 3, 4])); // 4
+
+// Trigonometry
+console.log(Math.PI);            // 3.14159...
+console.log(Math.sin(Math.PI / 2));   // 1
+console.log(Math.cos(0));             // 1
+console.log(Math.tan(Math.PI / 4));   // ~1
+
+// Constants
+console.log(Math.E);             // Euler's number
+console.log(Math.LN2);           // Natural log of 2</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>9. Random numbers</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Math.random() → 0 to 1 (1 exclusive)
+console.log(Math.random());           // 0.4237...
+console.log(Math.random());           // 0.8712...
+
+// Random integer between 0 and 9 (inclusive)
+const zeroToNine = Math.floor(Math.random() * 10);
+
+// Random integer between 1 and 6 (dice roll)
+const dice = Math.floor(Math.random() * 6) + 1;
+
+// General formula: random integer in [min, max]
+const randomInt = (min, max) =&gt;
+  Math.floor(Math.random() * (max - min + 1)) + min;
+
+console.log(randomInt(1, 100));       // 1 to 100
+console.log(randomInt(-10, 10));      // -10 to 10
+
+// Random element from an array
+const fruits = ['apple', 'banana', 'orange'];
+const pick = fruits[Math.floor(Math.random() * fruits.length)];
+console.log(pick);
+
+// Shuffle (Fisher-Yates)
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i &gt; 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+console.log(shuffle([1, 2, 3, 4, 5]));
+
+// Crypto-secure random
+const secure = crypto.getRandomValues(new Uint32Array(1))[0];</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong><code>Math.random()</code> is not cryptographically secure.</strong> Never use it for passwords, tokens, or anything security-related. Use <code>crypto.getRandomValues()</code> instead.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>10. BigInt — for very large integers</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Regular numbers lose precision past 2^53
+console.log(9007199254740992 + 1);    // 9007199254740992 — wrong!
+
+// BigInt — a trailing "n"
+const huge = 9007199254740992n;
+console.log(huge + 1n);              // 9007199254740993n
+
+// Or via BigInt()
+const alsoHuge = BigInt('9007199254740992');
+console.log(typeof huge);            // "bigint"
+
+// BigInt and Number cannot be mixed
+// console.log(1n + 1);              // TypeError
+
+// Convert explicitly
+console.log(1n + BigInt(1));         // 2n
+console.log(Number(1n) + 1);         // 2
+
+// BigInt has no decimals
+// 1.5n → SyntaxError</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>BigInt is for identity, timestamps, and cryptography.</strong> It has no decimal support and cannot be used with <code>Math</code> methods.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>11. Intl.NumberFormat — formatting for humans</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const amount = 1234567.89;
+
+// Default formatting per locale
+console.log(new Intl.NumberFormat('en-US').format(amount));
+// "1,234,567.89"
+
+console.log(new Intl.NumberFormat('de-DE').format(amount));
+// "1.234.567,89"
+
+// Urdu (Pakistan)
+console.log(new Intl.NumberFormat('ur-PK').format(amount));
+// "1,234,567.89"
+
+// Currency
+console.log(new Intl.NumberFormat('en-PK', {
+  style: 'currency',
+  currency: 'PKR'
+}).format(amount));
+// "PKR 1,234,567.89"
+
+// Percent
+console.log(new Intl.NumberFormat('en-US', {
+  style: 'percent',
+  minimumFractionDigits: 1
+}).format(0.4567));
+// "45.7%"
+
+// Compact notation
+console.log(new Intl.NumberFormat('en-US', {
+  notation: 'compact'
+}).format(1234567));
+// "1.2M"
+
+// Custom precision
+console.log(new Intl.NumberFormat('en-US', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2
+}).format(12.5));
+// "12.50"</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Use <code>Intl.NumberFormat</code> — never <code>toLocaleString()</code> alone — for consistent results.</strong> It handles thousands separators, decimals, currency symbols, and RTL digits automatically.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>12. Real-world patterns</h3>
+
+      <p><strong>Percentage with clamp:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const clamp = (n, min, max) =&gt;
+  Math.min(Math.max(n, min), max);
+
+console.log(clamp(150, 0, 100));   // 100
+console.log(clamp(-20, 0, 100));   // 0
+console.log(clamp(45, 0, 100));    // 45
+
+// Round to nearest multiple
+const roundTo = (n, step) =&gt; Math.round(n / step) * step;
+console.log(roundTo(17, 5));       // 15
+console.log(roundTo(18, 5));       // 20</code></pre>
+      </div>
+
+      <p><strong>Currency formatting (cents math):</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const formatPrice = cents =&gt;
+  new Intl.NumberFormat('en-PK', {
+    style: 'currency',
+    currency: 'PKR'
+  }).format(cents / 100);
+
+console.log(formatPrice(1999));    // "PKR 19.99"
+console.log(formatPrice(150000));  // "PKR 1,500.00"</code></pre>
+      </div>
+
+      <p><strong>Distance between two points (Haversine):</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">function distance([lat1, lon1], [lat2, lon2]) {
+  const toRad = d =&gt; d * Math.PI / 180;
+  const R = 6371;  // km
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+    Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(a));
+}
+
+console.log(distance([24.86, 67.01], [31.52, 74.35]).toFixed(1));
+// "1191.6" (Karachi → Lahore, km)</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>13. Complete example — a price calculator</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">function calculateCart(items, taxRate = 0.17, discountPercent = 0) {
+  // Work in integer cents to avoid float errors
+  const toCents = n =&gt; Math.round(n * 100);
+
+  // Subtotal in cents
+  const subtotalCents = items.reduce(
+    (sum, item) =&gt; sum + toCents(item.price) * item.qty,
+    0
+  );
+
+  // Discount
+  const discountCents = Math.round(
+    subtotalCents * (discountPercent / 100)
+  );
+
+  const afterDiscountCents = subtotalCents - discountCents;
+
+  // Tax on discounted amount
+  const taxCents = Math.round(afterDiscountCents * taxRate);
+
+  const totalCents = afterDiscountCents + taxCents;
+
+  // Format helper
+  const fmt = cents =&gt;
+    new Intl.NumberFormat('en-PK', {
+      style: 'currency',
+      currency: 'PKR'
+    }).format(cents / 100);
+
+  return {
+    subtotal: fmt(subtotalCents),
+    discount: fmt(discountCents),
+    tax: fmt(taxCents),
+    total: fmt(totalCents),
+    raw: {
+      subtotalCents,
+      discountCents,
+      taxCents,
+      totalCents
+    }
+  };
+}
+
+const cart = [
+  { name: 'Laptop', price: 1200, qty: 1 },
+  { name: 'Mouse',  price: 25.99, qty: 2 },
+  { name: 'Cable',  price: 9.50, qty: 3 }
+];
+
+console.log(calculateCart(cart, 0.17, 10));
+// {
+//   subtotal: 'PKR 1,280.48',
+//   discount: 'PKR 128.05',
+//   tax: 'PKR 195.91',
+//   total: 'PKR 1,348.34',
+//   raw: { subtotalCents: 128048, discountCents: 12805, taxCents: 19591, totalCents: 134834 }
+// }</code></pre>
+      </div>
+      <p>This example shows the professional approach: <strong>store money in integer cents, format with <code>Intl.NumberFormat</code>، and never trust raw float arithmetic</strong>.</p>
+    </li>
+
+    <li>
+      <h3>14. Best practices</h3>
+      <ul>
+        <li>✅ Use integer cents for money — never raw floats.</li>
+        <li>✅ Use <code>Number()</code> for strict conversion; <code>parseInt</code> / <code>parseFloat</code> for partial numbers.</li>
+        <li>✅ Always pass the radix to <code>parseInt</code>: <code>parseInt(x, 10)</code>.</li>
+        <li>✅ Use <code>Number.isNaN()</code> — not the global <code>isNaN()</code>.</li>
+        <li>✅ Use <code>Number.isInteger()</code> and <code>Number.isFinite()</code> for validation.</li>
+        <li>✅ Use <code>Math.trunc()</code>، <code>floor()</code>، or <code>ceil()</code> deliberately — they behave differently on negatives.</li>
+        <li>✅ Use <code>crypto.getRandomValues()</code> for anything security-related.</li>
+        <li>✅ Use <code>BigInt</code> only when numbers exceed 2^53 — it cannot mix with regular numbers.</li>
+        <li>✅ Use <code>Intl.NumberFormat</code> for currency, percentages, and locale-aware formatting.</li>
+        <li>✅ Compare floats with a tolerance (<code>Number.EPSILON</code>) instead of <code>===</code>.</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong><code>0.1 + 0.2 !== 0.3</code></strong> — Floating-point precision. Round with <code>toFixed(2)</code>، use integer cents, or use a tolerance.</li>
+    <li><strong><code>1.005.toFixed(2)</code> gives "1.00"</strong> — A known precision issue with floats. Use <code>Math.round(n * 100) / 100</code> or a decimal library.</li>
+    <li><strong>parseInt returns NaN</strong> — The string does not start with a digit. Check with <code>Number.isNaN()</code>.</li>
+    <li><strong><code>Number('')</code> is 0</strong> — Not NaN, and a common source of bugs. Guard with a length check.</li>
+    <li><strong>Huge numbers are inaccurate</strong> — Past <code>Number.MAX_SAFE_INTEGER</code> (2^53−1). Switch to <code>BigInt</code>.</li>
+    <li><strong><code>1n + 1</code> throws TypeError</strong> — You cannot mix BigInt and Number. Convert one side explicitly.</li>
+    <li><strong>Random always returns the same value in tests</strong> — Mock <code>Math.random()</code> or use a seeded random generator.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now know JavaScript numbers deeply: parsing, rounding, formatting, and the special values <code>Infinity</code> and <code>NaN</code>. You know the floating-point problem and how to work around it with integer cents. You know every rounding method on the <code>Math</code> object, how to generate random integers, when to use <code>BigInt</code>، and how to format currency and percentages with <code>Intl.NumberFormat</code>. In the next lesson, you will learn about dates and time — an area where JavaScript has its own surprises.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="js-lesson-10.html">← Lesson 10: Strings (Deep Dive)</a><a href="js-lesson-12.html">Lesson 12: Dates &amp;amp; Time →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 5: Loops (for, while, for...of) – CodeSteps</title>
+<meta name="description" content="Learn JavaScript loops: for, while, do...while, for...of, for...in, break, continue, nested loops and real iteration patterns.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#javascript">JavaScript</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 5: Loops (for, while, for...of)</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>Iteration</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Beginner</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor, any modern browser</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>Loops repeat work. Instead of writing <code>console.log(1)</code> ten times, you write one loop that runs ten times. Every list you render, every item you sum, every pattern you search — loops are the engine behind it all.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. Why loops?</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// ❌ Without loops — repetitive
+console.log('Item 1');
+console.log('Item 2');
+console.log('Item 3');
+console.log('Item 4');
+console.log('Item 5');
+
+// ✅ With a loop — one line changes everything
+for (let i = 1; i &lt;= 5; i++) {
+  console.log(`Item ${i}`);
+}</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Same output, half the code.</strong> And if you need 1000 items, the loop stays one line — the manual version grows forever.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. The classic for loop</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">for (initialization; condition; update) {
+  // body — runs while condition is true
+}
+
+// Example: count from 1 to 5
+for (let i = 1; i &lt;= 5; i++) {
+  console.log(i);
+}
+
+// Example: count down from 5 to 1
+for (let i = 5; i &gt;= 1; i--) {
+  console.log(i);
+}
+
+// Step by 2
+for (let i = 0; i &lt;= 10; i += 2) {
+  console.log(i);   // 0, 2, 4, 6, 8, 10
+}</code></pre>
+      </div>
+      <p>The three parts of a <code>for</code> loop:</p>
+      <table>
+        <thead>
+          <tr><th>Part</th><th>Runs</th><th>Purpose</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Initialization</strong></td><td>Once, before the loop</td><td>Set up the counter</td></tr>
+          <tr><td><strong>Condition</strong></td><td>Before every iteration</td><td>Stop when false</td></tr>
+          <tr><td><strong>Update</strong></td><td>After every iteration</td><td>Advance the counter</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>3. Looping over an array</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const fruits = ['apple', 'banana', 'orange'];
+
+// Classic for — using index
+for (let i = 0; i &lt; fruits.length; i++) {
+  console.log(`${i}: ${fruits[i]}`);
+}
+// 0: apple
+// 1: banana
+// 2: orange</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Common mistake:</strong> using <code>i &lt;= fruits.length</code> returns <code>undefined</code> on the last iteration, because arrays are 0-indexed. Always use <code>i &lt; arr.length</code>.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. The while loop</h3>
+      <p>Runs the body while the condition is true. Use it when you do not know how many iterations are needed.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">let count = 1;
+
+while (count &lt;= 5) {
+  console.log(count);
+  count++;   // ← do not forget this, or infinite loop!
+}
+
+// Read input until valid
+let input = '';
+while (input.length &lt; 3) {
+  input += 'x';
+  console.log(input);   // x, xx, xxx
+}</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Infinite loop alert:</strong> if the condition never becomes false, the loop runs forever and freezes the page. Always make sure something inside the loop changes the condition.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>5. The do...while loop</h3>
+      <p>Runs the body <strong>at least once</strong>، then checks the condition.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">let i = 10;
+
+// while — never runs (condition false from start)
+while (i &lt; 5) {
+  console.log('while:', i);
+  i++;
+}
+
+// do...while — runs once even though i is 10
+do {
+  console.log('do...while:', i);
+  i++;
+} while (i &lt; 5);</code></pre>
+      </div>
+      <p>Common use case — a menu that must show at least once:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">let choice;
+
+do {
+  console.log('Menu: 1) Play  2) Quit');
+  choice = '1';   // imagine user input here
+} while (choice !== '2');
+
+console.log('Goodbye!');</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>6. for...of — the modern array loop</h3>
+      <p>Cleanest way to iterate over arrays, strings, maps, sets, and any iterable.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const fruits = ['apple', 'banana', 'orange'];
+
+// ✅ Clean and readable
+for (const fruit of fruits) {
+  console.log(fruit);
+}
+
+// Works with strings too
+for (const char of 'hello') {
+  console.log(char);   // h, e, l, l, o
+}
+
+// With index — use entries()
+for (const [index, fruit] of fruits.entries()) {
+  console.log(index, fruit);
+}
+// 0 "apple"
+// 1 "banana"
+// 2 "orange"</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Rule of thumb:</strong> use <code>for...of</code> when you only need the values. Use the classic <code>for</code> when you need the index for something else.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>7. for...in — iterating over object keys</h3>
+      <p>Iterates over the <strong>keys</strong> of an object.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const user = {
+  name: 'Ali',
+  age: 25,
+  city: 'Karachi'
+};
+
+// ✅ for...in — object keys
+for (const key in user) {
+  console.log(`${key}: ${user[key]}`);
+}
+// name: Ali
+// age: 25
+// city: Karachi
+
+// ❌ Do NOT use for...in on arrays
+const arr = ['a', 'b', 'c'];
+for (const i in arr) {
+  console.log(i);          // "0", "1", "2" — strings, not numbers!
+}</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Rule:</strong> <code>for...in</code> is for objects. For arrays, use <code>for...of</code> or <code>forEach()</code>.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. Object.keys، values، entries</h3>
+      <p>Modern, safer alternatives to <code>for...in</code>:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const user = { name: 'Ali', age: 25, city: 'Karachi' };
+
+// Keys
+for (const key of Object.keys(user)) {
+  console.log(key);          // "name", "age", "city"
+}
+
+// Values
+for (const value of Object.values(user)) {
+  console.log(value);        // "Ali", 25, "Karachi"
+}
+
+// Entries — [key, value] pairs
+for (const [key, value] of Object.entries(user)) {
+  console.log(`${key} = ${value}`);
+}
+// name = Ali
+// age = 25
+// city = Karachi</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Prefer <code>Object.entries()</code></strong> in modern code — it only iterates over the object's own keys, not inherited ones.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>9. break and continue</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// break — exit the loop entirely
+for (let i = 1; i &lt;= 10; i++) {
+  if (i === 5) break;
+  console.log(i);   // 1, 2, 3, 4
+}
+
+// continue — skip to the next iteration
+for (let i = 1; i &lt;= 5; i++) {
+  if (i === 3) continue;
+  console.log(i);   // 1, 2, 4, 5
+}</code></pre>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Keyword</th><th>Effect</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>break</code></td><td>Exits the entire loop immediately</td></tr>
+          <tr><td><code>continue</code></td><td>Skips the rest of this iteration, goes to the next</td></tr>
+        </tbody>
+      </table>
+      <p>Real example — search an array, stop when found:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const numbers = [3, 7, 12, 19, 4, 25];
+let foundIndex = -1;
+
+for (let i = 0; i &lt; numbers.length; i++) {
+  if (numbers[i] &gt; 10) {
+    foundIndex = i;
+    break;             // stop searching
+  }
+}
+
+console.log(foundIndex);   // 2 (the value 12)</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>10. Nested loops</h3>
+      <p>Loops inside loops — used for grids, tables, multiplication, and combinations.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Multiplication table 1–3
+for (let i = 1; i &lt;= 3; i++) {
+  for (let j = 1; j &lt;= 3; j++) {
+    console.log(`${i} × ${j} = ${i * j}`);
+  }
+}
+// 1 × 1 = 1
+// 1 × 2 = 2
+// 1 × 3 = 3
+// 2 × 1 = 2
+// ...</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Draw a star pattern
+for (let row = 1; row &lt;= 5; row++) {
+  let line = '';
+  for (let col = 1; col &lt;= row; col++) {
+    line += '*';
+  }
+  console.log(line);
+}
+// *
+// **
+// ***
+// ****
+// *****</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Performance:</strong> nested loops multiply. Two loops of 1000 iterations each means 1,000,000 total iterations. Keep nesting shallow.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>11. Labeled break (rare but useful)</h3>
+      <p>Break out of an outer loop from inside an inner loop:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">outer: for (let i = 1; i &lt;= 3; i++) {
+  for (let j = 1; j &lt;= 3; j++) {
+    if (i === 2 &amp;&amp; j === 2) {
+      console.log('Breaking out of both loops');
+      break outer;    // exits BOTH loops
+    }
+    console.log(i, j);
+  }
+}</code></pre>
+      </div>
+      <div class="note">
+        <p>Labels are uncommon — most cases are better solved by extracting the inner loop into a function and returning early.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>12. Choosing the right loop</h3>
+      <table>
+        <thead>
+          <tr><th>Loop</th><th>Use when...</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>for</code> (classic)</td><td>You know the number of iterations, or need the index</td></tr>
+          <tr><td><code>while</code></td><td>You loop until a condition changes</td></tr>
+          <tr><td><code>do...while</code></td><td>You need to run at least once</td></tr>
+          <tr><td><code>for...of</code></td><td>Iterating over iterables (arrays، strings، sets، maps)</td></tr>
+          <tr><td><code>for...in</code></td><td>Iterating over object keys (older style)</td></tr>
+          <tr><td><code>forEach()</code></td><td>Simple array iteration (Lesson 8)</td></tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <p><strong>Modern default:</strong> <code>for...of</code> for arrays، classic <code>for</code> when you need the index، <code>while</code> for unknown iteration counts.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>13. Common patterns</h3>
+
+      <p><strong>Sum an array:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const prices = [10, 25, 8, 42];
+
+let total = 0;
+for (const price of prices) {
+  total += price;
+}
+console.log(total);   // 85</code></pre>
+      </div>
+
+      <p><strong>Find the maximum:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const scores = [72, 91, 85, 68, 99];
+
+let max = scores[0];
+for (const score of scores) {
+  if (score &gt; max) max = score;
+}
+console.log(max);   // 99</code></pre>
+      </div>
+
+      <p><strong>Filter (build a new array):</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const numbers = [1, 2, 3, 4, 5, 6, 7, 8];
+const evens = [];
+
+for (const n of numbers) {
+  if (n % 2 === 0) evens.push(n);
+}
+console.log(evens);   // [2, 4, 6, 8]</code></pre>
+      </div>
+
+      <p><strong>Count occurrences:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const votes = ['yes', 'no', 'yes', 'yes', 'no', 'yes'];
+const counts = {};
+
+for (const v of votes) {
+  counts[v] = (counts[v] || 0) + 1;
+}
+console.log(counts);   // { yes: 4, no: 2 }</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>14. Complete example — student report</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const students = [
+  { name: 'Ali', scores: [85, 92, 78] },
+  { name: 'Sara', scores: [95, 88, 91] },
+  { name: 'Bilal', scores: [60, 72, 68] },
+  { name: 'Hina', scores: [50, 45, 55] }
+];
+
+const passingGrade = 70;
+
+for (const student of students) {
+  // Compute average
+  let sum = 0;
+  for (const score of student.scores) {
+    sum += score;
+  }
+  const average = sum / student.scores.length;
+
+  // Determine status
+  let status = average &gt;= passingGrade ? '✅ Pass' : '❌ Fail';
+
+  // Print a line
+  console.log(`${student.name}: avg ${average.toFixed(1)} — ${status}`);
+}
+
+// Ali: avg 85.0 — ✅ Pass
+// Sara: avg 91.3 — ✅ Pass
+// Bilal: avg 66.7 — ❌ Fail
+// Hina: avg 50.0 — ❌ Fail</code></pre>
+      </div>
+      <p>This combines everything: <code>for...of</code> over an array of objects، a nested loop to sum scores، a ternary for the status، and template literals for output.</p>
+    </li>
+
+    <li>
+      <h3>15. Best practices</h3>
+      <ul>
+        <li>✅ Use <code>for...of</code> for arrays — cleaner than the classic <code>for</code>.</li>
+        <li>✅ Use the classic <code>for</code> when you need the index.</li>
+        <li>✅ Use <code>while</code> when the iteration count is unknown.</li>
+        <li>✅ Always make sure the loop condition eventually becomes false.</li>
+        <li>✅ Use <code>break</code> to stop early when you have found what you need.</li>
+        <li>✅ Use <code>continue</code> to skip unwanted iterations.</li>
+        <li>✅ Never use <code>for...in</code> on arrays — use <code>for...of</code>.</li>
+        <li>✅ Keep nested loops shallow — extract inner logic into functions.</li>
+        <li>✅ Prefer array methods (<code>map</code>، <code>filter</code>، <code>reduce</code>) when they express the intent more clearly (Lesson 8).</li>
+        <li>✅ Test with small data first — verify the loop logic before scaling.</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>Infinite loop / page freezes</strong> — The condition never becomes false. Check that the counter is incremented inside the loop.</li>
+    <li><strong>Off-by-one error</strong> — Arrays are 0-indexed. Use <code>i &lt; arr.length</code>، not <code>i &lt;= arr.length</code>.</li>
+    <li><strong><code>undefined</code> on the last iteration</strong> — Same as above. Fix the condition.</li>
+    <li><strong>for...in over array gives strings</strong> — That is expected — <code>for...in</code> returns keys as strings. Use <code>for...of</code> instead.</li>
+    <li><strong>break inside a nested loop only exits inner loop</strong> — Use a labeled break (<code>break outer;</code>) or a boolean flag.</li>
+    <li><strong>Modifying an array while looping</strong> — Strange results. Iterate over a copy (<code>[...arr]</code>) or collect changes and apply after.</li>
+    <li><strong>Loop takes too long</strong> — Nested loops multiply quickly. Check for redundant iterations, use <code>break</code>، or an early exit.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now know every JavaScript loop: classic <code>for</code>، <code>while</code>، <code>do...while</code>، <code>for...of</code>، and <code>for...in</code>، plus <code>break</code>، <code>continue</code>، and nested iteration. You can sum، filter، search, and process any collection of data. In the next lesson, you will learn functions — the way to package loops, conditions, and logic into reusable blocks.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="js-lesson-4.html">← Lesson 4: Control Flow (if, switch)</a><a href="js-lesson-6.html">Lesson 6: Functions →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

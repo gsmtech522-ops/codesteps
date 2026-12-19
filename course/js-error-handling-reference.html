@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JavaScript Error Handling Reference — Complete Guide – CodeSteps</title>
+<meta name="description" content="Complete JavaScript error handling reference: try/catch/finally, throw, Error types, custom errors, async errors, global handlers and patterns.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#javascript">JavaScript</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>JavaScript Error Handling Reference</h1>
+
+  <dl class="guide-meta">
+    <dt>Type</dt>
+    <dd>Quick Reference</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">All Levels</span></dd>
+    <dt>Use</dt>
+    <dd>Bookmark — search (Ctrl+F) to find any pattern fast</dd>
+    <dt>Last updated</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>Every error handling technique you will use: try/catch/finally، throwing your own errors، custom error classes، built-in error types، async errors، global handlers, and the patterns that keep production apps resilient.</p>
+
+  <h2>Reference</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. What happens when an error is not caught</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">console.log('Before');
+
+console.log(nope);              // ReferenceError
+console.log('After');           // never runs
+
+// The program stops at the error.
+// Everything after it is skipped.
+
+// In an event handler — other handlers keep working
+btn1.addEventListener('click', () =&gt; { throw new Error('boom'); });
+btn2.addEventListener('click', () =&gt; { console.log('still works'); });
+
+// In async — an unhandled rejection warns in the console</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. try / catch — the basic pattern</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">try {
+  // code that might throw
+  riskyOperation();
+} catch (err) {
+  // runs only if try throws
+  console.error('Caught:', err.name, '-', err.message);
+}
+
+// Optional catch binding — when you do not need the error
+try {
+  riskyOperation();
+} catch {
+  console.error('Something went wrong');
+}
+
+// After catch — program continues normally
+console.log('Still running');</code></pre>
+      </div>
+      <ul>
+        <li>Code in <code>try</code> runs normally.</li>
+        <li>If it throws, control jumps to <code>catch</code>.</li>
+        <li><code>err</code> is the thrown value — usually an <code>Error</code> object.</li>
+        <li>After <code>catch</code>، execution continues — no crash.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>3. finally — always runs</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">function loadData() {
+  console.log('Start');
+
+  try {
+    return riskyOperation();     // may return, throw, or continue
+  } catch (err) {
+    console.error('Failed:', err.message);
+    return null;
+  } finally {
+    console.log('Finished');     // ALWAYS runs
+  }
+}
+
+// finally runs even if:
+// — try returns
+// — catch returns
+// — an error is thrown
+// — a break/continue leaves the block
+
+// Real use — cleanup
+async function withSpinner(promise) {
+  showSpinner();
+  try {
+    return await promise;
+  } finally {
+    hideSpinner();               // always hides, on success or failure
+  }
+}</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Do not <code>return</code> inside <code>finally</code>.</strong> A return in <code>finally</code> overrides the return value from <code>try</code> or <code>catch</code> — a subtle bug.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. throw — signal an error</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// ✅ Always throw Error objects
+throw new Error('Something went wrong');
+throw new TypeError('Expected a number');
+throw new RangeError('Out of range');
+throw new SyntaxError('Invalid syntax');
+
+// ❌ Never throw strings or other primitives
+throw 'oops';                    // loses stack trace + type
+throw 42;                        // no message, no name
+throw { message: 'oops' };       // not a real Error
+
+// Failing fast
+function divide(a, b) {
+  if (typeof a !== 'number' || typeof b !== 'number') {
+    throw new TypeError('divide expects numbers');
+  }
+  if (b === 0) {
+    throw new Error('Cannot divide by zero');
+  }
+  return a / b;
+}</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Throw Error objects, not strings.</strong> You get <code>.name</code>، <code>.message</code>، and <code>.stack</code> — all of which are essential for debugging.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>5. The Error object</h3>
+      <table>
+        <thead>
+          <tr><th>Property</th><th>What it holds</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>name</code></td><td>Error type — "TypeError", "RangeError", etc.</td></tr>
+          <tr><td><code>message</code></td><td>Human-readable description</td></tr>
+          <tr><td><code>stack</code></td><td>String of function calls that led here</td></tr>
+          <tr><td><code>cause</code></td><td>Original error when wrapping (ES2022)</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">try {
+  JSON.parse('{ invalid }');
+} catch (err) {
+  console.log(err.name);         // "SyntaxError"
+  console.log(err.message);      // "Unexpected token i in JSON at position 2"
+  console.log(err.stack);        // full stack trace (string)
+}
+
+// Custom properties are lost on serialization
+// — but you can add your own
+const e = new Error('Custom');
+e.code = 'E_AUTH';
+e.status = 401;
+e.details = { field: 'password' };</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>6. Built-in error types</h3>
+      <table>
+        <thead>
+          <tr><th>Type</th><th>Thrown when…</th><th>Example</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>Error</code></td><td>Generic error</td><td><code>throw new Error('x')</code></td></tr>
+          <tr><td><code>TypeError</code></td><td>Wrong type used</td><td><code>null.foo</code>، <code>5()</code></td></tr>
+          <tr><td><code>ReferenceError</code></td><td>Unknown identifier</td><td><code>unknownVar</code></td></tr>
+          <tr><td><code>SyntaxError</code></td><td>Invalid syntax</td><td><code>JSON.parse('{')</code></td></tr>
+          <tr><td><code>RangeError</code></td><td>Value out of range</td><td><code>new Array(-1)</code></td></tr>
+          <tr><td><code>URIError</code></td><td>Malformed URI</td><td><code>decodeURIComponent('%')</code></td></tr>
+          <tr><td><code>EvalError</code></td><td>Rarely used</td><td>—</td></tr>
+          <tr><td><code>AggregateError</code></td><td>Multiple errors</td><td><code>Promise.any([...])</code></td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// React differently to each type
+try {
+  riskyOperation();
+} catch (err) {
+  if (err instanceof TypeError) {
+    console.error('Bug in code — wrong type');
+  } else if (err instanceof SyntaxError) {
+    console.error('Bad data — show a friendly message');
+  } else if (err instanceof RangeError) {
+    console.error('Value out of bounds');
+  } else {
+    console.error('Unknown error:', err.message);
+  }
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>7. Custom error classes</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">class AppError extends Error {
+  constructor(message, code) {
+    super(message);
+    this.name = 'AppError';
+    this.code = code;
+  }
+}
+
+class ValidationError extends AppError {
+  constructor(message, field) {
+    super(message, 'E_VALIDATION');
+    this.name = 'ValidationError';
+    this.field = field;
+  }
+}
+
+class NotFoundError extends AppError {
+  constructor(resource) {
+    super(`${resource} not found`, 'E_NOT_FOUND');
+    this.name = 'NotFoundError';
+    this.status = 404;
+  }
+}
+
+class NetworkError extends AppError {
+  constructor(message, cause) {
+    super(message, 'E_NETWORK');
+    this.name = 'NetworkError';
+    if (cause) this.cause = cause;
+  }
+}
+
+// Usage
+try {
+  throw new ValidationError('Email is required', 'email');
+} catch (err) {
+  if (err instanceof ValidationError) {
+    console.log(`Fix "${err.field}": ${err.message}`);
+    // Fix "email": Email is required
+  }
+  console.log(err.code);         // "E_VALIDATION"
+}</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Why custom classes?</strong> The caller can catch only the errors it knows how to handle، and let the rest bubble up. You also get typed fields like <code>field</code>، <code>status</code>، or <code>code</code>.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. Error.cause — chain context</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Wrap a low-level error with higher-level context
+async function loadUser(id) {
+  try {
+    const res = await fetch(`/api/users/${id}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+  } catch (err) {
+    throw new Error(`Failed to load user ${id}`, { cause: err });
+  }
+}
+
+try {
+  await loadUser(42);
+} catch (err) {
+  console.log(err.message);        // "Failed to load user 42"
+  console.log(err.cause?.message); // "HTTP 404" — original error
+  console.log(err.cause?.stack);   // full trace of the cause
+}
+
+// The cause chain can go multiple levels deep
+// Each layer adds context without losing the original</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Use <code>cause</code> for wrapping errors.</strong> Perfect for turning low-level failures into app-meaningful ones without losing the original.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>9. Async error handling</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// ✅ try/catch works naturally with await
+async function loadData() {
+  try {
+    const res = await fetch('/api/data');
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.json();
+  } catch (err) {
+    console.error('Failed:', err);
+    return null;
+  }
+}
+
+// ❌ Common bug — forgot await inside try
+async function bad() {
+  try {
+    fetch('/api');               // no await!
+  } catch (err) {
+    // never runs — the rejection happens later
+  }
+}
+
+// ✅ Await or return the promise inside try
+async function good() {
+  try {
+    return await fetch('/api');
+  } catch (err) {
+    // catches network errors
+  }
+}
+
+// Promise chains — use .catch()
+fetch('/api')
+  .then(res =&gt; res.json())
+  .catch(err =&gt; console.error(err));
+
+// Async function returning a rejected promise
+async function fails() {
+  throw new Error('nope');
+}
+fails().catch(err =&gt; console.error(err));
+
+// Await + try/catch is the modern default</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>The #1 async error bug:</strong> forgetting <code>await</code> inside a <code>try</code> block. The promise rejects later, outside the <code>try</code>، and the error is lost.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>10. Global error handlers</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Uncaught synchronous errors
+window.addEventListener('error', (event) =&gt; {
+  console.error('Global error:', {
+    message: event.message,
+    filename: event.filename,
+    lineno: event.lineno,
+    colno: event.colno,
+    error: event.error
+  });
+
+  // Send to a logging service
+  // fetch('/log', { method: 'POST', body: ... });
+});
+
+// Uncaught promise rejections
+window.addEventListener('unhandledrejection', (event) =&gt; {
+  console.error('Unhandled rejection:', event.reason);
+  event.preventDefault();   // stop the default console warning
+});
+
+// These are your last line of defence.
+// Log them, report them, and let the app keep running.
+// But never use them to silently swallow errors.</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Do not swallow errors globally.</strong> Log them, report them — but never pretend nothing happened. Silent failures are the worst kind.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>11. Rethrowing and recovery</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Rethrow — after logging or adding context
+try {
+  riskyOperation();
+} catch (err) {
+  console.error('Failed in operation', err);
+  throw err;                     // propagate up
+}
+
+// Wrap and rethrow with context
+try {
+  riskyOperation();
+} catch (err) {
+  throw new Error('Operation failed', { cause: err });
+}
+
+// Partial recovery — handle specific errors, let others bubble
+try {
+  riskyOperation();
+} catch (err) {
+  if (err instanceof ValidationError) {
+    showUserMessage(err.message); // handle this case
+  } else {
+    throw err;                     // anything else — propagate
+  }
+}
+
+// Full recovery — provide a fallback
+async function loadWeather() {
+  try {
+    return await fetch('/api/weather').then(r =&gt; r.json());
+  } catch (err) {
+    console.warn('Weather unavailable, using cache');
+    return JSON.parse(localStorage.getItem('last-weather') || 'null');
+  }
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>12. Common patterns</h3>
+
+      <p><strong>Retry with backoff:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">async function retry(fn, attempts = 3, delayMs = 500) {
+  for (let i = 1; i &lt;= attempts; i++) {
+    try {
+      return await fn();
+    } catch (err) {
+      if (i === attempts) throw err;
+      console.log(`Attempt ${i} failed. Retrying in ${delayMs}ms...`);
+      await new Promise(r =&gt; setTimeout(r, delayMs));
+      delayMs *= 2;                // exponential backoff
+    }
+  }
+}
+
+const data = await retry(() =&gt;
+  fetch('/api/data').then(r =&gt; r.json())
+);</code></pre>
+      </div>
+
+      <p><strong>Timeout with abort:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">async function fetchWithTimeout(url, ms = 5000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() =&gt; controller.abort(), ms);
+
+  try {
+    const res = await fetch(url, { signal: controller.signal });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+  } catch (err) {
+    if (err.name === 'AbortError') {
+      throw new Error(`Request timed out after ${ms}ms`);
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
+}</code></pre>
+      </div>
+
+      <p><strong>Result object — for expected errors:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">function parseNumber(input) {
+  const n = Number(input);
+  if (Number.isNaN(n)) {
+    return { ok: false, error: 'Not a number' };
+  }
+  return { ok: true, value: n };
+}
+
+const result = parseNumber('abc');
+if (!result.ok) {
+  console.log('Failed:', result.error);
+} else {
+  console.log('Value:', result.value);
+}
+
+// Useful when failure is expected and part of the flow
+// — not exceptional.</code></pre>
+      </div>
+
+      <p><strong>Validation with per-field errors:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">class ValidationErrors extends Error {
+  constructor(errors) {
+    super(`${errors.length} validation errors`);
+    this.name = 'ValidationErrors';
+    this.errors = errors;         // [{ field, message }]
+  }
+}
+
+function validate(form) {
+  const errors = [];
+  if (!form.name) {
+    errors.push({ field: 'name', message: 'Name is required' });
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email || '')) {
+    errors.push({ field: 'email', message: 'Email is invalid' });
+  }
+  if (errors.length) throw new ValidationErrors(errors);
+  return true;
+}
+
+try {
+  validate({ email: 'bad' });
+} catch (err) {
+  if (err instanceof ValidationErrors) {
+    err.errors.forEach(e =&gt; console.log(e.field, e.message));
+  }
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>13. Reading errors well</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// The stack trace is your best debugging tool
+try {
+  outer();
+} catch (err) {
+  console.log(err.stack);
+}
+
+function outer() { middle(); }
+function middle() { inner(); }
+function inner() { throw new Error('boom'); }
+
+// Typical stack:
+// Error: boom
+//     at inner (file.js:10:25)
+//     at middle (file.js:7:20)
+//     at outer (file.js:6:22)
+//     at file.js:3:3
+
+// Read from TOP (where it happened) to BOTTOM (entry point)
+// The FIRST line is where the error was thrown.
+
+// In Chrome DevTools — the stack is clickable
+// In Node.js — matches the file and line numbers
+
+// Custom stack frame names — for better debugging
+function loadUser(id) {
+  // ...
+}
+// Rename to make traces clearer:
+loadUser.displayName = 'loadUser';
+
+// Or wrap in a named function
+const loadUser = function loadUser(id) { /* ... */ };</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>14. Best practices</h3>
+      <ul>
+        <li>✅ Always throw <code>Error</code> objects — never strings.</li>
+        <li>✅ Use <code>try/catch</code> only around code that might throw.</li>
+        <li>✅ Use <code>finally</code> for cleanup that must run.</li>
+        <li>✅ Create custom error classes for domain-specific errors.</li>
+        <li>✅ Use <code>{ cause: err }</code> to keep the original error.</li>
+        <li>✅ Check <code>err instanceof MyError</code> to handle specific cases.</li>
+        <li>✅ Always <code>await</code> inside <code>try</code> — never forget it.</li>
+        <li>✅ Attach <code>window.onerror</code> and <code>unhandledrejection</code> for global logging.</li>
+        <li>✅ Never swallow errors silently — log, report, or show a message.</li>
+        <li>✅ Rethrow when you cannot handle the error.</li>
+        <li>✅ Prefer result objects over throwing for expected failures.</li>
+        <li>✅ Add context with <code>cause</code> when rethrowing.</li>
+        <li>✅ Log structured data — not just <code>err.message</code>.</li>
+        <li>✅ Redact sensitive data before logging errors.</li>
+        <li>✅ Test error paths as thoroughly as success paths.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>15. Quick lookup by task</h3>
+      <table>
+        <thead>
+          <tr><th>I want to…</th><th>Use</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Handle a possible error</td><td><code>try { } catch (err) { }</code></td></tr>
+          <tr><td>Always run cleanup</td><td><code>finally { }</code></td></tr>
+          <tr><td>Throw an error</td><td><code>throw new Error('x')</code></td></tr>
+          <tr><td>Throw a specific type</td><td><code>throw new TypeError('...')</code></td></tr>
+          <tr><td>Add status / code</td><td>Custom error class</td></tr>
+          <tr><td>Preserve original error</td><td><code>new Error(msg, { cause: err })</code></td></tr>
+          <tr><td>Handle only some errors</td><td><code>if (err instanceof X) else throw err</code></td></tr>
+          <tr><td>Provide a fallback</td><td><code>catch</code> returns default value</td></tr>
+          <tr><td>Async error handling</td><td><code>await</code> inside <code>try</code></td></tr>
+          <tr><td>Unhandled promise rejections</td><td><code>window.addEventListener('unhandledrejection')</code></td></tr>
+          <tr><td>Uncaught errors globally</td><td><code>window.addEventListener('error')</code></td></tr>
+          <tr><td>Retry on failure</td><td>Loop with <code>await sleep</code></td></tr>
+          <tr><td>Timeout an async task</td><td><code>AbortController</code> or <code>Promise.race</code></td></tr>
+          <tr><td>Show user-friendly messages</td><td>Custom error classes + UI mapping</td></tr>
+          <tr><td>Fail fast in validation</td><td><code>throw new Error(...)</code></td></tr>
+          <tr><td>Return multiple errors</td><td><code>AggregateError</code> or custom list</td></tr>
+          <tr><td>Avoid throw for expected failures</td><td>Result object <code>{ ok, value, error }</code></td></tr>
+          <tr><td>Debug a stack trace</td><td><code>err.stack</code> + DevTools</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>16. Full API list</h3>
+      <table>
+        <thead>
+          <tr><th>API</th><th>Purpose</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>try { } catch (err) { }</code></td><td>Handle synchronous errors</td></tr>
+          <tr><td><code>try { } finally { }</code></td><td>Cleanup that always runs</td></tr>
+          <tr><td><code>try { } catch { } finally { }</code></td><td>Full pattern</td></tr>
+          <tr><td><code>try { } catch { }</code></td><td>Optional catch binding (ES2019)</td></tr>
+          <tr><td><code>throw new Error()</code></td><td>Signal an error</td></tr>
+          <tr><td><code>new Error(message, { cause })</code></td><td>Wrap with context (ES2022)</td></tr>
+          <tr><td><code>Error</code></td><td>Base error type</td></tr>
+          <tr><td><code>TypeError</code>، <code>RangeError</code>، <code>SyntaxError</code>، <code>ReferenceError</code></td><td>Built-in error types</td></tr>
+          <tr><td><code>AggregateError</code></td><td>Multiple errors at once</td></tr>
+          <tr><td><code>err.name</code></td><td>Type name</td></tr>
+          <tr><td><code>err.message</code></td><td>Human-readable description</td></tr>
+          <tr><td><code>err.stack</code></td><td>Stack trace</td></tr>
+          <tr><td><code>err.cause</code></td><td>Original wrapped error</td></tr>
+          <tr><td><code>err instanceof X</code></td><td>Type check</td></tr>
+          <tr><td><code>window.onerror</code></td><td>Global synchronous errors (legacy)</td></tr>
+          <tr><td><code>window.addEventListener('error')</code></td><td>Global synchronous errors</td></tr>
+          <tr><td><code>window.addEventListener('unhandledrejection')</code></td><td>Unhandled promise rejections</td></tr>
+          <tr><td><code>Promise.reject()</code></td><td>Already-rejected promise</td></tr>
+          <tr><td><code>.catch()</code></td><td>Attach promise rejection handler</td></tr>
+          <tr><td><code>AbortController</code></td><td>Cancel async work</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>17. Common error messages decoded</h3>
+      <table>
+        <thead>
+          <tr><th>Error</th><th>Meaning</th><th>Fix</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>ReferenceError: x is not defined</code></td><td>Unknown variable</td><td>Check spelling and scope</td></tr>
+          <tr><td><code>TypeError: Cannot read property 'x' of undefined</code></td><td>Accessing property on <code>undefined</code></td><td>Use <code>?.</code> or check first</td></tr>
+          <tr><td><code>TypeError: x is not a function</code></td><td>Calling something that is not a function</td><td>Check the value's type</td></tr>
+          <tr><td><code>SyntaxError: Unexpected token</code></td><td>Missing brace، bracket, or quote</td><td>Check the line above</td></tr>
+          <tr><td><code>RangeError: Maximum call stack size exceeded</code></td><td>Infinite recursion</td><td>Add a base case</td></tr>
+          <tr><td><code>Uncaught (in promise)</code></td><td>Rejected promise not caught</td><td>Add <code>.catch()</code> or <code>await</code> in try</td></tr>
+          <tr><td><code>Assignment to constant variable</code></td><td>Reassigned a <code>const</code></td><td>Use <code>let</code> instead</td></tr>
+          <tr><td><code>Cannot access 'x' before initialization</code></td><td>Temporal Dead Zone</td><td>Move declaration above use</td></tr>
+          <tr><td><code>Cannot read properties of null</code></td><td>Accessing property on <code>null</code></td><td>Add a null check</td></tr>
+          <tr><td><code>Converting circular structure to JSON</code></td><td>Object references itself</td><td>Use <code>structuredClone</code> or filter</td></tr>
+          <tr><td><code>Do not know how to serialize a BigInt</code></td><td>BigInt in JSON.stringify</td><td>Convert with <code>.toString()</code></td></tr>
+          <tr><td><code>Failed to fetch</code></td><td>Network or CORS error</td><td>Check URL، CORS, or CORS proxy</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>18. Complete example — a resilient API client</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Custom errors
+class ApiError extends Error {
+  constructor(message, status, body) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+    this.body = body;
+  }
+}
+
+class NetworkError extends Error {
+  constructor(message, cause) {
+    super(message, { cause });
+    this.name = 'NetworkError';
+  }
+}
+
+class TimeoutError extends Error {
+  constructor(ms) {
+    super(`Request timed out after ${ms}ms`);
+    this.name = 'TimeoutError';
+  }
+}
+
+// Reliable fetch client
+async function request(url, options = {}, retries = 2, timeoutMs = 5000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() =&gt; controller.abort(), timeoutMs);
+
+  try {
+    const res = await fetch(url, {
+      ...options,
+      signal: controller.signal
+    });
+
+    if (!res.ok) {
+      const body = await res.text().catch(() =&gt; '');
+      throw new ApiError(`HTTP ${res.status}`, res.status, body);
+    }
+
+    return res.json();
+  } catch (err) {
+    if (err.name === 'AbortError') {
+      throw new TimeoutError(timeoutMs);
+    }
+
+    if (err instanceof ApiError &amp;&amp; err.status &lt; 500) {
+      // client error — do not retry
+      throw err;
+    }
+
+    if (retries &gt; 0) {
+      console.warn(`Retrying (${retries} left):`, err.message);
+      await new Promise(r =&gt; setTimeout(r, 500));
+      return request(url, options, retries - 1, timeoutMs);
+    }
+
+    if (err instanceof ApiError) throw err;
+    throw new NetworkError('Network request failed', err);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// Usage
+try {
+  const user = await request('/api/users/1');
+  console.log(user);
+} catch (err) {
+  if (err instanceof TimeoutError) {
+    showToast('Request took too long — please try again.');
+  } else if (err instanceof ApiError &amp;&amp; err.status === 404) {
+    showToast('Not found.');
+  } else if (err instanceof NetworkError) {
+    showToast('Check your internet connection.');
+  } else {
+    console.error('Unexpected error:', err);
+    showToast('Something went wrong.');
+  }
+}</code></pre>
+      </div>
+      <p>This combines every pattern: custom errors، <code>cause</code>، async handling، retry, timeout, and user-friendly messages.</p>
+    </li>
+
+  </ol>
+
+  <div class="note">
+    <p><strong>Tip:</strong> bookmark this page. Whenever you need to remember a try/catch pattern, an error type, or a recovery strategy — search (<kbd>Ctrl</kbd>+<kbd>F</kbd>) here.</p>
+  </div>
+
+  <div class="related">
+    <h2>Related guides</h2>
+    <ul>
+      <li><a href="js-promise-async-reference.html">Promise &amp; Async Reference</a></li>
+      <li><a href="json-reference.html">JSON Reference</a></li>
+      <li><a href="js-object-methods-reference.html">Object Methods Reference</a></li>
+      <li><a href="js-array-methods-reference.html">Array Methods Reference</a></li>
+      <li><a href="js-dom-methods-reference.html">DOM Methods Reference</a></li>
+      <li><a href="js-cheatsheet.html">JavaScript Cheatsheet</a></li>
+      <li>Lesson 22: Error Handling</li>
+      <li>Lesson 24: Debugging with DevTools</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 3: Colors &amp; Backgrounds – CodeSteps</title>
+<meta name="description" content="Learn CSS colors and backgrounds: hex, RGB, HSL, oklch, gradients, background-image, background-size, background-clip and modern color functions.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#css">CSS</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 3: Colors &amp; Backgrounds</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>CSS Colors &amp; Backgrounds</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Beginner</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor, any modern browser</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>Colors and backgrounds set the mood of every page. CSS gives you many ways to write colors — from simple names to modern formulas like <code>oklch()</code> — and powerful background features like gradients and multiple images.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. Foreground vs background</h3>
+      <ul>
+        <li><code>color</code> — the text color of an element.</li>
+        <li><code>background-color</code> — the color behind the text.</li>
+        <li><code>border-color</code> — the color of the border.</li>
+      </ul>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.card {
+  color: #1e40af;           /* text */
+  background-color: #eff6ff; /* background */
+  border: 2px solid #3b82f6; /* border */
+}</code></pre>
+      </div>
+      <div class="note">
+        <p>Always check contrast between text and background — at least 4.5:1 for normal text (WCAG AA).</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. Named colors</h3>
+      <p>CSS has 140+ named colors you can use directly:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.one  { color: red; }
+.two  { color: tomato; }
+.three { color: crimson; }
+.four { color: rebeccapurple; }
+.five { color: darkslategray; }</code></pre>
+      </div>
+      <p>See the full list in the Color Reference under <code>html/reference/colors-list.html</code>.</p>
+    </li>
+
+    <li>
+      <h3>3. HEX colors</h3>
+      <p>A <code>#</code> followed by 3 or 6 hex digits:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.a { color: #ff0000; }   /* red */
+.b { color: #f00; }      /* same */
+.c { color: #1e40af; }
+.d { color: #000000; }   /* black */
+.e { color: #ffffff; }   /* white */
+
+/* With alpha — 8-digit hex (last two = opacity 00-ff) */
+.f { color: #1e40afcc; } /* 80% opacity blue */</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. RGB and RGBA</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.a { color: rgb(30, 64, 175); }        /* solid */
+.b { color: rgba(30, 64, 175, 0.5); }   /* 50% alpha */
+.c { color: rgb(30 64 175 / 50%); }     /* modern syntax */</code></pre>
+      </div>
+      <ul>
+        <li>Each channel goes from <code>0</code> to <code>255</code>.</li>
+        <li>The fourth value (alpha) goes from <code>0</code> (transparent) to <code>1</code> (opaque).</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>5. HSL and HSLA</h3>
+      <p>Hue, Saturation, Lightness — easier to tweak by hand:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.a { color: hsl(220, 80%, 40%); }        /* blue */
+.b { color: hsla(220, 80%, 40%, 0.5); }  /* 50% alpha */
+.c { color: hsl(220 80% 40% / 50%); }    /* modern syntax */</code></pre>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Channel</th><th>Range</th><th>Meaning</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Hue</td><td>0–360</td><td>0 = red, 120 = green, 240 = blue</td></tr>
+          <tr><td>Saturation</td><td>0%–100%</td><td>0% gray → 100% vivid</td></tr>
+          <tr><td>Lightness</td><td>0%–100%</td><td>0% black, 50% normal, 100% white</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>6. Modern color functions</h3>
+      <p>New color spaces give better perceptual accuracy:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* oklch — perceptually uniform */
+.a { color: oklch(60% 0.15 240); }       /* vivid blue */
+.b { color: oklch(70% 0.2 20); }         /* warm red */
+
+/* lch and lab are similar; oklch is the most modern */
+
+/* color() — any color space */
+.c { color: color(display-p3 0 0.5 1); }
+
+/* color-mix — mix two colors */
+.d {
+  color: color-mix(in oklch, blue 60%, white);
+}</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Tip:</strong> <code>oklch()</code> is quickly becoming the standard for design systems — light and dark variants are much easier to generate.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>7. Transparency — four ways</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.a { background: rgba(0, 0, 0, 0.5); }        /* alpha on color */
+.b { background: #00000080; }                  /* 8-digit hex */
+.c { opacity: 0.5; }                            /* whole element */
+.d { background: color-mix(in srgb, black 50%, transparent); }</code></pre>
+      </div>
+      <div class="warning">
+        <p><code>opacity</code> affects the entire element — children included. Use <code>rgba()</code> or <code>hsla()</code> when you only want the background transparent.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. background-image</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.hero {
+  background-image: url("/images/hero.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}</code></pre>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Property</th><th>Values</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>background-image</code></td><td><code>url(...)</code>، gradient</td></tr>
+          <tr><td><code>background-size</code></td><td><code>auto</code>، <code>cover</code>، <code>contain</code>، length</td></tr>
+          <tr><td><code>background-position</code></td><td><code>center</code>، <code>top left</code>، <code>50% 20%</code></td></tr>
+          <tr><td><code>background-repeat</code></td><td><code>repeat</code>، <code>no-repeat</code>، <code>repeat-x</code>، <code>repeat-y</code></td></tr>
+          <tr><td><code>background-attachment</code></td><td><code>scroll</code> (default)، <code>fixed</code>، <code>local</code></td></tr>
+          <tr><td><code>background-clip</code></td><td><code>border-box</code>، <code>padding-box</code>، <code>content-box</code>، <code>text</code></td></tr>
+          <tr><td><code>background-origin</code></td><td>Where the image starts</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>9. The background shorthand</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* All in one line */
+.hero {
+  background: #000 url("hero.jpg")
+              center / cover no-repeat fixed;
+}
+
+/* Order:
+   color  image  position / size  repeat  attachment */
+
+/* Also works with gradients */
+.banner {
+  background: linear-gradient(90deg, #1e40af, #3b82f6);
+}</code></pre>
+      </div>
+      <div class="note">
+        <p>The shorthand resets all background properties — always specify what you want inside it.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>10. Linear gradients</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Top → bottom (default) */
+.a { background: linear-gradient(#3b82f6, #1e40af); }
+
+/* Left → right */
+.b { background: linear-gradient(to right, #f97316, #e11d48); }
+
+/* Diagonal */
+.c { background: linear-gradient(135deg, #7c3aed, #06b6d4); }
+
+/* Angle in degrees */
+.d { background: linear-gradient(90deg, #000, #fff); }
+
+/* More than two stops */
+.e {
+  background: linear-gradient(
+    90deg,
+    #dc2626 0%,
+    #f59e0b 50%,
+    #16a34a 100%
+  );
+}
+
+/* Hard stops (no fade) */
+.f {
+  background: linear-gradient(
+    to right,
+    red 0 50%,
+    blue 50% 100%
+  );
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>11. Radial and conic gradients</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Radial — circular gradient from center */
+.a {
+  background: radial-gradient(circle, #fbbf24, #dc2626);
+}
+
+/* Radial positioned */
+.b {
+  background: radial-gradient(
+    circle at top left,
+    #fbbf24,
+    #dc2626
+  );
+}
+
+/* Ellipse */
+.c {
+  background: radial-gradient(
+    ellipse at center,
+    #3b82f6,
+    #1e40af
+  );
+}
+
+/* Conic — sweeps around a center point */
+.d {
+  background: conic-gradient(
+    red,
+    yellow,
+    lime,
+    aqua,
+    blue,
+    magenta,
+    red
+  );
+}
+
+/* Pie chart with hard stops */
+.e {
+  background: conic-gradient(
+    #3b82f6 0 40%,
+    #10b981 40% 70%,
+    #f59e0b 70% 100%
+  );
+  border-radius: 50%;
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>12. Multiple backgrounds</h3>
+      <p>Comma-separate layers — the first one is on top:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.card {
+  background:
+    linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.7)),
+    url("/images/photo.jpg") center / cover no-repeat;
+  color: white;
+}</code></pre>
+      </div>
+      <p>This overlays a dark gradient over a photo — a common technique for readable text on hero images.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Three layers: subtle pattern + tint + gradient */
+.pattern {
+  background:
+    repeating-linear-gradient(
+      45deg,
+      rgba(255,255,255,0.05) 0 10px,
+      transparent 10px 20px
+    ),
+    radial-gradient(circle at 30% 30%, #fef3c7, transparent 60%),
+    #1e40af;
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>13. background-clip: text — gradient text</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.gradient-text {
+  background: linear-gradient(90deg, #f97316, #e11d48);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-size: 48px;
+  font-weight: bold;
+}</code></pre>
+      </div>
+      <p>The gradient shows through the letters — the text itself becomes the gradient.</p>
+      <div class="warning">
+        <p>Add <code>-webkit-background-clip: text;</code> for Safari, and test with screen readers — gradient text can hurt accessibility.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>14. Complete example — hero and cards</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+  &lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport"
+          content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;Colors &amp; Backgrounds&lt;/title&gt;
+    &lt;link rel="stylesheet" href="style.css"&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+
+    &lt;section class="hero"&gt;
+      &lt;h1&gt;Colors &amp; Backgrounds&lt;/h1&gt;
+      &lt;p&gt;Gradients, photos and modern color functions&lt;/p&gt;
+    &lt;/section&gt;
+
+    &lt;div class="cards"&gt;
+      &lt;div class="card card-blue"&gt;
+        &lt;h2&gt;Blue&lt;/h2&gt;
+        &lt;p&gt;Cool, professional, calm.&lt;/p&gt;
+      &lt;/div&gt;
+
+      &lt;div class="card card-warm"&gt;
+        &lt;h2&gt;Warm&lt;/h2&gt;
+        &lt;p&gt;Energetic, bold, creative.&lt;/p&gt;
+      &lt;/div&gt;
+
+      &lt;div class="card card-gradient"&gt;
+        &lt;h2 class="gradient-text"&gt;Gradient&lt;/h2&gt;
+        &lt;p&gt;Text with a background-clip gradient.&lt;/p&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* ===== Reset ===== */
+* { box-sizing: border-box; }
+
+body {
+  font-family: system-ui, sans-serif;
+  margin: 0;
+  color: #111827;
+  background: #f9fafb;
+}
+
+/* ===== Hero ===== */
+.hero {
+  padding: 80px 20px;
+  text-align: center;
+  color: white;
+
+  /* Two backgrounds: dark overlay + gradient */
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.65)),
+    linear-gradient(135deg, #1e40af, #7c3aed);
+}
+
+.hero h1 {
+  font-size: 44px;
+  margin: 0 0 12px;
+}
+
+.hero p {
+  font-size: 18px;
+  opacity: 0.9;
+  margin: 0;
+}
+
+/* ===== Cards grid ===== */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+  padding: 40px 20px;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.card {
+  padding: 24px;
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+}
+
+.card h2 {
+  margin: 0 0 8px;
+  font-size: 22px;
+}
+
+/* ===== Color variants ===== */
+.card-blue {
+  background: color-mix(in oklch, #3b82f6 15%, white);
+  color: #1e40af;
+  border-left: 4px solid #1e40af;
+}
+
+.card-warm {
+  background: linear-gradient(135deg, #fef3c7, #fed7aa);
+  color: #9a3412;
+  border-left: 4px solid #ea580c;
+}
+
+.card-gradient {
+  background: #111827;
+  color: #e5e7eb;
+}
+
+/* ===== Gradient text ===== */
+.gradient-text {
+  background: linear-gradient(90deg, #f97316, #e11d48, #a855f7);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}</code></pre>
+      </div>
+      <p>Open it in your browser — you will see a gradient hero with a dark overlay, three color-varied cards, and gradient text in the last card.</p>
+    </li>
+
+    <li>
+      <h3>15. Best practices</h3>
+      <ul>
+        <li>✅ Check contrast — 4.5:1 for text (WCAG AA).</li>
+        <li>✅ Use CSS variables for your color palette (Lesson 10).</li>
+        <li>✅ Prefer modern <code>oklch()</code> or <code>hsl()</code> for palette generation.</li>
+        <li>✅ Use <code>rgba()</code> instead of <code>opacity</code> when only the background should be transparent.</li>
+        <li>✅ Use gradient overlays for text on images.</li>
+        <li>✅ Provide a fallback background color for images.</li>
+        <li>✅ Use <code>background-size: cover</code> for hero images, <code>contain</code> for logos.</li>
+        <li>✅ Do not overload with gradients — pick 1–2 signature gradients.</li>
+        <li>✅ Test dark mode (Lesson 26).</li>
+        <li>✅ Never rely on color alone to convey meaning — add icons or text.</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>Text is unreadable</strong> — Contrast is too low. Add a dark overlay or change the text color.</li>
+    <li><strong>Gradient does not show</strong> — Check syntax. <code>linear-gradient(to right, red, blue)</code> needs commas and two colors.</li>
+    <li><strong>background-image not loading</strong> — Path is wrong, or the file is not on the server. Test the URL directly in the browser.</li>
+    <li><strong>Image repeats unexpectedly</strong> — Add <code>background-repeat: no-repeat</code>.</li>
+    <li><strong>Image is stretched or cropped weirdly</strong> — Use <code>background-size: cover</code> with <code>background-position: center</code>.</li>
+    <li><strong>Gradient text invisible</strong> — <code>-webkit-background-clip: text</code> and <code>color: transparent</code> must both be present.</li>
+    <li><strong>Transparent background also fades children</strong> — You used <code>opacity</code>. Use <code>rgba()</code> on the background instead.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now know how to write colors in six formats (named, hex, rgb, hsl, oklch, color-mix), use them on text, backgrounds and borders, control transparency correctly, and build linear, radial and conic gradients with multiple background layers. This is the foundation for every visual design decision. In the next lesson, you will learn about text and fonts.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="css-lesson-2.html">← Lesson 2: CSS Syntax &amp;amp; Selectors</a><a href="css-lesson-4.html">Lesson 4: Text &amp;amp; Fonts →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/css.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

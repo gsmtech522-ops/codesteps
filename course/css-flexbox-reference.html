@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSS Flexbox Reference — Complete Guide – CodeSteps</title>
+<meta name="description" content="Complete CSS Flexbox reference: container and item properties, alignment, sizing, gap, wrap, order and real-world patterns.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#css">CSS</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>CSS Flexbox Reference</h1>
+
+  <dl class="guide-meta">
+    <dt>Type</dt>
+    <dd>Quick Reference</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">All Levels</span></dd>
+    <dt>Use</dt>
+    <dd>Bookmark — search (Ctrl+F) to find any property fast</dd>
+    <dt>Last updated</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>Every Flexbox property، with examples and real-world patterns. Flexbox is the one-dimensional layout system every modern site uses — for navbars، toolbars، cards، and centering. This reference covers everything.</p>
+
+  <h2>Reference</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. The mental model</h3>
+      <p>Flexbox has two kinds of elements:</p>
+      <ul>
+        <li><strong>Flex container</strong> — the parent with <code>display: flex</code>.</li>
+        <li><strong>Flex items</strong> — the direct children of the container.</li>
+      </ul>
+      <p>Two axes control everything:</p>
+      <ul>
+        <li><strong>Main axis</strong> — the direction items flow (default: horizontal →).</li>
+        <li><strong>Cross axis</strong> — perpendicular to the main axis (default: vertical ↓).</li>
+      </ul>
+      <div class="note">
+        <p><strong>Key insight:</strong> when you change <code>flex-direction</code>، the main and cross axes swap. This is why <code>justify-content</code> and <code>align-items</code> feel reversed in a column.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. Container — display</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.container {
+  display: flex;         /* block-level flex container */
+}
+
+.inline {
+  display: inline-flex;  /* container flows inline */
+}</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;div class="container"&gt;
+  &lt;div&gt;Item 1&lt;/div&gt;
+  &lt;div&gt;Item 2&lt;/div&gt;
+  &lt;div&gt;Item 3&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+      </div>
+      <p>The moment you add <code>display: flex</code>:</p>
+      <ul>
+        <li>Children line up in a row.</li>
+        <li>Margins no longer collapse.</li>
+        <li>Children become flex items (respect <code>flex-*</code> properties).</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>3. flex-direction — main axis direction</h3>
+      <table>
+        <thead>
+          <tr><th>Value</th><th>Main axis</th><th>Items flow</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>row</code> (default)</td><td>Horizontal</td><td>Left → right</td></tr>
+          <tr><td><code>row-reverse</code></td><td>Horizontal</td><td>Right → left</td></tr>
+          <tr><td><code>column</code></td><td>Vertical</td><td>Top → bottom</td></tr>
+          <tr><td><code>column-reverse</code></td><td>Vertical</td><td>Bottom → top</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.row    { display: flex; flex-direction: row; }
+.column { display: flex; flex-direction: column; }
+.reverse { display: flex; flex-direction: row-reverse; }</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong><code>flex-direction</code> does not change DOM order.</strong> Screen readers and tab order still follow the source HTML.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. justify-content — main axis alignment</h3>
+      <table>
+        <thead>
+          <tr><th>Value</th><th>Effect</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>flex-start</code> (default)</td><td>Items packed at the start</td></tr>
+          <tr><td><code>flex-end</code></td><td>Items packed at the end</td></tr>
+          <tr><td><code>center</code></td><td>Items grouped in the center</td></tr>
+          <tr><td><code>space-between</code></td><td>First and last at edges، equal gaps between</td></tr>
+          <tr><td><code>space-around</code></td><td>Equal space around each item</td></tr>
+          <tr><td><code>space-evenly</code></td><td>Equal space between and at edges</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Toolbar — logo left, menu right */
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* Hero centered vertically (column) */
+.hero {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100dvh;
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>5. align-items — cross axis alignment</h3>
+      <table>
+        <thead>
+          <tr><th>Value</th><th>Effect</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>stretch</code> (default)</td><td>Items stretch to fill container height</td></tr>
+          <tr><td><code>flex-start</code></td><td>Items align to top of cross axis</td></tr>
+          <tr><td><code>flex-end</code></td><td>Items align to bottom</td></tr>
+          <tr><td><code>center</code></td><td>Items centered on cross axis</td></tr>
+          <tr><td><code>baseline</code></td><td>Items aligned by text baseline</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Navbar — vertically center everything */
+.navbar {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+/* Cards — equal height (stretch is default) */
+.card-row {
+  display: flex;
+  align-items: stretch;
+}
+
+/* Icons with text — baseline alignment */
+.icon-row {
+  display: flex;
+  align-items: baseline;
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>6. align-content — wrapped lines</h3>
+      <p>Only affects containers with <code>flex-wrap: wrap</code> and multiple lines. Aligns the <em>lines</em> themselves, not the items.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;    /* or center, space-between, space-around, stretch */
+  gap: 8px;
+  height: 200px;
+}</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>align-content vs align-items:</strong> <code>align-items</code> aligns items on each line. <code>align-content</code> aligns the lines themselves inside the container.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>7. flex-wrap</h3>
+      <table>
+        <thead>
+          <tr><th>Value</th><th>Behavior</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>nowrap</code> (default)</td><td>All items on one line (may shrink)</td></tr>
+          <tr><td><code>wrap</code></td><td>Items wrap onto new lines</td></tr>
+          <tr><td><code>wrap-reverse</code></td><td>Items wrap bottom → top</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tag {
+  flex: 0 0 auto;      /* do not grow or shrink */
+  padding: 4px 12px;
+  border-radius: 9999px;
+  background: #dbeafe;
+  color: #1e40af;
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. gap — spacing between items</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.row {
+  display: flex;
+  gap: 16px;                 /* both axes */
+}
+
+.grid-like {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 40px;            /* row-gap | column-gap */
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Use gap instead of margins.</strong> No collapsing, no last-child cleanup, and spacing is honored on both axes.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>9. flex-flow — shorthand</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* flex-flow: direction wrap */
+.row-wrap    { display: flex; flex-flow: row wrap; }
+.col-wrap    { display: flex; flex-flow: column wrap; }
+.row-reverse { display: flex; flex-flow: row-reverse wrap; }</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>10. Item — flex shorthand</h3>
+      <p>Short for <code>flex-grow flex-shrink flex-basis</code>. <strong>Use this instead of the three longhands.</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Common flex shorthands */
+
+.a { flex: 1; }             /* 1 1 0 — equal width columns */
+.b { flex: auto; }          /* 1 1 auto — grow from content size */
+.c { flex: none; }          /* 0 0 auto — fixed, no grow or shrink */
+.d { flex: 0 1 auto; }      /* default */
+.e { flex: 2 1 200px; }     /* grow 2x, shrink 1x, start at 200px */
+.f { flex: 0 0 260px; }     /* fixed 260px sidebar */</code></pre>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Shorthand</th><th>Means</th><th>Use for</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>flex: 1</code></td><td>Grow equally، start at 0</td><td>Equal-width columns</td></tr>
+          <tr><td><code>flex: auto</code></td><td>Grow, keep content size as base</td><td>Fluid items with natural width</td></tr>
+          <tr><td><code>flex: none</code></td><td>Fixed at content size</td><td>Icons, avatars، buttons</td></tr>
+          <tr><td><code>flex: 0 0 200px</code></td><td>Fixed 200px</td><td>Sidebars، toolbars</td></tr>
+          <tr><td><code>flex: 1 1 260px</code></td><td>Grow/shrink around 260px base</td><td>Responsive cards</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>11. flex-grow</h3>
+      <p>How much of the leftover space an item takes.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Item 1 gets 1 share, item 2 gets 2 shares */
+.a { flex-grow: 1; }
+.b { flex-grow: 2; }
+.c { flex-grow: 0; }    /* default — does not grow */
+
+/* Classic pattern */
+.main { flex-grow: 1; }  /* fill remaining space beside a sidebar */</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>12. flex-shrink</h3>
+      <p>How much an item shrinks when space is tight.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Prevent an avatar from shrinking */
+.avatar { flex-shrink: 0; }
+
+/* Icon in a toolbar — never compress */
+.icon { flex-shrink: 0; }
+
+/* Text truncation — needs flex-shrink AND min-width */
+.title {
+  flex: 1;
+  min-width: 0;          /* allow it to shrink below content size */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>The #1 Flexbox gotcha:</strong> even with <code>flex-shrink: 1</code>، an item cannot shrink below its content size unless you set <code>min-width: 0</code>.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>13. flex-basis</h3>
+      <p>The starting size before grow or shrink. Takes priority over <code>width</code> in a row، and over <code>height</code> in a column.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.a { flex-basis: 200px; }       /* start at 200px */
+.b { flex-basis: 30%; }         /* 30% of container */
+.c { flex-basis: auto; }        /* use item's own width */
+.d { flex-basis: content; }     /* size to fit content */
+.e { flex-basis: 0; }           /* start at zero — grow from scratch */</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>14. align-self — per-item override</h3>
+      <p>Overrides the container's <code>align-items</code> for one item.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.row {
+  display: flex;
+  align-items: center;
+}
+
+.badge { align-self: flex-start; }    /* sticks to the top */
+.price { align-self: flex-end; }      /* sticks to the bottom */
+.full  { align-self: stretch; }       /* fills cross axis */</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>15. order — visual reordering</h3>
+      <p>Changes visual order without touching the HTML. Default value is <code>0</code>; lower numbers come first.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.row { display: flex; }
+.a { order: 3; }    /* appears last */
+.b { order: 1; }    /* appears first */
+.c { order: 2; }    /* appears second */</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Accessibility warning:</strong> <code>order</code> only changes visual order. Keyboard tab order and screen readers still follow source order. Use it carefully.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>16. Auto margins — the hidden superpower</h3>
+      <p>In Flexbox، <code>margin: auto</code> absorbs all leftover space in a direction.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Push items apart */
+.push-right { margin-inline-start: auto; }  /* all extra space goes before */
+.push-left  { margin-inline-end: auto; }
+
+/* Center a single item */
+.center { margin-inline: auto; }
+
+/* Vertically center a single item */
+.center-v { margin-block: auto; }
+
+/* Real use — logo left, links center, button right */
+.navbar {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.links { margin-inline: auto; }</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>17. Real-world patterns</h3>
+
+      <p><strong>Navbar — logo left, menu right:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 24px;
+  background: white;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.nav-links {
+  display: flex;
+  gap: 24px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}</code></pre>
+      </div>
+
+      <p><strong>Toolbar with grouped buttons and a spacer:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.toolbar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.toolbar .spacer { flex: 1; }   /* pushes the rest to the right */</code></pre>
+      </div>
+
+      <p><strong>Card row with equal-height cards:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.card-row {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.card {
+  flex: 1 1 260px;      /* grow، shrink, base 260px */
+  display: flex;        /* nested flex column */
+  flex-direction: column;
+}
+
+.card p { flex: 1; }    /* body takes space، pins button to bottom */</code></pre>
+      </div>
+
+      <p><strong>Media object — avatar + text:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.media {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.media img {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.media .body {
+  flex: 1;
+  min-width: 0;         /* allow text to wrap and truncate */
+}</code></pre>
+      </div>
+
+      <p><strong>Centered login form (perfect centering):</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.login-page {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100dvh;
+  background: #f3f4f6;
+}
+
+.login-card {
+  width: min(90%, 400px);
+  padding: 32px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.08);
+}</code></pre>
+      </div>
+
+      <p><strong>Sticky footer (page fills the screen):</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">body {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+main { flex: 1; }    /* pushes footer to the bottom if content is short */</code></pre>
+      </div>
+
+      <p><strong>Sidebar + main layout:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.layout {
+  display: flex;
+  gap: 24px;
+  min-height: 100dvh;
+}
+
+.sidebar {
+  flex: 0 0 260px;     /* fixed width, no grow, no shrink */
+}
+
+.content {
+  flex: 1;             /* fills remaining space */
+  min-width: 0;        /* allows truncation inside */
+}
+
+/* Stack on mobile */
+@media (max-width: 768px) {
+  .layout { flex-direction: column; }
+  .sidebar { flex: 0 0 auto; }
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>18. Flexbox vs Grid — when to use which</h3>
+      <table>
+        <thead>
+          <tr><th></th><th>Flexbox</th><th>Grid</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Dimensions</td><td>One (row or column)</td><td>Two (rows + columns)</td></tr>
+          <tr><td>Sizing</td><td>Content-driven</td><td>Layout-driven</td></tr>
+          <tr><td>Best for</td><td>Navbars، toolbars، cards in a row</td><td>Page layouts، galleries، dashboards</td></tr>
+          <tr><td>Mental model</td><td>Items push each other</td><td>Items placed on a grid</td></tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <p><strong>Rule of thumb:</strong> Grid for macro layout (the whole page), Flexbox for micro layout (inside components). They combine beautifully.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>19. Quick lookup by task</h3>
+      <table>
+        <thead>
+          <tr><th>I want to…</th><th>Use</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Make a row</td><td><code>display: flex</code></td></tr>
+          <tr><td>Make a column</td><td><code>flex-direction: column</code></td></tr>
+          <tr><td>Center horizontally</td><td><code>justify-content: center</code></td></tr>
+          <tr><td>Center vertically</td><td><code>align-items: center</code></td></tr>
+          <tr><td>Center both</td><td><code>justify-content: center; align-items: center</code></td></tr>
+          <tr><td>Space items evenly</td><td><code>justify-content: space-between</code> / <code>space-around</code></td></tr>
+          <tr><td>Equal-width columns</td><td><code>flex: 1</code> on items</td></tr>
+          <tr><td>Fixed-width sidebar</td><td><code>flex: 0 0 260px</code></td></tr>
+          <tr><td>Fluid main area</td><td><code>flex: 1</code> + <code>min-width: 0</code></td></tr>
+          <tr><td>Push item to far right</td><td><code>margin-inline-start: auto</code></td></tr>
+          <tr><td>Space between items</td><td><code>gap: 12px</code></td></tr>
+          <tr><td>Allow wrapping</td><td><code>flex-wrap: wrap</code></td></tr>
+          <tr><td>Equal-height cards</td><td><code>align-items: stretch</code> (default)</td></tr>
+          <tr><td>Pin button to bottom of a card</td><td>Card <code>flex-direction: column</code>، body <code>flex: 1</code></td></tr>
+          <tr><td>Truncate text</td><td>Item <code>min-width: 0</code> + <code>overflow: hidden</code></td></tr>
+          <tr><td>Never shrink an icon</td><td><code>flex-shrink: 0</code></td></tr>
+          <tr><td>Change visual order</td><td><code>order: n</code></td></tr>
+          <tr><td>Override alignment for one item</td><td><code>align-self: ...</code></td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>20. Full property list</h3>
+      <table>
+        <thead>
+          <tr><th>Property</th><th>On</th><th>Purpose</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>display</code></td><td>Container</td><td><code>flex</code> or <code>inline-flex</code></td></tr>
+          <tr><td><code>flex-direction</code></td><td>Container</td><td>Main axis direction</td></tr>
+          <tr><td><code>flex-wrap</code></td><td>Container</td><td>Allow / disallow wrapping</td></tr>
+          <tr><td><code>flex-flow</code></td><td>Container</td><td>Shorthand for direction + wrap</td></tr>
+          <tr><td><code>justify-content</code></td><td>Container</td><td>Main axis alignment</td></tr>
+          <tr><td><code>align-items</code></td><td>Container</td><td>Cross axis alignment</td></tr>
+          <tr><td><code>align-content</code></td><td>Container</td><td>Wrapped lines alignment</td></tr>
+          <tr><td><code>gap</code></td><td>Container</td><td>Space between items</td></tr>
+          <tr><td><code>row-gap</code></td><td>Container</td><td>Space between rows</td></tr>
+          <tr><td><code>column-gap</code></td><td>Container</td><td>Space between columns</td></tr>
+          <tr><td><code>flex</code></td><td>Item</td><td>Shorthand for grow / shrink / basis</td></tr>
+          <tr><td><code>flex-grow</code></td><td>Item</td><td>How much extra space to take</td></tr>
+          <tr><td><code>flex-shrink</code></td><td>Item</td><td>How much to shrink</td></tr>
+          <tr><td><code>flex-basis</code></td><td>Item</td><td>Starting size</td></tr>
+          <tr><td><code>align-self</code></td><td>Item</td><td>Per-item cross alignment</td></tr>
+          <tr><td><code>order</code></td><td>Item</td><td>Visual order</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>21. Common gotchas</h3>
+      <ul>
+        <li><strong>Item shrinks below content size</strong> — Add <code>min-width: 0</code> (row) or <code>min-height: 0</code> (column).</li>
+        <li><strong>Margins do not collapse</strong> in Flexbox — good, but different from block layout.</li>
+        <li><strong>Percentage padding is based on width</strong>، even vertically.</li>
+        <li><strong>Absolute positioning ignores flex</strong> — the element is taken out of flow.</li>
+        <li><strong>Column direction reverses justify/align</strong> — <code>justify-content</code> now controls vertical، <code>align-items</code> horizontal.</li>
+        <li><strong>flex: 1 makes unequal widths</strong> if items have different content sizes — use <code>flex: 1 1 0</code> for strict equality.</li>
+        <li><strong>Empty flex containers collapse</strong> — give them <code>min-height</code> or <code>flex: 1</code> on the parent.</li>
+        <li><strong>overflow: hidden on the container hides focus rings</strong> — use <code>outline-offset</code> or <code>box-shadow</code>.</li>
+        <li><strong>flex-basis auto vs 0:</strong> <code>auto</code> uses the content width، <code>0</code> distributes from scratch.</li>
+        <li><strong>Do not forget <code>min-width: 0</code> on flex children with long text.</strong></li>
+      </ul>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* ❌ Overflowing text inside a flex item */
+.item { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* breaks — text does not shrink */
+
+/* ✅ Fix */
+.item { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>22. Interactive quick reference</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Row layout with a fixed sidebar and fluid main */
+.layout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.sidebar { flex: 0 0 260px; }
+.main    { flex: 1; min-width: 0; }
+
+/* Three equal columns */
+.three {
+  display: flex;
+  gap: 20px;
+}
+.three > * { flex: 1 1 0; }
+
+/* Responsive card grid — wraps automatically */
+.cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+.cards > * {
+  flex: 1 1 260px;
+}
+
+/* Perfectly centered hero */
+.hero {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 100dvh;
+  text-align: center;
+}</code></pre>
+      </div>
+    </li>
+
+  </ol>
+
+  <div class="note">
+    <p><strong>Tip:</strong> bookmark this page and use <kbd>Ctrl</kbd>+<kbd>F</kbd> to search any property or pattern in seconds. When in doubt, start with <code>display: flex; gap: ...;</code> and add alignment as needed.</p>
+  </div>
+
+  <div class="related">
+    <h2>Related guides</h2>
+    <ul>
+      <li><a href="css-cheatsheet.html">CSS Cheatsheet</a></li>
+      <li><a href="css-properties-reference.html">CSS Properties Reference</a></li>
+      <li><a href="css-grid-reference.html">CSS Grid Reference</a></li>
+      <li><a href="css-units-reference.html">CSS Units Reference</a></li>
+      <li><a href="css-colors-reference.html">CSS Colors Reference</a></li>
+      <li>Lesson 11: Flexbox Basics</li>
+      <li>Lesson 12: Flexbox Advanced</li>
+      <li>Lesson 13: CSS Grid Basics</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/css.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/xml.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

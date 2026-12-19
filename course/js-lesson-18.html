@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 18: Forms &amp; Validation – CodeSteps</title>
+<meta name="description" content="Learn JavaScript forms and validation: reading input values, submit handling, live validation, checkValidity, FormData API with interactive demos.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#javascript">JavaScript</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 18: Forms &amp; Validation</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>Forms &amp; Validation</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Intermediate</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor, any modern browser</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>Forms are how users send data to your app — login، signup، checkout, feedback, search. JavaScript turns static forms into responsive experiences: live validation، error messages, formatted input, and submissions without page reloads. This lesson covers everything you need.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. Reading input values</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;input id="name" type="text" value="Ali"&gt;
+&lt;input id="agree" type="checkbox" checked&gt;
+&lt;input id="gender" type="radio" name="g" value="male" checked&gt;
+&lt;select id="country"&gt;
+  &lt;option value="pk"&gt;Pakistan&lt;/option&gt;
+  &lt;option value="in"&gt;India&lt;/option&gt;
+&lt;/select&gt;
+&lt;textarea id="bio"&gt;Hello&lt;/textarea&gt;</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Text input
+document.getElementById('name').value;         // "Ali"
+
+// Checkbox — true / false
+document.getElementById('agree').checked;      // true
+
+// Radio — find the checked one in the group
+document.querySelector('input[name="g"]:checked').value;  // "male"
+
+// Select — the selected option's value
+document.getElementById('country').value;      // "pk"
+
+// Textarea — value (not textContent!)
+document.getElementById('bio').value;          // "Hello"
+
+// Live update — react as the user types
+const nameInput = document.getElementById('name');
+nameInput.addEventListener('input', (e) =&gt; {
+  console.log('Typing:', e.target.value);
+});</code></pre>
+      </div>
+      <div class="note">
+        <p><strong><code>input.value</code> is always a string.</strong> Convert with <code>Number()</code>، <code>parseInt()</code>، or <code>parseFloat()</code> when you need a number.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. Live demo — reading inputs</h3>
+      <div class="demo-box">
+        <div class="demo-output">
+          <p>
+            <input id="demo-read-name" type="text" placeholder="Your name" style="padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 6px;">
+          </p>
+          <p>
+            <label>
+              <input id="demo-read-agree" type="checkbox">
+              I agree
+            </label>
+          </p>
+          <p style="color: #6b7280; font-size: 14px;">
+            Live output: <strong id="demo-read-out">—</strong>
+          </p>
+        </div>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const nameInput = document.getElementById('demo-read-name');
+const agreeInput = document.getElementById('demo-read-agree');
+const out = document.getElementById('demo-read-out');
+
+function update() {
+  const name = nameInput.value || '(no name)';
+  const agrees = agreeInput.checked ? 'yes' : 'no';
+  out.textContent = `name="${name}"، agreed="${agrees}"`;
+}
+
+nameInput.addEventListener('input', update);
+agreeInput.addEventListener('change', update);</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>3. Form submission</h3>
+      <p>By default, submitting a form reloads the page. Use <code>preventDefault</code> to handle it yourself.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;form id="login"&gt;
+  &lt;input name="email" type="email" required&gt;
+  &lt;input name="password" type="password" required&gt;
+  &lt;button type="submit"&gt;Log in&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const form = document.getElementById('login');
+
+form.addEventListener('submit', (e) =&gt; {
+  e.preventDefault();   // stop the page reload
+
+  // Get values
+  const data = new FormData(form);
+  const email = data.get('email');
+  const password = data.get('password');
+
+  console.log({ email, password });
+
+  // Send to the server with fetch
+  fetch('/api/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password })
+  })
+    .then(res =&gt; res.json())
+    .then(result =&gt; console.log('Success:', result))
+    .catch(err =&gt; console.error('Error:', err));
+});</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Always validate on the server too.</strong> Client-side validation can be bypassed by anyone with DevTools.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. The submit event vs the button's click</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;form id="f"&gt;
+  &lt;input name="q" required&gt;
+  &lt;button type="submit"&gt;Submit&lt;/button&gt;
+  &lt;button type="button"&gt;Just a button&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// ✅ Listen on `submit` — fires for Enter key, submit button, and form.requestSubmit()
+document.getElementById('f').addEventListener('submit', (e) =&gt; {
+  e.preventDefault();
+  console.log('Form submitted');
+});
+
+// ❌ Listening on the button's click misses Enter-key submission
+document.querySelector('button[type="submit"]').addEventListener('click', () =&gt; {
+  // Not the right place to handle submission
+});</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Always listen on the form's <code>submit</code> event</strong>, not the button's click. Users press Enter, and you want to catch that.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>5. HTML5 validation attributes</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;input type="text" required&gt;
+&lt;input type="text" minlength="3" maxlength="20"&gt;
+&lt;input type="email"&gt;
+&lt;input type="url"&gt;
+&lt;input type="number" min="0" max="100" step="1"&gt;
+&lt;input type="text" pattern="[A-Za-z]{3}"&gt;
+&lt;input type="date" min="2026-01-01" max="2026-12-31"&gt;
+&lt;input type="checkbox" required&gt;</code></pre>
+      </div>
+      <p>The browser blocks submission if any rule fails, and shows a native error message. You can also access the built-in validity API.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const input = document.querySelector('input');
+
+input.checkValidity();        // true if all rules pass
+input.validity.valid;         // same
+input.validity.valueMissing;  // true if `required` and empty
+input.validity.typeMismatch;  // true if email/url is malformed
+input.validity.patternMismatch;
+input.validity.tooShort;
+input.validity.tooLong;
+input.validity.rangeUnderflow;
+input.validity.rangeOverflow;
+input.validationMessage;      // the browser's default error text</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>6. Live demo — HTML5 validation</h3>
+      <div class="demo-box">
+        <div class="demo-output">
+          <form id="demo-valid-form" novalidate>
+            <p>
+              <input id="demo-valid-email" type="email" placeholder="you@example.com" required style="padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 6px;">
+            </p>
+            <p>
+              <input id="demo-valid-pwd" type="password" placeholder="Password (min 8)" minlength="8" required style="padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 6px;">
+            </p>
+            <button type="submit" class="demo-btn">Sign up</button>
+            <p style="margin-top: 12px; color: #6b7280; font-size: 14px;">
+              Status: <strong id="demo-valid-out">waiting…</strong>
+            </p>
+          </form>
+        </div>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const form = document.getElementById('demo-valid-form');
+const email = document.getElementById('demo-valid-email');
+const pwd = document.getElementById('demo-valid-pwd');
+const out = document.getElementById('demo-valid-out');
+
+// Live validation on each input
+[email, pwd].forEach(field =&gt; {
+  field.addEventListener('input', () =&gt; {
+    if (field.validity.valid) {
+      field.style.borderColor = '#16a34a';
+    } else {
+      field.style.borderColor = '#dc2626';
+    }
+  });
+});
+
+form.addEventListener('submit', (e) =&gt; {
+  e.preventDefault();
+
+  if (!form.checkValidity()) {
+    out.textContent = 'Please fix the errors above.';
+    out.style.color = '#dc2626';
+    return;
+  }
+
+  out.textContent = 'Submitted successfully!';
+  out.style.color = '#16a34a';
+});</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>7. Custom error messages</h3>
+      <p>Override the browser's default text with <code>setCustomValidity()</code>.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const username = document.getElementById('username');
+
+username.addEventListener('input', () =&gt; {
+  // Custom rule — cannot be "admin"
+  if (username.value.toLowerCase() === 'admin') {
+    username.setCustomValidity('Username "admin" is not allowed.');
+  } else {
+    username.setCustomValidity('');   // ✅ clear when valid!
+  }
+});</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Always call <code>setCustomValidity('')</code> when the value becomes valid.</strong> Otherwise the field stays invalid forever — even for good input.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. Real-time password strength</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">function passwordStrength(pwd) {
+  let score = 0;
+  if (pwd.length &gt;= 8) score++;
+  if (pwd.length &gt;= 12) score++;
+  if (/[a-z]/.test(pwd)) score++;
+  if (/[A-Z]/.test(pwd)) score++;
+  if (/\d/.test(pwd)) score++;
+  if (/[^A-Za-z0-9]/.test(pwd)) score++;
+
+  if (score &lt;= 2) return { level: 'weak', color: '#dc2626' };
+  if (score &lt;= 4) return { level: 'medium', color: '#f59e0b' };
+  return { level: 'strong', color: '#16a34a' };
+}
+
+const pwd = document.querySelector('input[type="password"]');
+pwd.addEventListener('input', () =&gt; {
+  const { level, color } = passwordStrength(pwd.value);
+  console.log('Strength:', level);
+  // Update a bar element with the color
+});</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>9. Live demo — password strength meter</h3>
+      <div class="demo-box">
+        <div class="demo-output">
+          <input id="demo-pwd" type="password" placeholder="Type a password..." style="padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 6px; width: 260px;">
+          <div style="margin-top: 12px;">
+            <div style="height: 8px; background: #e5e7eb; border-radius: 4px; overflow: hidden; width: 260px;">
+              <div id="demo-pwd-bar" style="height: 100%; width: 0; background: #dc2626; transition: all 0.3s;"></div>
+            </div>
+            <p style="margin-top: 8px; font-size: 14px;">
+              Strength: <strong id="demo-pwd-label">—</strong>
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const pwd = document.getElementById('demo-pwd');
+const bar = document.getElementById('demo-pwd-bar');
+const label = document.getElementById('demo-pwd-label');
+
+function score(pwd) {
+  let s = 0;
+  if (pwd.length &gt;= 8) s++;
+  if (pwd.length &gt;= 12) s++;
+  if (/[a-z]/.test(pwd)) s++;
+  if (/[A-Z]/.test(pwd)) s++;
+  if (/\d/.test(pwd)) s++;
+  if (/[^A-Za-z0-9]/.test(pwd)) s++;
+  return s;
+}
+
+pwd.addEventListener('input', () =&gt; {
+  const s = score(pwd.value);
+  const pct = Math.min(s / 6 * 100, 100);
+
+  bar.style.width = pct + '%';
+
+  let color, text;
+  if (s &lt;= 2)      { color = '#dc2626'; text = 'Weak'; }
+  else if (s &lt;= 4) { color = '#f59e0b'; text = 'Medium'; }
+  else             { color = '#16a34a'; text = 'Strong'; }
+
+  bar.style.background = color;
+  label.textContent = pwd.value ? text : '—';
+  label.style.color = color;
+});</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>10. FormData API</h3>
+      <p>Collect all form fields in one call — great for sending to a server.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;form id="signup"&gt;
+  &lt;input name="name" value="Ali"&gt;
+  &lt;input name="email" type="email" value="ali@example.com"&gt;
+  &lt;input name="interests" type="checkbox" value="web" checked&gt;
+  &lt;input name="interests" type="checkbox" value="ai"&gt;
+  &lt;input type="file" name="avatar"&gt;
+&lt;/form&gt;</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const form = document.getElementById('signup');
+const data = new FormData(form);
+
+// Get single value
+console.log(data.get('name'));       // "Ali"
+
+// Get all values of one name
+console.log(data.getAll('interests'));  // ["web"]
+
+// Iterate everything
+for (const [key, value] of data.entries()) {
+  console.log(key, value);
+}
+
+// Send as multipart (works with file uploads)
+fetch('/api/signup', {
+  method: 'POST',
+  body: data        // no Content-Type header — the browser sets it
+});
+
+// Convert to a plain object (without files)
+const obj = Object.fromEntries(data.entries());</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>11. Live demo — full form with FormData</h3>
+      <div class="demo-box">
+        <div class="demo-output">
+          <form id="demo-formdata" novalidate>
+            <p>
+              <input name="name" placeholder="Full name" required style="padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 6px; width: 200px;">
+            </p>
+            <p>
+              <input name="email" type="email" placeholder="Email" required style="padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 6px; width: 200px;">
+            </p>
+            <p>
+              <label><input type="checkbox" name="interests" value="web"> Web</label>
+              <label><input type="checkbox" name="interests" value="ai"> AI</label>
+              <label><input type="checkbox" name="interests" value="mobile"> Mobile</label>
+            </p>
+            <button type="submit" class="demo-btn">Submit</button>
+          </form>
+          <pre id="demo-formdata-out" style="margin-top: 12px; padding: 12px; background: white; border: 1px solid #e5e7eb; border-radius: 6px; font-size: 13px; overflow: auto;">Waiting for submission…</pre>
+        </div>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const form = document.getElementById('demo-formdata');
+const out = document.getElementById('demo-formdata-out');
+
+form.addEventListener('submit', (e) =&gt; {
+  e.preventDefault();
+
+  if (!form.checkValidity()) {
+    out.textContent = 'Please fill all required fields.';
+    return;
+  }
+
+  const data = new FormData(form);
+  const result = {};
+
+  for (const [key, value] of data.entries()) {
+    if (key === 'interests') {
+      result[key] = data.getAll('interests');
+      // Only do this once per name; use a Set to avoid duplication
+    } else {
+      result[key] = value;
+    }
+  }
+  // Cleaner version
+  const cleaned = {
+    name: data.get('name'),
+    email: data.get('email'),
+    interests: data.getAll('interests')
+  };
+
+  out.textContent = JSON.stringify(cleaned, null, 2);
+});</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>12. File inputs</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;input type="file" id="avatar" accept="image/*"&gt;
+&lt;img id="preview" alt="Preview"&gt;</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const input = document.getElementById('avatar');
+const preview = document.getElementById('preview');
+
+input.addEventListener('change', () =&gt; {
+  const file = input.files[0];
+  if (!file) return;
+
+  console.log('Name:', file.name);
+  console.log('Size:', (file.size / 1024).toFixed(1), 'KB');
+  console.log('Type:', file.type);
+
+  // Preview with FileReader
+  const reader = new FileReader();
+  reader.onload = (e) =&gt; {
+    preview.src = e.target.result;   // data URL
+  };
+  reader.readAsDataURL(file);
+});</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>13. Live demo — image preview</h3>
+      <div class="demo-box">
+        <div class="demo-output">
+          <input id="demo-file" type="file" accept="image/*">
+          <p style="margin-top: 8px;">
+            <img id="demo-file-preview" alt="" style="max-width: 200px; border-radius: 8px; display: none;">
+          </p>
+          <p style="font-size: 13px; color: #6b7280;">
+            <span id="demo-file-info">No file selected</span>
+          </p>
+        </div>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const input = document.getElementById('demo-file');
+const img = document.getElementById('demo-file-preview');
+const info = document.getElementById('demo-file-info');
+
+input.addEventListener('change', () =&gt; {
+  const file = input.files[0];
+  if (!file) return;
+
+  info.textContent = `${file.name} — ${(file.size / 1024).toFixed(1)} KB`;
+
+  const reader = new FileReader();
+  reader.onload = (e) =&gt; {
+    img.src = e.target.result;
+    img.style.display = 'block';
+  };
+  reader.readAsDataURL(file);
+});</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>14. Complete example — a validated signup form</h3>
+      <p>Everything together: live validation، custom messages، FormData, and submission feedback.</p>
+      <div class="demo-box">
+        <div class="demo-output">
+          <form id="demo-signup" novalidate>
+            <p>
+              <label for="su-name" style="display: block; font-size: 13px; color: #6b7280;">Full Name</label>
+              <input id="su-name" name="name" type="text" minlength="3" required style="padding: 8px 12px; border: 2px solid #e5e7eb; border-radius: 6px; width: 100%; transition: border-color 0.15s;">
+              <span class="field-error" data-for="su-name" style="color: #dc2626; font-size: 12px;"></span>
+            </p>
+            <p>
+              <label for="su-email" style="display: block; font-size: 13px; color: #6b7280;">Email</label>
+              <input id="su-email" name="email" type="email" required style="padding: 8px 12px; border: 2px solid #e5e7eb; border-radius: 6px; width: 100%; transition: border-color 0.15s;">
+              <span class="field-error" data-for="su-email" style="color: #dc2626; font-size: 12px;"></span>
+            </p>
+            <p>
+              <label for="su-password" style="display: block; font-size: 13px; color: #6b7280;">Password</label>
+              <input id="su-password" name="password" type="password" minlength="8" required style="padding: 8px 12px; border: 2px solid #e5e7eb; border-radius: 6px; width: 100%; transition: border-color 0.15s;">
+              <span class="field-error" data-for="su-password" style="color: #dc2626; font-size: 12px;"></span>
+            </p>
+            <p>
+              <label>
+                <input id="su-terms" name="terms" type="checkbox" required>
+                I agree to the terms
+              </label>
+              <span class="field-error" data-for="su-terms" style="color: #dc2626; font-size: 12px;"></span>
+            </p>
+            <button type="submit" class="demo-btn">Create account</button>
+            <p style="margin-top: 12px; font-size: 14px; color: #16a34a;">
+              <strong id="demo-signup-status"></strong>
+            </p>
+          </form>
+        </div>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const form = document.getElementById('demo-signup');
+
+// Friendly messages for each validity type
+const messages = {
+  valueMissing: 'This field is required.',
+  typeMismatch: 'Please enter a valid value.',
+  tooShort:    (el) =&gt; `Must be at least ${el.minLength} characters.`,
+  patternMismatch: 'The format is not correct.'
+};
+
+function showError(input) {
+  const errEl = form.querySelector(`.field-error[data-for="${input.id}"]`);
+  if (!errEl) return;
+
+  if (input.validity.valid) {
+    errEl.textContent = '';
+    input.style.borderColor = '#16a34a';
+    return;
+  }
+
+  input.style.borderColor = '#dc2626';
+
+  // Find the first failing rule and use its message
+  for (const key in input.validity) {
+    if (input.validity[key] &amp;&amp; messages[key]) {
+      const m = messages[key];
+      errEl.textContent = typeof m === 'function' ? m(input) : m;
+      return;
+    }
+  }
+}
+
+// Attach to every input + checkbox
+form.querySelectorAll('input').forEach(input =&gt; {
+  input.addEventListener('input', () =&gt; showError(input));
+  input.addEventListener('blur', () =&gt; showError(input));
+});
+
+form.addEventListener('submit', (e) =&gt; {
+  e.preventDefault();
+
+  // Validate every field and show errors
+  form.querySelectorAll('input').forEach(showError);
+
+  if (!form.checkValidity()) {
+    // Focus the first invalid field
+    form.querySelector(':invalid')?.focus();
+    document.getElementById('demo-signup-status').textContent = '';
+    return;
+  }
+
+  // Success — collect data
+  const data = new FormData(form);
+  const payload = {
+    name: data.get('name'),
+    email: data.get('email'),
+    password: data.get('password'),
+    terms: data.get('terms') === 'on'
+  };
+
+  console.log('Submitting:', payload);
+
+  // Simulate a server call
+  document.getElementById('demo-signup-status').textContent =
+    '✓ Account created (demo)!';
+
+  // Reset the form after a short pause
+  setTimeout(() =&gt; {
+    form.reset();
+    form.querySelectorAll('input').forEach(i =&gt; {
+      i.style.borderColor = '#e5e7eb';
+    });
+    form.querySelectorAll('.field-error').forEach(el =&gt; el.textContent = '');
+    document.getElementById('demo-signup-status').textContent = '';
+  }, 2500);
+});</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>15. Best practices</h3>
+      <ul>
+        <li>✅ Listen on the form's <code>submit</code> event, not the button's <code>click</code>.</li>
+        <li>✅ Always call <code>e.preventDefault()</code> when handling submission yourself.</li>
+        <li>✅ Use HTML5 validation attributes first — they are free and accessible.</li>
+        <li>✅ Show errors next to the field, with a colour <em>and</em> a message.</li>
+        <li>✅ Validate on both <code>input</code> and <code>blur</code> for real-time feedback.</li>
+        <li>✅ Always call <code>setCustomValidity('')</code> to clear a custom error.</li>
+        <li>✅ Use <code>FormData</code> for collecting fields — it handles files too.</li>
+        <li>✅ Never trust client-side validation — always validate on the server.</li>
+        <li>✅ Use <code>:invalid</code> and <code>:valid</code> CSS pseudo-classes for styling.</li>
+        <li>✅ Focus the first invalid field on submit for accessibility.</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>Form still reloads the page</strong> — You forgot <code>e.preventDefault()</code> in the submit handler.</li>
+    <li><strong>Values are always empty</strong> — You read them before the user typed, or <code>name</code> attributes are missing for FormData.</li>
+    <li><strong>Custom error never clears</strong> — You called <code>setCustomValidity('msg')</code> but never <code>setCustomValidity('')</code> for valid input.</li>
+    <li><strong>Browser refuses to show the custom message</strong> — <code>setCustomValidity()</code> blocks submission; use <code>reportValidity()</code> or show your own error elements.</li>
+    <li><strong>Number input returns a string</strong> — <code>.value</code> is always a string. Convert with <code>Number()</code>.</li>
+    <li><strong>Checkbox value is "on"</strong> — Use <code>.checked</code> for boolean, not <code>.value</code>.</li>
+    <li><strong>File input throws on files[0]</strong> — No file selected. Guard with <code>if (!input.files.length) return;</code>.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now know how to handle forms end to end: reading input values، listening to submission، using HTML5 validation، showing custom errors، building live feedback، collecting data with <code>FormData</code>، and handling file inputs with previews. This is the interface between your users and your app. In the next lesson, you will learn browser APIs — LocalStorage، Fetch، Clipboard, Geolocation, and the tools that connect your page to the rest of the world.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="js-lesson-17.html">← Lesson 17: Events &amp;amp; Event Listeners</a><a href="js-lesson-19.html">Lesson 19: Browser APIs →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- ==================== DEMO STYLES ==================== -->
+<style>
+.demo-box {
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 20px;
+  margin: 20px 0;
+}
+.demo-output {
+  font-family: system-ui, sans-serif;
+}
+.demo-output form p {
+  margin: 8px 0;
+}
+.demo-btn {
+  padding: 8px 16px;
+  background: #1e40af;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.demo-btn:hover { background: #1d4ed8; }
+</style>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/html.min.js"></script>
+
+<script>
+// ====== Copy button ======
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+
+// ====== highlight.js + live demos ======
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+
+  // --- Demo 1: reading inputs ---
+  const nameIn = document.getElementById('demo-read-name');
+  const agreeIn = document.getElementById('demo-read-agree');
+  const readOut = document.getElementById('demo-read-out');
+  if (nameIn) {
+    const update = () => {
+      const name = nameIn.value || '(no name)';
+      const agrees = agreeIn.checked ? 'yes' : 'no';
+      readOut.textContent = `name="${name}"، agreed="${agrees}"`;
+    };
+    nameIn.addEventListener('input', update);
+    agreeIn.addEventListener('change', update);
+  }
+
+  // --- Demo 2: HTML5 validation ---
+  const validForm = document.getElementById('demo-valid-form');
+  if (validForm) {
+    const email = document.getElementById('demo-valid-email');
+    const pwd = document.getElementById('demo-valid-pwd');
+    const out = document.getElementById('demo-valid-out');
+
+    [email, pwd].forEach(field => {
+      field.addEventListener('input', () => {
+        field.style.borderColor = field.validity.valid ? '#16a34a' : '#dc2626';
+      });
+    });
+
+    validForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!validForm.checkValidity()) {
+        out.textContent = 'Please fix the errors.';
+        out.style.color = '#dc2626';
+        return;
+      }
+      out.textContent = 'Submitted successfully!';
+      out.style.color = '#16a34a';
+    });
+  }
+
+  // --- Demo 3: password strength ---
+  const pwdIn = document.getElementById('demo-pwd');
+  const bar = document.getElementById('demo-pwd-bar');
+  const label = document.getElementById('demo-pwd-label');
+  if (pwdIn) {
+    const score = (p) => {
+      let s = 0;
+      if (p.length >= 8) s++;
+      if (p.length >= 12) s++;
+      if (/[a-z]/.test(p)) s++;
+      if (/[A-Z]/.test(p)) s++;
+      if (/\d/.test(p)) s++;
+      if (/[^A-Za-z0-9]/.test(p)) s++;
+      return s;
+    };
+    pwdIn.addEventListener('input', () => {
+      const s = score(pwdIn.value);
+      bar.style.width = Math.min(s / 6 * 100, 100) + '%';
+      let color, text;
+      if (s <= 2) { color = '#dc2626'; text = 'Weak'; }
+      else if (s <= 4) { color = '#f59e0b'; text = 'Medium'; }
+      else { color = '#16a34a'; text = 'Strong'; }
+      bar.style.background = color;
+      label.textContent = pwdIn.value ? text : '—';
+      label.style.color = color;
+    });
+  }
+
+  // --- Demo 4: FormData ---
+  const fdForm = document.getElementById('demo-formdata');
+  if (fdForm) {
+    const out = document.getElementById('demo-formdata-out');
+    fdForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!fdForm.checkValidity()) {
+        out.textContent = 'Please fill all required fields.';
+        return;
+      }
+      const data = new FormData(fdForm);
+      const cleaned = {
+        name: data.get('name'),
+        email: data.get('email'),
+        interests: data.getAll('interests')
+      };
+      out.textContent = JSON.stringify(cleaned, null, 2);
+    });
+  }
+
+  // --- Demo 5: file preview ---
+  const fileIn = document.getElementById('demo-file');
+  const previewImg = document.getElementById('demo-file-preview');
+  const fileInfo = document.getElementById('demo-file-info');
+  if (fileIn) {
+    fileIn.addEventListener('change', () => {
+      const file = fileIn.files[0];
+      if (!file) return;
+      fileInfo.textContent = `${file.name} — ${(file.size / 1024).toFixed(1)} KB`;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        previewImg.src = e.target.result;
+        previewImg.style.display = 'block';
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // --- Demo 6: full signup form ---
+  const signup = document.getElementById('demo-signup');
+  if (signup) {
+    const messages = {
+      valueMissing: 'This field is required.',
+      typeMismatch: 'Please enter a valid value.',
+      tooShort: (el) => `Must be at least ${el.minLength} characters.`
+    };
+
+    function showError(input) {
+      const errEl = signup.querySelector(`.field-error[data-for="${input.id}"]`);
+      if (!errEl) return;
+      if (input.validity.valid) {
+        errEl.textContent = '';
+        input.style.borderColor = '#16a34a';
+        return;
+      }
+      input.style.borderColor = '#dc2626';
+      for (const key in input.validity) {
+        if (input.validity[key] && messages[key]) {
+          const m = messages[key];
+          errEl.textContent = typeof m === 'function' ? m(input) : m;
+          return;
+        }
+      }
+      errEl.textContent = 'Invalid.';
+    }
+
+    signup.querySelectorAll('input').forEach(input => {
+      input.addEventListener('input', () => showError(input));
+      input.addEventListener('blur', () => showError(input));
+    });
+
+    signup.addEventListener('submit', (e) => {
+      e.preventDefault();
+      signup.querySelectorAll('input').forEach(showError);
+
+      if (!signup.checkValidity()) {
+        signup.querySelector(':invalid')?.focus();
+        document.getElementById('demo-signup-status').textContent = '';
+        return;
+      }
+
+      document.getElementById('demo-signup-status').textContent =
+        '✓ Account created (demo)!';
+
+      setTimeout(() => {
+        signup.reset();
+        signup.querySelectorAll('input').forEach(i => i.style.borderColor = '#e5e7eb');
+        signup.querySelectorAll('.field-error').forEach(el => el.textContent = '');
+        document.getElementById('demo-signup-status').textContent = '';
+      }, 2500);
+    });
+  }
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 2: Basic Tags &amp; Structure – CodeSteps</title>
+<meta name="description" content="Learn the basic HTML tags: headings, paragraphs, line breaks and horizontal rules. Beginner-friendly tutorial with examples.">
+<!-- highlight.js theme -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#html">HTML</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 2: Basic Tags &amp; Structure</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>HTML Basics</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Beginner</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor (Notepad, VS Code), any web browser</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time> (update this when you test the steps)</dd>
+  </dl>
+
+  <p>Everything in HTML is controlled via <strong>tags</strong>. Tags inform the browser how to display the content inside them.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>Tags and elements</h3>
+      <ul>
+        <li><strong>Opening tag:</strong> e.g. <code>&lt;h1&gt;</code> — marks the start of an element.</li>
+        <li><strong>Closing tag:</strong> e.g. <code>&lt;/h1&gt;</code> — marks the end of an element, and includes a slash <code>/</code>.</li>
+        <li><strong>HTML element:</strong> The combination of the opening tag, content, and closing tag forms a complete element.</li>
+      </ul>
+      <div class="note">
+        <p>Example of a complete element: <code>&lt;p&gt;Hello&lt;/p&gt;</code>. The <code>&lt;p&gt;</code> is the opening tag, <code>Hello</code> is the content, and <code>&lt;/p&gt;</code> is the closing tag.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>Important basic tags</h3>
+      <ul>
+        <li><strong>Headings (<code>&lt;h1&gt;</code> to <code>&lt;h6&gt;</code>):</strong> Used for page headings. <code>&lt;h1&gt;</code> is the largest heading, <code>&lt;h6&gt;</code> is the smallest.</li>
+        <li><strong>Paragraph (<code>&lt;p&gt;</code>):</strong> Used for general text or detailed writing.</li>
+        <li><strong>Line break (<code>&lt;br&gt;</code>):</strong> Moves text to the next line (does not require a closing tag).</li>
+        <li><strong>Horizontal rule (<code>&lt;hr&gt;</code>):</strong> Draws a straight line across the page to separate sections or topics.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>Code example</h3>
+      <p>Save this as <code>tags.html</code> and open it in your browser:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+  &lt;head&gt;
+    &lt;title&gt;Basic Tags Example&lt;/title&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;h1&gt;Learn Web Development&lt;/h1&gt;
+    &lt;p&gt;
+      This is the first step in creating a website. Use it to structure your text.
+    &lt;/p&gt;
+    &lt;hr&gt;
+    &lt;h2&gt;Practice&lt;/h2&gt;
+    &lt;p&gt;
+      Continuous practice is essential for learning programming.
+      &lt;br&gt;
+      Read a new lesson and write code daily.
+    &lt;/p&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+      <p>You should see a large heading, a paragraph, a horizontal line, a smaller heading, and a paragraph split across two lines.</p>
+    </li>
+
+    <li>
+      <h3>Headings at a glance</h3>
+      <p>HTML provides six levels of headings. Use them to create a clear hierarchy on the page:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;h1&gt;Heading 1 — most important&lt;/h1&gt;
+&lt;h2&gt;Heading 2&lt;/h2&gt;
+&lt;h3&gt;Heading 3&lt;/h3&gt;
+&lt;h4&gt;Heading 4&lt;/h4&gt;
+&lt;h5&gt;Heading 5&lt;/h5&gt;
+&lt;h6&gt;Heading 6 — least important&lt;/h6&gt;</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Best practice:</strong> Use only <strong>one</strong> <code>&lt;h1&gt;</code> per page, and do not skip levels (for example, do not jump from <code>&lt;h2&gt;</code> to <code>&lt;h4&gt;</code>). Headings are also used by search engines and screen readers to understand your page structure.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>Try it yourself</h3>
+      <p>Create a file called <code>my-story.html</code> and write a short story about your day using headings, paragraphs, and line breaks:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+  &lt;head&gt;
+    &lt;title&gt;My Day&lt;/title&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;h1&gt;My Day at Work&lt;/h1&gt;
+    &lt;p&gt;Today I learned HTML tags.&lt;/p&gt;
+    &lt;hr&gt;
+    &lt;h2&gt;Morning&lt;/h2&gt;
+    &lt;p&gt;
+      I opened my laptop and started learning.
+      &lt;br&gt;
+      The first tag I studied was the heading tag.
+    &lt;/p&gt;
+    &lt;h2&gt;Evening&lt;/h2&gt;
+    &lt;p&gt;I practiced writing paragraphs and adding line breaks.&lt;/p&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+      <p>Open it in your browser and check the layout. Try changing the text and adding more sections.</p>
+    </li>
+
+    <li>
+      <h3>Common mistakes to avoid</h3>
+      <ul>
+        <li>Forgetting the slash in the closing tag — <code>&lt;/p&gt;</code> not <code>&lt;p&gt;</code>.</li>
+        <li>Nesting elements incorrectly — always close the inner element first. Correct: <code>&lt;p&gt;Hello &lt;strong&gt;world&lt;/strong&gt;&lt;/p&gt;</code>. Wrong: <code>&lt;p&gt;Hello &lt;strong&gt;world&lt;/p&gt;&lt;/strong&gt;</code>.</li>
+        <li>Using <code>&lt;br&gt;</code> or <code>&lt;hr&gt;</code> with a closing tag — they are empty tags and do not need one.</li>
+        <li>Using multiple <code>&lt;h1&gt;</code> tags on one page — use one main heading and then <code>&lt;h2&gt;</code>–<code>&lt;h6&gt;</code> for subsections.</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>Headings look the same size</strong> — Make sure you use different heading levels (<code>h1</code> to <code>h6</code>), and save the file as <code>.html</code>.</li>
+    <li><strong><code>&lt;hr&gt;</code> not visible</strong> — Some browsers hide it if the text color and background are too similar. This is rare, but try another browser.</li>
+    <li><strong>Line break not working</strong> — Check that you used <code>&lt;br&gt;</code> (with angle brackets), not the plain word "br".</li>
+    <li><strong>Raw tags showing on the page</strong> — You forgot the closing <code>&gt;</code> somewhere, or the file was saved as <code>.txt</code>.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now know how to use the most common HTML tags: headings, paragraphs, line breaks, and horizontal rules. These are the building blocks for every web page. In the next lesson, you will learn about text formatting tags such as <strong>bold</strong>, <em>italic</em>, and <u>underline</u>.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="html-lesson-1.html">← Lesson 1: Introduction to HTML and Basic Concepts</a><a href="html-lesson-3.html">Lesson 3: Text Formatting Tags →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+<script>
+// Copy button
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => {
+    console.error("Failed to copy code: ", err);
+  });
+}
+
+// Start highlight.js
+document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll("pre code").forEach((block) => {
+    hljs.highlightElement(block);
+  });
+});
+</script>
+
+</body>
+</html>

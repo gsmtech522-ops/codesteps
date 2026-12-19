@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 15: The this Keyword – CodeSteps</title>
+<meta name="description" content="Learn JavaScript this: global, function, method, arrow functions, call/apply/bind, event handlers and classes. Complete guide with examples.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#javascript">JavaScript</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 15: The <code>this</code> Keyword</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>The this Keyword</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Advanced</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor, any modern browser</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p><code>this</code> is the most misunderstood keyword in JavaScript. Its value is not fixed — it depends on <strong>how</strong> a function is called, not where it was written. Once you understand the four rules, <code>this</code> stops being confusing. This lesson walks through every situation you will ever see.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. The core idea — <code>this</code> depends on the call</h3>
+      <p>Same function, different <code>this</code> depending on how it is invoked:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">function whoAmI() {
+  console.log(this);
+}
+
+// 1. Called as a plain function
+whoAmI();                 // global object (window) or undefined (strict)
+
+// 2. Called as a method
+const obj = { name: 'Ali', whoAmI };
+obj.whoAmI();             // the obj itself
+
+// 3. Called via call/apply/bind
+whoAmI.call({ name: 'Sara' });   // { name: 'Sara' }</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>The four rules, in order of priority:</strong></p>
+        <ol>
+          <li><strong>new</strong> — a new empty object</li>
+          <li><strong>Explicit</strong> — <code>call</code> / <code>apply</code> / <code>bind</code></li>
+          <li><strong>Implicit</strong> — called as a method (<code>obj.fn()</code>)</li>
+          <li><strong>Default</strong> — global object (or <code>undefined</code> in strict mode)</li>
+        </ol>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. Default binding — plain function calls</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Non-strict mode
+function fn1() {
+  console.log(this === window);   // true (browser)
+}
+fn1();
+
+// Strict mode — inside a module or with "use strict"
+'use strict';
+function fn2() {
+  console.log(this);              // undefined
+}
+fn2();</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>ES modules are always strict.</strong> In modern JavaScript, plain function calls give <code>this === undefined</code> — not the global object.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>3. Implicit binding — called as a method</h3>
+      <p>When you call <code>obj.method()</code>، <code>this</code> refers to <code>obj</code>.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const user = {
+  name: 'Ali',
+  greet() {
+    console.log(`Hi, I am ${this.name}`);
+  }
+};
+
+user.greet();           // "Hi, I am Ali"
+
+// What matters is what is to the LEFT of the dot at call time
+const another = { name: 'Sara', greet: user.greet };
+another.greet();        // "Hi, I am Sara"
+
+// Extract the method — loses its this!
+const fn = user.greet;
+fn();                   // "Hi, I am undefined" (or error in strict)</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Nested objects — only the immediate parent matters
+const app = {
+  name: 'App',
+  user: {
+    name: 'Ali',
+    greet() {
+      console.log(this.name);
+    }
+  }
+};
+
+app.user.greet();       // "Ali" — this is app.user</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. The classic bug — losing <code>this</code></h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const timer = {
+  seconds: 0,
+  start() {
+    // ❌ Regular function loses `this`
+    setInterval(function () {
+      this.seconds++;              // `this` is the global or undefined
+      console.log(this.seconds);   // NaN
+    }, 1000);
+  }
+};
+
+// ✅ Fix 1 — arrow function inherits `this`
+const timer2 = {
+  seconds: 0,
+  start() {
+    setInterval(() =&gt; {
+      this.seconds++;
+      console.log(this.seconds);
+    }, 1000);
+  }
+};
+
+// ✅ Fix 2 — save `this` in a variable (old style)
+const timer3 = {
+  seconds: 0,
+  start() {
+    const self = this;
+    setInterval(function () {
+      self.seconds++;
+      console.log(self.seconds);
+    }, 1000);
+  }
+};
+
+// ✅ Fix 3 — bind explicitly
+const timer4 = {
+  seconds: 0,
+  start() {
+    setInterval(function () {
+      this.seconds++;
+      console.log(this.seconds);
+    }.bind(this), 1000);
+  }
+};</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>This is the #1 <code>this</code> bug.</strong> Whenever you pass a method as a callback, you lose its <code>this</code>. Arrow functions or <code>.bind(this)</code> fix it.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>5. Arrow functions and <code>this</code></h3>
+      <p>Arrow functions <strong>do not have their own <code>this</code></strong> — they inherit it from the enclosing scope.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const obj = {
+  name: 'Ali',
+
+  // Regular method — has its own this
+  regular() {
+    console.log('regular:', this.name);
+  },
+
+  // Arrow — inherits this from outside the object literal
+  arrow: () =&gt; {
+    console.log('arrow:', this?.name);   // undefined
+  }
+};
+
+obj.regular();   // "regular: Ali"
+obj.arrow();     // "arrow: undefined"
+
+// Arrow is best inside methods, not as methods
+const team = {
+  name: 'Rockets',
+  members: ['Ali', 'Sara', 'Bilal'],
+  list() {
+    // Arrow inherits `this` from list()
+    return this.members.map(m =&gt; `${m} (${this.name})`);
+  }
+};
+
+console.log(team.list());
+// ['Ali (Rockets)', 'Sara (Rockets)', 'Bilal (Rockets)']</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Rule of thumb:</strong> never use an arrow function as an object method. Use arrows <em>inside</em> methods where you want to keep the outer <code>this</code>.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>6. call and apply — set <code>this</code> explicitly</h3>
+      <p>Both call a function with a specific <code>this</code>.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">function greet(greeting, punctuation) {
+  console.log(`${greeting}, ${this.name}${punctuation}`);
+}
+
+const ali  = { name: 'Ali' };
+const sara = { name: 'Sara' };
+
+// call — arguments one by one
+greet.call(ali, 'Hello', '!');         // "Hello, Ali!"
+
+// apply — arguments as an array
+greet.apply(sara, ['Hi', '?']);         // "Hi, Sara?"
+
+// Useful with Math and arrays
+const nums = [5, 2, 8, 1];
+console.log(Math.max.apply(null, nums));   // 8
+console.log(Math.max(...nums));            // 8 — modern way</code></pre>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Method</th><th>Arguments</th><th>When</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>call(thisArg, a, b, c)</code></td><td>Individual</td><td>You know the arguments</td></tr>
+          <tr><td><code>apply(thisArg, [a, b, c])</code></td><td>Array</td><td>You have an array</td></tr>
+          <tr><td><code>bind(thisArg, a, b)</code></td><td>Returns a new function</td><td>You want a bound version</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>7. bind — permanently set <code>this</code></h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">function greet() {
+  console.log(`Hi, ${this.name}`);
+}
+
+const user = { name: 'Ali' };
+
+// bind returns a new function with `this` locked in
+const boundGreet = greet.bind(user);
+boundGreet();                     // "Hi, Ali"
+
+// Even if called as a method, this is locked
+const obj = { name: 'Sara', greet: boundGreet };
+obj.greet();                      // "Hi, Ali" — bind wins
+
+// Partial application — pre-fill arguments
+function multiply(a, b) {
+  return a * b;
+}
+
+const double = multiply.bind(null, 2);
+console.log(double(5));           // 10
+console.log(double(10));          // 20
+
+// Common use — pass a method with correct this
+class Button {
+  constructor(label) {
+    this.label = label;
+    this.handleClick = this.handleClick.bind(this);
+  }
+  handleClick() {
+    console.log(`Clicked: ${this.label}`);
+  }
+}
+
+const btn = new Button('Save');
+const fn = btn.handleClick;
+fn();                             // "Clicked: Save" — bind kept this</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. <code>this</code> in event handlers</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;button id="btn"&gt;Click me&lt;/button&gt;</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const btn = document.getElementById('btn');
+
+// ✅ Use event.currentTarget — the element the listener is attached to
+btn.addEventListener('click', function (event) {
+  console.log(this === btn);                    // true
+  console.log(this === event.currentTarget);    // true
+  console.log(event.target === btn);            // true
+});
+
+// ❌ Arrow function loses `this`
+btn.addEventListener('click', (event) =&gt; {
+  console.log(this);                            // window (or undefined)
+  console.log(event.currentTarget);             // the button ✅
+});
+
+// Prefer event.currentTarget in modern code — always works,
+// regardless of how the handler is written</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Modern practice:</strong> use <code>event.currentTarget</code> instead of <code>this</code> in event handlers — it works with arrow functions and never surprises you.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>9. <code>this</code> in classes</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">class User {
+  constructor(name) {
+    this.name = name;              // `this` = the new instance
+  }
+
+  greet() {
+    console.log(`Hi, I am ${this.name}`);
+  }
+
+  // Class field arrow — binds `this` automatically
+  greetBound = () =&gt; {
+    console.log(`Hi (bound), I am ${this.name}`);
+  };
+}
+
+const user = new User('Ali');
+user.greet();                       // "Hi, I am Ali"
+
+const fn = user.greet;
+// fn();                            // ❌ error — this is undefined
+
+const bound = user.greetBound;
+bound();                            // ✅ "Hi (bound), I am Ali"
+
+// Class fields with arrow are the modern way to pass methods
+// as callbacks without needing .bind()</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>10. <code>this</code> with <code>new</code></h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">function Person(name) {
+  // `new` creates a fresh object and binds it to `this`
+  this.name = name;
+}
+
+Person.prototype.greet = function () {
+  console.log(`Hi, I am ${this.name}`);
+};
+
+const ali = new Person('Ali');
+ali.greet();               // "Hi, I am Ali"
+
+// What `new` does:
+// 1. Creates a new empty object
+// 2. Binds it to `this`
+// 3. Runs the function body
+// 4. Returns the object (unless the function returns another object)</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Constructor functions must be called with <code>new</code>.</strong> Without it, <code>this</code> points to the global object — a subtle bug.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>11. The four rules at a glance</h3>
+      <table>
+        <thead>
+          <tr><th>Priority</th><th>Rule</th><th>Call</th><th><code>this</code></th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1 (highest)</td><td><code>new</code> binding</td><td><code>new Fn()</code></td><td>The new object</td></tr>
+          <tr><td>2</td><td>Explicit binding</td><td><code>fn.call(x)</code>، <code>fn.bind(x)()</code></td><td>x</td></tr>
+          <tr><td>3</td><td>Implicit binding</td><td><code>obj.fn()</code></td><td>obj</td></tr>
+          <tr><td>4 (lowest)</td><td>Default binding</td><td><code>fn()</code></td><td>global / undefined</td></tr>
+          <tr><td>—</td><td>Arrow function</td><td>any</td><td>Inherits from enclosing scope</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Competing rules — higher priority wins
+const obj = {
+  name: 'obj',
+  fn() { console.log(this.name); }
+};
+
+obj.fn();                            // "obj" — implicit
+
+obj.fn.call({ name: 'explicit' });   // "explicit" — explicit beats implicit
+
+const Bound = obj.fn.bind({ name: 'bound' });
+new Bound();                          // a fresh empty object — new beats bind</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>12. Common mistakes and how to avoid them</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// ❌ 1. Passing a method as a callback
+const obj = {
+  name: 'Ali',
+  greet() { console.log(this.name); }
+};
+
+setTimeout(obj.greet, 100);              // undefined
+// ✅ Fix
+setTimeout(() =&gt; obj.greet(), 100);
+setTimeout(obj.greet.bind(obj), 100);
+
+// ❌ 2. Regular function inside a method
+const obj2 = {
+  items: [1, 2, 3],
+  sum() {
+    return this.items.reduce(function (total, n) {
+      return total + n;                  // this here is not obj2
+    }, 0);
+  }
+};
+// ✅ Fix — arrow function inside reduce
+const obj3 = {
+  items: [1, 2, 3],
+  sum() {
+    return this.items.reduce((total, n) =&gt; total + n, 0);
+  }
+};
+
+// ❌ 3. Using `this` in an object literal's arrow method
+const obj4 = {
+  name: 'Ali',
+  greet: () =&gt; console.log(this.name)   // wrong
+};
+// ✅ Fix — use a regular method
+
+// ❌ 4. Losing `this` when destructuring a method
+const { greet } = obj;
+greet();                                 // undefined
+// ✅ Fix — bind it or use obj.greet()</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>13. Complete example — a stopwatch</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">function createStopwatch() {
+  // Private state — a closure
+  let elapsed = 0;
+  let timerId = null;
+  let running = false;
+
+  return {
+    start() {
+      if (running) return;
+      running = true;
+      timerId = setInterval(() =&gt; {
+        elapsed += 100;
+        console.log(`Elapsed: ${(elapsed / 1000).toFixed(1)}s`);
+      }, 100);
+    },
+
+    stop() {
+      if (!running) return;
+      running = false;
+      clearInterval(timerId);
+      timerId = null;
+    },
+
+    reset() {
+      this.stop();
+      elapsed = 0;
+      console.log('Reset');
+    },
+
+    get elapsed() {
+      return elapsed / 1000;
+    }
+  };
+}
+
+const sw = createStopwatch();
+sw.start();                              // logs elapsed every 100ms
+
+// Here `this` inside reset() refers to the returned object,
+// because sw.reset() is an implicit binding.</code></pre>
+      </div>
+      <p>This example uses <code>this</code> in the method <code>reset()</code> and, if you call it as <code>sw.reset()</code>، <code>this</code> points to the returned object — perfect. If you extracted <code>reset</code> into a variable, you would need to bind it.</p>
+    </li>
+
+    <li>
+      <h3>14. Best practices</h3>
+      <ul>
+        <li>✅ Ask "how was this called?" — not "where was this written?"</li>
+        <li>✅ Use regular methods on objects and classes — they get implicit binding.</li>
+        <li>✅ Use arrow functions inside methods to inherit <code>this</code>.</li>
+        <li>✅ Never use arrow functions as object methods.</li>
+        <li>✅ Use <code>.bind(this)</code> when passing methods as callbacks.</li>
+        <li>✅ Use class field arrow syntax <code>handleClick = () =&gt; {}</code> for event handlers.</li>
+        <li>✅ In event handlers, prefer <code>event.currentTarget</code> over <code>this</code>.</li>
+        <li>✅ Remember <code>call</code> for individual args، <code>apply</code> for arrays.</li>
+        <li>✅ Remember the priority: <code>new</code> &gt; explicit &gt; implicit &gt; default.</li>
+        <li>✅ Prefer avoiding <code>this</code> when a closure works just as well.</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong><code>this</code> is <code>undefined</code> inside a method</strong> — You are running in strict mode and passed the method as a callback without binding. Use <code>.bind(this)</code> or an arrow function.</li>
+    <li><strong><code>this</code> is <code>window</code> instead of the object</strong> — Non-strict mode + plain function call. Check the call site.</li>
+    <li><strong>Method works alone but not in a callback</strong> — Implicit binding is lost. Wrap it: <code>() =&gt; obj.method()</code> or <code>obj.method.bind(obj)</code>.</li>
+    <li><strong>Arrow function ignores <code>this</code> from <code>call</code></strong> — Correct — arrows ignore explicit binding. Use a regular function.</li>
+    <li><strong><code>this</code> in a class field is wrong</strong> — Class fields with arrows capture <code>this</code> at construction time — that is usually what you want.</li>
+    <li><strong>Two objects share a method — <code>this</code> is wrong</strong> — Only the object to the left of the dot at call time matters.</li>
+    <li><strong>Cannot use <code>new</code> on an arrow function</strong> — Arrows have no <code>this</code> and no prototype. Use a regular function or a class.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now understand <code>this</code> — the four binding rules (new، explicit، implicit، default), how arrow functions inherit instead of defining their own, how <code>call</code>، <code>apply</code>، and <code>bind</code> work, and how <code>this</code> behaves in classes, constructors, and event handlers. You also know the common pitfalls and how to avoid them with modern patterns. In the next lesson, you will begin DOM manipulation — how JavaScript reads and changes the HTML on the page.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="js-lesson-14.html">← Lesson 14: Closures &amp;amp; Higher-Order Functions</a><a href="js-lesson-16.html">Lesson 16: DOM Basics →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/html.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

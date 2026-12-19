@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 24: CSS Preprocessors &amp; Build Tools – CodeSteps</title>
+<meta name="description" content="Learn CSS preprocessors and build tools: Sass/SCSS, Less, PostCSS, Vite, autoprefixer, PurgeCSS, cssnano and modern CSS workflows.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#css">CSS</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 24: CSS Preprocessors &amp; Build Tools</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>CSS Tooling</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Advanced</span></dd>
+    <dt>Requires</dt>
+    <dd>Node.js, npm, a code editor</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>Modern CSS is powerful — but preprocessors and build tools still make large projects easier: variables on steroids، nesting، mixins، autoprefixing, and bundling. This lesson explains when to use them, when not to, and how to set up a modern workflow.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. What is a CSS preprocessor?</h3>
+      <p>A preprocessor takes a special CSS-like language and compiles it into plain CSS the browser understands.</p>
+      <table>
+        <thead>
+          <tr><th>Preprocessor</th><th>Extension</th><th>Popularity</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Sass / SCSS</strong></td><td><code>.scss</code>، <code>.sass</code></td><td>⭐⭐⭐⭐⭐ Dominant</td></tr>
+          <tr><td><strong>Less</strong></td><td><code>.less</code></td><td>⭐⭐ Declining</td></tr>
+          <tr><td><strong>Stylus</strong></td><td><code>.styl</code></td><td>⭐ Niche</td></tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <p><strong>Key idea:</strong> preprocessors do not add features to the browser — they generate CSS. What they add is developer ergonomics.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. Do you need a preprocessor in 2026?</h3>
+      <p>Native CSS now has variables، nesting, and math — features that used to be the main reason to use Sass.</p>
+      <table>
+        <thead>
+          <tr><th>Feature</th><th>Sass (2015)</th><th>Native CSS (2026)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Variables</td><td>✅ <code>$var</code></td><td>✅ <code>--var</code></td></tr>
+          <tr><td>Nesting</td><td>✅</td><td>✅ (supported)</td></tr>
+          <tr><td>Math</td><td>✅ <code>+ - * /</code></td><td>✅ <code>calc()</code></td></tr>
+          <tr><td>Mixins</td><td>✅ <code>@mixin</code></td><td>❌ Still Sass-only</td></tr>
+          <tr><td>Loops / conditionals</td><td>✅ <code>@for @if</code></td><td>❌ Still Sass-only</td></tr>
+          <tr><td>Partial imports</td><td>✅ <code>@use</code></td><td>✅ <code>@import</code> / <code>@layer</code></td></tr>
+          <tr><td>Functions</td><td>✅ User-defined</td><td>⚠️ Limited</td></tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <p><strong>Verdict:</strong> for small to medium projects, native CSS is usually enough. For large design systems with heavy mixins and loops, Sass still earns its place.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>3. Sass basics — variables and nesting</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-scss">// Variables (Sass-specific — different from CSS variables)
+$color-primary: #1e40af;
+$space-md: 16px;
+$radius-md: 10px;
+
+// Nesting
+.card {
+  padding: $space-md;
+  border-radius: $radius-md;
+  background: white;
+
+  // Nested selector — compiled as .card .card__title
+  .card__title {
+    font-size: 18px;
+    color: $color-primary;
+  }
+
+  // The & symbol refers to the parent selector
+  &:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  }
+
+  // Modifier with &
+  &--featured {
+    border: 2px solid $color-primary;
+  }
+}</code></pre>
+      </div>
+      <p>Compiles to:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.card {
+  padding: 16px;
+  border-radius: 10px;
+  background: white;
+}
+
+.card .card__title {
+  font-size: 18px;
+  color: #1e40af;
+}
+
+.card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.card--featured {
+  border: 2px solid #1e40af;
+}</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Do not nest more than 3 levels deep.</strong> Deep nesting produces long CSS selectors with high specificity — the exact problem architecture tries to prevent.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. Sass mixins — reusable blocks</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-scss">// Define once
+@mixin flex-center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+// Mixin with arguments
+@mixin button($bg, $color: white) {
+  background: $bg;
+  color: $color;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+// Use anywhere
+.hero {
+  @include flex-center;
+  min-height: 100vh;
+}
+
+.btn-primary {
+  @include button(#1e40af);
+}
+
+.btn-danger {
+  @include button(#dc2626);
+}</code></pre>
+      </div>
+      <div class="note">
+        <p>Modern CSS does not have mixins yet. They are the #1 remaining reason to use Sass. If you find yourself writing the same 5 lines over and over, a mixin helps.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>5. Sass functions and loops</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-scss">// Custom function
+@function double($value) {
+  @return $value * 2;
+}
+
+.box {
+  padding: double(10px);   // 20px
+}
+
+// Loop — generate utility classes
+@for $i from 1 through 6 {
+  .mt-#{$i} {
+    margin-top: #{$i * 4}px;
+  }
+}
+
+// Generates:
+// .mt-1 { margin-top: 4px; }
+// .mt-2 { margin-top: 8px; }
+// .mt-3 { margin-top: 12px; }
+// ...
+// .mt-6 { margin-top: 24px; }
+
+// Each loop over a list
+$colors: (
+  "primary": #1e40af,
+  "danger":  #dc2626,
+  "success": #16a34a
+);
+
+@each $name, $color in $colors {
+  .text-#{$name} {
+    color: $color;
+  }
+}
+
+// Generates:
+// .text-primary { color: #1e40af; }
+// .text-danger { color: #dc2626; }
+// .text-success { color: #16a34a; }</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>This is where Sass shines.</strong> Generating 100 utility classes with 10 lines of code is impossible in native CSS.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>6. Sass modules — @use and @forward</h3>
+      <p>The modern way to organize Sass (replaces the old <code>@import</code>):</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-scss">// _colors.scss
+$primary: #1e40af;
+$danger:  #dc2626;
+
+$colors: (
+  "primary": $primary,
+  "danger":  $danger
+);</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-scss">// _mixins.scss
+@mixin flex-center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+@mixin button($bg, $color: white) {
+  background: $bg;
+  color: $color;
+  padding: 10px 20px;
+  border-radius: 8px;
+}</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-scss">// main.scss
+@use "colors" as c;
+@use "mixins" as m;
+
+.hero {
+  @include m.flex-center;
+  background: c.$primary;
+}
+
+.btn-danger {
+  @include m.button(c.$danger);
+}</code></pre>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Directive</th><th>Purpose</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>@use "file"</code></td><td>Import a module — with a namespace</td></tr>
+          <tr><td><code>@forward "file"</code></td><td>Re-export members from another file</td></tr>
+          <tr><td><code>@use "file" as *</code></td><td>Import without a namespace (avoid)</td></tr>
+        </tbody>
+      </table>
+      <div class="warning">
+        <p><strong>Avoid <code>@import</code> in Sass</strong> — it is deprecated. Use <code>@use</code> and <code>@forward</code> — they are faster and avoid global scope pollution.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>7. PostCSS — modern CSS transformations</h3>
+      <p>PostCSS is not a preprocessor — it is a CSS <em>processor</em> that runs plugins on your CSS. It can do almost anything.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-json">// package.json — example plugins
+{
+  "postcss": {
+    "plugins": {
+      "autoprefixer": {},
+      "postcss-preset-env": { "stage": 3 },
+      "cssnano": {}
+    }
+  }
+}</code></pre>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Plugin</th><th>What it does</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>autoprefixer</strong></td><td>Adds <code>-webkit-</code>، <code>-moz-</code> prefixes based on browserlist</td></tr>
+          <tr><td><strong>postcss-preset-env</strong></td><td>Polyfills modern CSS to older browsers</td></tr>
+          <tr><td><strong>cssnano</strong></td><td>Minifies CSS for production</td></tr>
+          <tr><td><strong>purgecss</strong></td><td>Removes unused CSS</td></tr>
+          <tr><td><strong>postcss-nested</strong></td><td>Enables nesting before browsers support it</td></tr>
+          <tr><td><strong>postcss-import</strong></td><td>Bundles <code>@import</code> statements</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Input */
+:root {
+  --gap: 12px;
+}
+
+.grid {
+  display: grid;
+  gap: var(--gap);
+  user-select: none;
+}
+
+/* Output after autoprefixer + preset-env */
+:root {
+  --gap: 12px;
+}
+
+.grid {
+  display: -ms-grid;
+  display: grid;
+  grid-gap: 12px;
+  gap: 12px;
+  -webkit-user-select: none;
+     -moz-user-select: none;
+      -ms-user-select: none;
+          user-select: none;
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. Modern build tools</h3>
+      <table>
+        <thead>
+          <tr><th>Tool</th><th>Best for</th><th>Speed</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Vite</strong></td><td>Almost everything — modern standard</td><td>⚡ Very fast</td></tr>
+          <tr><td><strong>Parcel</strong></td><td>Zero-config projects</td><td>Fast</td></tr>
+          <tr><td><strong>esbuild</strong></td><td>Bundling — direct use</td><td>⚡ Fastest</td></tr>
+          <tr><td><strong>Webpack</strong></td><td>Legacy and complex setups</td><td>Slower</td></tr>
+          <tr><td><strong>Parcel + PostCSS</strong></td><td>Simple CSS pipelines</td><td>Fast</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-bash"># Create a Vite project
+npm create vite@latest my-site
+
+# Install Sass (Vite handles it automatically)
+npm install -D sass
+
+# Dev server with hot reload
+npm run dev
+
+# Production build
+npm run build</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Vite is the modern default.</strong> It starts instantly، supports Sass, PostCSS، and TypeScript out of the box, and produces optimized production builds.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>9. A complete modern workflow</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-plaintext">my-project/
+├── package.json
+├── vite.config.js
+├── postcss.config.js
+├── index.html
+└── src/
+    ├── main.js
+    └── styles/
+        ├── main.scss         ← entry point
+        ├── _tokens.scss
+        ├── _mixins.scss
+        ├── _reset.scss
+        ├── _base.scss
+        ├── _layout.scss
+        ├── components/
+        │   ├── _button.scss
+        │   ├── _card.scss
+        │   └── _header.scss
+        └── _utilities.scss</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-json">// package.json
+{
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "sass": "^1.77.0",
+    "vite": "^5.2.0"
+  }
+}</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-js">// vite.config.js
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+  css: {
+    preprocessorOptions: {
+      scss: {
+        additionalData: `@use "src/styles/tokens" as *;`
+      }
+    }
+  }
+});</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-js">// postcss.config.js
+export default {
+  plugins: {
+    'postcss-preset-env': { stage: 3 },
+    'autoprefixer': {},
+    'cssnano': { preset: 'default' }   // only in production
+  }
+};</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-scss">// main.scss — entry point
+@use "tokens";
+@use "mixins";
+@use "reset";
+@use "base";
+@use "layout";
+
+@use "components/button";
+@use "components/card";
+@use "components/header";
+
+@use "utilities";</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>10. Autoprefixer and browserlist</h3>
+      <p>Instead of writing vendor prefixes by hand، let autoprefixer do it based on your target browsers.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-json">// package.json
+{
+  "browserslist": [
+    "> 0.5%",
+    "last 2 versions",
+    "not dead"
+  ]
+}</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* You write */
+.glass {
+  backdrop-filter: blur(8px);
+  user-select: none;
+}
+
+/* Autoprefixer outputs */
+.glass {
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  user-select: none;
+}</code></pre>
+      </div>
+      <div class="note">
+        <p>Update your <code>browserslist</code> yearly — supported browsers change fast, and stale targets bloat your CSS.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>11. Purging unused CSS</h3>
+      <p>Frameworks like Bootstrap contain hundreds of classes you will never use. PurgeCSS removes them by scanning your HTML/JS.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-js">// postcss.config.js
+import purgecss from '@fullhuman/postcss-purgecss';
+
+export default {
+  plugins: [
+    purgecss({
+      content: ['./**/*.html', './src/**/*.js'],
+      defaultExtractor: content =&gt;
+        content.match(/[\w-/:]+(?&lt;!:)/g) || []
+    })
+  ]
+};</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Careful:</strong> PurgeCSS scans source files. Classes added by JavaScript at runtime must be safelisted، or they will be removed.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>12. Source maps for debugging</h3>
+      <p>Source maps let DevTools show your original <code>.scss</code> file instead of the compiled CSS — essential for debugging Sass.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-js">// vite.config.js
+export default defineConfig({
+  css: {
+    devSourcemap: true   // enable source maps in development
+  }
+});</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Compiled CSS ends with a comment */
+.card { padding: 16px; }
+/*# sourceMappingURL=main.css.map */</code></pre>
+      </div>
+      <div class="note">
+        <p>Source maps are for development only — they are stripped in production builds to save bandwidth.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>13. When to skip the build step</h3>
+      <p>You do not always need a preprocessor or bundler.</p>
+      <ul>
+        <li><strong>Small static site</strong> — plain CSS is fine. Use <code>@layer</code>، variables، and modern selectors.</li>
+        <li><strong>Single-page app in 2026</strong> — CSS is powerful enough for most projects without Sass.</li>
+        <li><strong>Design system with tokens</strong> — CSS variables give you 90% of what Sass variables do.</li>
+        <li><strong>Web Components</strong> — Shadow DOM scoping means fewer architectural problems.</li>
+      </ul>
+      <div class="note">
+        <p><strong>Rule of thumb:</strong> add a build step when you find yourself repeating patterns that native CSS cannot express (mixins، loops، complex math). Do not add one "just because".</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>14. Complete example — Sass + Vite + PostCSS project</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-scss">// src/styles/_tokens.scss
+$color-primary: #1e40af;
+$color-primary-hover: #1d4ed8;
+$color-danger: #dc2626;
+$color-text: #111827;
+$color-muted: #6b7280;
+$color-border: #e5e7eb;
+$color-bg: #f3f4f6;
+
+$space-1: 4px;
+$space-2: 8px;
+$space-3: 12px;
+$space-4: 16px;
+$space-5: 24px;
+$space-6: 32px;
+
+$radius-sm: 6px;
+$radius-md: 10px;
+$radius-lg: 16px;
+
+$breakpoint-md: 768px;
+$breakpoint-lg: 1024px;</code></pre>
+      </div>
+
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-scss">// src/styles/_mixins.scss
+@use "tokens" as t;
+
+@mixin flex-center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+@mixin button-variant($bg, $color: white) {
+  background: $bg;
+  color: $color;
+
+  &:hover {
+    filter: brightness(1.08);
+  }
+
+  &:focus-visible {
+    outline: 2px solid $bg;
+    outline-offset: 2px;
+  }
+}
+
+@mixin card {
+  background: white;
+  border: 1px solid t.$color-border;
+  border-radius: t.$radius-lg;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+@mixin respond-to($size) {
+  @if $size == md {
+    @media (min-width: t.$breakpoint-md) { @content; }
+  } @else if $size == lg {
+    @media (min-width: t.$breakpoint-lg) { @content; }
+  }
+}</code></pre>
+      </div>
+
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-scss">// src/styles/components/_button.scss
+@use "../tokens" as t;
+@use "../mixins" as m;
+
+.c-button {
+  display: inline-block;
+  padding: t.$space-3 t.$space-5;
+  border: none;
+  border-radius: t.$radius-sm;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: filter 0.15s ease;
+}
+
+.c-button--primary {
+  @include m.button-variant(t.$color-primary);
+}
+
+.c-button--danger {
+  @include m.button-variant(t.$color-danger);
+}</code></pre>
+      </div>
+
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-scss">// src/styles/components/_card.scss
+@use "../tokens" as t;
+@use "../mixins" as m;
+
+.c-card {
+  @include m.card;
+  padding: t.$space-5;
+
+  // Nested elements — max 2 levels
+  .c-card__title {
+    font-size: 18px;
+    color: t.$color-primary;
+    margin-bottom: t.$space-2;
+  }
+
+  .c-card__text {
+    color: t.$color-muted;
+    font-size: 14px;
+  }
+
+  // Responsive
+  @include m.respond-to(md) {
+    padding: t.$space-6;
+  }
+
+  // Modifier
+  &--featured {
+    border-color: t.$color-primary;
+    border-width: 2px;
+  }
+}</code></pre>
+      </div>
+
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-scss">// src/styles/main.scss
+@use "tokens";
+@use "mixins";
+@use "reset";
+@use "base";
+
+@use "components/button";
+@use "components/card";</code></pre>
+      </div>
+
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-bash"># Dev
+npm run dev      # → http://localhost:5173 with hot reload
+
+# Production
+npm run build    # → dist/ with minified, prefixed, bundled CSS</code></pre>
+      </div>
+      <p>In the browser, everything is plain CSS — but you wrote it with variables، mixins، nesting، and responsive helpers. This is what a professional CSS workflow looks like in 2026.</p>
+    </li>
+
+    <li>
+      <h3>15. Best practices</h3>
+      <ul>
+        <li>✅ Prefer native CSS first — add a preprocessor only when you need mixins or loops.</li>
+        <li>✅ Use Sass modules (<code>@use</code>، <code>@forward</code>) — never <code>@import</code>.</li>
+        <li>✅ Keep nesting shallow — 3 levels maximum.</li>
+        <li>✅ Let autoprefixer handle vendor prefixes — never write <code>-webkit-</code> manually.</li>
+        <li>✅ Use PostCSS + preset-env for the balance of modern syntax and compatibility.</li>
+        <li>✅ Minify with cssnano for production.</li>
+        <li>✅ Purge unused CSS but safelist dynamic classes.</li>
+        <li>✅ Enable source maps in dev only.</li>
+        <li>✅ Update <code>browserslist</code> yearly — otherwise you ship unnecessary prefixes.</li>
+        <li>✅ Use Vite for new projects — it is fast and standard.</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>Sass not compiling</strong> — Check the file extension (<code>.scss</code>) and the imports. Sass errors show file and line number.</li>
+    <li><strong>Deep nesting produced huge CSS</strong> — Flatten your selectors, or use <code>&amp;</code> correctly to avoid compound selectors.</li>
+    <li><strong>Autoprefixer added too many prefixes</strong> — Your <code>browserslist</code> targets are outdated. Update it.</li>
+    <li><strong>PurgeCSS removed used classes</strong> — Add them to the <code>safelist</code> option. Dynamic classes need this.</li>
+    <li><strong>CSS file is enormous</strong> — Purge unused styles, or check for deep nesting and duplicated rules.</li>
+    <li><strong>Source maps not working</strong> — Ensure dev mode is on and the <code>.map</code> file is being served next to the CSS.</li>
+    <li><strong>Build tool too slow</strong> — Vite is fast; if yours is slow, you may be running Webpack without caching, or scanning too many files.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now know when and how to use CSS preprocessors and build tools: Sass for mixins، loops, and modules, PostCSS for autoprefixing and minification, Vite for a modern dev server, and the trade-offs of adding these tools versus staying with native CSS. Modern CSS is stronger than ever — the key is knowing when a preprocessor actually helps. In the next lesson, you will learn CSS performance and optimization — reducing file size and runtime cost.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="css-lesson-23.html">← Lesson 23: CSS Architecture (BEM, ITCSS، Utility-first)</a><a href="css-lesson-25.html">Lesson 25: CSS Performance &amp;amp; Optimization →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/css.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/scss.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/json.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/plaintext.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

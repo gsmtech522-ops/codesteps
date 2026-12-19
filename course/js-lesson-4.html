@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 4: Control Flow (if, switch) – CodeSteps</title>
+<meta name="description" content="Learn JavaScript control flow: if, else if, else, nested conditions, switch statements, guard clauses and real world patterns.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#javascript">JavaScript</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 4: Control Flow (if, switch)</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>Conditional Logic</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Beginner</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor, any modern browser</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>Programs do not just run top to bottom — they make decisions. <strong>Control flow</strong> is how you tell your program: "if this is true, do that, otherwise do something else." Every interactive app is built on these decisions.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. What is control flow?</h3>
+      <p>By default, JavaScript runs one line at a time, top to bottom. Control flow statements let you <strong>branch</strong> — skip lines, choose between options, or repeat work.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const age = 20;
+
+// Without control flow: always the same output
+console.log('Welcome!');
+
+// With control flow: different output depending on the data
+if (age &gt;= 18) {
+  console.log('You can vote.');
+} else {
+  console.log('Too young to vote.');
+}</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Three forms of control flow:</strong> conditional (<code>if</code>، <code>switch</code>)، loops (Lesson 5)، and function calls (Lesson 6).</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. The if statement</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Basic if
+if (condition) {
+  // runs when condition is true
+}
+
+// Real example
+const temperature = 35;
+
+if (temperature &gt; 30) {
+  console.log('It is hot outside.');
+}</code></pre>
+      </div>
+      <ul>
+        <li><code>condition</code> is an expression that evaluates to <code>true</code> or <code>false</code>.</li>
+        <li>The block <code>{ ... }</code> runs only when the condition is truthy.</li>
+        <li>If the condition is falsy, the block is skipped.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>3. if / else</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const age = 15;
+
+if (age &gt;= 18) {
+  console.log('You can drive.');
+} else {
+  console.log('Not yet.');
+}</code></pre>
+      </div>
+      <p>The <code>else</code> block runs when the condition is falsy. Only one of the two blocks ever runs.</p>
+    </li>
+
+    <li>
+      <h3>4. if / else if / else — multiple conditions</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const score = 82;
+
+if (score &gt;= 90) {
+  console.log('Grade: A');
+} else if (score &gt;= 80) {
+  console.log('Grade: B');
+} else if (score &gt;= 70) {
+  console.log('Grade: C');
+} else if (score &gt;= 60) {
+  console.log('Grade: D');
+} else {
+  console.log('Grade: F');
+}
+// → "Grade: B"</code></pre>
+      </div>
+      <ul>
+        <li>Conditions are checked <strong>top to bottom</strong> — the first true one wins.</li>
+        <li>Once a branch runs, all remaining branches are skipped.</li>
+        <li><code>else</code> is optional and runs when nothing else matched.</li>
+      </ul>
+      <div class="note">
+        <p><strong>Order matters.</strong> If you wrote <code>if (score &gt;= 60)</code> first, every passing score would show "D". Start with the most specific condition.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>5. Truthy and falsy in conditions</h3>
+      <p>Any value can be used as a condition. Falsy values skip the block; everything else runs it.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">if ('hello') console.log('truthy');    // runs
+if ('')      console.log('falsy');     // skipped
+if (0)       console.log('falsy');     // skipped
+if (42)      console.log('truthy');    // runs
+if (null)    console.log('falsy');     // skipped
+if ([])      console.log('truthy');    // runs — empty array is truthy!
+if ({})      console.log('truthy');    // runs</code></pre>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Falsy values</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>false</code>، <code>0</code>، <code>-0</code>، <code>0n</code></td></tr>
+          <tr><td><code>''</code>، <code>null</code>، <code>undefined</code>، <code>NaN</code></td></tr>
+        </tbody>
+      </table>
+      <div class="warning">
+        <p><strong>Empty arrays and objects are truthy.</strong> Use <code>arr.length &gt; 0</code> instead of <code>if (arr)</code> when checking for empty collections.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>6. Block scoping with if</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Variables declared with let / const are block-scoped
+if (true) {
+  const message = 'inside';
+  console.log(message);   // "inside"
+}
+// console.log(message);   // ReferenceError
+
+// Variables declared with var leak
+if (true) {
+  var leaked = 'oops';
+}
+console.log(leaked);       // "oops"</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Always use <code>const</code> and <code>let</code>.</strong> They keep variables inside the block where they belong.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>7. Nested conditions</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const isLoggedIn = true;
+const isAdmin = false;
+
+if (isLoggedIn) {
+  if (isAdmin) {
+    console.log('Welcome, admin.');
+  } else {
+    console.log('Welcome, user.');
+  }
+} else {
+  console.log('Please log in.');
+}</code></pre>
+      </div>
+      <p><strong>Combine conditions instead</strong> when nesting gets deep:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">if (isLoggedIn &amp;&amp; isAdmin) {
+  console.log('Welcome, admin.');
+} else if (isLoggedIn) {
+  console.log('Welcome, user.');
+} else {
+  console.log('Please log in.');
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. Compound conditions with &amp;&amp; and ||</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const age = 25;
+const hasLicense = true;
+const hasInsurance = true;
+
+// AND — both must be true
+if (age &gt;= 18 &amp;&amp; hasLicense) {
+  console.log('You can drive.');
+}
+
+// OR — at least one must be true
+if (age &lt; 18 || !hasLicense) {
+  console.log('Not eligible.');
+}
+
+// Complex — group for clarity
+if ((age &gt;= 18 &amp;&amp; hasLicense) &amp;&amp; hasInsurance) {
+  console.log('Fully covered.');
+}</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Always add parentheses</strong> when mixing <code>&amp;&amp;</code> and <code>||</code>. Precedence rules will surprise you otherwise.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>9. The switch statement</h3>
+      <p>Use <code>switch</code> when comparing one value against many possible cases.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const day = 'Tue';
+
+switch (day) {
+  case 'Mon':
+    console.log('Start of the week.');
+    break;
+  case 'Tue':
+    console.log('Second day.');
+    break;
+  case 'Wed':
+    console.log('Middle of the week.');
+    break;
+  case 'Sat':
+  case 'Sun':
+    console.log('Weekend!');
+    break;
+  default:
+    console.log('Unknown day.');
+}</code></pre>
+      </div>
+      <ul>
+        <li><code>switch (value)</code> compares with <strong>strict equality</strong> (<code>===</code>).</li>
+        <li>Each <code>case</code> is a value to match.</li>
+        <li><code>break</code> stops execution after a match — without it, execution falls through.</li>
+        <li><code>default</code> runs when no case matches — optional but recommended.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>10. Fall-through and intentional grouping</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Fall-through (missing break) — usually a bug
+switch (1) {
+  case 1:
+    console.log('One');
+  case 2:
+    console.log('Two');   // also runs!
+  case 3:
+    console.log('Three'); // also runs!
+}
+// Logs: "One"، "Two"، "Three"</code></pre>
+      </div>
+      <p>But sometimes fall-through is intentional — multiple cases share one block:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const fruit = 'apple';
+
+switch (fruit) {
+  case 'apple':
+  case 'pear':
+  case 'peach':
+    console.log('Pome or stone fruit.');
+    break;
+  case 'orange':
+  case 'lemon':
+    console.log('Citrus.');
+    break;
+  default:
+    console.log('Unknown fruit.');
+}</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Always double-check <code>break</code>.</strong> Missing breaks are one of the most common switch bugs.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>11. switch vs if/else — when to use which</h3>
+      <table>
+        <thead>
+          <tr><th>Use <code>switch</code></th><th>Use <code>if / else if</code></th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Comparing one value against many exact matches</td><td>Comparing ranges (<code>&gt;</code>، <code>&lt;</code>)</td></tr>
+          <tr><td>Values are strings, numbers, or symbols</td><td>Conditions combine multiple variables</td></tr>
+          <tr><td>The same value is used in each check</td><td>Complex boolean expressions</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// ✅ switch — clean for exact matches
+switch (role) {
+  case 'admin': grantAll(); break;
+  case 'editor': grantEdit(); break;
+  case 'viewer': grantRead(); break;
+  default: grantNone();
+}
+
+// ✅ if/else — for ranges
+if (score &gt;= 90)      grade = 'A';
+else if (score &gt;= 80) grade = 'B';
+else                  grade = 'C';</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>12. Guard clauses — early return</h3>
+      <p>Instead of deeply nested <code>if</code> blocks, handle error cases first and return early.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// ❌ Nested — hard to read
+function processOrder(order) {
+  if (order) {
+    if (order.items &amp;&amp; order.items.length &gt; 0) {
+      if (order.paid) {
+        return 'Processing...';
+      } else {
+        return 'Payment required';
+      }
+    } else {
+      return 'Empty order';
+    }
+  } else {
+    return 'No order provided';
+  }
+}
+
+// ✅ Guard clauses — flat and clear
+function processOrder(order) {
+  if (!order) return 'No order provided';
+  if (!order.items || order.items.length === 0) return 'Empty order';
+  if (!order.paid) return 'Payment required';
+
+  return 'Processing...';
+}</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Guard clauses</strong> make functions shorter and easier to read. Handle the exceptions first, then write the happy path.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>13. Ternary as a shortcut for simple if/else</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// if / else — 5 lines
+let status;
+if (age &gt;= 18) {
+  status = 'adult';
+} else {
+  status = 'minor';
+}
+
+// Ternary — 1 line
+const status2 = age &gt;= 18 ? 'adult' : 'minor';</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Nest ternaries sparingly.</strong> One level is clear; three levels is a maintenance nightmare. Use <code>if / else if</code> instead.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>14. Real-world example — login validation</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">function validateLogin(username, password) {
+  // Guard clauses first
+  if (!username) {
+    return { ok: false, message: 'Username is required.' };
+  }
+  if (!password) {
+    return { ok: false, message: 'Password is required.' };
+  }
+  if (username.length &lt; 3) {
+    return { ok: false, message: 'Username is too short.' };
+  }
+  if (password.length &lt; 8) {
+    return { ok: false, message: 'Password must be at least 8 characters.' };
+  }
+
+  // Happy path
+  if (username === 'admin' &amp;&amp; password === 'secret123') {
+    return { ok: true, message: 'Welcome back!' };
+  } else {
+    return { ok: false, message: 'Invalid credentials.' };
+  }
+}
+
+console.log(validateLogin('', ''));           // Username is required.
+console.log(validateLogin('ali', '123'));     // Password must be at least 8 characters.
+console.log(validateLogin('admin', 'secret123')); // Welcome back!</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>15. Real-world example — a menu system</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">function handleMenu(choice) {
+  switch (choice) {
+    case '1':
+      console.log('📄 New file');
+      break;
+    case '2':
+      console.log('💾 Save file');
+      break;
+    case '3':
+      console.log('📂 Open file');
+      break;
+    case '4':
+    case 'q':
+    case 'quit':
+      console.log('👋 Goodbye');
+      break;
+    default:
+      console.log('❓ Unknown option');
+  }
+}
+
+handleMenu('1');     // 📄 New file
+handleMenu('q');     // 👋 Goodbye
+handleMenu('x');     // ❓ Unknown option</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>16. Complete example — pricing by age</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">function ticketPrice(age, isStudent) {
+  // Guard clauses
+  if (typeof age !== 'number' || age &lt; 0) {
+    return 'Invalid age';
+  }
+
+  // Ranges with if / else if
+  if (age &lt; 5) {
+    return 0;                    // free for toddlers
+  } else if (age &lt; 13) {
+    return 8;                    // child
+  } else if (age &lt; 65) {
+    return isStudent ? 12 : 15;  // student discount inside adult
+  } else {
+    return 10;                   // senior
+  }
+}
+
+console.log(ticketPrice(3, false));    // 0
+console.log(ticketPrice(10, false));   // 8
+console.log(ticketPrice(25, true));    // 12
+console.log(ticketPrice(25, false));   // 15
+console.log(ticketPrice(70, false));   // 10
+console.log(ticketPrice(-1, false));   // "Invalid age"</code></pre>
+      </div>
+      <p>This combines every technique in this lesson: guard clauses، ranges with <code>if/else if</code>، a ternary inside، and <code>typeof</code> to check the input.</p>
+    </li>
+
+    <li>
+      <h3>17. Best practices</h3>
+      <ul>
+        <li>✅ Use <code>===</code> (strict equality) in conditions — never <code>==</code>.</li>
+        <li>✅ Add parentheses when mixing <code>&amp;&amp;</code> and <code>||</code>.</li>
+        <li>✅ Order <code>else if</code> from most specific to least specific.</li>
+        <li>✅ Prefer <code>switch</code> for one value against many exact matches.</li>
+        <li>✅ Use guard clauses (early return) instead of deep nesting.</li>
+        <li>✅ Keep ternaries to one level — use <code>if / else</code> for anything more.</li>
+        <li>✅ Do not forget <code>break</code> in <code>switch</code> cases.</li>
+        <li>✅ Check <code>arr.length &gt; 0</code> instead of <code>if (arr)</code> for empty arrays.</li>
+        <li>✅ Use explicit boolean checks (<code>isValid === true</code>) when reading is clearer.</li>
+        <li>✅ Extract complex conditions into a named variable or function — <code>if (isEligibleForDiscount(user))</code>.</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>Both branches run in switch</strong> — You forgot <code>break</code>. Add it to every case that should stop.</li>
+    <li><strong>Condition is always true</strong> — You used <code>if (x = 5)</code> (assignment) instead of <code>if (x === 5)</code> (comparison).</li>
+    <li><strong><code>if (arr)</code> runs when array is empty</strong> — Empty arrays are truthy. Use <code>arr.length &gt; 0</code>.</li>
+    <li><strong>Wrong branch runs in else if chain</strong> — Check the order of conditions. The first true one wins.</li>
+    <li><strong>ReferenceError: x is not defined</strong> — You declared <code>let</code>/<code>const</code> inside the if block and used it outside. Move the declaration up.</li>
+    <li><strong>Switch case never matches</strong> — <code>switch</code> uses <code>===</code>، so <code>case '5'</code> does not match <code>5</code>. Convert types if needed.</li>
+    <li><strong>Nested ifs too deep to read</strong> — Use guard clauses (early return) or extract conditions into functions.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now know how to make decisions in JavaScript: <code>if</code>، <code>else if</code>، <code>else</code>، the truthy/falsy rules، <code>switch</code> statements, guard clauses, and ternaries. You know when to use each and how to keep your code flat and readable. In the next lesson, you will learn loops — repeating actions with <code>for</code>، <code>while</code>، and the modern <code>for...of</code>.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="js-lesson-3.html">← Lesson 3: Operators &amp;amp; Expressions</a><a href="js-lesson-5.html">Lesson 5: Loops (for, while, for...of) →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

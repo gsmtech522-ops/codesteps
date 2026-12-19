@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 1: Introduction to JavaScript – CodeSteps</title>
+<meta name="description" content="Learn what JavaScript is, where it runs, how to add it to HTML, and write your first line of code. Beginner-friendly JavaScript tutorial.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#javascript">JavaScript</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 1: Introduction to JavaScript</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>JavaScript Basics</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Beginner</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor, any modern browser</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p><strong>JavaScript</strong> is the programming language of the web. HTML gives structure, CSS gives style, and JavaScript gives <strong>behavior</strong> — clicks, animations, form validation, live data, games, and just about everything interactive you have ever used on a website.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. What is JavaScript?</h3>
+      <ul>
+        <li>A <strong>programming language</strong> — the only one that runs natively in every web browser.</li>
+        <li>Created in 1995 by Brendan Eich at Netscape in just 10 days.</li>
+        <li>Standardized as <strong>ECMAScript</strong> — "JavaScript" and "ECMAScript" are often used interchangeably.</li>
+        <li>Today it also runs outside the browser via <strong>Node.js</strong> (servers, tools, desktop apps).</li>
+      </ul>
+      <div class="note">
+        <p><strong>JavaScript ≠ Java.</strong> They are completely different languages. The name was a marketing decision in 1995 — nothing more.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. What JavaScript can do</h3>
+      <ul>
+        <li>React to user actions — clicks, typing, scrolling.</li>
+        <li>Change HTML and CSS after the page has loaded.</li>
+        <li>Validate forms before sending them to a server.</li>
+        <li>Fetch and display data from APIs.</li>
+        <li>Store data in the browser (LocalStorage، IndexedDB).</li>
+        <li>Animate elements, run games, and build full web apps.</li>
+        <li>Run on servers, desktop, mobile, and embedded devices.</li>
+      </ul>
+      <div class="note">
+        <p><strong>Rule of thumb:</strong> if a website does something dynamic, JavaScript is behind it.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>3. Where JavaScript runs</h3>
+      <table>
+        <thead>
+          <tr><th>Environment</th><th>What it is</th><th>Examples</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Browser</strong></td><td>Every modern browser has a JS engine</td><td>Chrome (V8)، Firefox (SpiderMonkey)، Safari (JavaScriptCore)</td></tr>
+          <tr><td><strong>Node.js</strong></td><td>JavaScript outside the browser</td><td>Servers، CLI tools، build systems</td></tr>
+          <tr><td><strong>Deno / Bun</strong></td><td>Modern Node.js alternatives</td><td>Faster, more secure runtimes</td></tr>
+          <tr><td><strong>Embedded</strong></td><td>Small devices</td><td>Espruino، Johnny-Five</td></tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <p>For this course, we will use the <strong>browser</strong> — you already have everything you need to start.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. Ways to add JavaScript to HTML</h3>
+      <p>Just like CSS, there are three ways:</p>
+      <table>
+        <thead>
+          <tr><th>Method</th><th>Where</th><th>Best for</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Inline</strong></td><td>In an attribute like <code>onclick</code></td><td>Very quick tests only</td></tr>
+          <tr><td><strong>Internal</strong></td><td>Inside <code>&lt;script&gt;</code> in the page</td><td>Small page-specific scripts</td></tr>
+          <tr><td><strong>External</strong></td><td>A separate <code>.js</code> file</td><td>Real projects — recommended</td></tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <p><strong>Prefer external files.</strong> They cache, they keep HTML clean, and one file can be shared across many pages.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>5. Inline JavaScript (avoid in real projects)</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;button onclick="alert('Hello!')"&gt;
+  Click me
+&lt;/button&gt;</code></pre>
+      </div>
+      <ul>
+        <li>Written inside an HTML attribute like <code>onclick</code>، <code>onmouseover</code>، etc.</li>
+        <li>Mixes HTML and JavaScript — hard to maintain.</li>
+        <li>Cannot be reused across pages.</li>
+      </ul>
+      <div class="warning">
+        <p><strong>Avoid inline JavaScript</strong> in real projects. It fights with Content Security Policy (CSP) and is impossible to debug at scale.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>6. Internal JavaScript — the &lt;script&gt; tag</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+  &lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;title&gt;Internal JS&lt;/title&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;h1&gt;Hello&lt;/h1&gt;
+
+    &lt;script&gt;
+      console.log('Hello from JavaScript!');
+      alert('Welcome!');
+    &lt;/script&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+      <ul>
+        <li>Placed inside a <code class="tag-name">&lt;script&gt;</code> tag.</li>
+        <li>Best placed at the end of <code class="tag-name">&lt;body&gt;</code> so the DOM is ready when the script runs.</li>
+        <li>Fine for small demos and learning — move to external files as the code grows.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>7. External JavaScript — the professional way</h3>
+      <p><strong>index.html</strong> — link the script:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+  &lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;title&gt;External JS&lt;/title&gt;
+
+    &lt;!-- Option 1: script in head with defer --&gt;
+    &lt;script src="app.js" defer&gt;&lt;/script&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;h1&gt;Hello&lt;/h1&gt;
+
+    &lt;!-- Option 2: script at the end of body --&gt;
+    &lt;!-- &lt;script src="app.js"&gt;&lt;/script&gt; --&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+      <p><strong>app.js</strong> — same folder:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">console.log('Hello from an external file!');
+alert('Welcome!');</code></pre>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Attribute</th><th>Behavior</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><em>none</em></td><td>Blocks HTML parsing while it downloads and runs</td></tr>
+          <tr><td><code>defer</code></td><td>Downloads in parallel، runs after parsing — <strong>recommended</strong></td></tr>
+          <tr><td><code>async</code></td><td>Downloads in parallel, runs as soon as ready — order not guaranteed</td></tr>
+          <tr><td><code>type="module"</code></td><td>Loads as an ES module — deferred by default</td></tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <p><strong>Rule of thumb:</strong> use <code>defer</code> for app code, <code>async</code> for independent third-party scripts (analytics, ads).</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. Your first line of code — console.log()</h3>
+      <p>Every developer starts here. <code>console.log()</code> prints to the browser's console — a window where you see your program's output.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">console.log('Hello, world!');
+console.log(42);
+console.log(true);
+console.log(3 + 4);</code></pre>
+      </div>
+      <p>Open the console with <kbd>F12</kbd> or right-click → Inspect → Console tab. You will see:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-plaintext">Hello, world!
+42
+true
+7</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>console.log()</strong> is your best friend. Every debugging session starts with it.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>9. The browser console — your playground</h3>
+      <p>You do not even need a file to start. Open any website, press <kbd>F12</kbd>, click the <strong>Console</strong> tab, and type JavaScript directly.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">2 + 2
+// → 4
+
+'hello'.toUpperCase()
+// → "HELLO"
+
+[1, 2, 3].map(n =&gt; n * 2)
+// → [2, 4, 6]
+
+new Date()
+// → current date and time</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>The console is an ideal place to experiment.</strong> Type any expression and press <kbd>Enter</kbd> — the browser evaluates it immediately.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>10. JavaScript syntax basics</h3>
+      <p>Every language has syntax rules. Here are the ones you will use constantly:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Comments: single line
+console.log('Hello');
+
+/*
+  Comments: multi-line
+  Useful for longer explanations
+*/
+
+// Semicolons — optional, but recommended
+const name = 'Ali';
+let age = 25;
+
+// Case-sensitive
+const Name = 'Sara';   // different from `name`
+
+// Whitespace does not matter
+const sum = 1 + 2;
+const sum2 = 1+2;</code></pre>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Rule</th><th>Note</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Case-sensitive</td><td><code>name</code> ≠ <code>Name</code></td></tr>
+          <tr><td>Semicolons</td><td>Optional but strongly recommended</td></tr>
+          <tr><td>Comments</td><td><code>//</code> single line، <code>/* */</code> multi-line</td></tr>
+          <tr><td>Whitespace</td><td>Ignored by the engine</td></tr>
+          <tr><td>Line breaks</td><td>Usually ignored, but matter after <code>return</code></td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>11. alert()، prompt()، confirm() — quick interaction</h3>
+      <p>Browsers provide three built-in dialog functions. Useful for quick tests, but avoid them in real projects (they block the page).</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Show a message
+alert('Hello!');
+
+// Ask for input — returns the text or null if cancelled
+const name = prompt('What is your name?');
+console.log('Hi, ' + name);
+
+// Yes / No — returns true or false
+const agreed = confirm('Do you agree?');
+console.log(agreed);</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Avoid alert/prompt/confirm in real apps.</strong> They block the whole page, look ugly, and cannot be styled. Use custom HTML dialogs instead (you will learn this later).</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>12. Your first interactive page</h3>
+      <p>Save both files in the same folder. Open <code>index.html</code> in your browser.</p>
+
+      <p><strong>index.html</strong>:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+  &lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport"
+          content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;My First JavaScript&lt;/title&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;h1&gt;My First JavaScript Page&lt;/h1&gt;
+
+    &lt;button id="greetButton"&gt;Say hello&lt;/button&gt;
+    &lt;p id="output"&gt;&lt;/p&gt;
+
+    &lt;script src="app.js" defer&gt;&lt;/script&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+
+      <p><strong>app.js</strong>:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Wait for the button click
+const button = document.getElementById('greetButton');
+const output = document.getElementById('output');
+
+button.addEventListener('click', () =&gt; {
+  output.textContent = 'Hello from JavaScript!';
+});</code></pre>
+      </div>
+      <p>Click the button — the paragraph updates. This is your first real JavaScript program: HTML + CSS + JS working together.</p>
+    </li>
+
+    <li>
+      <h3>13. How to learn JavaScript effectively</h3>
+      <ul>
+        <li><strong>Type every example by hand</strong> — do not copy-paste. Muscle memory matters.</li>
+        <li><strong>Break things on purpose</strong> — see the errors, learn what they mean.</li>
+        <li><strong>Use the console</strong> — experiment with every new concept in seconds.</li>
+        <li><strong>Read errors carefully</strong> — they usually tell you exactly what is wrong.</li>
+        <li><strong>Build small projects</strong> — a to-do list, a calculator, a quiz.</li>
+        <li><strong>Consistency beats intensity</strong> — 30 minutes a day is better than 5 hours on Sunday.</li>
+      </ul>
+      <div class="note">
+        <p><strong>Do not memorize.</strong> Understand the concept and look up the syntax. Every professional developer does this daily.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>14. Common beginner mistakes</h3>
+      <ul>
+        <li><strong>Using inline JavaScript</strong> — hard to maintain; use external files instead.</li>
+        <li><strong>Placing the script before the DOM</strong> — <code>getElementById</code> returns null. Use <code>defer</code> or place it at the end of body.</li>
+        <li><strong>Forgetting case-sensitivity</strong> — <code>console.Log()</code> does not exist.</li>
+        <li><strong>Missing semicolons + ASI</strong> — Automatic Semicolon Insertion usually saves you, but not always. Write them.</li>
+        <li><strong>Mixing <code>alert()</code> and real UI</strong> — fine for learning, terrible for production.</li>
+        <li><strong>Ignoring the console</strong> — errors and warnings appear there. Check it before asking for help.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>15. Best practices</h3>
+      <ul>
+        <li>✅ Use external <code>.js</code> files — not inline or internal (except for quick tests).</li>
+        <li>✅ Add <code>defer</code> to your script tag in <code>&lt;head&gt;</code>, or place the script at the end of <code>&lt;body&gt;</code>.</li>
+        <li>✅ Use <code>console.log()</code> liberally while learning.</li>
+        <li>✅ Open DevTools on every page you build — the console is your best debugger.</li>
+        <li>✅ Write meaningful comments — explain <em>why</em>, not <em>what</em>.</li>
+        <li>✅ Use modern JavaScript (ES6+) — <code>const</code>، <code>let</code>، arrow functions، template literals.</li>
+        <li>✅ Keep one file focused on one task — split large projects.</li>
+        <li>✅ Test in multiple browsers.</li>
+        <li>✅ Learn to read error messages — they are not your enemy.</li>
+        <li>✅ Build a project after every 3–4 lessons.</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>Nothing happens when I run the code</strong> — Open DevTools → Console. Errors appear in red. Read the first line.</li>
+    <li><strong>"Uncaught ReferenceError: x is not defined"</strong> — You used a variable or function that does not exist. Check spelling and case.</li>
+    <li><strong>"getElementById is null"</strong> — The script ran before the HTML was parsed. Add <code>defer</code> or move the script to the end of body.</li>
+    <li><strong>Console is empty</strong> — You forgot to save the file, or the browser cached the old version. Hard refresh with <kbd>Ctrl</kbd>+<kbd>F5</kbd>.</li>
+    <li><strong>alert() does not appear</strong> — Some browsers block alerts from certain origins. Check the console for a warning.</li>
+    <li><strong>Script file 404</strong> — The path in <code>&lt;script src="..."&gt;</code> is wrong. Check the folder structure.</li>
+    <li><strong>SyntaxError</strong> — A missing brace, bracket, or quote. Check the line number shown in the error.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now know what JavaScript is, where it runs, the three ways to add it to HTML, how to use the console, and how to write your first interactive script. This is the foundation for everything else in the language — variables, functions, DOM manipulation, and full applications. In the next lesson, you will learn about variables and data types — the building blocks of every program.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><span></span><a href="js-lesson-2.html">Lesson 2: Variables &amp;amp; Data Types →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/plaintext.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

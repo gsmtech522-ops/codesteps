@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Complete HTML Color Reference — HEX, RGB, HSL &amp; Names – CodeSteps</title>
+<meta name="description" content="Learn every HTML color format: HEX, RGB, RGBA, HSL, HSLA, named colors. Complete reference with examples and accessibility tips.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#html">HTML</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Complete HTML Color Reference — HEX, RGB, HSL &amp; Names</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>HTML &amp; CSS Colors</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Beginner</span></dd>
+    <dt>Requires</dt>
+    <dd>Nothing — pure reference sheet</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>Colors in HTML and CSS can be written in several formats: <strong>named colors</strong>, <strong>HEX</strong>, <strong>RGB</strong>, <strong>RGBA</strong>, <strong>HSL</strong>, and <strong>HSLA</strong>. This reference explains each format and how to use it.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>Color names</h3>
+      <p>The easiest way — the browser already knows 140 named colors:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;p style="color: red;"&gt;Red text&lt;/p&gt;
+&lt;p style="background-color: lightblue;"&gt;Light blue background&lt;/p&gt;</code></pre>
+      </div>
+      <p>See the full list in the <a href="html-colors-list.html">Color List</a> page.</p>
+    </li>
+
+    <li>
+      <h3>HEX colors</h3>
+      <p>Starts with <code>#</code> followed by 3 or 6 hexadecimal digits (0–9, A–F). Each pair is Red, Green, Blue:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">#ff0000   /* red */
+#00ff00   /* green */
+#0000ff   /* blue */
+#000000   /* black */
+#ffffff   /* white */
+
+/* Short form — each digit doubled */
+#f00      /* same as #ff0000 */
+#0f0      /* same as #00ff00 */</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>How it works:</strong> <code>#RRGGBB</code>. <code>00</code> is minimum (0), <code>ff</code> is maximum (255). So <code>#ff0000</code> = 255 Red, 0 Green, 0 Blue.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>RGB colors</h3>
+      <p>Each channel from 0 to 255:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">rgb(255, 0, 0)      /* red */
+rgb(0, 128, 0)      /* dark green */
+rgb(0, 0, 0)        /* black */
+rgb(255, 255, 255)  /* white */
+rgb(128, 128, 128)  /* gray */</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>RGBA (with transparency)</h3>
+      <p>Add alpha — <code>0</code> (transparent) to <code>1</code> (opaque):</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">rgba(255, 0, 0, 0.5)   /* 50% transparent red */
+rgba(0, 0, 0, 0.8)     /* 80% opaque black */
+rgba(0, 128, 0, 0.2)   /* very light green */</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>HSL colors</h3>
+      <p>Hue, Saturation, Lightness — easier to tweak manually:</p>
+      <ul>
+        <li><strong>Hue:</strong> 0–360 (0 = red, 120 = green, 240 = blue)</li>
+        <li><strong>Saturation:</strong> 0%–100% (0% = gray, 100% = full color)</li>
+        <li><strong>Lightness:</strong> 0%–100% (0% = black, 50% = normal, 100% = white)</li>
+      </ul>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">hsl(0, 100%, 50%)     /* red */
+hsl(120, 100%, 25%)   /* dark green */
+hsl(240, 100%, 50%)   /* blue */
+hsl(0, 0%, 50%)       /* gray */</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>HSLA (with transparency)</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">hsla(0, 100%, 50%, 0.5)    /* 50% transparent red */
+hsla(200, 100%, 50%, 0.3)  /* soft blue overlay */</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>Which format should you use?</h3>
+      <ul>
+        <li><strong>Named colors:</strong> quick prototypes and readable code.</li>
+        <li><strong>HEX:</strong> most common in design tools and CSS frameworks.</li>
+        <li><strong>RGB / RGBA:</strong> when you need transparency or dynamic calculations.</li>
+        <li><strong>HSL / HSLA:</strong> when generating palettes programmatically.</li>
+      </ul>
+      <div class="note">
+        <p><strong>Tip:</strong> All formats can be mixed in the same stylesheet — but pick one style and stick with it for readability.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>Where to apply colors in CSS</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Text color */
+color: #1e40af;
+
+/* Background */
+background-color: #fef3c7;
+
+/* Border */
+border: 2px solid rgb(220, 38, 38);
+
+/* Shadow */
+box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+
+/* Gradient */
+background: linear-gradient(90deg, #3b82f6, hsl(240, 100%, 60%));</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>Special color keywords</h3>
+      <table>
+        <thead>
+          <tr><th>Keyword</th><th>Meaning</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code class="attr-name">transparent</code></td><td>Fully transparent — same as <code>rgba(0,0,0,0)</code>.</td></tr>
+          <tr><td><code class="attr-name">currentColor</code></td><td>Uses the current value of the <code>color</code> property.</td></tr>
+          <tr><td><code class="attr-name">inherit</code></td><td>Inherits the value from the parent element.</td></tr>
+          <tr><td><code class="attr-name">initial</code></td><td>Resets to the default value for the property.</td></tr>
+          <tr><td><code class="attr-name">unset</code></td><td>Resets to inherit or initial, whichever applies.</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>Accessibility — color contrast</h3>
+      <p>Not every color combination is readable. Follow these rules:</p>
+      <ul>
+        <li>Text and background should have enough contrast (WCAG AA requires a ratio of at least <strong>4.5:1</strong> for normal text).</li>
+        <li>Avoid dark text on dark background or light text on light background.</li>
+        <li>Never rely on color alone to convey meaning — add text, icons, or underline.</li>
+      </ul>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Good contrast */
+color: #111827; background: #ffffff;
+
+/* Bad contrast */
+color: #cccccc; background: #eeeeee;</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Tip:</strong> Use an online contrast checker to verify your color pairs before publishing.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>Full color demo page</h3>
+      <p>Save as <code>colors-demo.html</code> and open in your browser:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+  &lt;head&gt;
+    &lt;title&gt;Color Demo&lt;/title&gt;
+    &lt;style&gt;
+      .named   { color: Crimson; }
+      .hex     { color: #1e40af; }
+      .rgb     { color: rgb(34, 197, 94); }
+      .rgba    { color: rgba(220, 38, 38, 0.6); }
+      .hsl     { color: hsl(280, 80%, 40%); }
+      .hsla    { color: hsla(200, 90%, 45%, 0.7); }
+      .bg      { background-color: #fef3c7; padding: 10px; }
+    &lt;/style&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;p class="named"&gt;Named — Crimson&lt;/p&gt;
+    &lt;p class="hex"&gt;HEX — #1e40af&lt;/p&gt;
+    &lt;p class="rgb"&gt;RGB — rgb(34, 197, 94)&lt;/p&gt;
+    &lt;p class="rgba"&gt;RGBA — rgba(220, 38, 38, 0.6)&lt;/p&gt;
+    &lt;p class="hsl"&gt;HSL — hsl(280, 80%, 40%)&lt;/p&gt;
+    &lt;p class="hsla"&gt;HSLA — hsla(200, 90%, 45%, 0.7)&lt;/p&gt;
+    &lt;p class="bg"&gt;Background color demo&lt;/p&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+    </li>
+
+  </ol>
+
+  <h2>Conclusion</h2>
+  <p>You now know every HTML/CSS color format — named, HEX, RGB, RGBA, HSL, HSLA — plus special keywords, application tips, and accessibility guidance. For the full list of 140 named colors with swatches, see the Color List page.</p>
+
+  <div class="related">
+    <h2>Related guides</h2>
+    <ul>
+      <li>Complete HTML Color Names List with Swatches</li>
+      <li>Complete HTML Tag List with Descriptions</li>
+      <li>Complete HTML Global Attributes List</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

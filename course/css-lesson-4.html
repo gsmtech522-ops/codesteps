@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 4: Text &amp; Fonts – CodeSteps</title>
+<meta name="description" content="Learn CSS text and fonts: font-family, font-size, line-height, letter-spacing, text-align, text-shadow, web fonts, @font-face and font stacks.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#css">CSS</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 4: Text &amp; Fonts</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>CSS Typography</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Beginner</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor, any modern browser</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>Text is 90% of the web. CSS controls every aspect of how it looks — font, size, weight, line height, spacing, alignment, decoration and shadow. Mastering these properties is what turns a plain page into a readable, professional design.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. font-family — choosing a font</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">body {
+  font-family: Arial, Helvetica, sans-serif;
+}</code></pre>
+      </div>
+      <ul>
+        <li>List multiple fonts — the browser tries each in order.</li>
+        <li>Always end with a <strong>generic family</strong>: <code>serif</code>، <code>sans-serif</code>، <code>monospace</code>، <code>cursive</code>، <code>fantasy</code>.</li>
+        <li>Quote names with spaces: <code>"Segoe UI"</code>، <code>"Times New Roman"</code>.</li>
+      </ul>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* System font stack — fast, no download */
+body {
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    Helvetica,
+    Arial,
+    sans-serif;
+}
+
+/* Headings with a serif */
+h1, h2, h3 {
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+/* Code */
+code, pre {
+  font-family:
+    "Fira Code",
+    Consolas,
+    Monaco,
+    monospace;
+}</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>System font stack</strong> is the fastest option — no font files to download, and it looks native on every device.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. Generic families</h3>
+      <table>
+        <thead>
+          <tr><th>Generic</th><th>Style</th><th>Examples</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>serif</code></td><td>With serifs</td><td>Georgia, Times, Cambria</td></tr>
+          <tr><td><code>sans-serif</code></td><td>No serifs</td><td>Arial, Helvetica, Inter, Roboto</td></tr>
+          <tr><td><code>monospace</code></td><td>Equal-width</td><td>Consolas, Menlo, "Courier New"</td></tr>
+          <tr><td><code>cursive</code></td><td>Handwriting</td><td>Comic Sans (rarely used)</td></tr>
+          <tr><td><code>fantasy</code></td><td>Decorative</td><td>Papyrus (rarely used)</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>3. font-size</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.a { font-size: 16px; }        /* absolute */
+.b { font-size: 1rem; }        /* relative to root (usually 16px) */
+.c { font-size: 1.2em; }       /* relative to parent */
+.d { font-size: 100%; }        /* same as parent */
+.e { font-size: 1.25rem; }     /* 20px if root is 16px */
+.f { font-size: 2vw; }         /* 2% of viewport width */
+.g { font-size: clamp(1rem, 2.5vw, 2rem); }  /* fluid */</code></pre>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Unit</th><th>Relative to</th><th>Best for</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>px</code></td><td>Nothing — fixed</td><td>Borders, shadows</td></tr>
+          <tr><td><code>rem</code></td><td>Root font size (usually 16px)</td><td>Everything — preferred</td></tr>
+          <tr><td><code>em</code></td><td>Parent font size</td><td>Component-internal sizing</td></tr>
+          <tr><td><code>%</code></td><td>Parent font size</td><td>Rare</td></tr>
+          <tr><td><code>vw</code> / <code>vh</code></td><td>Viewport width / height</td><td>Hero headings</td></tr>
+          <tr><td><code>clamp()</code></td><td>Combination</td><td>Fluid typography</td></tr>
+        </tbody>
+      </table>
+      <div class="warning">
+        <p><strong>Accessibility tip:</strong> use <code>rem</code> for body text so users who change their browser's default font size still get readable pages. Avoid <code>px</code> for text.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. font-weight</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.a { font-weight: normal; }   /* 400 */
+.b { font-weight: bold; }     /* 700 */
+.c { font-weight: 300; }      /* light */
+.d { font-weight: 500; }      /* medium */
+.e { font-weight: 900; }      /* black */</code></pre>
+      </div>
+      <ul>
+        <li><code>100</code>–<code>900</code> in hundreds.</li>
+        <li>Not every font has every weight — the browser picks the closest one.</li>
+        <li>Variable fonts can have any weight between 100 and 900.</li>
+      </ul>
+      <div class="note">
+        <p><strong>Prefer semantic tags:</strong> use <code>&lt;strong&gt;</code> for meaning, style with <code>font-weight</code> in CSS.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>5. font-style</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.normal   { font-style: normal; }
+.italic   { font-style: italic; }
+.oblique  { font-style: oblique; }</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>6. line-height — space between lines</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.tight   { line-height: 1.2; }        /* headings */
+.normal  { line-height: 1.5; }        /* body */
+.loose   { line-height: 1.8; }        /* long-form reading */
+.fixed   { line-height: 24px; }       /* rarely a good idea */
+
+/* Best practice: unitless numbers scale with font-size */
+body {
+  font-size: 16px;
+  line-height: 1.6;   /* = 25.6px */
+}</code></pre>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Content</th><th>line-height</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Headings</td><td>1.1 – 1.3</td></tr>
+          <tr><td>Body text</td><td>1.5 – 1.6</td></tr>
+          <tr><td>Long articles</td><td>1.6 – 1.8</td></tr>
+          <tr><td>Small text</td><td>1.4</td></tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <p>Unitless <code>line-height</code> is inherited as a multiplier — much more predictable than <code>px</code> or <code>em</code>.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>7. letter-spacing and word-spacing</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.tight   { letter-spacing: -0.5px; }   /* big headings */
+.normal  { letter-spacing: 0; }
+.wide    { letter-spacing: 0.05em; }   /* small caps labels */
+
+.words   { word-spacing: 0.2em; }
+
+/* Uppercase with tracking */
+.label {
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 12px;
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. text-align</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.left    { text-align: left; }
+.center  { text-align: center; }
+.right   { text-align: right; }
+.justify { text-align: justify; }
+.start   { text-align: start; }   /* logical: left in LTR, right in RTL */
+.end     { text-align: end; }</code></pre>
+      </div>
+      <div class="note">
+        <p>Use <code>start</code> / <code>end</code> for international-friendly alignment. Use <code>justify</code> sparingly — it can create awkward gaps.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>9. text-decoration</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.none      { text-decoration: none; }        /* remove link underline */
+.underline { text-decoration: underline; }
+.overline  { text-decoration: overline; }
+.line-through { text-decoration: line-through; }
+
+/* Style, color, thickness */
+.fancy {
+  text-decoration: underline;
+  text-decoration-color: #e11d48;
+  text-decoration-style: wavy;     /* solid | double | dotted | dashed | wavy */
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+/* Remove underline on hover */
+a { text-decoration: none; }
+a:hover { text-decoration: underline; }</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>10. text-transform</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.upper  { text-transform: uppercase; }
+.lower  { text-transform: lowercase; }
+.caps   { text-transform: capitalize; }
+.none   { text-transform: none; }
+
+/* Useful for labels and buttons */
+.btn {
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 14px;
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>11. text-shadow</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* offset-x offset-y blur color */
+.a { text-shadow: 1px 1px 2px rgba(0,0,0,0.3); }
+.b { text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
+
+/* Multiple shadows */
+.c {
+  text-shadow:
+    1px 1px 0 #fff,
+    2px 2px 0 #ccc;
+}
+
+/* Neon glow */
+.glow {
+  color: #fff;
+  text-shadow:
+    0 0 8px #3b82f6,
+    0 0 16px #3b82f6,
+    0 0 32px #1e40af;
+}</code></pre>
+      </div>
+      <div class="warning">
+        <p>Do not overuse text-shadow — it can hurt readability. Never use it on long paragraphs.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>12. text-overflow and truncation</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Single-line ellipsis */
+.truncate {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 200px;
+}
+
+/* Multi-line clamp — modern browsers */
+.clamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>13. white-space</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.normal  { white-space: normal; }    /* collapse spaces, wrap */
+.nowrap  { white-space: nowrap; }    /* no wrap */
+.pre     { white-space: pre; }       /* preserve, no wrap */
+.pre-wrap { white-space: pre-wrap; } /* preserve, wrap */
+.pre-line { white-space: pre-line; } /* collapse except newlines */</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>14. Web fonts — @font-face</h3>
+      <p>Load a custom font from your server or a CDN:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">@font-face {
+  font-family: "Inter";
+  src:
+    url("/fonts/inter.woff2") format("woff2"),
+    url("/fonts/inter.woff")  format("woff");
+  font-weight: 100 900;    /* variable range */
+  font-style: normal;
+  font-display: swap;      /* show fallback while loading */
+}
+
+body {
+  font-family: "Inter", system-ui, sans-serif;
+}</code></pre>
+      </div>
+      <table>
+        <thead>
+          <tr><th>font-display</th><th>Behavior</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>auto</code></td><td>Browser default</td></tr>
+          <tr><td><code>swap</code></td><td>Show fallback immediately, swap when ready (recommended)</td></tr>
+          <tr><td><code>block</code></td><td>Hide text until font loads (bad UX)</td></tr>
+          <tr><td><code>fallback</code></td><td>Short block, then swap</td></tr>
+          <tr><td><code>optional</code></td><td>Use only if already cached</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>15. Google Fonts — the easy way</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!-- In HTML &lt;head&gt; --&gt;
+&lt;link rel="preconnect" href="https://fonts.googleapis.com"&gt;
+&lt;link rel="preconnect"
+      href="https://fonts.gstatic.com" crossorigin&gt;
+&lt;link rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap"&gt;</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">body {
+  font-family: "Inter", system-ui, sans-serif;
+}</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Performance tip:</strong> preconnect speeds up the font download. Use only the weights you need — each weight is a separate file.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>16. Complete example — a typographic scale</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+  &lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport"
+          content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;Typography&lt;/title&gt;
+    &lt;link rel="preconnect"
+          href="https://fonts.googleapis.com"&gt;
+    &lt;link rel="preconnect"
+          href="https://fonts.gstatic.com" crossorigin&gt;
+    &lt;link rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&amp;family=Playfair+Display:wght@700&amp;display=swap"&gt;
+    &lt;link rel="stylesheet" href="style.css"&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;article&gt;
+      &lt;h1&gt;The Beauty of Typography&lt;/h1&gt;
+      &lt;p class="lead"&gt;
+        Good typography is invisible. It just makes the text
+        feel right.
+      &lt;/p&gt;
+
+      &lt;h2&gt;Why it matters&lt;/h2&gt;
+      &lt;p&gt;
+        Line height, letter spacing, and font size all play a
+        role in how easily readers move through a page. A
+        well-tuned page can be read for hours; a badly tuned
+        one tires the eyes within minutes.
+      &lt;/p&gt;
+
+      &lt;blockquote&gt;
+        Typography is the craft of endowing human language
+        with a durable visual form.
+      &lt;/blockquote&gt;
+
+      &lt;p&gt;
+        Try changing the values in &lt;code&gt;style.css&lt;/code&gt;
+        and refresh the browser.
+      &lt;/p&gt;
+    &lt;/article&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* ===== Reset ===== */
+* { box-sizing: border-box; }
+
+html {
+  /* users who zoom still get correct sizes */
+  font-size: 16px;
+}
+
+body {
+  font-family:
+    "Inter",
+    system-ui,
+    -apple-system,
+    sans-serif;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: #1f2937;
+  background: #fafaf9;
+  margin: 0;
+  padding: 60px 20px;
+}
+
+article {
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+/* ===== Headings ===== */
+h1 {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: #111827;
+  margin: 0 0 16px;
+}
+
+h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #111827;
+  margin: 40px 0 12px;
+}
+
+/* ===== Body text ===== */
+p {
+  margin: 0 0 20px;
+}
+
+.lead {
+  font-size: 1.25rem;
+  line-height: 1.6;
+  color: #4b5563;
+  font-weight: 400;
+}
+
+/* ===== Blockquote ===== */
+blockquote {
+  font-family: Georgia, serif;
+  font-style: italic;
+  font-size: 1.15rem;
+  line-height: 1.6;
+  color: #374151;
+  border-left: 4px solid #3b82f6;
+  padding: 8px 20px;
+  margin: 32px 0;
+}
+
+/* ===== Code ===== */
+code {
+  font-family: "Fira Code", Consolas, monospace;
+  font-size: 0.9em;
+  background: #f1f5f9;
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: #b91c1c;
+}</code></pre>
+      </div>
+      <p>Open the page — you will see a serif heading, a sans-serif body, a readable line height, and a small monospaced code snippet.</p>
+    </li>
+
+    <li>
+      <h3>17. Best practices</h3>
+      <ul>
+        <li>✅ Prefer <code>rem</code> for sizes so users can change them.</li>
+        <li>✅ Use a system font stack for speed when custom fonts are not essential.</li>
+        <li>✅ Limit to 2 fonts per project (one for headings, one for body).</li>
+        <li>✅ Load only the weights you need — each one is a separate download.</li>
+        <li>✅ Use <code>font-display: swap</code> to avoid invisible text.</li>
+        <li>✅ Set body <code>line-height</code> around 1.5–1.7 for readability.</li>
+        <li>✅ Headings <code>line-height</code> 1.1–1.3, tight letter spacing on large text.</li>
+        <li>✅ Use <code>clamp()</code> for fluid typography.</li>
+        <li>✅ Test at small sizes and in different languages (Urdu/Arabic need taller line heights).</li>
+        <li>✅ Never set <code>font-size</code> below 14px for body text.</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>Custom font does not appear</strong> — Check the path in <code>url()</code> or the Google Fonts link. Look at DevTools → Network → Font.</li>
+    <li><strong>Text invisible during load</strong> — Add <code>font-display: swap</code> to the <code>@font-face</code> rule.</li>
+    <li><strong>Bold text not bold</strong> — The font family does not include a bold weight. Load it from Google Fonts or use <code>font-synthesis: none</code> and add a bold font file.</li>
+    <li><strong>Line height looks wrong on iOS</strong> — Use unitless <code>line-height</code> (1.5, not 24px).</li>
+    <li><strong>Text too small on mobile after zoom</strong> — Use <code>rem</code> not <code>px</code>.</li>
+    <li><strong>Font files slow down the page</strong> — Preload the primary font, subset the character set, or use <code>font-display: optional</code>.</li>
+    <li><strong>Urdu text lines overlap</strong> — Nastaliq needs <code>line-height: 2 – 2.5</code>.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now know how to control every aspect of text: choosing fonts, sizing, weight, line height, spacing, alignment, decoration, shadow, truncation, and loading custom web fonts. This is the foundation of readable, beautiful typography — the single biggest visual factor on most websites. In the next lesson, you will learn about the CSS Box Model — the concept behind every layout in CSS.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="css-lesson-3.html">← Lesson 3: Colors &amp;amp; Backgrounds</a><a href="css-lesson-5.html">Lesson 5: The Box Model →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/css.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

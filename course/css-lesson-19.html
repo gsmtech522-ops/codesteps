@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 19: Pseudo-classes &amp; Pseudo-elements – CodeSteps</title>
+<meta name="description" content="Deep dive into CSS pseudo-classes and pseudo-elements: hover, focus-visible, nth-child, not, has, before, after, marker, selection and real patterns.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#css">CSS</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 19: Pseudo-classes &amp; Pseudo-elements (Deep Dive)</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>Pseudo-classes &amp; Pseudo-elements</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Intermediate</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor, any modern browser</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>Pseudo-classes target elements in a particular <strong>state</strong> or <strong>position</strong> — hover, focus, first, last, empty. Pseudo-elements target a <strong>part</strong> of an element — the first letter, a placeholder, or generated content before and after. Together they are the most expressive tools in CSS.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. Pseudo-class vs pseudo-element</h3>
+      <table>
+        <thead>
+          <tr><th></th><th>Pseudo-class</th><th>Pseudo-element</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Syntax</td><td>Single colon <code>:name</code></td><td>Double colon <code>::name</code></td></tr>
+          <tr><td>Targets</td><td>An element in a state</td><td>A part of an element</td></tr>
+          <tr><td>Example</td><td><code>a:hover</code></td><td><code>p::first-letter</code></td></tr>
+          <tr><td>Real content?</td><td>No</td><td>Yes — <code>::before</code> can add text</td></tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <p><strong>Legacy syntax:</strong> the single colon works for <code>::before</code>، <code>::after</code>، <code>::first-letter</code>، <code>::first-line</code>. Use double colons for all modern pseudo-elements.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. User action pseudo-classes</h3>
+      <table>
+        <thead>
+          <tr><th>Pseudo-class</th><th>Triggers when</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>:hover</code></td><td>Pointer is over the element</td></tr>
+          <tr><td><code>:active</code></td><td>Element is being activated (mouse down / tap)</td></tr>
+          <tr><td><code>:focus</code></td><td>Element has keyboard focus</td></tr>
+          <tr><td><code>:focus-visible</code></td><td>Element has focus from keyboard (not mouse)</td></tr>
+          <tr><td><code>:focus-within</code></td><td>Element <em>or a descendant</em> has focus</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.btn { transition: background 0.2s; }
+
+.btn:hover  { background: #1d4ed8; }
+.btn:active { transform: scale(0.97); }
+
+/* Focus ring only for keyboard users */
+.btn:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+/* Highlight the whole card when the input inside is focused */
+.search-card:focus-within {
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.4);
+}</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Never remove <code>:focus</code> or <code>:focus-visible</code> outlines</strong> without a replacement. Keyboard users depend on them.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>3. Link pseudo-classes</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Order matters: LVHA */
+a:link    { color: #1e40af; }       /* unvisited */
+a:visited { color: #7c3aed; }       /* visited */
+a:hover   { color: #1d4ed8; }       /* hovered */
+a:active  { color: #dc2626; }       /* clicked */</code></pre>
+      </div>
+      <p>Remember the order <strong>LVHA</strong> — Link، Visited، Hover، Active. If you write them out of order, the earlier rules will be overridden.</p>
+      <div class="note">
+        <p><strong>Privacy:</strong> browsers limit what you can style with <code>:visited</code> — only color, background-color، border-color، and outline-color.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. Form state pseudo-classes</h3>
+      <table>
+        <thead>
+          <tr><th>Pseudo-class</th><th>Matches when</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>:checked</code></td><td>Checkbox / radio is checked</td></tr>
+          <tr><td><code>:disabled</code></td><td>Form control is disabled</td></tr>
+          <tr><td><code>:enabled</code></td><td>Form control is enabled</td></tr>
+          <tr><td><code>:required</code></td><td>Has the <code>required</code> attribute</td></tr>
+          <tr><td><code>:optional</code></td><td>Does not have <code>required</code></td></tr>
+          <tr><td><code>:valid</code></td><td>Passes validation</td></tr>
+          <tr><td><code>:invalid</code></td><td>Fails validation</td></tr>
+          <tr><td><code>:in-range</code> / <code>:out-of-range</code></td><td>Value is inside / outside min-max</td></tr>
+          <tr><td><code>:read-only</code> / <code>:read-write</code></td><td>Editable or not</td></tr>
+          <tr><td><code>:placeholder-shown</code></td><td>Placeholder is currently visible (empty)</td></tr>
+          <tr><td><code>:default</code></td><td>Default option in a group</td></tr>
+          <tr><td><code>:indeterminate</code></td><td>Checkbox is partially selected</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">input:focus {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+input:invalid:not(:placeholder-shown) {
+  border-color: #dc2626;
+  background: #fef2f2;
+}
+
+input:valid:not(:placeholder-shown) {
+  border-color: #16a34a;
+}
+
+input:disabled {
+  background: #f3f4f6;
+  color: #9ca3af;
+  cursor: not-allowed;
+}
+
+input:required {
+  border-left: 3px solid #dc2626;
+}</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Why <code>:not(:placeholder-shown)</code>؟</strong> Without it, the error style shows on empty fields the user has not touched yet — annoying UX.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>5. Structural pseudo-classes</h3>
+      <table>
+        <thead>
+          <tr><th>Pseudo-class</th><th>Matches</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>:first-child</code></td><td>First child of its parent</td></tr>
+          <tr><td><code>:last-child</code></td><td>Last child of its parent</td></tr>
+          <tr><td><code>:only-child</code></td><td>The only child</td></tr>
+          <tr><td><code>:first-of-type</code></td><td>First of its type among siblings</td></tr>
+          <tr><td><code>:last-of-type</code></td><td>Last of its type among siblings</td></tr>
+          <tr><td><code>:nth-child(n)</code></td><td>Nth child (1-based)</td></tr>
+          <tr><td><code>:nth-last-child(n)</code></td><td>Nth from the end</td></tr>
+          <tr><td><code>:nth-of-type(n)</code></td><td>Nth of its type</td></tr>
+          <tr><td><code>:empty</code></td><td>Has no children or text</td></tr>
+          <tr><td><code>:root</code></td><td>The root element (usually <code>&lt;html&gt;</code>)</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">li:first-child  { font-weight: bold; }
+li:last-child   { color: #6b7280; }
+li:only-child   { text-align: center; }
+
+/* Striped rows */
+tr:nth-child(odd)  { background: #f9fafb; }
+tr:nth-child(even) { background: #ffffff; }
+
+/* Every 3rd item */
+li:nth-child(3n)   { color: #dc2626; }
+
+/* First 4 items */
+li:nth-child(-n+4) { font-size: 1.2rem; }
+
+/* All but the first 4 */
+li:nth-child(n+5)  { font-size: 0.9rem; }
+
+/* Every other starting from 3rd */
+li:nth-child(2n+3) { background: #fef3c7; }
+
+/* Empty state message */
+.empty-state:empty::before {
+  content: "Nothing here yet.";
+  color: #9ca3af;
+  font-style: italic;
+}</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* :root — define global variables here */
+:root {
+  --brand: #1e40af;
+  --bg: #f9fafb;
+}
+
+/* Modern: :root:has() */
+:root:has(.dark-mode) {
+  --brand: #3b82f6;
+}</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>The <code>nth-child()</code> formulas explained:</strong></p>
+        <ul>
+          <li><code>2n</code> — every 2nd (even)</li>
+          <li><code>2n+1</code> — every 2nd starting from 1 (odd)</li>
+          <li><code>3n</code> — every 3rd</li>
+          <li><code>n+4</code> — the 4th and onward</li>
+          <li><code>-n+4</code> — the first 4</li>
+        </ul>
+      </div>
+    </li>
+
+    <li>
+      <h3>6. Logical pseudo-classes — :not()، :is()، :where()، :has()</h3>
+      <table>
+        <thead>
+          <tr><th>Pseudo-class</th><th>Purpose</th><th>Specificity</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>:not(selector)</code></td><td>Excludes matching elements</td><td>Highest argument</td></tr>
+          <tr><td><code>:is(selector1, selector2)</code></td><td>Matches any of the selectors</td><td>Highest argument</td></tr>
+          <tr><td><code>:where(...)</code></td><td>Same as :is()</td><td>Always 0</td></tr>
+          <tr><td><code>:has(selector)</code></td><td>Matches if it contains a descendant</td><td>Highest argument</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* :not() — exclude certain elements */
+input:not([type="submit"]) {
+  border: 1px solid #d1d5db;
+}
+
+/* :is() — group multiple selectors */
+:is(h1, h2, h3) {
+  font-family: Georgia, serif;
+  line-height: 1.2;
+}
+
+/* :where() — same as :is but zero specificity */
+:where(h1, h2, h3) {
+  margin-top: 1.5em;   /* easy to override */
+}
+
+/* :has() — the parent selector */
+.card:has(img) {
+  padding: 0;   /* remove padding when a card has an image */
+}
+
+.form-field:has(input:invalid) {
+  border-color: #dc2626;
+}
+
+/* Style a label when its checkbox is checked — no JS needed */
+label:has(input:checked) {
+  font-weight: bold;
+  color: #1e40af;
+}</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>:has() is the "parent selector"</strong> the web waited 20 years for. Supported in all modern browsers since 2023.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>7. Pseudo-elements — content generation</h3>
+      <table>
+        <thead>
+          <tr><th>Pseudo-element</th><th>Targets</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>::before</code></td><td>Insert content before the element's content</td></tr>
+          <tr><td><code>::after</code></td><td>Insert content after the element's content</td></tr>
+          <tr><td><code>::first-letter</code></td><td>The first letter of the block</td></tr>
+          <tr><td><code>::first-line</code></td><td>The first line of the block</td></tr>
+          <tr><td><code>::selection</code></td><td>Text selected by the user</td></tr>
+          <tr><td><code>::placeholder</code></td><td>The placeholder text of an input</td></tr>
+          <tr><td><code>::marker</code></td><td>List bullet or number</td></tr>
+          <tr><td><code>::backdrop</code></td><td>Backdrop of a fullscreen element</td></tr>
+          <tr><td><code>::file-selector-button</code></td><td>Button of an <code>&lt;input type="file"&gt;</code></td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* ::before / ::after — content is required */
+.badge::before {
+  content: "★ ";
+  color: #f59e0b;
+}
+
+/* Decorative shapes */
+.arrow::after {
+  content: "";
+  display: inline-block;
+  width: 0;
+  height: 0;
+  border-left: 6px solid currentColor;
+  border-top:    4px solid transparent;
+  border-bottom: 4px solid transparent;
+  margin-left: 6px;
+}
+
+/* Drop cap */
+.article p::first-letter {
+  font-size: 3em;
+  float: left;
+  line-height: 0.9;
+  padding-right: 6px;
+  font-family: Georgia, serif;
+  color: #1e40af;
+}
+
+/* Highlight the first line of a paragraph */
+.intro::first-line {
+  font-weight: bold;
+  color: #374151;
+}
+
+/* Custom selection color */
+::selection {
+  background: #fde68a;
+  color: #111827;
+}
+
+/* Style the input placeholder */
+input::placeholder {
+  color: #9ca3af;
+  font-style: italic;
+}
+
+/* Style list markers */
+li::marker {
+  color: #1e40af;
+  font-weight: bold;
+}
+
+/* Style the file input button */
+::file-selector-button {
+  background: #1e40af;
+  color: white;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+}</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>::before and ::after require <code>content</code>.</strong> Even <code>content: ""</code> works — but without it, the pseudo-element is never generated.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. Real-world patterns — custom checkbox</h3>
+      <p>A classic pseudo-element pattern — no images needed:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;label class="checkbox"&gt;
+  &lt;input type="checkbox"&gt;
+  &lt;span&gt;Accept terms&lt;/span&gt;
+&lt;/label&gt;</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.checkbox input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The visible box */
+.checkbox span::before {
+  content: "";
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border: 2px solid #d1d5db;
+  border-radius: 4px;
+  margin-right: 10px;
+  vertical-align: middle;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+/* Checkmark */
+.checkbox span::after {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 2px;
+  width: 5px;
+  height: 10px;
+  border: solid white;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) scale(0);
+  transition: transform 0.15s;
+}
+
+/* Checked state */
+.checkbox input:checked + span::before {
+  background: #1e40af;
+  border-color: #1e40af;
+}
+
+.checkbox input:checked + span::after {
+  transform: rotate(45deg) scale(1);
+}
+
+/* Focus ring for keyboard users */
+.checkbox input:focus-visible + span::before {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>9. Real-world pattern — tooltip on hover</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;button class="tooltip-trigger"
+        data-tooltip="Copy to clipboard"&gt;
+  Copy
+&lt;/button&gt;</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.tooltip-trigger {
+  position: relative;
+}
+
+.tooltip-trigger::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  background: #111827;
+  color: white;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 13px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s, transform 0.15s;
+}
+
+.tooltip-trigger:hover::after,
+.tooltip-trigger:focus-visible::after {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Key trick:</strong> <code>attr(data-tooltip)</code> reads the HTML attribute — the content lives in HTML, not CSS.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>10. Real-world pattern — ribbon badge</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.card {
+  position: relative;
+  overflow: hidden;
+}
+
+.ribbon {
+  position: absolute;
+  top: 12px;
+  right: -32px;
+  width: 120px;
+  text-align: center;
+  background: #dc2626;
+  color: white;
+  padding: 4px 0;
+  font-size: 12px;
+  font-weight: bold;
+  transform: rotate(45deg);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>11. Real-world pattern — count badge from data attribute</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;a href="#" class="nav-link" data-count="5"&gt;Inbox&lt;/a&gt;</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.nav-link {
+  position: relative;
+  display: inline-block;
+  padding-right: 24px;
+}
+
+.nav-link::after {
+  content: attr(data-count);
+  position: absolute;
+  top: -6px;
+  right: 0;
+  background: #dc2626;
+  color: white;
+  font-size: 11px;
+  font-weight: bold;
+  padding: 2px 6px;
+  border-radius: 9999px;
+  line-height: 1;
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>12. Complete example — pseudo playground</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+  &lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport"
+          content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;Pseudo Playground&lt;/title&gt;
+    &lt;link rel="stylesheet" href="style.css"&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+
+    &lt;h1&gt;Pseudo-classes &amp; Elements&lt;/h1&gt;
+
+    &lt;section&gt;
+      &lt;h2&gt;Custom checkbox&lt;/h2&gt;
+
+      &lt;label class="checkbox"&gt;
+        &lt;input type="checkbox"&gt;
+        &lt;span&gt;Subscribe to newsletter&lt;/span&gt;
+      &lt;/label&gt;
+
+      &lt;label class="checkbox"&gt;
+        &lt;input type="checkbox" checked&gt;
+        &lt;span&gt;I agree to the terms&lt;/span&gt;
+      &lt;/label&gt;
+    &lt;/section&gt;
+
+    &lt;section&gt;
+      &lt;h2&gt;Form validation&lt;/h2&gt;
+
+      &lt;input type="email" placeholder="you@example.com" required&gt;
+      &lt;input type="password" placeholder="Password" minlength="8" required&gt;
+    &lt;/section&gt;
+
+    &lt;section&gt;
+      &lt;h2&gt;Ribbon card&lt;/h2&gt;
+
+      &lt;div class="card"&gt;
+        &lt;div class="ribbon"&gt;NEW&lt;/div&gt;
+        &lt;h3&gt;Featured Course&lt;/h3&gt;
+        &lt;p&gt;Ribbon made with a rotated div.&lt;/p&gt;
+      &lt;/div&gt;
+    &lt;/section&gt;
+
+    &lt;section&gt;
+      &lt;h2&gt;Tooltips&lt;/h2&gt;
+
+      &lt;button class="tooltip-trigger"
+              data-tooltip="Copy to clipboard"&gt;
+        Copy
+      &lt;/button&gt;
+    &lt;/section&gt;
+
+    &lt;section&gt;
+      &lt;h2&gt;Styled list&lt;/h2&gt;
+
+      &lt;ul class="styled-list"&gt;
+        &lt;li&gt;Item one&lt;/li&gt;
+        &lt;li&gt;Item two&lt;/li&gt;
+        &lt;li&gt;Item three&lt;/li&gt;
+        &lt;li&gt;Item four&lt;/li&gt;
+      &lt;/ul&gt;
+    &lt;/section&gt;
+
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* ===== Reset ===== */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+::selection {
+  background: #fde68a;
+  color: #111827;
+}
+
+body {
+  margin: 0;
+  padding: 40px 20px;
+  font-family: system-ui, sans-serif;
+  background: #f9fafb;
+  color: #111827;
+  line-height: 1.6;
+  max-width: 720px;
+  margin-inline: auto;
+}
+
+h1 { margin: 0 0 32px; font-size: 28px; }
+
+h2 {
+  font-size: 16px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #6b7280;
+  margin: 32px 0 16px;
+}
+
+/* ===== Custom checkbox ===== */
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  cursor: pointer;
+  user-select: none;
+}
+
+.checkbox input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.checkbox span {
+  position: relative;
+  padding-left: 30px;
+}
+
+.checkbox span::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 4px;
+  width: 20px;
+  height: 20px;
+  border: 2px solid #d1d5db;
+  border-radius: 5px;
+  background: white;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.checkbox span::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  width: 6px;
+  height: 11px;
+  border: solid white;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) scale(0);
+  transition: transform 0.15s;
+}
+
+.checkbox input:checked + span::before {
+  background: #1e40af;
+  border-color: #1e40af;
+}
+
+.checkbox input:checked + span::after {
+  transform: rotate(45deg) scale(1);
+}
+
+.checkbox input:focus-visible + span::before {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+/* ===== Form ===== */
+input[type="email"],
+input[type="password"] {
+  display: block;
+  width: 100%;
+  padding: 12px 16px;
+  border: 2px solid #e5e7eb;
+  border-radius: 8px;
+  margin-bottom: 12px;
+  font-size: 15px;
+  transition: border-color 0.15s, background 0.15s;
+  font-family: inherit;
+}
+
+input:focus {
+  outline: none;
+  border-color: #3b82f6;
+}
+
+input::placeholder {
+  color: #9ca3af;
+}
+
+input:invalid:not(:placeholder-shown) {
+  border-color: #dc2626;
+  background: #fef2f2;
+}
+
+input:valid:not(:placeholder-shown) {
+  border-color: #16a34a;
+  background: #f0fdf4;
+}
+
+/* ===== Ribbon ===== */
+.card {
+  position: relative;
+  overflow: hidden;
+  padding: 24px;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+}
+
+.ribbon {
+  position: absolute;
+  top: 14px;
+  right: -34px;
+  width: 130px;
+  text-align: center;
+  background: #dc2626;
+  color: white;
+  padding: 4px 0;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 0.05em;
+  transform: rotate(45deg);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* ===== Tooltip ===== */
+.tooltip-trigger {
+  position: relative;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  background: #1e40af;
+  color: white;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.tooltip-trigger::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  background: #111827;
+  color: white;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s, transform 0.15s;
+}
+
+.tooltip-trigger:hover::after,
+.tooltip-trigger:focus-visible::after {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ===== Styled list ===== */
+.styled-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.styled-list li {
+  position: relative;
+  padding: 8px 0 8px 30px;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.styled-list li::before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 20px;
+  height: 20px;
+  background: #dcfce7;
+  color: #16a34a;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.styled-list li:nth-child(even) {
+  background: #fafafa;
+}</code></pre>
+      </div>
+      <p>Check the boxes — the custom checkbox ticks. Type an invalid email — the field turns red. Hover the button — the tooltip appears. Every effect uses pseudo-classes and pseudo-elements only.</p>
+    </li>
+
+    <li>
+      <h3>13. Best practices</h3>
+      <ul>
+        <li>✅ Use <code>:focus-visible</code> for focus rings — leaves mouse users alone.</li>
+        <li>✅ Follow the <strong>LVHA</strong> order for link pseudo-classes.</li>
+        <li>✅ Combine <code>:invalid</code> with <code>:not(:placeholder-shown)</code> — no errors on untouched fields.</li>
+        <li>✅ Use <code>:has()</code> for parent-based styling — no JavaScript needed.</li>
+        <li>✅ Use <code>:where()</code> in resets — zero specificity is easy to override.</li>
+        <li>✅ Always include <code>content: ""</code> in <code>::before</code> and <code>::after</code>.</li>
+        <li>✅ Use <code>attr()</code> to keep content in HTML and styling in CSS.</li>
+        <li>✅ Use <code>:nth-child(odd/even)</code> for striped tables and lists.</li>
+        <li>✅ Style <code>::marker</code> and <code>::selection</code> — small touches that feel polished.</li>
+        <li>✅ Remember pseudo-elements cannot be selected in the DOM — they are not real elements.</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>::before does not show</strong> — You forgot <code>content</code>، or the pseudo-element has <code>display: inline</code> but no content box.</li>
+    <li><strong>:hover sticks on mobile</strong> — Touch devices simulate hover. Wrap hover styles in <code>@media (hover: hover)</code>.</li>
+    <li><strong>Focus outline always shows</strong> — Use <code>:focus-visible</code> instead of <code>:focus</code>.</li>
+    <li><strong>:nth-child does not work as expected</strong> — It counts all siblings, not siblings of the same type. Use <code>:nth-of-type</code> instead.</li>
+    <li><strong>:has() not working</strong> — Older browsers do not support it. Check caniuse.com or provide a JavaScript fallback.</li>
+    <li><strong>Custom checkbox not showing</strong> — The <code>::before</code> needs <code>position: relative</code> on its parent span to position correctly.</li>
+    <li><strong>::selection styling ignored</strong> — Only <code>color</code>، <code>background-color</code>، <code>text-shadow</code> are allowed.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now know the full family of pseudo-classes and pseudo-elements: user actions, form states, structural positions, logical combinations, and generated content. They let you express complex UI states and effects without extra HTML or JavaScript. In the next lesson, you will learn about modern CSS selectors — <code>:is()</code>، <code>:where()</code>، <code>:has()</code>، and attribute matching at the next level.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="css-lesson-18.html">← Lesson 18: Shadows, Gradients &amp;amp; Filters</a><a href="css-lesson-20.html">Lesson 20: Modern CSS Selectors (:is, :where, :has) →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/css.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 14: Closures &amp; Higher-Order Functions – CodeSteps</title>
+<meta name="description" content="Learn JavaScript closures and higher-order functions: lexical scope, data privacy, function factories, currying, memoization, debounce and throttle.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#javascript">JavaScript</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 14: Closures &amp; Higher-Order Functions</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>Closures &amp; Functional Patterns</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Advanced</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor, any modern browser</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>Closures are the most-asked interview topic in JavaScript — and the concept behind private state, function factories, debounce, and every React hook. Higher-order functions make code shorter and more expressive. Together they define what "modern JavaScript" means. This lesson covers both — with the patterns you will actually use.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. What is a closure?</h3>
+      <p>A <strong>closure</strong> is a function that remembers the variables from the scope where it was <em>created</em>، even after that scope has finished running.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">function outer() {
+  const message = 'Hello from outer';
+
+  function inner() {
+    console.log(message);   // ← remembers `message`
+  }
+
+  return inner;
+}
+
+const fn = outer();          // outer has finished running
+fn();                        // "Hello from outer" — still works!</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Key idea:</strong> inner functions keep a reference to the variables in their outer scope, even after the outer function returns.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. Closures and lexical scope</h3>
+      <p>A function can see variables from <strong>where it was written</strong>، not where it is called.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const x = 'global';
+
+function a() {
+  const x = 'a';
+
+  function b() {
+    console.log(x);   // "a" — from where b was defined
+  }
+
+  b();
+}
+
+a();
+
+// Even when b is passed around
+function makePrinter() {
+  const label = 'Printer';
+
+  return function () {
+    console.log(label);
+  };
+}
+
+const print = makePrinter();
+function callIt(fn) { fn(); }
+callIt(print);   // "Printer" — still remembers</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>3. Data privacy with closures</h3>
+      <p>JavaScript has no <code>private</code> keyword at function level (only for classes). Closures give you private state.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">function createCounter() {
+  let count = 0;             // ← private
+
+  return {
+    increment() { count++; return count; },
+    decrement() { count--; return count; },
+    value()     { return count; }
+  };
+}
+
+const counter = createCounter();
+console.log(counter.increment());   // 1
+console.log(counter.increment());   // 2
+console.log(counter.value());       // 2
+
+console.log(counter.count);         // undefined — no access
+// `count` can only be changed through the returned methods</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>This is the classic module pattern.</strong> Only the methods you return can touch the private variables.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. Function factories</h3>
+      <p>A closure that produces functions with different presets.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Factory that returns a multiplier
+function multiplyBy(factor) {
+  return function (n) {
+    return n * factor;
+  };
+}
+
+const double = multiplyBy(2);
+const triple = multiplyBy(3);
+const tenX   = multiplyBy(10);
+
+console.log(double(5));    // 10
+console.log(triple(5));    // 15
+console.log(tenX(5));      // 50
+
+// Each returned function remembers its own `factor`
+
+// Real-world: validators
+function makeValidator(min, max) {
+  return function (value) {
+    return typeof value === 'number'
+      &amp;&amp; value &gt;= min
+      &amp;&amp; value &lt;= max;
+  };
+}
+
+const isAge   = makeValidator(0, 120);
+const isScore = makeValidator(0, 100);
+
+console.log(isAge(25));      // true
+console.log(isAge(-1));      // false
+console.log(isScore(95));    // true</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>5. Higher-order functions</h3>
+      <p>A <strong>higher-order function</strong> is any function that takes another function as an argument or returns one.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Takes a function as an argument
+function repeat(n, action) {
+  for (let i = 0; i &lt; n; i++) action(i);
+}
+
+repeat(3, i =&gt; console.log('Iteration', i));
+// Iteration 0
+// Iteration 1
+// Iteration 2
+
+// Returns a function
+function once(fn) {
+  let called = false;
+  let result;
+  return function (...args) {
+    if (called) return result;
+    called = true;
+    result = fn(...args);
+    return result;
+  };
+}
+
+const init = once(() =&gt; {
+  console.log('Initializing...');
+  return 'ready';
+});
+
+console.log(init());   // "Initializing..." then "ready"
+console.log(init());   // "ready" — no re-init</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>6. Function composition</h3>
+      <p>Combine small functions into bigger ones — the heart of functional programming.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const trim = s =&gt; s.trim();
+const lower = s =&gt; s.toLowerCase();
+const replaceSpaces = s =&gt; s.replace(/\s+/g, '-');
+
+// Manual composition — reads inside-out
+const slug = input =&gt; replaceSpaces(lower(trim(input)));
+console.log(slug('  Hello World  '));    // "hello-world"
+
+// compose — right-to-left
+const compose = (...fns) =&gt; x =&gt;
+  fns.reduceRight((v, f) =&gt; f(v), x);
+
+// pipe — left-to-right (more intuitive)
+const pipe = (...fns) =&gt; x =&gt;
+  fns.reduce((v, f) =&gt; f(v), x);
+
+const slugify = pipe(trim, lower, replaceSpaces);
+console.log(slugify('  Hello World  '));  // "hello-world"
+
+const safeSlug = compose(replaceSpaces, lower, trim);
+console.log(safeSlug('  Hello World  ')); // "hello-world"</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>7. Currying</h3>
+      <p>Transform a function that takes many arguments into a chain of functions that take one argument each.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Normal
+function add(a, b, c) { return a + b + c; }
+console.log(add(1, 2, 3));    // 6
+
+// Curried
+function curriedAdd(a) {
+  return function (b) {
+    return function (c) {
+      return a + b + c;
+    };
+  };
+}
+console.log(curriedAdd(1)(2)(3));   // 6
+
+// With arrow functions — cleaner
+const add3 = a =&gt; b =&gt; c =&gt; a + b + c;
+
+// Real use: partial application
+const add10 = add3(10);
+console.log(add10(5)(3));    // 18
+
+// Generic curry helper
+function curry(fn) {
+  return function curried(...args) {
+    if (args.length &gt;= fn.length) {
+      return fn(...args);
+    }
+    return (...more) =&gt; curried(...args, ...more);
+  };
+}
+
+const sum = curry((a, b, c) =&gt; a + b + c);
+console.log(sum(1)(2)(3));       // 6
+console.log(sum(1, 2)(3));       // 6
+console.log(sum(1)(2, 3));       // 6
+console.log(sum(1, 2, 3));       // 6</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. Memoization — cache the result</h3>
+      <p>A closure that remembers previous inputs so expensive functions only run once per input.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">function memoize(fn) {
+  const cache = new Map();    // ← private, closed over
+
+  return function (...args) {
+    const key = JSON.stringify(args);
+    if (cache.has(key)) {
+      return cache.get(key);
+    }
+    const result = fn(...args);
+    cache.set(key, result);
+    return result;
+  };
+}
+
+// Expensive function
+function fib(n) {
+  if (n &lt; 2) return n;
+  return fib(n - 1) + fib(n - 2);
+}
+
+const fastFib = memoize(function (n) {
+  if (n &lt; 2) return n;
+  return fastFib(n - 1) + fastFib(n - 2);
+});
+
+console.log(fastFib(40));   // instantly, instead of seconds</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Memoize only pure functions.</strong> If the result depends on external state, caching gives wrong answers.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>9. Debounce and throttle</h3>
+      <p>The two most common closure-based utilities for controlling event frequency.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Debounce — run once after events stop
+function debounce(fn, delay = 300) {
+  let timer;
+  return function (...args) {
+    clearTimeout(timer);
+    timer = setTimeout(() =&gt; fn.apply(this, args), delay);
+  };
+}
+
+// Throttle — run at most once every `limit` ms
+function throttle(fn, limit = 300) {
+  let lastCall = 0;
+  return function (...args) {
+    const now = Date.now();
+    if (now - lastCall &gt;= limit) {
+      lastCall = now;
+      fn.apply(this, args);
+    }
+  };
+}
+
+// Usage
+const search = debounce(query =&gt; {
+  console.log('Searching for:', query);
+}, 500);
+
+const onScroll = throttle(() =&gt; {
+  console.log('Scrolled');
+}, 200);
+
+// Simulate
+search('a');
+search('ab');
+search('abc');   // only this one runs — 500ms after the last call
+
+// Debounce: wait until the user stops typing
+// Throttle: fire regularly during scroll / resize</code></pre>
+      </div>
+      <table>
+        <thead>
+          <tr><th></th><th>Debounce</th><th>Throttle</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Runs</td><td>After events stop</td><td>Regularly during events</td></tr>
+          <tr><td>Best for</td><td>Search input، autosave</td><td>Scroll، resize, mousemove</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>10. Once and after</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// once — run at most one time
+function once(fn) {
+  let called = false;
+  let result;
+  return (...args) =&gt; {
+    if (!called) {
+      called = true;
+      result = fn(...args);
+    }
+    return result;
+  };
+}
+
+const initOnce = once(() =&gt; {
+  console.log('Setup ran');
+  return 42;
+});
+initOnce();    // "Setup ran"
+initOnce();    // nothing
+initOnce();    // nothing
+
+// after(n, fn) — run only after n calls
+function after(n, fn) {
+  return function (...args) {
+    if (--n &lt;= 0) return fn(...args);
+  };
+}
+
+const threeTimes = after(3, () =&gt; console.log('Finally!'));
+threeTimes();   // nothing
+threeTimes();   // nothing
+threeTimes();   // "Finally!"</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>11. The classic loop + closure bug</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// ❌ All functions share the same `i`
+for (var i = 0; i &lt; 3; i++) {
+  setTimeout(() =&gt; console.log(i), 100);
+}
+// 3
+// 3
+// 3
+
+// ✅ Fix 1 — use let (creates a new binding per iteration)
+for (let i = 0; i &lt; 3; i++) {
+  setTimeout(() =&gt; console.log(i), 100);
+}
+// 0
+// 1
+// 2
+
+// ✅ Fix 2 — IIFE (before let existed)
+for (var j = 0; j &lt; 3; j++) {
+  ((n) =&gt; {
+    setTimeout(() =&gt; console.log(n), 100);
+  })(j);
+}
+// 0
+// 1
+// 2
+
+// ✅ Fix 3 — factory function
+function makeLogger(n) {
+  return () =&gt; console.log(n);
+}
+for (var k = 0; k &lt; 3; k++) {
+  setTimeout(makeLogger(k), 100);
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>12. Real-world patterns</h3>
+
+      <p><strong>Private module with API:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const Store = (() =&gt; {
+  // Private
+  const items = [];
+  let nextId = 1;
+
+  // Public API
+  return {
+    add(item) {
+      items.push({ id: nextId++, ...item });
+      return items[items.length - 1];
+    },
+    remove(id) {
+      const i = items.findIndex(x =&gt; x.id === id);
+      if (i &gt; -1) items.splice(i, 1);
+    },
+    list() { return [...items]; },
+    count() { return items.length; }
+  };
+})();
+
+Store.add({ name: 'Laptop', price: 1200 });
+Store.add({ name: 'Mouse', price: 25 });
+console.log(Store.list());
+console.log(Store.count());   // 2</code></pre>
+      </div>
+
+      <p><strong>Rate-limited function:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">function rateLimit(fn, msPerCall) {
+  let lastCall = 0;
+  return function (...args) {
+    const now = Date.now();
+    if (now - lastCall &lt; msPerCall) {
+      console.log('Too soon — skipped');
+      return;
+    }
+    lastCall = now;
+    return fn(...args);
+  };
+}
+
+const api = rateLimit(id =&gt; `Fetched user ${id}`, 1000);
+console.log(api(1));   // "Fetched user 1"
+console.log(api(2));   // "Too soon — skipped"</code></pre>
+      </div>
+
+      <p><strong>Configuration factory:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">function apiClient(baseUrl, defaultHeaders) {
+  return {
+    get(path) {
+      return fetch(`${baseUrl}${path}`, {
+        headers: { ...defaultHeaders }
+      });
+    },
+    post(path, body) {
+      return fetch(`${baseUrl}${path}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...defaultHeaders
+        },
+        body: JSON.stringify(body)
+      });
+    }
+  };
+}
+
+const api = apiClient('https://api.example.com', {
+  'X-Client': 'web'
+});
+// api.get('/users') remembers the base URL and headers</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>13. Complete example — a small event emitter</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">function createEmitter() {
+  const listeners = new Map();     // ← private state
+
+  return {
+    on(event, handler) {
+      if (!listeners.has(event)) {
+        listeners.set(event, new Set());
+      }
+      listeners.get(event).add(handler);
+      return () =&gt; this.off(event, handler);   // unsubscribe
+    },
+
+    off(event, handler) {
+      listeners.get(event)?.delete(handler);
+    },
+
+    once(event, handler) {
+      const wrapped = (...args) =&gt; {
+        handler(...args);
+        this.off(event, wrapped);
+      };
+      return this.on(event, wrapped);
+    },
+
+    emit(event, ...args) {
+      listeners.get(event)?.forEach(fn =&gt; fn(...args));
+    },
+
+    count(event) {
+      return listeners.get(event)?.size ?? 0;
+    }
+  };
+}
+
+const emitter = createEmitter();
+
+const unsubscribe = emitter.on('greet', name =&gt; {
+  console.log(`Hello, ${name}!`);
+});
+
+emitter.once('greet', name =&gt; {
+  console.log(`(First-time) Hi ${name}`);
+});
+
+emitter.emit('greet', 'Ali');
+// "Hello, Ali!"
+// "(First-time) Hi Ali"
+
+emitter.emit('greet', 'Sara');
+// "Hello, Sara!" — the once-handler is gone
+
+unsubscribe();
+emitter.emit('greet', 'Bilal');   // nothing — unsubscribed
+
+console.log('Listeners for greet:', emitter.count('greet'));  // 0</code></pre>
+      </div>
+      <p>This combines every closure technique in the lesson: private state (<code>listeners</code>)، returned methods, factory pattern, and a clean public API.</p>
+    </li>
+
+    <li>
+      <h3>14. Best practices</h3>
+      <ul>
+        <li>✅ Use closures for private state — the module pattern.</li>
+        <li>✅ Use factories to create functions with baked-in configuration.</li>
+        <li>✅ Use higher-order functions to reduce repetition.</li>
+        <li>✅ Use <code>pipe</code> and <code>compose</code> for readable data transformations.</li>
+        <li>✅ Use <code>debounce</code> for user input, <code>throttle</code> for scroll/resize.</li>
+        <li>✅ Use <code>memoize</code> only for pure functions.</li>
+        <li>✅ Use <code>once</code> for one-time setup.</li>
+        <li>✅ Remember the classic <code>var</code> loop bug — use <code>let</code> instead.</li>
+        <li>✅ Keep closures small — deep nesting makes bugs hard to trace.</li>
+        <li>✅ Watch memory: a closure keeps its scope alive as long as it exists.</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>Loop functions all give the same value</strong> — You used <code>var</code>. Switch to <code>let</code> or wrap in a factory.</li>
+    <li><strong>Private variable can be changed from outside</strong> — You returned the variable directly. Return only functions that use it.</li>
+    <li><strong>Memory leak with closures</strong> — The closure holds the entire enclosing scope. Do not keep large arrays or DOM nodes alive if they are no longer used.</li>
+    <li><strong>Memoize returns stale values</strong> — The function is not pure or the cache key does not include all inputs.</li>
+    <li><strong>Debounce fires too late</strong> — Increase or decrease the delay; remember it runs after events stop.</li>
+    <li><strong>Throttle drops the final call</strong> — Trailing-edge throttle (fires once more at the end) is a separate pattern — add a trailing timer.</li>
+    <li><strong><code>this</code> lost in a returned function</strong> — Use <code>fn.apply(this, args)</code> or an arrow function that captures <code>this</code>.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now understand closures — functions that remember the scope they were created in — and the private state, factories, and memorization they enable. You know higher-order functions, function composition, currying, memoization, debounce, throttle, and the once/after patterns. These are the tools behind every modern framework — React hooks, middleware, event emitters, and API clients. In the next lesson, you will learn about the <code>this</code> keyword — the most misunderstood feature in JavaScript.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="js-lesson-13.html">← Lesson 13: Destructuring &amp;amp; Spread</a><a href="js-lesson-15.html">Lesson 15: The this Keyword →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

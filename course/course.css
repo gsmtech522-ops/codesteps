@@ -1,0 +1,49 @@
+/* Course pages: layout */
+article{max-width:760px;margin:0 auto;padding:1rem}
+article h1{font-size:clamp(1.7rem,5vw,2.4rem)}
+article h2{margin-top:2rem}
+article h3{margin:1.4rem 0 .4rem}
+article p,article li{max-width:70ch}
+article table{display:block;overflow-x:auto;border-collapse:collapse;margin:1rem 0}
+article th,article td{border:1px solid var(--line);padding:.4rem .7rem;text-align:left;vertical-align:top}
+article th{background:var(--surface)}
+article img{max-width:100%;height:auto}
+article :not(pre)>code{background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:0 .3em}
+/* breadcrumb */
+.breadcrumb{max-width:760px;margin:0 auto;padding:0 1rem;font-size:.9rem}
+.breadcrumb ol{list-style:none;display:flex;flex-wrap:wrap;gap:.3rem .5rem;padding:0;margin:0}
+.breadcrumb li+li::before{content:"/";margin-right:.5rem;color:var(--muted)}
+/* meta block */
+.guide-meta{display:grid;grid-template-columns:max-content 1fr;gap:.2rem 1rem;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:.8rem 1rem;margin:1rem 0}
+.guide-meta dt{margin:0;font-weight:700}
+.guide-meta dd{margin:0}
+.tag{display:inline-block;background:var(--accent);color:#fff;border-radius:3px;padding:0 .5em;font-size:.85rem}
+/* steps */
+.steps{padding-left:1.4rem}
+.steps>li{margin:1.6rem 0;padding-left:.3rem}
+.steps>li>h3{margin-top:0}
+/* code */
+.code-container{position:relative;margin:1rem 0}
+.code-container pre{margin:0;padding-top:2.6rem;background:#282c34;color:#abb2bf}
+.code-container pre code.hljs{background:transparent;padding:0}
+.copy-btn{position:absolute;top:.5rem;right:.5rem;background:#3a4252;color:#e4eef5;border:0;border-radius:4px;padding:.3rem .7rem;font:inherit;font-size:.85rem;cursor:pointer;z-index:1}
+.copy-btn:hover,.copy-btn.copied{background:var(--accent);color:#fff}
+/* callouts */
+.note,.warning{border-left:4px solid var(--accent);background:var(--surface);padding:.2rem 1rem;margin:1rem 0;border-radius:0 6px 6px 0}
+.warning{border-left-color:#c2410c}
+.note p,.warning p{margin:.6rem 0}
+.deprecated{color:#c2410c}
+/* demos stay light so their own colors work in dark mode */
+.demo-box{color:#1f2937}
+.demo-btn{background:#0b6e8a;color:#fff;border:0;border-radius:6px;padding:.5rem 1rem;font:inherit;cursor:pointer}
+/* color tables */
+.color-table td:last-child{min-width:5rem}
+/* prev/next */
+.prevnext{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:2.5rem;padding-top:1rem}
+.prevnext a{text-decoration:none;font-weight:700;max-width:48%}
+/* course index */
+.jump{list-style:none;display:flex;flex-wrap:wrap;gap:.5rem 1.2rem;padding:0}
+.lessons{padding-left:2.2rem}
+.lessons li{margin:.35rem 0}
+.lessons a{text-decoration:none}
+.lessons a:hover{text-decoration:underline}

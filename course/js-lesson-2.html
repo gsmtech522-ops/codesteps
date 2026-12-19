@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 2: Variables &amp; Data Types – CodeSteps</title>
+<meta name="description" content="Learn JavaScript variables and data types: var, let, const, primitives, reference types, typeof, type conversion and template literals.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#javascript">JavaScript</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 2: Variables &amp; Data Types</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>Variables &amp; Data Types</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Beginner</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor, any modern browser</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>Variables are named containers that hold data. Data types are the kinds of values those containers can hold. Every JavaScript program — from a simple counter to a full web app — is built from these two ideas. Master them and everything else becomes easier.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. What is a variable?</h3>
+      <p>A variable is a labeled box in memory where you store a value.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Declare a variable called "name" and store "Ali" in it
+const name = 'Ali';
+
+// Read the value
+console.log(name);   // "Ali"</code></pre>
+      </div>
+      <ul>
+        <li><strong>Declare</strong> — create the variable.</li>
+        <li><strong>Assign</strong> — store a value in it.</li>
+        <li><strong>Read</strong> — use the value.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>2. The three ways to declare variables</h3>
+      <table>
+        <thead>
+          <tr><th>Keyword</th><th>Reassign?</th><th>Redeclare?</th><th>Scope</th><th>When to use</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>const</code></td><td>❌ No</td><td>❌ No</td><td>Block</td><td>Default — use almost always</td></tr>
+          <tr><td><code>let</code></td><td>✅ Yes</td><td>❌ No</td><td>Block</td><td>When the value changes</td></tr>
+          <tr><td><code>var</code></td><td>✅ Yes</td><td>✅ Yes</td><td>Function</td><td>Legacy — avoid in new code</td></tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <p><strong>Rule of thumb:</strong> use <code>const</code> by default, <code>let</code> only when you need to reassign, and never use <code>var</code> in modern code.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>3. const — the default choice</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const PI = 3.14159;
+const name = 'Ali';
+const users = ['Ali', 'Sara'];
+
+// ❌ Cannot reassign
+PI = 3.14;   // TypeError: Assignment to constant variable
+
+// ✅ But you CAN mutate objects and arrays
+users.push('Bilal');
+console.log(users);   // ['Ali', 'Sara', 'Bilal']</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Important:</strong> <code>const</code> does not make values immutable — it only prevents reassignment. Arrays and objects declared with <code>const</code> can still be modified.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. let — when the value changes</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">let score = 0;
+score = 10;         // ✅ allowed
+score = score + 5;  // ✅ allowed
+console.log(score); // 15
+
+// Declare without a value
+let username;
+console.log(username);   // undefined
+
+username = 'Ali';
+console.log(username);   // "Ali"</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>5. var — legacy, avoid in modern code</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">var x = 1;
+var x = 2;   // ✅ allowed — but confusing!
+console.log(x); // 2
+
+// var is function-scoped — leaks out of blocks
+if (true) {
+  var leaked = 'oops';
+}
+console.log(leaked); // "oops" — not what most developers expect</code></pre>
+      </div>
+      <ul>
+        <li>Function-scoped, not block-scoped — causes bugs.</li>
+        <li>Can be redeclared — hides typos.</li>
+        <li>Hoisted and initialized with <code>undefined</code> — dangerous.</li>
+        <li>Kept only for backward compatibility.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>6. The two families of data types</h3>
+      <table>
+        <thead>
+          <tr><th>Family</th><th>Meaning</th><th>Examples</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Primitive</strong></td><td>Simple, immutable values</td><td>number، string، boolean، null، undefined، symbol، bigint</td></tr>
+          <tr><td><strong>Reference</strong></td><td>Objects held by reference</td><td>object، array، function، date, regex</td></tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <p><strong>Key idea:</strong> primitives are copied by value; objects are copied by <em>reference</em>. This single difference explains most JavaScript bugs.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>7. The seven primitive types</h3>
+      <table>
+        <thead>
+          <tr><th>Type</th><th>Example</th><th>Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>number</strong></td><td><code>42</code>، <code>3.14</code>، <code>-7</code></td><td>All numbers are floating-point</td></tr>
+          <tr><td><strong>string</strong></td><td><code>'hello'</code>، <code>"world"</code>، <code>`hi`</code></td><td>Text, single/double/backtick</td></tr>
+          <tr><td><strong>boolean</strong></td><td><code>true</code>، <code>false</code></td><td>Yes/no values</td></tr>
+          <tr><td><strong>undefined</strong></td><td><code>undefined</code></td><td>Declared but not assigned</td></tr>
+          <tr><td><strong>null</strong></td><td><code>null</code></td><td>Intentional "no value"</td></tr>
+          <tr><td><strong>symbol</strong></td><td><code>Symbol('id')</code></td><td>Unique identifier</td></tr>
+          <tr><td><strong>bigint</strong></td><td><code>123n</code></td><td>Numbers larger than 2^53−1</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>8. Numbers</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Integers and decimals — same type
+const a = 42;
+const b = 3.14;
+const c = -7;
+
+// Special numeric values
+console.log(Infinity);         // Infinity
+console.log(-Infinity);        // -Infinity
+console.log(NaN);              // NaN (Not a Number)
+console.log(0 / 0);            // NaN
+console.log(1 / 0);            // Infinity
+
+// Numeric separators for readability
+const million = 1_000_000;
+console.log(million);          // 1000000
+
+// Precision limits
+console.log(0.1 + 0.2);        // 0.30000000000000004 — famous float bug</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Beware of floating-point math.</strong> <code>0.1 + 0.2 !== 0.3</code>. For money, use integer cents or a library like decimal.js.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>9. Strings</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Three ways to write strings
+const single = 'hello';
+const double = "world";
+const backtick = `hello world`;   // template literal
+
+// Escape characters
+const quote = 'It\'s fine';
+const line = 'line1\nline2';
+
+// Concatenation
+const full = 'Hello, ' + 'world';
+
+// Length
+console.log('hello'.length);       // 5
+
+// Access characters
+console.log('hello'[0]);            // "h"
+console.log('hello'.charAt(1));     // "e"
+
+// Strings are immutable
+let s = 'hi';
+s[0] = 'H';      // silently fails
+console.log(s);  // "hi" — unchanged</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>10. Template literals — the modern way</h3>
+      <p>Backticks (<code>`</code>) give you three powerful features over regular strings.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const name = 'Ali';
+const age = 25;
+
+// ✅ Interpolation — embed variables inside strings
+const msg = `Hello, my name is ${name} and I am ${age} years old.`;
+console.log(msg);
+
+// ✅ Multi-line strings
+const html = `
+  &lt;div class="card"&gt;
+    &lt;h2&gt;${name}&lt;/h2&gt;
+    &lt;p&gt;${age} years old&lt;/p&gt;
+  &lt;/div&gt;
+`;
+console.log(html);
+
+// ✅ Expressions inside ${}
+const total = `Total: ${2 + 3 * 4}`;
+console.log(total);   // "Total: 14"
+
+// ✅ Function calls
+const upper = `Hello, ${name.toUpperCase()}!`;
+console.log(upper);   // "Hello, ALI!"</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Always prefer template literals</strong> over <code>+</code> concatenation — they are cleaner and less error-prone.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>11. Booleans</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const isActive = true;
+const isLoggedIn = false;
+
+// Boolean results from comparisons
+console.log(5 &gt; 3);          // true
+console.log(5 &lt; 3);          // false
+console.log('a' === 'a');     // true
+console.log(10 !== 10);       // false</code></pre>
+      </div>
+      <p><strong>Truthy and falsy values</strong> — everything can be treated as a boolean in a condition. Only these are <strong>falsy</strong>:</p>
+      <table>
+        <thead>
+          <tr><th>Falsy value</th><th>Why</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>false</code></td><td>Literal false</td></tr>
+          <tr><td><code>0</code></td><td>Zero</td></tr>
+          <tr><td><code>-0</code></td><td>Negative zero</td></tr>
+          <tr><td><code>0n</code></td><td>BigInt zero</td></tr>
+          <tr><td><code>''</code> (empty string)</td><td>No characters</td></tr>
+          <tr><td><code>null</code></td><td>Empty on purpose</td></tr>
+          <tr><td><code>undefined</code></td><td>Not assigned</td></tr>
+          <tr><td><code>NaN</code></td><td>Not a number</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">if ('hello') console.log('truthy');   // runs
+if ('')      console.log('falsy');    // skipped
+if ([])      console.log('truthy');   // runs — empty array is truthy!
+if ({})      console.log('truthy');   // runs — empty object is truthy!</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Gotcha:</strong> <code>[]</code> and <code>{}</code> are truthy even when empty. Only the values in the table above are falsy.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>12. undefined vs null</h3>
+      <table>
+        <thead>
+          <tr><th></th><th><code>undefined</code></th><th><code>null</code></th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Meaning</td><td>Not yet assigned</td><td>Intentionally empty</td></tr>
+          <tr><td>Set by</td><td>JavaScript itself</td><td>You (the programmer)</td></tr>
+          <tr><td>typeof</td><td><code>"undefined"</code></td><td><code>"object"</code> (legacy bug)</td></tr>
+          <tr><td>Use for</td><td>Missing values</td><td>Deliberate "no value"</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">let a;
+console.log(a);           // undefined
+
+const b = null;
+console.log(b);           // null
+
+// Equality quirks
+console.log(null == undefined);    // true
+console.log(null === undefined);   // false</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Rule of thumb:</strong> let JavaScript use <code>undefined</code> automatically. Use <code>null</code> only when you deliberately want to say "there is no value".</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>13. Reference types — objects and arrays</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Object — key/value pairs
+const user = {
+  name: 'Ali',
+  age: 25,
+  isActive: true
+};
+
+// Array — ordered list
+const scores = [90, 85, 78];
+
+// Both are objects under the hood
+console.log(typeof user);     // "object"
+console.log(typeof scores);   // "object"
+console.log(Array.isArray(scores));  // true</code></pre>
+      </div>
+      <p><strong>Copy by reference — the big difference from primitives:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Primitives copy by value
+let a = 10;
+let b = a;
+b = 20;
+console.log(a);   // 10 — unchanged
+
+// Objects copy by reference
+const obj1 = { value: 10 };
+const obj2 = obj1;   // obj2 points to the SAME object
+obj2.value = 20;
+console.log(obj1.value);   // 20 — also changed!
+
+// To copy an object, spread it
+const obj3 = { ...obj1 };
+obj3.value = 99;
+console.log(obj1.value);   // 20 — unchanged</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>14. typeof — checking types</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">console.log(typeof 42);              // "number"
+console.log(typeof 3.14);            // "number"
+console.log(typeof 'hello');         // "string"
+console.log(typeof true);            // "boolean"
+console.log(typeof undefined);       // "undefined"
+console.log(typeof null);            // "object"  ← legacy bug
+console.log(typeof Symbol('id'));    // "symbol"
+console.log(typeof 123n);            // "bigint"
+console.log(typeof {});              // "object"
+console.log(typeof []);              // "object"  ← arrays are objects!
+console.log(typeof function(){});    // "function"</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Famous quirks:</strong> <code>typeof null === "object"</code> (bug kept for compatibility)، and <code>typeof [] === "object"</code>. Use <code>Array.isArray()</code> to detect arrays.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>15. Type conversion — implicit vs explicit</h3>
+      <p><strong>Explicit conversion</strong> — you ask for it:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// String → Number
+Number('42');         // 42
+Number('3.14');       // 3.14
+Number('hello');      // NaN
+parseInt('42px');     // 42
+parseFloat('3.14abc'); // 3.14
+
+// Number → String
+String(42);           // "42"
+(42).toString();      // "42"
+
+// Anything → Boolean
+Boolean(0);           // false
+Boolean('hi');        // true
+Boolean(null);        // false</code></pre>
+      </div>
+      <p><strong>Implicit conversion</strong> — JavaScript does it silently. It can surprise you:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">console.log('5' + 3);       // "53"  (string wins with +)
+console.log('5' - 3);       // 2     (numeric with -)
+console.log('5' * 2);       // 10
+console.log(true + 1);      // 2
+console.log([] + []);       // ""
+console.log([] + {});       // "[object Object]"
+console.log(1 + '1');       // "11"
+console.log(1 + 1 + '1');   // "21"
+console.log('1' + 1 + 1);   // "111"</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Avoid relying on implicit conversion.</strong> It causes subtle bugs. Convert explicitly with <code>Number()</code>، <code>String()</code>، <code>Boolean()</code>.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>16. Naming conventions</h3>
+      <table>
+        <thead>
+          <tr><th>Rule</th><th>Example</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Use camelCase</td><td><code>userName</code>، <code>totalPrice</code></td></tr>
+          <tr><td>Be descriptive</td><td><code>userAge</code> not <code>a</code></td></tr>
+          <tr><td>Booleans as questions</td><td><code>isActive</code>، <code>hasPermission</code></td></tr>
+          <tr><td>Constants in UPPER_SNAKE_CASE</td><td><code>MAX_SIZE</code>، <code>API_URL</code></td></tr>
+          <tr><td>Cannot start with a digit</td><td><code>1user</code> ❌</td></tr>
+          <tr><td>No spaces or dashes</td><td><code>user-name</code> ❌</td></tr>
+          <tr><td>Not a reserved word</td><td><code>class</code>، <code>function</code> ❌</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// ✅ Good
+const userName = 'Ali';
+const isLoggedIn = true;
+const MAX_RETRIES = 3;
+
+// ❌ Bad
+const user_name = 'Ali';    // snake_case — not JavaScript style
+const x = 5;                // meaningless name
+const isLoggedIn2 = true;   // numbered names</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>17. Complete example — a mini profile program</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Constants — will not change
+const APP_NAME = 'TechLearn';
+
+// Variable data
+let username = 'Ali';
+let age = 25;
+let isLoggedIn = true;
+let favoriteColors = ['blue', 'purple'];
+
+// Build a message with template literals
+const greeting = `
+  Welcome to ${APP_NAME}, ${username}!
+  You are ${age} years old.
+  Status: ${isLoggedIn ? 'Online' : 'Offline'}
+  Favorite colors: ${favoriteColors.join(', ')}
+`;
+
+console.log(greeting);
+
+// Type checks
+console.log('typeof username:', typeof username);
+console.log('typeof age:', typeof age);
+console.log('typeof isLoggedIn:', typeof isLoggedIn);
+console.log('typeof favoriteColors:', typeof favoriteColors);
+console.log('Is array?', Array.isArray(favoriteColors));
+
+// Reassign a let variable
+age = 26;
+console.log(`Happy birthday! You are now ${age}.`);</code></pre>
+      </div>
+      <p>Open the console — you will see the greeting, the type of every variable, and the birthday message. This is the foundation of every program.</p>
+    </li>
+
+    <li>
+      <h3>18. Best practices</h3>
+      <ul>
+        <li>✅ Use <code>const</code> by default; switch to <code>let</code> only when reassignment is needed.</li>
+        <li>✅ Never use <code>var</code> in new code.</li>
+        <li>✅ Use template literals (<code>`...${x}...`</code>) instead of <code>+</code> concatenation.</li>
+        <li>✅ Use <code>camelCase</code> for variables and functions.</li>
+        <li>✅ Use <code>UPPER_SNAKE_CASE</code> for constants.</li>
+        <li>✅ Choose descriptive names — <code>userAge</code> not <code>a</code>.</li>
+        <li>✅ Convert types explicitly with <code>Number()</code>، <code>String()</code>، <code>Boolean()</code>.</li>
+        <li>✅ Use <code>===</code> and <code>!==</code>, never <code>==</code> / <code>!=</code>.</li>
+        <li>✅ Check for null with <code>value == null</code> or explicit <code>===</code> checks.</li>
+        <li>✅ Remember objects copy by reference — spread <code>{ ...obj }</code> when copying.</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>"Assignment to constant variable"</strong> — You tried to reassign a <code>const</code>. Use <code>let</code> if the value changes.</li>
+    <li><strong>"Cannot read property of undefined"</strong> — You accessed a property on a variable that is <code>undefined</code>. Check the value before using it.</li>
+    <li><strong>Value is "undefined" instead of the expected value</strong> — You probably spelled a variable differently. JavaScript is case-sensitive.</li>
+    <li><strong>Numbers concatenate instead of adding</strong> — <code>'5' + 3</code> gives <code>"53"</code>. Convert with <code>Number()</code> first.</li>
+    <li><strong>0.1 + 0.2 not equal to 0.3</strong> — Floating-point precision. Round with <code>toFixed(2)</code> or use integer math.</li>
+    <li><strong>typeof null is "object"</strong> — This is a legacy bug in JavaScript. Use <code>value === null</code> to check.</li>
+    <li><strong>Copying an object changed the original</strong> — Objects copy by reference. Use <code>{ ...obj }</code> or <code>structuredClone(obj)</code>.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now understand variables — <code>const</code>، <code>let</code>، and why to avoid <code>var</code> — and every primitive data type: numbers, strings, booleans, undefined, null, symbols, and bigints. You know how objects copy by reference, how to check types with <code>typeof</code>, and how to convert between types safely. These are the atoms of every JavaScript program. In the next lesson, you will learn about operators and expressions — the tools that turn values into logic.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="js-lesson-1.html">← Lesson 1: Introduction to JavaScript</a><a href="js-lesson-3.html">Lesson 3: Operators &amp;amp; Expressions →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/plaintext.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

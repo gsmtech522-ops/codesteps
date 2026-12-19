@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 23: CSS Architecture (BEM, ITCSS, Utility-first) – CodeSteps</title>
+<meta name="description" content="Learn CSS architecture: BEM naming, ITCSS, SMACSS, utility-first, @layer, file organization and best practices for large maintainable stylesheets.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#css">CSS</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 23: CSS Architecture (BEM, ITCSS، Utility-first)</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>CSS Architecture</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Advanced</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor, any modern browser</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>Small CSS files are easy. Large CSS files with hundreds of selectors and multiple developers become a nightmare without a plan. <strong>CSS architecture</strong> is the set of conventions and patterns that keep a codebase maintainable as it grows. This lesson covers the four main approaches and how to pick the right one.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. Why CSS architecture matters</h3>
+      <p>Problems that appear as CSS grows:</p>
+      <ul>
+        <li><strong>Specificity wars</strong> — <code>!important</code> appears everywhere.</li>
+        <li><strong>Duplicate rules</strong> — the same style written five times in five files.</li>
+        <li><strong>Dead code</strong> — nothing tells you which rules are still used.</li>
+        <li><strong>Unclear ownership</strong> — which team owns this selector?</li>
+        <li><strong>Fear of change</strong> — editing one rule breaks three pages.</li>
+      </ul>
+      <p>Good architecture prevents all of these with three simple rules:</p>
+      <ol>
+        <li><strong>Low specificity</strong> — mostly single-class selectors.</li>
+        <li><strong>Predictable names</strong> — a stranger can guess what <code>.btn--primary</code> does.</li>
+        <li><strong>Layered structure</strong> — reset, base, layout, components, utilities.</li>
+      </ol>
+    </li>
+
+    <li>
+      <h3>2. BEM — Block Element Modifier</h3>
+      <p>The most widely used naming convention. Every class has exactly one of three roles:</p>
+      <table>
+        <thead>
+          <tr><th>Part</th><th>Meaning</th><th>Syntax</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Block</strong></td><td>A standalone component</td><td><code>.card</code></td></tr>
+          <tr><td><strong>Element</strong></td><td>A part of a block</td><td><code>.card__title</code></td></tr>
+          <tr><td><strong>Modifier</strong></td><td>A variant of a block or element</td><td><code>.card--featured</code></td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;article class="card card--featured"&gt;
+  &lt;img class="card__image" src="..." alt=""&gt;
+  &lt;div class="card__body"&gt;
+    &lt;h2 class="card__title"&gt;Title&lt;/h2&gt;
+    &lt;p class="card__text"&gt;Description.&lt;/p&gt;
+    &lt;a class="card__link card__link--primary" href="#"&gt;Read&lt;/a&gt;
+  &lt;/div&gt;
+&lt;/article&gt;</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Block */
+.card {
+  display: flex;
+  flex-direction: column;
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+/* Element — always tied to its block */
+.card__image {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.card__body {
+  padding: 20px;
+}
+
+.card__title {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+.card__text {
+  margin: 0 0 12px;
+  color: #6b7280;
+}
+
+/* Modifiers change one aspect */
+.card--featured {
+  border: 2px solid #1e40af;
+}
+
+.card__link {
+  display: inline-block;
+  padding: 8px 16px;
+  border-radius: 6px;
+  text-decoration: none;
+}
+
+.card__link--primary {
+  background: #1e40af;
+  color: white;
+}</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Key BEM rules:</strong></p>
+        <ul>
+          <li>One class per element — never combine long chains of selectors.</li>
+          <li>Elements are written with <code>__</code> (two underscores) — <code>.block__element</code>.</li>
+          <li>Modifiers with <code>--</code> (two dashes) — <code>.block--modifier</code>.</li>
+          <li>Never use element selectors or IDs — always classes.</li>
+          <li>Elements belong to their block, not to each other: <code>.card__title</code>، not <code>.card__body__title</code>.</li>
+        </ul>
+      </div>
+    </li>
+
+    <li>
+      <h3>3. BEM in the real world</h3>
+      <p>A full page with BEM might look like this:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;header class="site-header site-header--sticky"&gt;
+  &lt;a class="site-header__logo" href="/"&gt;Logo&lt;/a&gt;
+  &lt;nav class="site-header__nav"&gt;
+    &lt;ul class="nav nav--horizontal"&gt;
+      &lt;li class="nav__item"&gt;
+        &lt;a class="nav__link nav__link--active" href="#"&gt;Home&lt;/a&gt;
+      &lt;/li&gt;
+      &lt;li class="nav__item"&gt;
+        &lt;a class="nav__link" href="#"&gt;Courses&lt;/a&gt;
+      &lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/nav&gt;
+  &lt;button class="button button--primary"&gt;Sign up&lt;/button&gt;
+&lt;/header&gt;</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* ===== site-header ===== */
+.site-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 32px;
+  background: white;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.site-header--sticky {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.site-header__logo {
+  font-weight: bold;
+  font-size: 20px;
+  color: #1e40af;
+  text-decoration: none;
+}
+
+.site-header__nav { margin-inline: auto; }
+
+/* ===== nav ===== */
+.nav {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  gap: 4px;
+}
+
+.nav--horizontal { flex-direction: row; }
+
+.nav__item { list-style: none; }
+
+.nav__link {
+  display: inline-block;
+  padding: 8px 14px;
+  border-radius: 6px;
+  text-decoration: none;
+  color: #374151;
+  transition: background 0.15s;
+}
+
+.nav__link:hover { background: #f3f4f6; }
+
+.nav__link--active {
+  background: #1e40af;
+  color: white;
+}
+
+/* ===== button ===== */
+.button {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.button--primary {
+  background: #1e40af;
+  color: white;
+}
+
+.button--ghost {
+  background: transparent;
+  border: 1px solid #e5e7eb;
+  color: #374151;
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. ITCSS — Inverted Triangle CSS</h3>
+      <p>ITCSS organizes your CSS by specificity — from the most generic and least specific, to the most specific and least generic. Written by Harry Roberts.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-plaintext">Settings   → variables, tokens (no output)
+Tools      → mixins, functions (no output)
+Generic    → resets, box-sizing (broad, low specificity)
+Elements   → bare HTML element defaults (h1، p، a)
+Objects    → undecorated layout patterns (.o-container، .o-grid)
+Components → styled UI pieces (.card، .btn)
+Utilities  → single-purpose overrides (.u-hidden، .u-mt-0)</code></pre>
+      </div>
+      <p>Each layer can only target the layers below it — never above. This keeps specificity low and predictable.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-plaintext">styles/
+├── 1-settings/
+│   ├── _colors.css
+│   ├── _spacing.css
+│   └── _typography.css
+├── 2-tools/
+│   └── _mixins.css
+├── 3-generic/
+│   ├── _reset.css
+│   └── _box-sizing.css
+├── 4-elements/
+│   ├── _headings.css
+│   └── _links.css
+├── 5-objects/
+│   ├── _container.css
+│   └── _grid.css
+├── 6-components/
+│   ├── _button.css
+│   ├── _card.css
+│   └── _header.css
+└── 7-utilities/
+    ├── _spacing.css
+    └── _visibility.css</code></pre>
+      </div>
+      <div class="note">
+        <p>ITCSS pairs perfectly with BEM: BEM names things, ITCSS organizes where they live.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>5. Object prefixes in ITCSS</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* o-* = objects (unstyled layout patterns) */
+.o-container {
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: 20px;
+}
+
+.o-grid {
+  display: grid;
+  gap: 20px;
+}
+
+/* c-* = components (styled) */
+.c-card { /* ... */ }
+.c-button { /* ... */ }
+
+/* u-* = utilities (single-purpose) */
+.u-hidden { display: none !important; }
+.u-text-center { text-align: center !important; }
+.u-mb-4 { margin-bottom: 1rem !important; }
+.u-flex { display: flex !important; }</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>6. SMACSS — Scalable Modular Architecture</h3>
+      <p>Divides styles into five categories:</p>
+      <table>
+        <thead>
+          <tr><th>Category</th><th>Examples</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Base</td><td>Element defaults (no classes)</td></tr>
+          <tr><td>Layout</td><td>Major sections (header، footer، grid)</td></tr>
+          <tr><td>Module</td><td>Reusable components (card، button)</td></tr>
+          <tr><td>State</td><td>Changes state (is-active، is-hidden)</td></tr>
+          <tr><td>Theme</td><td>Skin/colors (theme-dark)</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Layout prefix l- */
+.l-header { /* ... */ }
+.l-sidebar { /* ... */ }
+
+/* Module prefix m- (or none) */
+.card { /* ... */ }
+.modal { /* ... */ }
+
+/* State prefix is- */
+.is-active { /* ... */ }
+.is-open { /* ... */ }
+.is-hidden { display: none; }
+
+/* Theme prefix theme- */
+.theme-dark { /* ... */ }</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Key idea of SMACSS:</strong> state classes should be applied <em>alongside</em> a base class — <code>class="card is-featured"</code>، never state alone.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>7. Utility-first (Tailwind style)</h3>
+      <p>The opposite of BEM. Instead of naming components, you compose them from small, single-purpose utility classes.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;button class="bg-blue-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-700 transition"&gt;
+  Sign up
+&lt;/button&gt;
+
+&lt;div class="max-w-md mx-auto p-6 bg-white rounded-xl shadow-sm"&gt;
+  &lt;h2 class="text-xl font-semibold mb-2"&gt;Card title&lt;/h2&gt;
+  &lt;p class="text-gray-600"&gt;Card body text.&lt;/p&gt;
+&lt;/div&gt;</code></pre>
+      </div>
+      <table>
+        <thead>
+          <tr><th></th><th>BEM</th><th>Utility-first</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>CSS file size</td><td>Grows with components</td><td>Fixed utility set</td></tr>
+          <tr><td>HTML readability</td><td>Clean class names</td><td>Many short classes</td></tr>
+          <tr><td>Reusability</td><td>Component-level</td><td>Style-level</td></tr>
+          <tr><td>Best for</td><td>Design systems, large teams</td><td>Rapid prototyping, small teams</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Utility examples */
+.p-4 { padding: 1rem; }
+.px-4 { padding-inline: 1rem; }
+.py-2 { padding-block: 0.5rem; }
+.mb-2 { margin-bottom: 0.5rem; }
+.bg-blue-600 { background: #2563eb; }
+.text-white { color: white; }
+.text-gray-600 { color: #4b5563; }
+.rounded-lg { border-radius: 0.5rem; }
+.font-semibold { font-weight: 600; }
+.max-w-md { max-width: 28rem; }
+.mx-auto { margin-inline: auto; }</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>In practice:</strong> many teams use a hybrid — utility-first for spacing and layout, BEM (or component classes) for complex components.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. @layer — the modern cascade organizer</h3>
+      <p>Cascade layers give you explicit control over which group of styles wins — regardless of specificity.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* 1. Declare the layer order */
+@layer reset, base, layout, components, utilities;
+
+/* 2. Add styles to each layer */
+@layer reset {
+  *,
+  *::before,
+  *::after { box-sizing: border-box; }
+  body, h1, h2, p, ul { margin: 0; }
+}
+
+@layer base {
+  body {
+    font-family: system-ui, sans-serif;
+    line-height: 1.6;
+  }
+
+  a {
+    color: #1e40af;
+  }
+}
+
+@layer layout {
+  .container {
+    max-width: 1200px;
+    margin-inline: auto;
+    padding-inline: 20px;
+  }
+}
+
+@layer components {
+  .card { /* ... */ }
+  .button { /* ... */ }
+}
+
+@layer utilities {
+  .hidden { display: none; }
+  .text-center { text-align: center; }
+}</code></pre>
+      </div>
+      <ul>
+        <li>Later layers win over earlier layers — always.</li>
+        <li>Specificity only matters within the same layer.</li>
+        <li>Styles outside any layer are treated as belonging to an implicit final layer and win over everything.</li>
+        <li>Great for third-party libraries: put them in an <code>@layer vendor</code> at the bottom of the order and override easily.</li>
+      </ul>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Vendor library in its own layer */
+@layer vendor, app;
+
+@import url("library.css") layer(vendor);
+
+@layer app {
+  .btn { background: rebeccapurple; }   /* overrides vendor */
+}</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>@layer + BEM + ITCSS</strong> together is the modern CSS stack: BEM for naming, ITCSS for file structure, @layer for cascade control.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>9. File structure for a large project</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-plaintext">src/
+├── styles/
+│   ├── main.css              ← imports everything
+│   ├── layers.css            ← @layer declarations
+│   ├── 1-settings/
+│   │   ├── _colors.css
+│   │   ├── _spacing.css
+│   │   ├── _typography.css
+│   │   └── _shadows.css
+│   ├── 2-generic/
+│   │   └── _reset.css
+│   ├── 3-elements/
+│   │   ├── _headings.css
+│   │   ├── _links.css
+│   │   └── _forms.css
+│   ├── 4-objects/
+│   │   ├── _container.css
+│   │   └── _grid.css
+│   ├── 5-components/
+│   │   ├── _button.css
+│   │   ├── _card.css
+│   │   └── _header.css
+│   └── 6-utilities/
+│       ├── _spacing.css
+│       └── _visibility.css
+├── index.html
+└── scripts/
+    └── app.js</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* main.css */
+@layer reset, base, layout, components, utilities;
+
+@import "1-settings/_colors.css";
+@import "1-settings/_spacing.css";
+@import "1-settings/_typography.css";
+
+@import "2-generic/_reset.css" layer(reset);
+@import "3-elements/_headings.css" layer(base);
+@import "3-elements/_links.css" layer(base);
+
+@import "4-objects/_container.css" layer(layout);
+@import "4-objects/_grid.css" layer(layout);
+
+@import "5-components/_button.css" layer(components);
+@import "5-components/_card.css" layer(components);
+
+@import "6-utilities/_spacing.css" layer(utilities);
+@import "6-utilities/_visibility.css" layer(utilities);</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Note:</strong> <code>@import</code> is slow in production (each is a separate HTTP request unless bundled). Use a build tool (PostCSS، Vite، Parcel، Webpack) to bundle into a single file.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>10. Documenting your design system</h3>
+      <p>Write down the rules once so everyone follows them.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* ==========================================================
+   Design System — v1.0
+   ----------------------------------------------------------
+   Naming:       BEM (.block__element--modifier)
+   Layers:       reset → base → layout → components → utilities
+   Colors:       --color-*، 3 shades each (100، 500، 900)
+   Spacing:      4px scale — 4, 8, 12, 16, 24, 32, 48, 64
+   Radii:        --radius-sm/md/lg
+   Shadows:      --shadow-xs/sm/md/lg/xl
+   Breakpoints:  sm 480 | md 768 | lg 1024 | xl 1280
+   ---------------------------------------------------------- */
+
+:root {
+  /* Colors */
+  --color-primary-100: #dbeafe;
+  --color-primary-500: #3b82f6;
+  --color-primary-900: #1e3a8a;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.10);
+  --shadow-lg: 0 12px 24px rgba(0, 0, 0, 0.12);
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>11. Complete example — BEM + ITCSS + @layer</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+  &lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport"
+          content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;CSS Architecture&lt;/title&gt;
+    &lt;link rel="stylesheet" href="style.css"&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+
+    &lt;header class="c-header c-header--sticky"&gt;
+      &lt;a href="/" class="c-header__logo"&gt;TechLearn&lt;/a&gt;
+
+      &lt;nav class="c-header__nav"&gt;
+        &lt;ul class="c-nav"&gt;
+          &lt;li&gt;&lt;a href="#" class="c-nav__link c-nav__link--active"&gt;Home&lt;/a&gt;&lt;/li&gt;
+          &lt;li&gt;&lt;a href="#" class="c-nav__link"&gt;Courses&lt;/a&gt;&lt;/li&gt;
+          &lt;li&gt;&lt;a href="#" class="c-nav__link"&gt;Blog&lt;/a&gt;&lt;/li&gt;
+        &lt;/ul&gt;
+      &lt;/nav&gt;
+
+      &lt;button class="c-button c-button--primary"&gt;Sign up&lt;/button&gt;
+    &lt;/header&gt;
+
+    &lt;main class="o-container"&gt;
+
+      &lt;h1 class="u-mb-6"&gt;CSS Architecture&lt;/h1&gt;
+
+      &lt;div class="o-grid o-grid--3"&gt;
+
+        &lt;article class="c-card"&gt;
+          &lt;div class="c-card__body"&gt;
+            &lt;h2 class="c-card__title"&gt;BEM&lt;/h2&gt;
+            &lt;p class="c-card__text"&gt;
+              Block، Element، Modifier — a naming
+              convention that keeps every class unique
+              and predictable.
+            &lt;/p&gt;
+            &lt;a href="#" class="c-button c-button--primary"&gt;
+              Learn more
+            &lt;/a&gt;
+          &lt;/div&gt;
+        &lt;/article&gt;
+
+        &lt;article class="c-card c-card--featured"&gt;
+          &lt;div class="c-card__body"&gt;
+            &lt;h2 class="c-card__title"&gt;ITCSS&lt;/h2&gt;
+            &lt;p class="c-card__text"&gt;
+              Organize files by specificity — from
+              settings and resets to utilities.
+            &lt;/p&gt;
+            &lt;a href="#" class="c-button c-button--primary"&gt;
+              Learn more
+            &lt;/a&gt;
+          &lt;/div&gt;
+        &lt;/article&gt;
+
+        &lt;article class="c-card"&gt;
+          &lt;div class="c-card__body"&gt;
+            &lt;h2 class="c-card__title"&gt;@layer&lt;/h2&gt;
+            &lt;p class="c-card__text"&gt;
+              Cascade layers — the modern way to control
+              what wins without fighting specificity.
+            &lt;/p&gt;
+            &lt;a href="#" class="c-button c-button--primary"&gt;
+              Learn more
+            &lt;/a&gt;
+          &lt;/div&gt;
+        &lt;/article&gt;
+
+      &lt;/div&gt;
+
+      &lt;p class="u-text-center u-mt-6 u-muted"&gt;
+        Every class in this page follows a strict naming
+        convention and lives in its own layer.
+      &lt;/p&gt;
+
+    &lt;/main&gt;
+
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* ==========================================================
+   1. Layer order — the foundation of the architecture
+   ========================================================== */
+@layer reset, base, layout, components, utilities;
+
+/* ==========================================================
+   2. Settings — design tokens
+   ========================================================== */
+:root {
+  --color-primary: #1e40af;
+  --color-primary-hover: #1d4ed8;
+  --color-accent: #e11d48;
+
+  --color-bg: #f3f4f6;
+  --color-surface: #ffffff;
+  --color-text: #111827;
+  --color-muted: #6b7280;
+  --color-border: #e5e7eb;
+
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* ==========================================================
+   3. Reset layer
+   ========================================================== */
+@layer reset {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  :where(body, h1, h2, h3, p, ul) {
+    margin: 0;
+  }
+
+  :where(button, input) {
+    font: inherit;
+    color: inherit;
+  }
+
+  :where(a) {
+    color: inherit;
+  }
+}
+
+/* ==========================================================
+   4. Base layer — element defaults
+   ========================================================== */
+@layer base {
+  body {
+    font-family: system-ui, -apple-system, sans-serif;
+    background: var(--color-bg);
+    color: var(--color-text);
+    line-height: 1.6;
+  }
+
+  h1 {
+    font-size: clamp(1.75rem, 4vw, 2.25rem);
+    line-height: 1.2;
+  }
+
+  a {
+    color: var(--color-primary);
+    text-decoration: none;
+  }
+}
+
+/* ==========================================================
+   5. Layout layer — objects (.o-*)
+   ========================================================== */
+@layer layout {
+  .o-container {
+    max-width: 1000px;
+    margin-inline: auto;
+    padding-inline: var(--space-5);
+    padding-block: var(--space-6);
+  }
+
+  .o-grid {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .o-grid--3 {
+    grid-template-columns:
+      repeat(auto-fit, minmax(260px, 1fr));
+  }
+}
+
+/* ==========================================================
+   6. Components layer — BEM classes (.c-*)
+   ========================================================== */
+@layer components {
+
+  /* ===== c-header ===== */
+  .c-header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-5);
+    padding-inline: var(--space-6);
+    padding-block: var(--space-4);
+    background: var(--color-surface);
+    border-block-end: 1px solid var(--color-border);
+  }
+
+  .c-header--sticky {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .c-header__logo {
+    font-weight: bold;
+    font-size: 18px;
+    color: var(--color-primary);
+  }
+
+  .c-header__nav {
+    margin-inline: auto;
+  }
+
+  /* ===== c-nav ===== */
+  .c-nav {
+    display: flex;
+    gap: var(--space-1, 4px);
+    list-style: none;
+    padding: 0;
+  }
+
+  .c-nav__link {
+    display: inline-block;
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-sm);
+    color: var(--color-text);
+    font-size: 14px;
+    transition: background 0.15s;
+  }
+
+  .c-nav__link:hover {
+    background: var(--color-bg);
+  }
+
+  .c-nav__link--active {
+    background: var(--color-primary);
+    color: white;
+  }
+
+  /* ===== c-button ===== */
+  .c-button {
+    display: inline-block;
+    padding: var(--space-2) var(--space-4);
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .c-button--primary {
+    background: var(--color-primary);
+    color: white;
+  }
+
+  .c-button--primary:hover {
+    background: var(--color-primary-hover);
+  }
+
+  /* ===== c-card ===== */
+  .c-card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .c-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+  }
+
+  .c-card--featured {
+    border-color: var(--color-primary);
+    border-width: 2px;
+  }
+
+  .c-card__body {
+    padding: var(--space-5);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .c-card__title {
+    font-size: 18px;
+    color: var(--color-primary);
+  }
+
+  .c-card__text {
+    color: var(--color-muted);
+    font-size: 14px;
+  }
+
+  .c-card__body .c-button {
+    align-self: flex-start;
+    margin-top: auto;
+  }
+}
+
+/* ==========================================================
+   7. Utilities layer — single-purpose overrides (.u-*)
+   ========================================================== */
+@layer utilities {
+  .u-hidden       { display: none; }
+  .u-flex         { display: flex; }
+  .u-text-center  { text-align: center; }
+  .u-muted        { color: var(--color-muted); }
+
+  .u-mb-3         { margin-block-end: var(--space-3); }
+  .u-mb-4         { margin-block-end: var(--space-4); }
+  .u-mb-6         { margin-block-end: var(--space-6); }
+  .u-mt-4         { margin-block-start: var(--space-4); }
+  .u-mt-6         { margin-block-start: var(--space-6); }
+
+  .u-p-4          { padding: var(--space-4); }
+  .u-p-6          { padding: var(--space-6); }
+}</code></pre>
+      </div>
+      <p>Notice how the layers stack: <strong>reset</strong> → <strong>base</strong> → <strong>layout</strong> → <strong>components</strong> → <strong>utilities</strong>. The utilities are last, so they always win. This is a small example, but the pattern scales to any size project.</p>
+    </li>
+
+    <li>
+      <h3>12. Choosing an architecture</h3>
+      <table>
+        <thead>
+          <tr><th>Approach</th><th>Best for</th><th>Trade-off</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>BEM</strong></td><td>Design systems, large teams</td><td>Verbose class names</td></tr>
+          <tr><td><strong>ITCSS</strong></td><td>Any project with 5+ files</td><td>Requires discipline</td></tr>
+          <tr><td><strong>SMACSS</strong></td><td>Older codebases</td><td>Less prescriptive than BEM</td></tr>
+          <tr><td><strong>Utility-first</strong></td><td>Rapid prototyping, small teams</td><td>HTML becomes dense</td></tr>
+          <tr><td><strong>CSS Modules / CSS-in-JS</strong></td><td>React، Vue, Svelte components</td><td>Ties styles to JS build</td></tr>
+          <tr><td><strong>@layer</strong></td><td>Any modern project</td><td>Requires browser support</td></tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <p><strong>Modern recommendation:</strong> <code>@layer</code> for cascade control + BEM for naming + ITCSS folder structure + a small utility layer. This combination scales cleanly and works with every framework.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>13. Best practices</h3>
+      <ul>
+        <li>✅ Pick ONE naming convention and stick with it.</li>
+        <li>✅ Use BEM for components, utilities with <code>u-</code> prefix for overrides.</li>
+        <li>✅ Organize files by layer (reset، base، layout، components، utilities).</li>
+        <li>✅ Keep specificity flat — mostly single-class selectors.</li>
+        <li>✅ Use CSS variables for all design tokens.</li>
+        <li>✅ Use <code>@layer</code> to control the cascade — order beats specificity.</li>
+        <li>✅ Document your system in a comment block at the top of the main file.</li>
+        <li>✅ Never use IDs in CSS — reserve them for JavaScript and anchors.</li>
+        <li>✅ Use <code>@import</code> only in development — bundle in production.</li>
+        <li>✅ Review and remove dead code regularly — a linter like PurgeCSS helps.</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>Class names too long</strong> — BEM names look long but they are predictable. If they hurt readability, your block is probably doing too much.</li>
+    <li><strong>Utility classes everywhere</strong> — Combine with component classes for complex UI — do not force one approach.</li>
+    <li><strong>@layer not overriding</strong> — Check that the layer order declares the winner last. Styles outside any layer win over all layers.</li>
+    <li><strong>!important still needed</strong> — You are fighting a third-party stylesheet or a specificity war. Put the third-party in <code>@layer vendor</code> and rebuild.</li>
+    <li><strong>Files load slowly</strong> — <code>@import</code> is slow. Use a build step to concatenate into one file.</li>
+    <li><strong>Team disagrees on naming</strong> — Document the convention once, put it in the repo, and enforce it in code review.</li>
+    <li><strong>Dead CSS grows over time</strong> — Add a build-time purge (PurgeCSS، Tailwind's JIT) or run a linter periodically.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now know the four main CSS architectures — BEM، ITCSS، SMACSS، utility-first — and how <code>@layer</code> brings cascade control to modern projects. You know how to structure folders, name classes, and document a design system so that CSS stays maintainable as it grows. Architecture is what separates a project that scales from one that collapses under its own weight. In the next lesson, you will learn about preprocessors and modern CSS tooling — Sass، PostCSS، and build pipelines.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="css-lesson-22.html">← Lesson 22: Logical Properties &amp;amp; RTL</a><a href="css-lesson-24.html">Lesson 24: CSS Preprocessors &amp;amp; Build Tools →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/css.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/plaintext.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

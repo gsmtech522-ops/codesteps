@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 26: JavaScript Patterns &amp; Best Practices – CodeSteps</title>
+<meta name="description" content="Learn JavaScript patterns and best practices: module, singleton, factory, observer, strategy, immutability, naming conventions and tooling.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#javascript">JavaScript</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 26: JavaScript Patterns &amp; Best Practices</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>Design Patterns &amp; Best Practices</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Advanced</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor, any modern browser</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>Two developers can write code that does the same thing — one is a nightmare to maintain، the other reads like a book. The difference is <strong>patterns</strong> and <strong>conventions</strong>. This lesson covers the patterns you will actually use، plus the practices that keep large codebases clean and safe.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. Why patterns matter</h3>
+      <ul>
+        <li><strong>Shared vocabulary</strong> — "that is a factory" is faster than describing it.</li>
+        <li><strong>Proven solutions</strong> — thousands of developers have refined these approaches.</li>
+        <li><strong>Maintainability</strong> — a new developer recognizes the pattern and understands the code faster.</li>
+        <li><strong>Fewer bugs</strong> — patterns handle the edge cases you would otherwise forget.</li>
+      </ul>
+      <div class="note">
+        <p><strong>Warning:</strong> do not force patterns. A pattern exists to solve a problem — if you do not have that problem, the pattern adds complexity.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. Module pattern — encapsulate private state</h3>
+      <p>The classic way to keep state private and expose only what is needed.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const Store = (() =&gt; {
+  // Private
+  const items = [];
+  let nextId = 1;
+
+  // Public API
+  return {
+    add(item) {
+      const record = { id: nextId++, ...item };
+      items.push(record);
+      return record;
+    },
+    remove(id) {
+      const i = items.findIndex(x =&gt; x.id === id);
+      if (i &gt; -1) items.splice(i, 1);
+    },
+    all() {
+      return [...items];   // return a copy — do not expose internals
+    },
+    get count() {
+      return items.length;
+    }
+  };
+})();
+
+Store.add({ name: 'Laptop', price: 1200 });
+Store.add({ name: 'Mouse', price: 25 });
+console.log(Store.count);   // 2
+console.log(Store.items);   // undefined — private!</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Modern alternative:</strong> use ES modules — everything in a file is private unless exported. That is the module pattern built into the language.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>3. Singleton pattern — one instance only</h3>
+      <p>Guarantees that a class has only one instance — useful for app-wide state، config، or connection pools.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">class Config {
+  static #instance = null;
+
+  #settings = {};
+
+  constructor() {
+    if (Config.#instance) {
+      return Config.#instance;   // return the existing instance
+    }
+    Config.#instance = this;
+  }
+
+  set(key, value) {
+    this.#settings[key] = value;
+    return this;
+  }
+
+  get(key) {
+    return this.#settings[key];
+  }
+}
+
+const a = new Config();
+const b = new Config();
+
+a.set('theme', 'dark');
+console.log(b.get('theme'));       // "dark" — same instance!
+console.log(a === b);              // true</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Singletons are often an anti-pattern in modern code.</strong> They introduce hidden global state، make testing hard, and hide dependencies. Prefer passing dependencies explicitly.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. Factory pattern — create objects without `new`</h3>
+      <p>Functions that return objects. Simpler than classes for many cases.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Simple factory function
+function createUser({ name, role = 'viewer' }) {
+  return {
+    name,
+    role,
+    greet() {
+      return `Hi, I am ${name} (${role})`;
+    },
+    isAdmin() {
+      return role === 'admin';
+    }
+  };
+}
+
+const ali = createUser({ name: 'Ali', role: 'admin' });
+const sara = createUser({ name: 'Sara' });
+
+console.log(ali.greet());       // "Hi, I am Ali (admin)"
+console.log(sara.isAdmin());    // false
+
+// Factory that returns different types based on input
+function createNotification(type, message) {
+  const base = { message, at: new Date() };
+
+  switch (type) {
+    case 'success':
+      return { ...base, icon: '✓', color: 'green' };
+    case 'error':
+      return { ...base, icon: '✗', color: 'red' };
+    case 'warning':
+      return { ...base, icon: '⚠', color: 'orange' };
+    default:
+      return { ...base, icon: 'ℹ', color: 'blue' };
+  }
+}</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>When to use factory functions vs classes:</strong> factories for stateless objects and simple composition؛ classes for complex stateful objects with inheritance needs.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>5. Observer pattern — event emitters</h3>
+      <p>One object notifies many subscribers when something happens. This is how DOM events، React state, and every event system work under the hood.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">function createEmitter() {
+  const listeners = new Map();
+
+  return {
+    on(event, handler) {
+      if (!listeners.has(event)) listeners.set(event, new Set());
+      listeners.get(event).add(handler);
+      return () =&gt; this.off(event, handler);   // unsubscribe
+    },
+
+    off(event, handler) {
+      listeners.get(event)?.delete(handler);
+    },
+
+    once(event, handler) {
+      const wrap = (...args) =&gt; {
+        handler(...args);
+        this.off(event, wrap);
+      };
+      return this.on(event, wrap);
+    },
+
+    emit(event, ...args) {
+      listeners.get(event)?.forEach(fn =&gt; fn(...args));
+    }
+  };
+}
+
+const emitter = createEmitter();
+
+const unsubscribe = emitter.on('user:login', (user) =&gt; {
+  console.log('Welcome,', user.name);
+});
+
+emitter.once('user:login', (user) =&gt; {
+  console.log('First login bonus for', user.name);
+});
+
+emitter.emit('user:login', { name: 'Ali' });
+emitter.emit('user:login', { name: 'Ali' });
+
+unsubscribe();
+emitter.emit('user:login', { name: 'Ali' });   // nothing logged</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>6. Pub/Sub — decoupled messaging</h3>
+      <p>A global event bus. Publishers and subscribers never know about each other.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const pubsub = (() =&gt; {
+  const topics = new Map();
+
+  return {
+    subscribe(topic, fn) {
+      if (!topics.has(topic)) topics.set(topic, new Set());
+      topics.get(topic).add(fn);
+      return () =&gt; topics.get(topic)?.delete(fn);
+    },
+
+    publish(topic, payload) {
+      topics.get(topic)?.forEach(fn =&gt; fn(payload));
+    }
+  };
+})();
+
+// Publisher (a search box)
+pubsub.publish('search:query', 'javascript');
+
+// Subscribers (anywhere in the app)
+pubsub.subscribe('search:query', (q) =&gt; console.log('Log search:', q));
+pubsub.subscribe('search:query', (q) =&gt; console.log('Analytics:', q));</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Observer vs Pub/Sub:</strong> an observer is attached directly to an object. Pub/Sub goes through a global bus — nothing is directly connected. Pub/Sub decouples more but is harder to trace.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>7. Strategy pattern — swap algorithms at runtime</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// ❌ Ugly if-else
+function formatPrice(amount, currency) {
+  if (currency === 'PKR') return `Rs. ${amount}`;
+  if (currency === 'USD') return `$${amount}`;
+  if (currency === 'EUR') return `€${amount}`;
+}
+
+// ✅ Strategy pattern — a map of functions
+const formatters = {
+  PKR: amount =&gt; `Rs. ${amount.toLocaleString()}`,
+  USD: amount =&gt; `$${amount.toFixed(2)}`,
+  EUR: amount =&gt; `€${amount.toFixed(2)}`
+};
+
+function formatPrice(amount, currency) {
+  const formatter = formatters[currency] || ((n) =&gt; String(n));
+  return formatter(amount);
+}
+
+console.log(formatPrice(1500, 'PKR'));   // "Rs. 1,500"
+console.log(formatPrice(15.5, 'USD'));   // "$15.50"</code></pre>
+      </div>
+      <p>Another example — a search strategy that can be swapped:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const searchStrategies = {
+  name: (items, q) =&gt; items.filter(x =&gt;
+    x.name.toLowerCase().includes(q.toLowerCase())),
+  price: (items, q) =&gt; items.filter(x =&gt; x.price &lt;= Number(q)),
+  tag: (items, q) =&gt; items.filter(x =&gt; x.tags?.includes(q))
+};
+
+function search(items, query, strategy = 'name') {
+  return searchStrategies[strategy](items, query);
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. Command pattern — encapsulate actions</h3>
+      <p>Wraps an action into an object, so it can be logged، undone, or queued.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">class Counter {
+  constructor() {
+    this.value = 0;
+    this.history = [];
+  }
+
+  execute(command) {
+    this.value = command.execute(this.value);
+    this.history.push(command);
+  }
+
+  undo() {
+    const command = this.history.pop();
+    if (command) this.value = command.undo(this.value);
+  }
+}
+
+// Commands
+const increment = {
+  execute: (v) =&gt; v + 1,
+  undo:    (v) =&gt; v - 1
+};
+
+const double = {
+  execute: (v) =&gt; v * 2,
+  undo:    (v) =&gt; Math.floor(v / 2)
+};
+
+const counter = new Counter();
+counter.execute(increment);   // 1
+counter.execute(increment);   // 2
+counter.execute(double);      // 4
+counter.undo();               // 2
+counter.undo();               // 1</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>9. Pure functions and immutability</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// ❌ Impure — depends on outside state, mutates input
+let taxRate = 0.17;
+
+function addTax(items) {
+  items.forEach(item =&gt; item.price *= (1 + taxRate));   // mutates!
+  return items;
+}
+
+// ✅ Pure — same input → same output, no side effects
+function addTax(items, rate) {
+  return items.map(item =&gt; ({
+    ...item,
+    price: item.price * (1 + rate)
+  }));
+}
+
+const original = [{ name: 'A', price: 100 }];
+const taxed = addTax(original, 0.17);
+console.log(original[0].price);   // 100 — untouched
+console.log(taxed[0].price);      // 117
+
+// Immutable updates with spread
+const state = { user: { name: 'Ali' }, cart: [] };
+
+const newState = {
+  ...state,
+  user: { ...state.user, name: 'Sara' }
+};
+
+console.log(state.user.name);     // "Ali"
+console.log(newState.user.name);  // "Sara"</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Why pure functions matter:</strong> easier to test، easier to reason about، safer to run in parallel، and no hidden bugs from shared state.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>10. Dependency injection — pass what you need</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// ❌ Hard-coded dependencies — hard to test
+async function loadUsers() {
+  const res = await fetch('/api/users');   // always real fetch
+  return res.json();
+}
+
+// ✅ Inject the dependency — easy to test
+async function loadUsers(httpClient = fetch, url = '/api/users') {
+  const res = await httpClient(url);
+  return res.json();
+}
+
+// In tests
+const fakeFetch = async () =&gt; ({
+  json: async () =&gt; [{ id: 1, name: 'Test' }]
+});
+
+const users = await loadUsers(fakeFetch);   // no real network call</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>11. Best practices — naming</h3>
+      <table>
+        <thead>
+          <tr><th>Type</th><th>Convention</th><th>Example</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Variables</td><td>camelCase</td><td><code>userName</code></td></tr>
+          <tr><td>Functions</td><td>camelCase، verb</td><td><code>getUserById</code></td></tr>
+          <tr><td>Classes</td><td>PascalCase</td><td><code>UserService</code></td></tr>
+          <tr><td>Constants</td><td>UPPER_SNAKE_CASE</td><td><code>MAX_RETRIES</code></td></tr>
+          <tr><td>Booleans</td><td>is/has/can prefix</td><td><code>isActive</code>، <code>hasPermission</code></td></tr>
+          <tr><td>Private fields</td><td># prefix</td><td><code>#balance</code></td></tr>
+          <tr><td>Files</td><td>kebab-case</td><td><code>user-service.js</code></td></tr>
+          <tr><td>Folders</td><td>kebab-case</td><td><code>user-management/</code></td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// ✅ Good names
+const isLoggedIn = true;
+function calculateTotalPrice(items) { }
+class PaymentProcessor { }
+const MAX_LOGIN_ATTEMPTS = 5;
+
+// ❌ Bad names
+const x = true;                    // what does it mean?
+function doStuff(a) { }            // what stuff?
+class PM { }                        // abbreviation
+const maxLogin = 5;                 // not a constant
+let flag = true;                    // what flag?</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>12. Best practices — code style</h3>
+      <ul>
+        <li><strong>Use <code>const</code> by default</strong>، <code>let</code> when reassignment is needed، never <code>var</code>.</li>
+        <li><strong>Use <code>===</code> and <code>!==</code></strong> — never <code>==</code> or <code>!=</code>.</li>
+        <li><strong>Prefer arrow functions</strong> for callbacks; regular functions for methods.</li>
+        <li><strong>Use template literals</strong> instead of <code>+</code> concatenation.</li>
+        <li><strong>Destructure</strong> parameters and return values.</li>
+        <li><strong>Return early</strong> with guard clauses.</li>
+        <li><strong>Keep functions small</strong> — one job per function.</li>
+        <li><strong>Never nest more than 3 levels.</strong></li>
+        <li><strong>Comments explain why</strong> — not what.</li>
+        <li><strong>Use meaningful variable names</strong> — <code>users</code> not <code>arr</code>.</li>
+      </ul>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// ❌ Hard to read
+function p(u){let r=[];for(let i=0;i&lt;u.length;i++){if(u[i].age&gt;18)r.push(u[i].name)}return r}
+
+// ✅ Clear
+function getAdultNames(users) {
+  return users
+    .filter(user =&gt; user.age &gt; 18)
+    .map(user =&gt; user.name);
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>13. Best practices — error handling</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// ✅ Fail fast with clear messages
+function divide(a, b) {
+  if (typeof a !== 'number' || typeof b !== 'number') {
+    throw new TypeError('divide expects numbers');
+  }
+  if (b === 0) throw new Error('Cannot divide by zero');
+  return a / b;
+}
+
+// ✅ Handle expected errors, let unexpected ones bubble
+async function loadUser(id) {
+  if (!id) return null;   // expected case
+
+  try {
+    const res = await fetch(`/api/users/${id}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+  } catch (err) {
+    console.error('Load failed:', err);
+    return null;
+  }
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>14. Best practices — organizing code</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-plaintext">src/
+├── index.html
+├── main.js                 ← entry point, wires everything
+├── components/             ← UI components
+│   ├── header.js
+│   └── user-card.js
+├── services/               ← data & API layer
+│   ├── api.js
+│   └── storage.js
+├── utils/                  ← pure helpers
+│   ├── format.js
+│   ├── validate.js
+│   └── dom.js
+├── state/                  ← app state
+│   └── store.js
+└── styles/
+    └── main.css</code></pre>
+      </div>
+      <ul>
+        <li><strong>One concept per file.</strong></li>
+        <li><strong>Utilities are pure</strong> — no side effects.</li>
+        <li><strong>Components</strong> render UI، do not fetch data directly.</li>
+        <li><strong>Services</strong> handle the outside world (network، storage).</li>
+        <li><strong>State</strong> is centralized and predictable.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>15. Tooling — ESLint، Prettier, EditorConfig</h3>
+      <table>
+        <thead>
+          <tr><th>Tool</th><th>Purpose</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>ESLint</strong></td><td>Finds bugs and enforces rules</td></tr>
+          <tr><td><strong>Prettier</strong></td><td>Formats code consistently</td></tr>
+          <tr><td><strong>EditorConfig</strong></td><td>Keeps indentation and line endings consistent across editors</td></tr>
+          <tr><td><strong>TypeScript</strong></td><td>Adds static types — catches bugs at compile time</td></tr>
+          <tr><td><strong>Vitest / Jest</strong></td><td>Runs unit tests</td></tr>
+          <tr><td><strong>Husky + lint-staged</strong></td><td>Runs linters on every commit</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-json">// .prettierrc
+{
+  "singleQuote": true,
+  "semi": true,
+  "trailingComma": "es5",
+  "printWidth": 80,
+  "tabWidth": 2
+}</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-json">// package.json scripts
+{
+  "scripts": {
+    "lint": "eslint src/",
+    "lint:fix": "eslint src/ --fix",
+    "format": "prettier --write src/"
+  }
+}</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Set these up on day one</strong> of every project. They catch thousands of small issues before they reach code review — and save arguments about style.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>16. JSDoc — document your functions</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">/**
+ * Calculates the total price of cart items.
+ *
+ * @param {Array&lt;{price: number, qty: number}&gt;} items - Cart items.
+ * @param {number} [taxRate=0] - Optional tax rate (0-1).
+ * @returns {number} The total price including tax.
+ * @throws {TypeError} If items is not an array.
+ *
+ * @example
+ * calculateTotal([{ price: 10, qty: 2 }], 0.17);
+ * // =&gt; 23.4
+ */
+function calculateTotal(items, taxRate = 0) {
+  if (!Array.isArray(items)) {
+    throw new TypeError('items must be an array');
+  }
+
+  const subtotal = items.reduce(
+    (sum, item) =&gt; sum + item.price * item.qty,
+    0
+  );
+
+  return subtotal * (1 + taxRate);
+}</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>VS Code</strong> shows JSDoc comments as tooltips when you hover over a function — your own documentation works like built-in help.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>17. Common pitfalls to avoid</h3>
+      <ul>
+        <li><strong>Global variables</strong> — pollute the scope, cause collisions. Use modules.</li>
+        <li><strong>Long functions</strong> — hard to test. Split by concern.</li>
+        <li><strong>Deep nesting</strong> — use guard clauses and early returns.</li>
+        <li><strong>Magic numbers</strong> — <code>if (x &gt; 86400000)</code>. Name them: <code>ONE_DAY_MS</code>.</li>
+        <li><strong>Copy-pasted code</strong> — extract a function or utility.</li>
+        <li><strong>Mutating shared state</strong> — always return new objects.</li>
+        <li><strong>Swallowing errors</strong> — empty <code>catch {}</code> blocks.</li>
+        <li><strong>Comments that explain the code</strong> — the code should be self-explanatory. Use comments for the "why".</li>
+        <li><strong>Abbreviations</strong> — <code>usrMgr</code> vs <code>userManager</code>. Be kind to future-you.</li>
+        <li><strong>Premature optimization</strong> — measure first, optimize what is actually slow.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>18. Complete example — a small app with patterns</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// ===== utils/validate.js — pure functions =====
+export const isEmail = email =&gt;
+  /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+export const isNonEmpty = value =&gt;
+  typeof value === 'string' &amp;&amp; value.trim().length &gt; 0;
+
+// ===== services/storage.js — isolated side effects =====
+export function createStorage(key) {
+  return {
+    load(fallback = []) {
+      try {
+        return JSON.parse(localStorage.getItem(key) || 'null') ?? fallback;
+      } catch {
+        return fallback;
+      }
+    },
+    save(value) {
+      localStorage.setItem(key, JSON.stringify(value));
+    }
+  };
+}
+
+// ===== state/store.js — observer pattern =====
+export function createStore(initial) {
+  let state = initial;
+  const listeners = new Set();
+
+  return {
+    getState: () =&gt; state,
+    setState(updater) {
+      state = typeof updater === 'function' ? updater(state) : updater;
+      listeners.forEach(fn =&gt; fn(state));
+    },
+    subscribe(fn) {
+      listeners.add(fn);
+      return () =&gt; listeners.delete(fn);
+    }
+  };
+}
+
+// ===== components/user-list.js — pure render =====
+export function renderUsers(container, users) {
+  const fragment = document.createDocumentFragment();
+  users.forEach(user =&gt; {
+    const li = document.createElement('li');
+    li.textContent = `${user.name} — ${user.email}`;
+    fragment.appendChild(li);
+  });
+  container.replaceChildren(fragment);
+}
+
+// ===== main.js — wire everything together =====
+import { isEmail, isNonEmpty } from './utils/validate.js';
+import { createStorage } from './services/storage.js';
+import { createStore } from './state/store.js';
+import { renderUsers } from './components/user-list.js';
+
+const storage = createStorage('users');
+const store = createStore(storage.load());
+
+const list = document.querySelector('#users');
+const form = document.querySelector('#add-user');
+
+store.subscribe(state =&gt; {
+  renderUsers(list, state);
+  storage.save(state);
+});
+
+form.addEventListener('submit', e =&gt; {
+  e.preventDefault();
+
+  const name = form.name.value.trim();
+  const email = form.email.value.trim();
+
+  if (!isNonEmpty(name)) return alert('Name is required');
+  if (!isEmail(email)) return alert('Email is invalid');
+
+  store.setState(users =&gt; [...users, { name, email }]);
+  form.reset();
+});</code></pre>
+      </div>
+      <p>This example shows every pattern working together: pure utilities، isolated services، a store with observers، pure render functions, and clean wiring. Each piece is small and testable.</p>
+    </li>
+
+    <li>
+      <h3>19. Best practices — final checklist</h3>
+      <ul>
+        <li>✅ Use <code>const</code> by default.</li>
+        <li>✅ Always use <code>===</code>.</li>
+        <li>✅ Prefer pure functions — they are easier to test.</li>
+        <li>✅ Keep functions small and focused.</li>
+        <li>✅ Return early with guard clauses.</li>
+        <li>✅ Name things clearly — no single-letter variables.</li>
+        <li>✅ Use classes for stateful objects with behavior.</li>
+        <li>✅ Use factory functions for stateless objects.</li>
+        <li>✅ Use the observer pattern for one-to-many notification.</li>
+        <li>✅ Use ES modules to split code and hide internals.</li>
+        <li>✅ Set up ESLint + Prettier + EditorConfig from day one.</li>
+        <li>✅ Document public APIs with JSDoc.</li>
+        <li>✅ Never leave commented-out code in a commit.</li>
+        <li>✅ Add tests for critical logic.</li>
+        <li>✅ Review your own diff before every commit.</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>Code feels over-engineered</strong> — You forced a pattern where none was needed. Delete it and start simple.</li>
+    <li><strong>Same bug keeps coming back</strong> — You are repeating logic. Extract a shared function.</li>
+    <li><strong>Cannot remember what a function does</strong> — The name is not clear enough. Rename it.</li>
+    <li><strong>Singleton causes test failures</strong> — Hidden global state. Refactor to dependency injection.</li>
+    <li><strong>Deep nesting is unreadable</strong> — Refactor with guard clauses or extract logic.</li>
+    <li><strong>Team disagreements on style</strong> — Let Prettier and ESLint decide. Automate the argument away.</li>
+    <li><strong>Refactoring breaks things</strong> — You have no tests. Add them for the critical paths before refactoring.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now know the essential JavaScript patterns — module، singleton، factory، observer، pub/sub، strategy، command, and dependency injection — plus the daily best practices that keep code readable and safe: naming، immutability، tooling, and documentation. Patterns are tools — use the ones that solve real problems. Write code for the next person who reads it — often، that is future-you. In the next lesson, you will learn about frameworks — what they are, why they exist, and how to choose one.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="js-lesson-25.html">← Lesson 25: Performance &amp;amp; Optimization</a><a href="js-lesson-27.html">Lesson 27: Introduction to Frameworks →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/json.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/plaintext.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

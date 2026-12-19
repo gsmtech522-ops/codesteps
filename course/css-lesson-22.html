@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 22: Logical Properties &amp; RTL – CodeSteps</title>
+<meta name="description" content="Learn CSS logical properties: margin-inline, padding-block, inset-inline, text-align start/end, RTL support for Urdu and Arabic, and writing modes.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#css">CSS</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 22: Logical Properties &amp; RTL</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>Logical Properties &amp; International Layout</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Advanced</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor, any modern browser</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>Physical properties like <code>margin-left</code> and <code>padding-right</code> assume the page reads left-to-right. But Urdu، Arabic، Hebrew and Persian read right-to-left. <strong>Logical properties</strong> flip automatically with the writing direction — one stylesheet for every language.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. Physical vs logical — the difference</h3>
+      <table>
+        <thead>
+          <tr><th>Physical</th><th>Logical</th><th>Changes with direction?</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>left</code> / <code>right</code></td><td><code>inline-start</code> / <code>inline-end</code></td><td>✅ Yes</td></tr>
+          <tr><td><code>top</code> / <code>bottom</code></td><td><code>block-start</code> / <code>block-end</code></td><td>❌ No (top/bottom are stable)</td></tr>
+          <tr><td><code>width</code></td><td><code>inline-size</code></td><td>✅ Yes</td></tr>
+          <tr><td><code>height</code></td><td><code>block-size</code></td><td>✅ Yes</td></tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <p><strong>Key idea:</strong> "inline" = the direction text flows (left→right in English، right→left in Urdu). "block" = the direction lines stack (top→bottom in both).</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. Margin — physical vs logical</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* ❌ Physical — breaks in RTL */
+.card {
+  margin-left: 20px;
+  margin-right: 8px;
+  margin-top: 12px;
+  margin-bottom: 16px;
+}
+
+/* ✅ Logical — flips automatically in RTL */
+.card {
+  margin-inline-start: 20px;   /* left in LTR, right in RTL */
+  margin-inline-end: 8px;       /* right in LTR, left in RTL */
+  margin-block-start: 12px;     /* top */
+  margin-block-end: 16px;       /* bottom */
+}
+
+/* Shorthand */
+.card {
+  margin-inline: 20px 8px;      /* start | end */
+  margin-block: 12px 16px;      /* start | end */
+}</code></pre>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Logical</th><th>LTR equivalent</th><th>RTL equivalent</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>margin-inline-start</code></td><td><code>margin-left</code></td><td><code>margin-right</code></td></tr>
+          <tr><td><code>margin-inline-end</code></td><td><code>margin-right</code></td><td><code>margin-left</code></td></tr>
+          <tr><td><code>margin-block-start</code></td><td><code>margin-top</code></td><td><code>margin-top</code></td></tr>
+          <tr><td><code>margin-block-end</code></td><td><code>margin-bottom</code></td><td><code>margin-bottom</code></td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>3. Padding — the same idea</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* ❌ Breaks in RTL */
+.card {
+  padding-left: 24px;
+  padding-right: 16px;
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+/* ✅ Flips automatically */
+.card {
+  padding-inline-start: 24px;
+  padding-inline-end: 16px;
+  padding-block-start: 12px;
+  padding-block-end: 12px;
+}
+
+/* Shorthand */
+.card {
+  padding-inline: 24px 16px;
+  padding-block: 12px;
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. Border — logical versions</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* ❌ Breaks in RTL */
+.callout {
+  border-left: 4px solid #3b82f6;
+}
+
+/* ✅ Flips automatically */
+.callout {
+  border-inline-start: 4px solid #3b82f6;
+}
+
+/* Shorthand */
+.border-logical {
+  border-inline: 1px solid #e5e7eb;    /* start + end */
+  border-block: 1px solid #e5e7eb;     /* top + bottom */
+}
+
+/* Individual corners */
+.card {
+  border-start-start-radius: 12px;      /* top-left in LTR */
+  border-start-end-radius: 12px;
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>5. Sizing — inline-size vs width</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Physical */
+.a {
+  width: 300px;
+  height: 200px;
+  max-width: 100%;
+}
+
+/* Logical */
+.b {
+  inline-size: 300px;    /* "width" in horizontal writing */
+  block-size: 200px;     /* "height" */
+  max-inline-size: 100%;
+  min-block-size: 100px;
+}</code></pre>
+      </div>
+      <div class="note">
+        <p><code>inline-size</code> is "the size along the text direction". In horizontal text that is <em>width</em>. In vertical writing modes it becomes <em>height</em>. This is the truly international way to size elements.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>6. Positioning — inset logical properties</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* ❌ Physical */
+.badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+
+/* ✅ Logical */
+.badge {
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-end: 8px;
+}
+
+/* Shorthand */
+.badge {
+  inset-block: 8px auto;    /* top | bottom */
+  inset-inline: auto 8px;   /* start | end */
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>7. Text alignment — start and end</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* ❌ Physical */
+.title  { text-align: left; }
+.price  { text-align: right; }
+
+/* ✅ Logical — flips with direction */
+.title  { text-align: start; }
+.price  { text-align: end; }
+
+/* Float (rarely used today, but the same idea) */
+.logical-float {
+  float: inline-start;   /* left in LTR, right in RTL */
+}</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Use <code>start</code> / <code>end</code> for text alignment</strong> — <code>left</code> and <code>right</code> do not flip in RTL and produce wrong-looking pages.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. Setting the direction — RTL support</h3>
+      <p>Two attributes control direction:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!-- Whole page in Urdu --&gt;
+&lt;html lang="ur" dir="rtl"&gt;
+  &lt;head&gt;...&lt;/head&gt;
+  &lt;body&gt;
+    &lt;h1&gt;خوش آمدید&lt;/h1&gt;
+    &lt;p&gt;یہ اردو میں لکھا ہوا صفحہ ہے۔&lt;/p&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+      <p>You can also switch direction on part of a page:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;p&gt;English text. &lt;span dir="rtl"&gt;یہ اردو ہے&lt;/span&gt; more English.&lt;/p&gt;</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* CSS equivalent */
+.rtl { direction: rtl; }
+.ltr { direction: ltr; }
+
+/* Use with unicode-bidi for mixed content */
+.isolated {
+  direction: rtl;
+  unicode-bidi: isolate;
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>9. The :dir() pseudo-class</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Style differently depending on direction */
+.card:dir(rtl) {
+  /* extra tweaks for RTL */
+  border-inline-start: 4px solid #dc2626;
+}
+
+.card:dir(ltr) {
+  border-inline-start: 4px solid #1e40af;
+}
+
+/* Feature query for support */
+@supports selector(:dir(rtl)) {
+  .test { color: green; }
+}</code></pre>
+      </div>
+      <div class="note">
+        <p><code>:dir()</code> is more reliable than <code>[dir="rtl"]</code> because it reflects the <em>computed</em> direction, not just the attribute.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>10. Writing modes — beyond horizontal</h3>
+      <p>Some languages (Japanese، Mongolian، traditional Chinese) are written vertically. CSS can handle that too.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Default — horizontal top-to-bottom */
+.normal {
+  writing-mode: horizontal-tb;
+}
+
+/* Vertical — right-to-left (Japanese manga style) */
+.vertical-rl {
+  writing-mode: vertical-rl;
+}
+
+/* Vertical — left-to-right (Mongolian) */
+.vertical-lr {
+  writing-mode: vertical-lr;
+}
+
+/* Sideways — rotate 90 degrees */
+.sideways {
+  writing-mode: sideways-lr;
+}</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;div class="vertical-rl"&gt;
+  Vertical text flows from top to bottom and from right to left.
+&lt;/div&gt;</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Key insight:</strong> when you use logical properties, <code>inline-size</code> becomes the vertical dimension and <code>block-size</code> the horizontal one. The layout just works.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>11. RTL layout — a practical example</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* ===== Works in BOTH LTR and RTL ===== */
+.card {
+  display: flex;
+  gap: 16px;
+  padding-inline: 20px;
+  padding-block: 16px;
+  border-inline-start: 4px solid #1e40af;
+}
+
+.card img {
+  inline-size: 60px;
+  block-size: 60px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.card .body {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.card .name {
+  margin: 0 0 4px;
+  text-align: start;
+}
+
+.card .time {
+  margin: 0;
+  text-align: end;
+  color: #6b7280;
+  font-size: 13px;
+}
+
+/* Menu with logical borders */
+.menu {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.menu li a {
+  display: block;
+  padding-block: 10px;
+  padding-inline: 16px;
+  border-inline-start: 3px solid transparent;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.menu li a:hover {
+  background: #f3f4f6;
+  border-inline-start-color: #1e40af;
+}</code></pre>
+      </div>
+      <p>Now if you add <code>dir="rtl"</code> to the <code>&lt;html&gt;</code> tag، everything flips automatically — the avatar moves to the right, the accent bar moves to the right, and the time moves to the left. No extra CSS.</p>
+    </li>
+
+    <li>
+      <h3>12. Complete example — bilingual page</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en" dir="ltr"&gt;
+  &lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport"
+          content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;Logical Properties&lt;/title&gt;
+    &lt;link rel="stylesheet" href="style.css"&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+
+    &lt;header class="topbar"&gt;
+      &lt;button class="toggle" id="toggleDir"&gt;
+        Switch to RTL
+      &lt;/button&gt;
+    &lt;/header&gt;
+
+    &lt;main class="container"&gt;
+
+      &lt;h1&gt;Bilingual Layout&lt;/h1&gt;
+
+      &lt;article class="card"&gt;
+        &lt;img src="https://picsum.photos/80" alt="Avatar"&gt;
+        &lt;div class="body"&gt;
+          &lt;h2 class="name"&gt;Ali Khan&lt;/h2&gt;
+          &lt;p class="msg"&gt;
+            This card uses only logical properties.
+            Flip the direction — everything reorders on
+            its own.
+          &lt;/p&gt;
+          &lt;time class="time" datetime="2026-01-15"&gt;
+            2 hours ago
+          &lt;/time&gt;
+        &lt;/div&gt;
+      &lt;/article&gt;
+
+      &lt;article class="card"&gt;
+        &lt;img src="https://picsum.photos/80?2" alt="Avatar"&gt;
+        &lt;div class="body"&gt;
+          &lt;h2 class="name"&gt;Sara Ahmed&lt;/h2&gt;
+          &lt;p class="msg"&gt;
+            No rules changed — just the direction.
+            The accent bar, avatar and timestamp
+            follow automatically.
+          &lt;/p&gt;
+          &lt;time class="time" datetime="2026-01-15"&gt;
+            5 hours ago
+          &lt;/time&gt;
+        &lt;/div&gt;
+      &lt;/article&gt;
+
+      &lt;ul class="menu"&gt;
+        &lt;li&gt;&lt;a href="#"&gt;Dashboard&lt;/a&gt;&lt;/li&gt;
+        &lt;li&gt;&lt;a href="#"&gt;Courses&lt;/a&gt;&lt;/li&gt;
+        &lt;li&gt;&lt;a href="#"&gt;Settings&lt;/a&gt;&lt;/li&gt;
+      &lt;/ul&gt;
+
+    &lt;/main&gt;
+
+    &lt;script&gt;
+      const btn = document.getElementById('toggleDir');
+      btn.addEventListener('click', () =&gt; {
+        const html = document.documentElement;
+        const isRTL = html.getAttribute('dir') === 'rtl';
+        html.setAttribute('dir', isRTL ? 'ltr' : 'rtl');
+        btn.textContent = isRTL
+          ? 'Switch to RTL'
+          : 'Switch to LTR';
+      });
+    &lt;/script&gt;
+
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* ===== Reset ===== */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: #f3f4f6;
+  color: #111827;
+  line-height: 1.6;
+}
+
+.topbar {
+  padding-block: 16px;
+  padding-inline: 32px;
+  background: white;
+  border-block-end: 1px solid #e5e7eb;
+  display: flex;
+  justify-content: end;
+}
+
+.toggle {
+  padding-block: 8px;
+  padding-inline: 16px;
+  border: 1px solid #e5e7eb;
+  background: white;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.toggle:hover { background: #f9fafb; }
+
+/* ===== Container ===== */
+.container {
+  max-inline-size: 640px;
+  margin-inline: auto;
+  padding-inline: 20px;
+  padding-block: 40px;
+}
+
+h1 {
+  font-size: 26px;
+  margin: 0 0 32px;
+  text-align: start;
+}
+
+/* ===== Card — 100% logical ===== */
+.card {
+  display: flex;
+  gap: 16px;
+  padding-inline: 20px;
+  padding-block: 16px;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-inline-start: 4px solid #1e40af;
+  border-radius: 10px;
+  margin-block-end: 16px;
+}
+
+.card img {
+  inline-size: 60px;
+  block-size: 60px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.card .body {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.card .name {
+  margin: 0 0 4px;
+  font-size: 16px;
+  text-align: start;
+}
+
+.card .msg {
+  margin: 0 0 6px;
+  font-size: 14px;
+  color: #4b5563;
+  text-align: start;
+}
+
+.card .time {
+  display: block;
+  font-size: 12px;
+  color: #6b7280;
+  text-align: end;
+}
+
+/* ===== Menu with logical borders ===== */
+.menu {
+  list-style: none;
+  padding: 0;
+  margin: 24px 0 0;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.menu li a {
+  display: block;
+  padding-inline: 20px;
+  padding-block: 12px;
+  text-decoration: none;
+  color: #111827;
+  border-inline-start: 3px solid transparent;
+  border-block-end: 1px solid #f3f4f6;
+  transition: background 0.15s, border-inline-start-color 0.15s;
+}
+
+.menu li:last-child a {
+  border-block-end: none;
+}
+
+.menu li a:hover {
+  background: #f9fafb;
+  border-inline-start-color: #1e40af;
+}</code></pre>
+      </div>
+      <p>Click the "Switch to RTL" button — the entire page flips: avatar moves to the right, border accents move to the right, timestamps move to the left. Not a single line of CSS changed.</p>
+    </li>
+
+    <li>
+      <h3>13. Best practices</h3>
+      <ul>
+        <li>✅ Use <code>margin-inline</code>، <code>padding-block</code>، <code>border-inline-start</code> instead of left/right.</li>
+        <li>✅ Use <code>inline-size</code> / <code>block-size</code> instead of width/height where direction matters.</li>
+        <li>✅ Use <code>text-align: start / end</code> — never <code>left</code> / <code>right</code>.</li>
+        <li>✅ Use <code>inset-inline-start</code> / <code>inset-inline-end</code> for positioning.</li>
+        <li>✅ Use <code>:dir(rtl)</code> instead of <code>[dir="rtl"]</code>.</li>
+        <li>✅ Test in <code>dir="rtl"</code> from day one — do not bolt RTL on later.</li>
+        <li>✅ Use <code>&lt;bdi&gt;</code> for user-generated content (usernames، IDs) inside RTL pages (HTML lesson 29).</li>
+        <li>✅ Remember: <code>top</code> / <code>bottom</code> are stable in both directions.</li>
+        <li>✅ Use <code>writing-mode</code> only for vertical East Asian layouts.</li>
+        <li>✅ Choose fonts with proper Urdu and Arabic glyph support.</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>Layout does not flip</strong> — You are using physical properties. Replace <code>left/right</code> with <code>inline-start/end</code>.</li>
+    <li><strong>Text flows the wrong way</strong> — Set <code>dir="rtl"</code> on <code>&lt;html&gt;</code>. Also ensure <code>lang="ur"</code> or <code>lang="ar"</code>.</li>
+    <li><strong>Numbers appear reversed</strong> — Wrap in <code>&lt;bdi&gt;</code> or use CSS <code>unicode-bidi: isolate;</code>.</li>
+    <li><strong>Icon direction wrong in RTL</strong> — Directional icons (arrows) should flip: <code>[dir="rtl"] .icon { transform: scaleX(-1); }</code>. Logos should NOT flip.</li>
+    <li><strong>Logical properties not supported</strong> — Old browsers (IE، old Safari) do not support them. Use <code>@supports</code> to check.</li>
+    <li><strong>Some margins collapse unexpectedly</strong> — Logical margins are still margins and follow the same collapsing rules.</li>
+    <li><strong>Vertical writing mode confusing</strong> — Remember: in vertical mode, <code>inline-size</code> is the vertical dimension and <code>block-size</code> is the horizontal one.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now know logical properties — the CSS standard for building layouts that work in any language and any writing direction. With <code>margin-inline</code>، <code>padding-block</code>، <code>inset-inline-start</code>، <code>text-align: start</code> and <code>:dir()</code>، your stylesheets flip automatically for Urdu، Arabic, Hebrew and Persian. This is essential for international websites and good practice for every project. In the next lesson, you will learn CSS architecture — BEM، ITCSS، utility-first, and how to organize large stylesheets.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="css-lesson-21.html">← Lesson 21: Modern CSS Layouts</a><a href="css-lesson-23.html">Lesson 23: CSS Architecture (BEM, ITCSS، Utility-first) →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/css.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 20: Async JavaScript (Promises, async/await) – CodeSteps</title>
+<meta name="description" content="Learn JavaScript async: event loop, callbacks, Promises, async/await, Promise.all, Promise.race, error handling and real async patterns.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#javascript">JavaScript</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 20: Async JavaScript (Promises, async/await)</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>Asynchronous JavaScript</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Advanced</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor, any modern browser</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>JavaScript runs on a single thread — one line at a time. But it also fetches data، reads files، waits for timers, and reacts to clicks — all without freezing. This is <strong>asynchronous programming</strong>: the art of starting slow work without blocking everything else. This lesson covers the whole journey: callbacks → Promises → <code>async/await</code>.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. Synchronous vs asynchronous</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Synchronous — runs in order, blocks the next line
+console.log('1');
+console.log('2');
+console.log('3');
+// Output: 1، 2، 3
+
+// Asynchronous — schedules work for later
+console.log('A');
+setTimeout(() =&gt; console.log('B'), 0);
+console.log('C');
+// Output: A، C, B
+// The setTimeout callback runs AFTER the synchronous code finishes</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Key idea:</strong> asynchronous code lets other work continue while waiting. Timers، network requests، file reads، and events are all async.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. The event loop — how async works</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-plaintext">┌───────────────────────────┐
+│        Call Stack         │  ← runs synchronous code
+└───────────────────────────┘
+              ↓
+┌───────────────────────────┐
+│     Web APIs (browser)    │  ← timers، fetch، DOM events
+└───────────────────────────┘
+              ↓
+┌───────────────────────────┐
+│    Task Queue (macro)     │  ← setTimeout، DOM events
+│  Microtask Queue          │  ← Promise callbacks
+└───────────────────────────┘
+              ↓
+┌───────────────────────────┐
+│       Event Loop          │  ← moves tasks to the stack when empty
+└───────────────────────────┘</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">console.log('start');
+
+setTimeout(() =&gt; console.log('timeout'), 0);
+
+Promise.resolve().then(() =&gt; console.log('promise'));
+
+console.log('end');
+
+// Output:
+// start
+// end
+// promise    ← microtask runs before macrotask
+// timeout</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Microtasks (Promises) always run before macrotasks (setTimeout)</strong>، even if the timeout is zero.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>3. Callbacks — the classic way</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// A callback is a function you pass to be called later
+function loadUser(id, callback) {
+  setTimeout(() =&gt; {
+    const user = { id, name: 'Ali' };
+    callback(user);
+  }, 500);
+}
+
+loadUser(1, (user) =&gt; {
+  console.log('User loaded:', user.name);
+});
+
+// Callback hell — nested callbacks become unreadable
+loadUser(1, (user) =&gt; {
+  loadPosts(user.id, (posts) =&gt; {
+    loadComments(posts[0].id, (comments) =&gt; {
+      loadReplies(comments[0].id, (replies) =&gt; {
+        console.log(replies);   // 4 levels deep!
+      });
+    });
+  });
+});</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Callback hell</strong> — deep nesting makes code hard to read, hard to debug, and error handling nearly impossible. Promises were invented to fix this.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. Promises — a value that will exist later</h3>
+      <p>A <strong>Promise</strong> is an object representing the eventual completion (or failure) of an asynchronous operation. It has three states: <strong>pending</strong>، <strong>fulfilled</strong>، <strong>rejected</strong>.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Create a promise
+const myPromise = new Promise((resolve, reject) =&gt; {
+  const success = true;
+
+  setTimeout(() =&gt; {
+    if (success) {
+      resolve('Done!');       // fulfilled
+    } else {
+      reject(new Error('Failed!'));   // rejected
+    }
+  }, 1000);
+});
+
+// Consume it — .then / .catch / .finally
+myPromise
+  .then(result =&gt; console.log('Success:', result))
+  .catch(err =&gt; console.error('Error:', err.message))
+  .finally(() =&gt; console.log('Cleaned up'));</code></pre>
+      </div>
+      <table>
+        <thead>
+          <tr><th>State</th><th>Meaning</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>pending</td><td>Still working</td></tr>
+          <tr><td>fulfilled</td><td>Finished successfully (calls <code>resolve</code>)</td></tr>
+          <tr><td>rejected</td><td>Failed (calls <code>reject</code>)</td></tr>
+          <tr><td>settled</td><td>Either fulfilled or rejected</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>5. Chaining .then()</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Each .then() returns a new promise
+fetch('/api/user/1')
+  .then(res =&gt; res.json())
+  .then(user =&gt; fetch(`/api/posts/${user.id}`))
+  .then(res =&gt; res.json())
+  .then(posts =&gt; {
+    console.log('Posts:', posts);
+  })
+  .catch(err =&gt; {
+    console.error('Any error above lands here:', err);
+  })
+  .finally(() =&gt; {
+    console.log('Done — success or failure');
+  });</code></pre>
+      </div>
+      <ul>
+        <li>Each <code>.then()</code> receives the previous return value.</li>
+        <li>One <code>.catch()</code> at the end handles errors from any step.</li>
+        <li><code>.finally()</code> runs regardless of outcome — good for cleanup.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>6. async/await — Promises with a synchronous feel</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// .then version
+function loadUser() {
+  return fetch('/api/user/1')
+    .then(res =&gt; res.json())
+    .then(user =&gt; console.log(user));
+}
+
+// async/await version — same behavior, cleaner code
+async function loadUser() {
+  const res = await fetch('/api/user/1');
+  const user = await res.json();
+  console.log(user);
+}
+
+// await pauses the async function, not the whole program
+// The function returns a Promise automatically</code></pre>
+      </div>
+      <div class="note">
+        <p><strong><code>await</code> only works inside an <code>async</code> function</strong> (or a top-level module). Any function marked <code>async</code> always returns a Promise.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>7. Live demo — async with delays</h3>
+      <div class="demo-box">
+        <div class="demo-output">
+          <button id="demo-async-btn" class="demo-btn">Run async demo</button>
+          <pre id="demo-async-out" style="margin-top: 12px; padding: 12px; background: white; border: 1px solid #e5e7eb; border-radius: 6px; font-size: 13px; min-height: 60px;">Waiting…</pre>
+        </div>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const btn = document.getElementById('demo-async-btn');
+const out = document.getElementById('demo-async-out');
+
+function delay(ms) {
+  return new Promise(resolve =&gt; setTimeout(resolve, ms));
+}
+
+btn.addEventListener('click', async () =&gt; {
+  out.textContent = '';
+
+  const log = (msg) =&gt; {
+    out.textContent += msg + '\n';
+  };
+
+  log('Start');
+
+  await delay(500);
+  log('After 500ms');
+
+  await delay(500);
+  log('After 1000ms');
+
+  log('Done');
+});</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. try/catch for error handling</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">async function loadData() {
+  try {
+    const res = await fetch('/api/data');
+
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+    }
+
+    const data = await res.json();
+    return data;
+  } catch (err) {
+    console.error('Something failed:', err.message);
+    return null;
+  } finally {
+    console.log('Loading finished');
+  }
+}</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Fetch does not reject on HTTP errors.</strong> A 404 or 500 still resolves. Always check <code>res.ok</code> manually.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>9. Live demo — safe fetch with error handling</h3>
+      <div class="demo-box">
+        <div class="demo-output">
+          <button id="demo-fetch-ok" class="demo-btn">Fetch valid URL</button>
+          <button id="demo-fetch-fail" class="demo-btn" style="background:#dc2626;">Fetch invalid URL</button>
+          <pre id="demo-fetch-out2" style="margin-top: 12px; padding: 12px; background: white; border: 1px solid #e5e7eb; border-radius: 6px; font-size: 13px; min-height: 60px;">Ready.</pre>
+        </div>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const okBtn = document.getElementById('demo-fetch-ok');
+const failBtn = document.getElementById('demo-fetch-fail');
+const out = document.getElementById('demo-fetch-out2');
+
+async function load(url) {
+  out.textContent = 'Loading ' + url + '...';
+
+  try {
+    const res = await fetch(url);
+
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
+    }
+
+    const data = await res.json();
+    out.textContent = 'Success:\n' + JSON.stringify(data, null, 2).slice(0, 200);
+    out.style.color = '#16a34a';
+  } catch (err) {
+    out.textContent = 'Error: ' + err.message;
+    out.style.color = '#dc2626';
+  }
+}
+
+okBtn.addEventListener('click', () =&gt; {
+  load('https://jsonplaceholder.typicode.com/posts/1');
+});
+
+failBtn.addEventListener('click', () =&gt; {
+  load('https://jsonplaceholder.typicode.com/nonexistent-endpoint');
+});</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>10. Running things in parallel — Promise.all</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// ❌ Sequential — one after another (~3s total)
+async function slow() {
+  const a = await fetch('/a');   // 1s
+  const b = await fetch('/b');   // 1s
+  const c = await fetch('/c');   // 1s
+  return [a, b, c];
+}
+
+// ✅ Parallel — all start at once (~1s total)
+async function fast() {
+  const [a, b, c] = await Promise.all([
+    fetch('/a'),
+    fetch('/b'),
+    fetch('/c')
+  ]);
+  return [a, b, c];
+}</code></pre>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Method</th><th>Behavior</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>Promise.all([...])</code></td><td>Resolves when all resolve; rejects on first rejection</td></tr>
+          <tr><td><code>Promise.allSettled([...])</code></td><td>Waits for all — never rejects — returns status per promise</td></tr>
+          <tr><td><code>Promise.race([...])</code></td><td>Settles as soon as the first promise settles</td></tr>
+          <tr><td><code>Promise.any([...])</code></td><td>Resolves on first fulfillment; rejects only if all reject</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>11. Live demo — sequential vs parallel</h3>
+      <div class="demo-box">
+        <div class="demo-output">
+          <button id="demo-seq" class="demo-btn">Sequential (slow)</button>
+          <button id="demo-par" class="demo-btn">Parallel (fast)</button>
+          <pre id="demo-time-out" style="margin-top: 12px; padding: 12px; background: white; border: 1px solid #e5e7eb; border-radius: 6px; font-size: 13px; min-height: 60px;">Ready.</pre>
+        </div>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const seq = document.getElementById('demo-seq');
+const par = document.getElementById('demo-par');
+const out = document.getElementById('demo-time-out');
+
+const delay = (ms) =&gt; new Promise(r =&gt; setTimeout(r, ms));
+
+seq.addEventListener('click', async () =&gt; {
+  const t0 = performance.now();
+  out.textContent = 'Running sequentially...';
+
+  await delay(500);
+  await delay(500);
+  await delay(500);
+
+  out.textContent = `Sequential took ${Math.round(performance.now() - t0)} ms`;
+});
+
+par.addEventListener('click', async () =&gt; {
+  const t0 = performance.now();
+  out.textContent = 'Running in parallel...';
+
+  await Promise.all([delay(500), delay(500), delay(500)]);
+
+  out.textContent = `Parallel took ${Math.round(performance.now() - t0)} ms`;
+});</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>12. Promise.allSettled — get every result</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const results = await Promise.allSettled([
+  fetch('/api/users'),
+  fetch('/api/nonexistent'),
+  fetch('/api/posts')
+]);
+
+results.forEach((r) =&gt; {
+  if (r.status === 'fulfilled') {
+    console.log('✓', r.value.status);
+  } else {
+    console.log('✗', r.reason.message);
+  }
+});
+
+// Perfect when you want partial success — one bad request
+// should not ruin the whole thing.</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>13. Real patterns</h3>
+
+      <p><strong>Retry with backoff:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">async function retry(fn, maxAttempts = 3, delayMs = 500) {
+  for (let attempt = 1; attempt &lt;= maxAttempts; attempt++) {
+    try {
+      return await fn();
+    } catch (err) {
+      if (attempt === maxAttempts) throw err;
+      console.log(`Attempt ${attempt} failed. Retrying in ${delayMs}ms...`);
+      await new Promise(r =&gt; setTimeout(r, delayMs));
+      delayMs *= 2;   // exponential backoff
+    }
+  }
+}
+
+const data = await retry(() =&gt; fetch('/api/data').then(r =&gt; r.json()));</code></pre>
+      </div>
+
+      <p><strong>Timeout wrapper:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">function withTimeout(promise, ms) {
+  const timeout = new Promise((_, reject) =&gt;
+    setTimeout(() =&gt; reject(new Error('Timed out')), ms)
+  );
+  return Promise.race([promise, timeout]);
+}
+
+try {
+  const res = await withTimeout(fetch('/slow-api'), 5000);
+} catch (err) {
+  console.error(err.message);   // "Timed out"
+}</code></pre>
+      </div>
+
+      <p><strong>Fetch with automatic JSON handling:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">async function requestJSON(url, options = {}) {
+  const res = await fetch(url, options);
+
+  if (!res.ok) {
+    throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+  }
+
+  return res.json();
+}
+
+// Usage
+const user = await requestJSON('/api/user/1');</code></pre>
+      </div>
+
+      <p><strong>Async loop — sequential:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Sequential — respects order
+for (const id of [1, 2, 3]) {
+  const user = await fetchUser(id);
+  console.log(user);
+}
+
+// Parallel — all at once
+const users = await Promise.all(
+  [1, 2, 3].map(id =&gt; fetchUser(id))
+);</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>14. Complete example — a weather dashboard</h3>
+      <div class="demo-box">
+        <div class="demo-output">
+          <button id="demo-weather" class="demo-btn">Load 3 cities in parallel</button>
+          <pre id="demo-weather-out" style="margin-top: 12px; padding: 12px; background: white; border: 1px solid #e5e7eb; border-radius: 6px; font-size: 13px; min-height: 80px;">Ready.</pre>
+        </div>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const btn = document.getElementById('demo-weather');
+const out = document.getElementById('demo-weather-out');
+
+async function fetchJSON(url) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
+
+btn.addEventListener('click', async () =&gt; {
+  out.textContent = 'Loading 3 cities in parallel...';
+  const t0 = performance.now();
+
+  const cities = [
+    { name: 'Karachi',  lat: 24.86, lon: 67.01 },
+    { name: 'Lahore',   lat: 31.52, lon: 74.35 },
+    { name: 'Islamabad', lat: 33.68, lon: 73.04 }
+  ];
+
+  // All requests at once
+  const results = await Promise.allSettled(
+    cities.map(c =&gt;
+      fetchJSON(`https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&amp;longitude=${c.lon}&amp;current_weather=true`)
+        .then(data =&gt; ({ name: c.name, temp: data.current_weather.temperature }))
+    )
+  );
+
+  const elapsed = Math.round(performance.now() - t0);
+
+  let text = `Loaded in ${elapsed} ms:\n\n`;
+  results.forEach((r, i) =&gt; {
+    if (r.status === 'fulfilled') {
+      text += `🌤 ${r.value.name}: ${r.value.temp}°C\n`;
+    } else {
+      text += `❌ ${cities[i].name}: failed\n`;
+    }
+  });
+
+  out.textContent = text;
+});</code></pre>
+      </div>
+      <p>Notice how all three requests happen at once — <code>Promise.allSettled</code> lets one failure not break the others.</p>
+    </li>
+
+    <li>
+      <h3>15. Best practices</h3>
+      <ul>
+        <li>✅ Prefer <code>async/await</code> over <code>.then()</code> chains — cleaner and easier to debug.</li>
+        <li>✅ Use <code>try/catch</code> to handle errors.</li>
+        <li>✅ Always check <code>res.ok</code> after <code>fetch</code> — HTTP errors do not reject.</li>
+        <li>✅ Use <code>Promise.all</code> to run independent promises in parallel.</li>
+        <li>✅ Use <code>Promise.allSettled</code> when partial success is acceptable.</li>
+        <li>✅ Use <code>Promise.race</code> for timeouts and cancellation patterns.</li>
+        <li>✅ Add retry logic for flaky networks (with backoff).</li>
+        <li>✅ Never block the main thread with long synchronous loops — the UI freezes.</li>
+        <li>✅ Remember: <code>async</code> functions always return a Promise — you must <code>await</code> or <code>.then()</code> them.</li>
+        <li>✅ Use <code>Promise.all</code> + <code>map</code> for parallel fetching, not <code>for...of</code> with <code>await</code> (that is sequential).</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>"await is only valid in async functions"</strong> — Wrap the code in an <code>async</code> function, or use top-level await inside an ES module.</li>
+    <li><strong>Function returns undefined</strong> — You forgot <code>await</code> before the promise, or you forgot <code>return</code> inside the async function.</li>
+    <li><strong>Fetch never enters the catch on 404</strong> — Fetch resolves on HTTP errors. Check <code>res.ok</code> and throw manually.</li>
+    <li><strong>Promise.all fails on one rejection</strong> — Use <code>Promise.allSettled</code> if you need every result regardless of failures.</li>
+    <li><strong>Async function not awaited in a loop</strong> — Everything runs in parallel by accident. Use <code>for...of</code> with <code>await</code> for sequential behaviour.</li>
+    <li><strong>UI freezes during a long loop</strong> — You are blocking the main thread. Break work into chunks and <code>await</code> between them, or use a Web Worker.</li>
+    <li><strong>Microtask vs macrotask confusion</strong> — Promises always resolve before <code>setTimeout</code> callbacks, even with a 0ms delay.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now understand asynchronous JavaScript from the ground up: how the event loop works، how callbacks evolved into Promises، and why <code>async/await</code> is the modern standard. You know <code>Promise.all</code>، <code>Promise.allSettled</code>، <code>Promise.race</code>، and how to write real-world patterns like retry، timeout، and parallel fetching. In the next lesson, you will learn about ES6+ features — modules، classes, and the other modern additions to the language.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="js-lesson-19.html">← Lesson 19: Browser APIs</a><a href="js-lesson-21.html">Lesson 21: ES6+ Features (Modules &amp;amp; Classes) →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- ==================== DEMO STYLES ==================== -->
+<style>
+.demo-box {
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 20px;
+  margin: 20px 0;
+}
+.demo-output {
+  font-family: system-ui, sans-serif;
+}
+.demo-output pre {
+  white-space: pre-wrap;
+  font-family: Consolas, Monaco, monospace;
+  overflow: auto;
+  max-height: 300px;
+}
+.demo-btn {
+  padding: 8px 16px;
+  background: #1e40af;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.15s;
+  margin-right: 8px;
+}
+.demo-btn:hover { background: #1d4ed8; }
+</style>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/plaintext.min.js"></script>
+
+<script>
+// ====== Copy button ======
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+
+// ====== highlight.js + live demos ======
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+
+  // --- Demo 1: async with delays ---
+  const asyncBtn = document.getElementById('demo-async-btn');
+  const asyncOut = document.getElementById('demo-async-out');
+  if (asyncBtn) {
+    const delay = (ms) => new Promise(r => setTimeout(r, ms));
+    asyncBtn.addEventListener('click', async () => {
+      asyncOut.textContent = '';
+      const log = (msg) => { asyncOut.textContent += msg + '\n'; };
+
+      log('Start');
+      await delay(500);
+      log('After 500ms');
+      await delay(500);
+      log('After 1000ms');
+      log('Done');
+    });
+  }
+
+  // --- Demo 2: safe fetch ---
+  const okBtn = document.getElementById('demo-fetch-ok');
+  const failBtn = document.getElementById('demo-fetch-fail');
+  const fetchOut = document.getElementById('demo-fetch-out2');
+  if (okBtn && fetchOut) {
+    async function load(url) {
+      fetchOut.textContent = 'Loading ' + url + '...';
+      fetchOut.style.color = '#6b7280';
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        fetchOut.textContent = 'Success:\n' + JSON.stringify(data, null, 2).slice(0, 300);
+        fetchOut.style.color = '#16a34a';
+      } catch (err) {
+        fetchOut.textContent = 'Error: ' + err.message;
+        fetchOut.style.color = '#dc2626';
+      }
+    }
+    okBtn.addEventListener('click', () => {
+      load('https://jsonplaceholder.typicode.com/posts/1');
+    });
+    failBtn.addEventListener('click', () => {
+      load('https://jsonplaceholder.typicode.com/nonexistent-endpoint');
+    });
+  }
+
+  // --- Demo 3: sequential vs parallel ---
+  const seqBtn = document.getElementById('demo-seq');
+  const parBtn = document.getElementById('demo-par');
+  const timeOut = document.getElementById('demo-time-out');
+  if (seqBtn && timeOut) {
+    const delay = (ms) => new Promise(r => setTimeout(r, ms));
+
+    seqBtn.addEventListener('click', async () => {
+      const t0 = performance.now();
+      timeOut.textContent = 'Running sequentially...';
+      timeOut.style.color = '#6b7280';
+      await delay(500);
+      await delay(500);
+      await delay(500);
+      timeOut.textContent = `Sequential took ${Math.round(performance.now() - t0)} ms`;
+      timeOut.style.color = '#111827';
+    });
+
+    parBtn.addEventListener('click', async () => {
+      const t0 = performance.now();
+      timeOut.textContent = 'Running in parallel...';
+      timeOut.style.color = '#6b7280';
+      await Promise.all([delay(500), delay(500), delay(500)]);
+      timeOut.textContent = `Parallel took ${Math.round(performance.now() - t0)} ms`;
+      timeOut.style.color = '#16a34a';
+    });
+  }
+
+  // --- Demo 4: weather dashboard ---
+  const weatherBtn = document.getElementById('demo-weather');
+  const weatherOut = document.getElementById('demo-weather-out');
+  if (weatherBtn) {
+    async function fetchJSON(url) {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    }
+
+    weatherBtn.addEventListener('click', async () => {
+      weatherOut.textContent = 'Loading 3 cities in parallel...';
+      weatherOut.style.color = '#6b7280';
+      const t0 = performance.now();
+
+      const cities = [
+        { name: 'Karachi', lat: 24.86, lon: 67.01 },
+        { name: 'Lahore', lat: 31.52, lon: 74.35 },
+        { name: 'Islamabad', lat: 33.68, lon: 73.04 }
+      ];
+
+      const results = await Promise.allSettled(
+        cities.map(c =>
+          fetchJSON(`https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&current_weather=true`)
+            .then(data => ({ name: c.name, temp: data.current_weather.temperature }))
+        )
+      );
+
+      const elapsed = Math.round(performance.now() - t0);
+      let text = `Loaded in ${elapsed} ms:\n\n`;
+      results.forEach((r, i) => {
+        if (r.status === 'fulfilled') {
+          text += `🌤 ${r.value.name}: ${r.value.temp}°C\n`;
+        } else {
+          text += `❌ ${cities[i].name}: failed\n`;
+        }
+      });
+
+      weatherOut.textContent = text;
+      weatherOut.style.color = '#111827';
+    });
+  }
+});
+</script>
+
+</body>
+</html>

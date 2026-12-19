@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 13: CSS Grid Basics – CodeSteps</title>
+<meta name="description" content="Learn CSS Grid: display grid, grid-template-columns, grid-template-rows, fr unit, repeat, minmax, gap and grid-template-areas for real layouts.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#css">CSS</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 13: CSS Grid Basics</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>CSS Grid Layout</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Intermediate</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor, any modern browser</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p><strong>CSS Grid</strong> is the first true two-dimensional layout system in CSS. Flexbox handles rows or columns — Grid handles both at the same time. If you can sketch your layout on graph paper, you can build it with Grid.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. Grid vs Flexbox — when to use which</h3>
+      <table>
+        <thead>
+          <tr><th></th><th>Flexbox</th><th>Grid</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Dimensions</td><td>One (row or column)</td><td>Two (rows + columns)</td></tr>
+          <tr><td>Sizing</td><td>Content-driven</td><td>Layout-driven</td></tr>
+          <tr><td>Best for</td><td>Navbars، toolbars، cards in a row</td><td>Page layouts، galleries، dashboards</td></tr>
+          <tr><td>Mental model</td><td>Flow — items push each other</td><td>Map — items placed on a grid</td></tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <p><strong>Rule of thumb:</strong> Grid for macro layout (the whole page), Flexbox for micro layout (inside components). They combine beautifully.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. display: grid vs inline-grid</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.grid { display: grid; }         /* block-level container */
+.inline-grid { display: inline-grid; } /* flows inline */</code></pre>
+      </div>
+      <p>The moment you declare <code>display: grid</code>، all direct children become <strong>grid items</strong> placed automatically into the grid.</p>
+    </li>
+
+    <li>
+      <h3>3. grid-template-columns — defining the columns</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* 3 equal columns */
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+}
+
+/* Fixed + fluid */
+.layout {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+}
+
+/* Mixed units */
+.mixed {
+  display: grid;
+  grid-template-columns: 100px 1fr 20%;
+}</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>fr</strong> = "fraction of the free space". The most powerful unit in Grid. <code>1fr 1fr 1fr</code> means three equal columns.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. grid-template-rows</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.page {
+  display: grid;
+  grid-template-rows: 60px 1fr 80px;   /* header | content | footer */
+  min-height: 100dvh;
+}
+
+/* Auto height row for content that should not stretch */
+.rows {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+}</code></pre>
+      </div>
+      <p>Grid is smart — if you have more items than rows, it creates implicit rows automatically. Control their size with <code>grid-auto-rows</code>:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: 200px;         /* every new row is 200px tall */
+  grid-auto-rows: minmax(120px, auto);  /* but never smaller than 120px */
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>5. repeat() — a shortcut for many tracks</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Instead of writing this... */
+.grid {
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+}
+
+/* Write this */
+.grid {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+/* Mixed repeats */
+.mixed {
+  grid-template-columns: 200px repeat(3, 1fr) 100px;
+}
+
+/* repeat with different track sizes */
+.custom {
+  grid-template-columns: repeat(2, 1fr) repeat(3, 2fr);
+}</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>auto-fill / auto-fit:</strong> the two magic values that make responsive grids without media queries — covered in the next lesson.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>6. minmax() — flexible limits</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Column is at least 200px, but can grow up to fill the space */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(200px, 1fr));
+}
+
+/* Rows that are at least 100px tall but grow with content */
+.rows {
+  grid-auto-rows: minmax(100px, auto);
+}
+
+/* Sidebar that never shrinks below 200px and never grows past 300px */
+.layout {
+  grid-template-columns: minmax(200px, 300px) 1fr;
+}</code></pre>
+      </div>
+      <p><strong>Super responsive grid in one line:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.grid {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}
+/* Columns automatically fit — 1، 2، 3، or more depending on width */</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>This single line replaces a full responsive media-query system.</strong> Learn it, use it everywhere.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>7. gap — spacing between tracks</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+
+  gap: 20px;              /* both directions */
+  row-gap: 20px;          /* only between rows */
+  column-gap: 40px;       /* only between columns */
+
+  /* Shorthand: row | column */
+  gap: 20px 40px;
+}</code></pre>
+      </div>
+      <div class="note">
+        <p>Unlike margin, <code>gap</code> never collapses and never touches the outer edges — only the space between tracks. No more last-child cleanup.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. Placing items on the grid</h3>
+      <p>Grid tracks are numbered starting at 1 (and also from -1 at the end). Use <code>grid-column</code> and <code>grid-row</code> to place items.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(3, 100px);
+  gap: 12px;
+}
+
+/* Span 2 columns */
+.span-2 {
+  grid-column: span 2;
+}
+
+/* Place from line 1 to line 3 */
+.col-1-3 {
+  grid-column: 1 / 3;
+}
+
+/* Same thing using the span keyword */
+.col-span {
+  grid-column: 1 / span 2;
+}
+
+/* Full-width item: from first line to last line */
+.full {
+  grid-column: 1 / -1;
+}
+
+/* Place with both row and column */
+.feature {
+  grid-row: 1 / 3;
+  grid-column: 2 / 4;
+}</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Shorter syntax */
+.item {
+  grid-area: 1 / 2 / 3 / 4;
+  /* row-start / column-start / row-end / column-end */
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>9. grid-template-areas — visual layouts</h3>
+      <p>The most readable way to build page layouts. Draw your layout as ASCII art:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.page {
+  display: grid;
+  grid-template-areas:
+    "header  header"
+    "sidebar main"
+    "footer  footer";
+  grid-template-columns: 240px 1fr;
+  grid-template-rows: 60px 1fr 80px;
+  min-height: 100dvh;
+  gap: 0;
+}
+
+.site-header  { grid-area: header;  }
+.sidebar      { grid-area: sidebar; }
+.main         { grid-area: main;    }
+.site-footer  { grid-area: footer;  }</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;div class="page"&gt;
+  &lt;header class="site-header"&gt;Header&lt;/header&gt;
+  &lt;aside class="sidebar"&gt;Sidebar&lt;/aside&gt;
+  &lt;main class="main"&gt;Main content&lt;/main&gt;
+  &lt;footer class="site-footer"&gt;Footer&lt;/footer&gt;
+&lt;/div&gt;</code></pre>
+      </div>
+      <ul>
+        <li>Each <strong>row</strong> of the grid area is a quoted string.</li>
+        <li>Each <strong>word</strong> in a row is a cell.</li>
+        <li>Repeating a name makes it span multiple cells.</li>
+        <li><code>.</code> means an empty cell.</li>
+      </ul>
+      <div class="note">
+        <p><strong>This is the killer feature of Grid.</strong> The CSS visually matches the layout — you can read it at a glance and change it in seconds.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>10. Responsive layout with grid-template-areas</h3>
+      <p>Rearrange the entire layout for mobile by redefining the areas:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.page {
+  display: grid;
+  gap: 12px;
+  padding: 12px;
+  grid-template-areas:
+    "header"
+    "main"
+    "sidebar"
+    "footer";
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 768px) {
+  .page {
+    grid-template-areas:
+      "header  header"
+      "sidebar main"
+      "footer  footer";
+    grid-template-columns: 240px 1fr;
+  }
+}
+
+.site-header { grid-area: header; }
+.sidebar     { grid-area: sidebar; }
+.main        { grid-area: main; }
+.site-footer { grid-area: footer; }</code></pre>
+      </div>
+      <p>No HTML change — just reorder the ASCII art in the media query.</p>
+    </li>
+
+    <li>
+      <h3>11. Auto placement — implicit grids</h3>
+      <p>You do not have to place items manually. Grid fills them in automatically:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+/* grid-auto-flow controls the direction of auto-placement */
+.by-row  { grid-auto-flow: row; }       /* default — left to right, then new row */
+.by-col  { grid-auto-flow: column; }    /* top to bottom, then new column */
+
+/* Dense — backfill gaps left by spanning items */
+.dense   { grid-auto-flow: row dense; }</code></pre>
+      </div>
+      <p>With <code>auto-flow: row</code> (default) and 3 columns, 7 items produce:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-plaintext">| 1 | 2 | 3 |
+| 4 | 5 | 6 |
+| 7 |   |   |</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>12. Complete example — a magazine layout</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+  &lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport"
+          content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;CSS Grid Magazine&lt;/title&gt;
+    &lt;link rel="stylesheet" href="style.css"&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+
+    &lt;div class="page"&gt;
+
+      &lt;header class="site-header"&gt;
+        &lt;h1&gt;Magazine&lt;/h1&gt;
+        &lt;nav&gt;
+          &lt;a href="#"&gt;Home&lt;/a&gt;
+          &lt;a href="#"&gt;Articles&lt;/a&gt;
+        &lt;/nav&gt;
+      &lt;/header&gt;
+
+      &lt;aside class="sidebar"&gt;
+        &lt;h3&gt;Topics&lt;/h3&gt;
+        &lt;ul&gt;
+          &lt;li&gt;&lt;a href="#"&gt;Design&lt;/a&gt;&lt;/li&gt;
+          &lt;li&gt;&lt;a href="#"&gt;Code&lt;/a&gt;&lt;/li&gt;
+          &lt;li&gt;&lt;a href="#"&gt;Life&lt;/a&gt;&lt;/li&gt;
+        &lt;/ul&gt;
+      &lt;/aside&gt;
+
+      &lt;main class="main"&gt;
+        &lt;article class="feature"&gt;
+          &lt;h2&gt;Feature Story&lt;/h2&gt;
+          &lt;p&gt;
+            This article spans two columns and two rows
+            on the grid — the anchor of the page.
+          &lt;/p&gt;
+          &lt;button&gt;Read more&lt;/button&gt;
+        &lt;/article&gt;
+
+        &lt;article class="card"&gt;
+          &lt;h3&gt;Grid Basics&lt;/h3&gt;
+          &lt;p&gt;A quick intro to grid.&lt;/p&gt;
+        &lt;/article&gt;
+
+        &lt;article class="card"&gt;
+          &lt;h3&gt;Flexbox&lt;/h3&gt;
+          &lt;p&gt;One-dimensional layout.&lt;/p&gt;
+        &lt;/article&gt;
+
+        &lt;article class="card"&gt;
+          &lt;h3&gt;Responsive&lt;/h3&gt;
+          &lt;p&gt;Adapt to any screen.&lt;/p&gt;
+        &lt;/article&gt;
+
+        &lt;article class="card"&gt;
+          &lt;h3&gt;Container Queries&lt;/h3&gt;
+          &lt;p&gt;Style by container size.&lt;/p&gt;
+        &lt;/article&gt;
+      &lt;/main&gt;
+
+      &lt;footer class="site-footer"&gt;
+        &lt;p&gt;&amp;copy; 2026 Magazine&lt;/p&gt;
+      &lt;/footer&gt;
+
+    &lt;/div&gt;
+
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* ===== Reset ===== */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: #f3f4f6;
+  color: #111827;
+  line-height: 1.6;
+}
+
+/* ===== Page grid ===== */
+.page {
+  display: grid;
+  grid-template-areas:
+    "header  header"
+    "sidebar main"
+    "footer  footer";
+  grid-template-columns: 240px 1fr;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100dvh;
+  gap: 0;
+}
+
+.site-header  { grid-area: header;  }
+.sidebar      { grid-area: sidebar; }
+.main         { grid-area: main;    }
+.site-footer  { grid-area: footer;  }
+
+/* ===== Header ===== */
+.site-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 32px;
+  background: white;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.site-header h1 {
+  margin: 0;
+  font-size: 22px;
+  color: #1e40af;
+}
+
+.site-header nav {
+  display: flex;
+  gap: 20px;
+}
+
+.site-header a {
+  color: #374151;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+/* ===== Sidebar ===== */
+.sidebar {
+  padding: 24px;
+  background: white;
+  border-right: 1px solid #e5e7eb;
+}
+
+.sidebar h3 {
+  margin: 0 0 12px;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #6b7280;
+}
+
+.sidebar ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sidebar a {
+  display: block;
+  padding: 6px 12px;
+  color: #374151;
+  text-decoration: none;
+  border-radius: 6px;
+}
+
+.sidebar a:hover {
+  background: #f3f4f6;
+  color: #1e40af;
+}
+
+/* ===== Main grid ===== */
+.main {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: minmax(140px, auto);
+  gap: 20px;
+  padding: 32px;
+}
+
+/* Feature article spans 2 columns and 2 rows */
+.feature {
+  grid-column: span 2;
+  grid-row: span 2;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+
+  padding: 32px;
+  background: linear-gradient(135deg, #1e40af, #7c3aed);
+  color: white;
+  border-radius: 12px;
+}
+
+.feature h2 {
+  margin: 0;
+  font-size: 32px;
+  line-height: 1.15;
+}
+
+.feature p {
+  margin: 0;
+  font-size: 16px;
+  opacity: 0.95;
+}
+
+.feature button {
+  align-self: flex-start;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 6px;
+  background: white;
+  color: #1e40af;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+/* Cards */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 20px;
+  background: white;
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+}
+
+.card h3 {
+  margin: 0;
+  font-size: 16px;
+  color: #1e40af;
+}
+
+.card p {
+  margin: 0;
+  font-size: 14px;
+  color: #6b7280;
+}
+
+/* ===== Footer ===== */
+.site-footer {
+  padding: 20px 32px;
+  background: white;
+  border-top: 1px solid #e5e7eb;
+  color: #6b7280;
+  text-align: center;
+  font-size: 14px;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 900px) {
+  .main {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .page {
+    grid-template-areas:
+      "header"
+      "sidebar"
+      "main"
+      "footer";
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    border-right: none;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  .main {
+    grid-template-columns: 1fr;
+  }
+
+  .feature {
+    grid-column: span 1;
+    grid-row: span 1;
+  }
+}</code></pre>
+      </div>
+      <p>Resize the browser — the layout rearranges from a full sidebar + 3-column grid، to 2 columns، to a single stacked column on mobile. All with CSS, no HTML changes.</p>
+    </li>
+
+    <li>
+      <h3>13. Best practices</h3>
+      <ul>
+        <li>✅ Use Grid for page layout — the whole structure of rows and columns.</li>
+        <li>✅ Use Flexbox for component layout — inside navbars, cards, and toolbars.</li>
+        <li>✅ Prefer <code>grid-template-areas</code> for complex layouts — it is far more readable.</li>
+        <li>✅ Use <code>repeat(auto-fit, minmax(220px, 1fr))</code> for responsive galleries.</li>
+        <li>✅ Use <code>gap</code> for spacing — never margins between grid items.</li>
+        <li>✅ Use <code>fr</code> for fluid columns، <code>px</code> or <code>rem</code> for fixed ones.</li>
+        <li>✅ Use <code>minmax()</code> for columns that must not shrink below a size.</li>
+        <li>✅ Use <code>grid-auto-rows: minmax(120px, auto)</code> so cards adapt to content.</li>
+        <li>✅ Name your grid areas with semantic words (header، sidebar، main).</li>
+        <li>✅ Debug with DevTools' Grid overlay — it shows line numbers and named areas.</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>Grid does nothing</strong> — Check that the parent has <code>display: grid</code>. The children are grid items, not grandchildren.</li>
+    <li><strong>Columns are not equal</strong> — Use <code>1fr 1fr 1fr</code>، not <code>auto auto auto</code>. <code>auto</code> sizes to content.</li>
+    <li><strong>Item does not span correctly</strong> — Remember that <code>grid-column: 1 / 3</code> spans two columns, because lines are between tracks.</li>
+    <li><strong>Items overflow the container</strong> — You have more items than the explicit grid. Add <code>grid-auto-rows</code> or let the grid grow implicit rows.</li>
+    <li><strong>grid-template-areas not working</strong> — All rows must have the same number of columns and the same word in the same column position.</li>
+    <li><strong>fr and minmax not scaling</strong> — Check that the container itself has width. A grid inside an unspecified-width flex item may collapse.</li>
+    <li><strong>Content overflows a fixed-size track</strong> — Set <code>min-width: 0</code> on grid items or use <code>minmax(0, 1fr)</code> instead of <code>1fr</code>.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now know CSS Grid: declaring rows and columns with <code>fr</code>، <code>repeat()</code> and <code>minmax()</code>، spacing with <code>gap</code>، placing items with <code>grid-column</code> and <code>grid-row</code>، and building whole page layouts with <code>grid-template-areas</code>. Grid and Flexbox together cover 100% of modern layout. In the next lesson, you will learn Grid Advanced — auto-fit vs auto-fill، subgrid, masonry, and complex responsive patterns.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="css-lesson-12.html">← Lesson 12: Flexbox Advanced</a><a href="css-lesson-14.html">Lesson 14: CSS Grid Advanced →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/css.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

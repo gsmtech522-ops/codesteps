@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 27: HTML Email — Bulletproof Templates – CodeSteps</title>
+<meta name="description" content="Learn HTML email: table-based layouts, inline CSS, Outlook and Gmail quirks, bulletproof buttons, responsive emails and complete templates.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#html">HTML</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 27: HTML Email — Bulletproof Templates</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>HTML Email</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Advanced</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor, an email client to test (Gmail، Outlook)</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>Writing HTML for email is like going back in time 15 years. Email clients — Gmail, Outlook, Apple Mail — use outdated rendering engines, strip modern CSS, and behave differently from each other. This lesson shows you the <strong>table-based, inline-CSS approach</strong> that works everywhere.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. Why email HTML is different</h3>
+      <ul>
+        <li><strong>Outlook</strong> uses Microsoft Word's rendering engine — no flexbox, no grid.</li>
+        <li><strong>Gmail</strong> strips <code class="tag-name">&lt;style&gt;</code> blocks in some contexts and removes classes.</li>
+        <li><strong>Apple Mail</strong> and <strong>iOS</strong> support modern CSS well, but you still need to target the rest.</li>
+        <li><strong>No JavaScript</strong> — most clients block it entirely.</li>
+        <li><strong>No external CSS</strong> — many clients strip <code class="tag-name">&lt;link&gt;</code>.</li>
+        <li><strong>No <code>&lt;div&gt;</code> layout</strong> — tables are the only reliable structure.</li>
+      </ul>
+      <div class="warning">
+        <p><strong>Rule of thumb:</strong> if a technique is modern, email probably does not support it. Test, test, test.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. Table-based layout</h3>
+      <p>Use nested <code class="tag-name">&lt;table&gt;</code> elements with <code class="attr-name">role="presentation"</code> (so screen readers do not announce them as data tables):</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;table role="presentation" width="100%"
+       cellpadding="0" cellspacing="0" border="0"&gt;
+  &lt;tr&gt;
+    &lt;td align="center"&gt;
+
+      &lt;!-- Inner 600px content table --&gt;
+      &lt;table role="presentation" width="600"
+             cellpadding="0" cellspacing="0" border="0"&gt;
+        &lt;tr&gt;
+          &lt;td&gt;Row 1&lt;/td&gt;
+        &lt;/tr&gt;
+        &lt;tr&gt;
+          &lt;td&gt;Row 2&lt;/td&gt;
+        &lt;/tr&gt;
+      &lt;/table&gt;
+
+    &lt;/td&gt;
+  &lt;/tr&gt;
+&lt;/table&gt;</code></pre>
+      </div>
+      <ul>
+        <li><code class="attr-name">role="presentation"</code> — tells screen readers this is layout, not data.</li>
+        <li><code class="attr-name">cellpadding="0" cellspacing="0" border="0"</code> — resets browser defaults.</li>
+        <li><strong>600 px</strong> is the safe content width (fits most preview panes).</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>3. Inline CSS is mandatory</h3>
+      <p>Most clients strip <code class="tag-name">&lt;style&gt;</code> blocks, so every style must be inline:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!-- ❌ Won't work in most clients --&gt;
+&lt;style&gt;
+  .title { color: #111827; font-size: 24px; }
+&lt;/style&gt;
+&lt;h1 class="title"&gt;Hello&lt;/h1&gt;
+
+&lt;!-- ✅ Works everywhere --&gt;
+&lt;h1 style="margin:0; font-family:Arial,sans-serif;
+           font-size:24px; color:#111827;"&gt;
+  Hello
+&lt;/h1&gt;</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Tools that help:</strong> most email builders (MJML، Maizzle، Foundation for Emails) compile to inline-CSS HTML automatically. Writing by hand is fine for simple templates.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. The required reset — DOCTYPE and meta tags</h3>
+      <p>Start every email with a standards-mode DOCTYPE and XHTML-ish syntax for maximum compatibility:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+  &lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport"
+          content="width=device-width, initial-scale=1.0"&gt;
+    &lt;meta http-equiv="X-UA-Compatible"
+          content="IE=edge"&gt;
+    &lt;title&gt;Email title&lt;/title&gt;
+
+    &lt;!-- Some clients support embedded style; still useful --&gt;
+    &lt;style&gt;
+      /* Reset */
+      body { margin:0; padding:0; }
+      img  { border:0; outline:none; text-decoration:none; }
+      table { border-collapse: collapse; }
+      a    { text-decoration: none; }
+    &lt;/style&gt;
+  &lt;/head&gt;
+  &lt;body style="margin:0; padding:0;
+               background:#f4f4f5;
+               font-family:Arial,sans-serif;"&gt;
+    ...
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>5. A simple email — header, content, footer</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;table role="presentation" width="100%"
+       cellpadding="0" cellspacing="0" border="0"
+       style="background:#f4f4f5;"&gt;
+  &lt;tr&gt;
+    &lt;td align="center" style="padding:20px 10px;"&gt;
+
+      &lt;table role="presentation" width="600"
+             cellpadding="0" cellspacing="0" border="0"
+             style="background:#ffffff; border-radius:8px;
+                    overflow:hidden;"&gt;
+
+        &lt;!-- Header --&gt;
+        &lt;tr&gt;
+          &lt;td align="center"
+              style="background:#1e40af; padding:24px;
+                     color:#ffffff; font-size:22px;
+                     font-weight:bold;"&gt;
+            Tech Learn
+          &lt;/td&gt;
+        &lt;/tr&gt;
+
+        &lt;!-- Body --&gt;
+        &lt;tr&gt;
+          &lt;td style="padding:30px 30px 10px;
+                     color:#111827; font-size:16px;
+                     line-height:1.6;"&gt;
+            &lt;h1 style="margin:0 0 12px; font-size:22px;
+                       color:#111827;"&gt;
+              Welcome!
+            &lt;/h1&gt;
+            &lt;p style="margin:0 0 16px;"&gt;
+              Thanks for joining. Click below to get started.
+            &lt;/p&gt;
+          &lt;/td&gt;
+        &lt;/tr&gt;
+
+        &lt;!-- Button row --&gt;
+        &lt;tr&gt;
+          &lt;td align="center" style="padding:0 30px 30px;"&gt;
+            &lt;a href="https://example.com/start"
+               style="display:inline-block;
+                      background:#1e40af; color:#ffffff;
+                      padding:12px 24px; border-radius:6px;
+                      font-size:16px; font-weight:bold;"&gt;
+              Get started
+            &lt;/a&gt;
+          &lt;/td&gt;
+        &lt;/tr&gt;
+
+        &lt;!-- Footer --&gt;
+        &lt;tr&gt;
+          &lt;td align="center"
+              style="background:#f9fafb; padding:20px;
+                     font-size:12px; color:#6b7280;"&gt;
+            &amp;copy; 2026 Tech Learn. All rights reserved.
+          &lt;/td&gt;
+        &lt;/tr&gt;
+
+      &lt;/table&gt;
+
+    &lt;/td&gt;
+  &lt;/tr&gt;
+&lt;/table&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>6. Bulletproof buttons</h3>
+      <p>A plain <code class="tag-name">&lt;a&gt;</code> with padding looks like a button in most clients, but Outlook ignores padding. The bulletproof technique uses a nested table with <code>bgcolor</code>:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!-- Works in Gmail, Outlook, Apple Mail, Yahoo --&gt;
+&lt;table role="presentation" cellpadding="0" cellspacing="0"
+       border="0" style="border-collapse:separate;"&gt;
+  &lt;tr&gt;
+    &lt;td align="center" bgcolor="#1e40af"
+        style="border-radius:6px;"&gt;
+      &lt;a href="https://example.com/start"
+         target="_blank"
+         style="display:inline-block;
+                padding:12px 24px;
+                font-family:Arial,sans-serif;
+                font-size:16px;
+                color:#ffffff;
+                text-decoration:none;
+                font-weight:bold;
+                border-radius:6px;"&gt;
+        Get started
+      &lt;/a&gt;
+    &lt;/td&gt;
+  &lt;/tr&gt;
+&lt;/table&gt;</code></pre>
+      </div>
+      <ul>
+        <li><code class="attr-name">bgcolor</code> — old attribute, but the only reliable way to color a cell in Outlook.</li>
+        <li>Padding on the <code class="tag-name">&lt;a&gt;</code>, background on the <code class="tag-name">&lt;td&gt;</code>.</li>
+        <li>Add a "VML fallback" only when you need rounded corners in old Outlook — modern Outlook handles <code>border-radius</code> fine.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>7. Images in email</h3>
+      <ul>
+        <li><strong>Always</strong> set <code class="attr-name">alt</code> text — many clients block images by default.</li>
+        <li>Add <code class="attr-name">width</code> and <code class="attr-name">height</code> attributes (not just CSS) — Outlook needs them.</li>
+        <li>Use absolute URLs: <code>https://example.com/logo.png</code>.</li>
+        <li>Use <code>display:block;</code> on the image to remove the mystery gap under it.</li>
+        <li>PNG or JPEG — SVG does not work in email.</li>
+        <li>Host images on a CDN — some clients block images from unknown hosts.</li>
+      </ul>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;img src="https://cdn.example.com/logo.png"
+     alt="Tech Learn logo"
+     width="160" height="40"
+     style="display:block; border:0; outline:none;"&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. Text styles and fonts</h3>
+      <ul>
+        <li>Use <strong>web-safe fonts:</strong> Arial, Helvetica, Georgia, Times New Roman, Verdana, Tahoma.</li>
+        <li>Web fonts (Google Fonts) work in some clients — always provide fallbacks.</li>
+        <li>Font size should be at least 14 px, ideally 16 px for body text.</li>
+        <li>Line-height around 1.5 for readability.</li>
+        <li>Use <code class="tag-name">&lt;h1&gt;</code>–<code class="tag-name">&lt;h3&gt;</code> for headings, <code class="tag-name">&lt;p&gt;</code> for text.</li>
+      </ul>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;p style="margin:0 0 16px;
+          font-family:Arial,Helvetica,sans-serif;
+          font-size:16px;
+          line-height:1.5;
+          color:#111827;"&gt;
+  Body text
+&lt;/p&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>9. Responsive email — media queries</h3>
+      <p>Many clients support media queries. Use them to stack columns and adjust layout on mobile:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;style&gt;
+  @media only screen and (max-width: 600px) {
+    .container { width: 100% !important; }
+    .stack-column { display: block !important; width: 100% !important; }
+    .mobile-pad { padding: 16px !important; }
+    .mobile-hide { display: none !important; }
+  }
+&lt;/style&gt;</code></pre>
+      </div>
+      <p>Two-column layout that stacks on mobile:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;table role="presentation" width="100%"
+       cellpadding="0" cellspacing="0" border="0"&gt;
+  &lt;tr&gt;
+    &lt;td class="stack-column" width="50%"
+        style="padding:10px;"&gt;Column 1&lt;/td&gt;
+    &lt;td class="stack-column" width="50%"
+        style="padding:10px;"&gt;Column 2&lt;/td&gt;
+  &lt;/tr&gt;
+&lt;/table&gt;</code></pre>
+      </div>
+      <div class="note">
+        <p>Clients that do not support media queries (older Outlook on Windows) will simply ignore them. The email still works — just not responsive.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>10. Common client quirks</h3>
+      <table>
+        <thead>
+          <tr><th>Client</th><th>Quirk</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Gmail (web، apps)</td><td>Strips <code class="tag-name">&lt;style&gt;</code> in some contexts; removes classes; clips messages over 102 KB</td></tr>
+          <tr><td>Outlook (Windows)</td><td>Word rendering engine; no <code>padding</code> on <code>&lt;a&gt;</code>; ignores <code>border-radius</code> on some elements; needs <code>width</code>/<code>height</code> attributes</td></tr>
+          <tr><td>Outlook.com</td><td>Better than desktop Outlook, but still limited</td></tr>
+          <tr><td>Apple Mail / iOS</td><td>Modern CSS supported; good</td></tr>
+          <tr><td>Yahoo Mail</td><td>Reasonable support; strips some CSS</td></tr>
+          <tr><td>Dark mode (iOS)</td><td>Inverts colors; test both light and dark</td></tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <p><strong>Gmail clipping:</strong> Gmail hides the "view entire message" when the email exceeds ~102 KB. Keep emails small — under 100 KB.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>11. Preheader text</h3>
+      <p>The preheader is the snippet shown after the subject in the inbox. Add it as hidden text at the very top of the email body:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;div style="display:none;
+            font-size:1px;
+            color:#f4f4f5;
+            line-height:1px;
+            max-height:0;
+            max-width:0;
+            opacity:0;
+            overflow:hidden;"&gt;
+  Your free trial starts now — 30 days of premium access.
+&lt;/div&gt;</code></pre>
+      </div>
+      <p>Without a preheader, clients pull random text from your email body — often looking broken.</p>
+    </li>
+
+    <li>
+      <h3>12. Accessibility in email</h3>
+      <ul>
+        <li><code class="attr-name">role="presentation"</code> on layout tables.</li>
+        <li><code class="attr-name">alt</code> on every image.</li>
+        <li>Use <code class="attr-name">lang</code> on <code class="tag-name">&lt;html&gt;</code>.</li>
+        <li>Contrast ratio 4.5:1 minimum.</li>
+        <li>Do not use only color to convey meaning.</li>
+        <li>Include a "View in browser" link at the top.</li>
+        <li>Include an unsubscribe link in the footer (required by law in many countries).</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>13. Testing tools</h3>
+      <table>
+        <thead>
+          <tr><th>Tool</th><th>What it does</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Litmus</strong></td><td>Renders your email in 90+ real clients</td></tr>
+          <tr><td><strong>Email on Acid</strong></td><td>Similar rendering + spam tests</td></tr>
+          <tr><td><strong>Mail Tester</strong></td><td>Spam score and inbox check</td></tr>
+          <tr><td><strong>Putsmail</strong> (Litmus)</td><td>Send a test to multiple addresses</td></tr>
+          <tr><td><strong>Litmus Builder</strong></td><td>Online editor with live preview</td></tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <p>Free plan of Putsmail + Gmail + Outlook.com is enough for a first check. Paid tools are essential for real campaigns.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>14. Complete example — welcome email</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+  &lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport"
+          content="width=device-width, initial-scale=1.0"&gt;
+    &lt;meta http-equiv="X-UA-Compatible"
+          content="IE=edge"&gt;
+    &lt;title&gt;Welcome to Tech Learn&lt;/title&gt;
+    &lt;style&gt;
+      body { margin:0; padding:0; background:#f4f4f5; }
+      img  { border:0; outline:none; text-decoration:none; }
+      table { border-collapse: collapse; }
+      a    { text-decoration: none; }
+
+      @media only screen and (max-width: 600px) {
+        .container { width: 100% !important; }
+        .pad { padding: 20px !important; }
+      }
+    &lt;/style&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+
+    &lt;!-- Preheader --&gt;
+    &lt;div style="display:none; font-size:1px;
+                color:#f4f4f5; line-height:1px;
+                max-height:0; max-width:0; opacity:0;
+                overflow:hidden;"&gt;
+      Your Tech Learn account is ready — start learning today.
+    &lt;/div&gt;
+
+    &lt;table role="presentation" width="100%"
+           cellpadding="0" cellspacing="0" border="0"
+           style="background:#f4f4f5;"&gt;
+      &lt;tr&gt;
+        &lt;td align="center" style="padding:24px 12px;"&gt;
+
+          &lt;table role="presentation" width="600"
+                 class="container"
+                 cellpadding="0" cellspacing="0" border="0"
+                 style="background:#ffffff;
+                        border-radius:8px;
+                        overflow:hidden;"&gt;
+
+            &lt;!-- Header --&gt;
+            &lt;tr&gt;
+              &lt;td align="center" bgcolor="#1e40af"
+                  style="padding:24px;
+                         color:#ffffff;
+                         font-family:Arial,sans-serif;
+                         font-size:22px;
+                         font-weight:bold;"&gt;
+                Tech Learn
+              &lt;/td&gt;
+            &lt;/tr&gt;
+
+            &lt;!-- Body --&gt;
+            &lt;tr&gt;
+              &lt;td class="pad"
+                  style="padding:32px 40px 16px;
+                         font-family:Arial,sans-serif;
+                         font-size:16px;
+                         line-height:1.5;
+                         color:#111827;"&gt;
+                &lt;h1 style="margin:0 0 12px;
+                           font-size:24px;
+                           color:#111827;"&gt;
+                  Welcome, Ali 👋
+                &lt;/h1&gt;
+                &lt;p style="margin:0 0 16px;"&gt;
+                  Your Tech Learn account is ready.
+                  Start with our HTML basics course — it
+                  takes about 30 minutes.
+                &lt;/p&gt;
+              &lt;/td&gt;
+            &lt;/tr&gt;
+
+            &lt;!-- Bulletproof button --&gt;
+            &lt;tr&gt;
+              &lt;td align="center"
+                  style="padding:8px 40px 32px;"&gt;
+                &lt;table role="presentation"
+                       cellpadding="0" cellspacing="0"
+                       border="0"&gt;
+                  &lt;tr&gt;
+                    &lt;td align="center" bgcolor="#1e40af"
+                        style="border-radius:6px;"&gt;
+                      &lt;a href="https://example.com/start"
+                         target="_blank"
+                         style="display:inline-block;
+                                padding:14px 28px;
+                                font-family:Arial,sans-serif;
+                                font-size:16px;
+                                color:#ffffff;
+                                text-decoration:none;
+                                font-weight:bold;
+                                border-radius:6px;"&gt;
+                        Start learning
+                      &lt;/a&gt;
+                    &lt;/td&gt;
+                  &lt;/tr&gt;
+                &lt;/table&gt;
+              &lt;/td&gt;
+            &lt;/tr&gt;
+
+            &lt;!-- Footer --&gt;
+            &lt;tr&gt;
+              &lt;td align="center"
+                  style="background:#f9fafb;
+                         padding:20px 24px;
+                         font-family:Arial,sans-serif;
+                         font-size:12px;
+                         line-height:1.5;
+                         color:#6b7280;"&gt;
+                &amp;copy; 2026 Tech Learn&lt;br&gt;
+                &lt;a href="{{unsubscribe_url}}"
+                   style="color:#6b7280;
+                          text-decoration:underline;"&gt;
+                  Unsubscribe
+                &lt;/a&gt;
+              &lt;/td&gt;
+            &lt;/tr&gt;
+
+          &lt;/table&gt;
+
+        &lt;/td&gt;
+      &lt;/tr&gt;
+    &lt;/table&gt;
+
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+      <p>Save as <code>welcome.html</code>, open in a browser to preview, then send a test to your own Gmail and Outlook accounts to confirm.</p>
+    </li>
+
+    <li>
+      <h3>15. Best practices checklist</h3>
+      <ul>
+        <li>✅ Use tables with <code class="attr-name">role="presentation"</code> for layout.</li>
+        <li>✅ Inline CSS on every element.</li>
+        <li>✅ 600 px content width, single column on mobile.</li>
+        <li>✅ Bulletproof buttons (table + bgcolor + anchor).</li>
+        <li>✅ Images with <code class="attr-name">alt</code>, <code class="attr-name">width</code>, <code class="attr-name">height</code>, absolute URLs.</li>
+        <li>✅ Web-safe fonts with fallbacks.</li>
+        <li>✅ Hidden preheader text at the top.</li>
+        <li>✅ "View in browser" link.</li>
+        <li>✅ Unsubscribe link in the footer.</li>
+        <li>✅ Keep the total size under 100 KB (Gmail clips at 102 KB).</li>
+        <li>✅ Test in Gmail, Outlook desktop, Outlook.com, Apple Mail, iOS, Android.</li>
+        <li>✅ Test in dark mode.</li>
+        <li>✅ Do not use JavaScript، SVG، flexbox، grid، or <code class="attr-name">position</code>.</li>
+        <li>✅ Use a tool like MJML or Maizzle to generate the HTML from a friendlier syntax.</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>Layout breaks in Outlook</strong> — You used <code>&lt;div&gt;</code> with padding. Use a table with <code>bgcolor</code> instead.</li>
+    <li><strong>Styles disappear in Gmail</strong> — You relied on a <code>&lt;style&gt;</code> block. Inline the styles.</li>
+    <li><strong>Images not loading</strong> — Many clients block them by default. Set <code class="attr-name">alt</code> and design for image-off.</li>
+    <li><strong>Email is clipped in Gmail</strong> — Size exceeds 102 KB. Reduce HTML or remove tracking pixels.</li>
+    <li><strong>Button looks flat in Outlook</strong> — Padding is on the anchor, not the cell. Use a bulletproof button (nested table).</li>
+    <li><strong>Font too big on iOS</strong> — iOS auto-scales text. Use <code>-webkit-text-size-adjust:100%;</code> in a style block for supported clients.</li>
+    <li><strong>Dark mode inverts colors</strong> — Add <code>color-scheme</code> meta and test; or accept that dark mode varies per client.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now know how to write HTML email that works across Gmail, Outlook, Apple Mail, Yahoo, and mobile devices — table-based layouts, inline CSS, bulletproof buttons, preheaders, responsive media queries, and testing tools. HTML email is old-fashioned, but mastering it means your messages land and look right in every inbox.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="html-lesson-26.html">← Lesson 26: SEO for HTML — Structured Data &amp;amp; Best Practices</a><a href="html-lesson-28.html">Lesson 28: HTTP Basics for Front-End Developers →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/css.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

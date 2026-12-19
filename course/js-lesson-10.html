@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 10: Strings (Deep Dive) – CodeSteps</title>
+<meta name="description" content="Learn JavaScript strings in depth: methods, template literals, searching, slicing, replacing, padding, Unicode, emoji and real formatting patterns.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#javascript">JavaScript</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 10: Strings (Deep Dive)</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>Strings</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Beginner</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor, any modern browser</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>Strings are the most common data type in everyday JavaScript — usernames، messages, URLs, HTML, JSON, every API response. This lesson covers every string method you will actually use, plus the tricky parts: Unicode, emoji, and international text.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. Creating strings</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Three ways — all valid
+const single = 'hello';
+const double = "world";
+const backtick = `hello world`;
+
+// Escaping quotes
+const a = "It's fine";
+const b = 'She said "hi"';
+const c = 'It\'s also fine';
+
+// Escape sequences
+const line = 'line1\nline2';        // newline
+const tab  = 'col1\tcol2';          // tab
+const uni  = '\u2764';              // ❤ (unicode)
+const hex  = '\x41';                // A (hex)
+
+// String constructor (rarely needed)
+const s = new String('hello');
+console.log(typeof s);              // "object" — avoid</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Always use the literal syntax.</strong> <code>new String('x')</code> creates an object, not a primitive — it behaves differently and wastes memory.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. Strings are immutable</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">let str = 'hello';
+
+// Direct assignment does nothing
+str[0] = 'H';
+console.log(str);        // "hello" — unchanged
+
+// Methods return a NEW string
+str = str.toUpperCase();
+console.log(str);        // "HELLO"
+
+// Original variables are never modified by string methods
+const original = 'Ali';
+const upper = original.toUpperCase();
+console.log(original, upper);   // "Ali", "ALI"</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Key idea:</strong> every string method returns a new string. Nothing changes the original.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>3. Length and character access</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const str = 'hello';
+
+console.log(str.length);        // 5
+console.log(str[0]);            // "h"
+console.log(str[4]);            // "o"
+console.log(str[str.length - 1]); // "o"
+console.log(str.at(-1));        // "o" — modern, supports negative
+console.log(str.at(-2));        // "l"
+
+// charAt — the classic way
+console.log(str.charAt(1));     // "e"
+console.log(str.charAt(99));    // "" (empty string, not error)
+
+// charCodeAt — Unicode code unit
+console.log(str.charCodeAt(0)); // 104 ("h")
+console.log(str.codePointAt(0)); // 104
+
+// Iterating character by character
+for (const ch of 'abc') {
+  console.log(ch);              // "a", "b", "c"
+}</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>length counts UTF-16 code units</strong>، not visible characters. Emojis often count as 2 — see step 12.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. Case conversion</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const str = 'Hello World';
+
+console.log(str.toUpperCase());     // "HELLO WORLD"
+console.log(str.toLowerCase());     // "hello world"
+
+// Locale-aware (for Turkish 'i' / 'I')
+console.log('İ'.toLocaleLowerCase('tr'));   // "i"
+
+// First letter capitalised — common pattern
+const capitalize = s =&gt;
+  s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
+
+console.log(capitalize('aLI kHAN'));   // "Ali khan"
+
+// Title case — every word
+const titleCase = s =&gt;
+  s
+    .toLowerCase()
+    .split(' ')
+    .map(w =&gt; w.charAt(0).toUpperCase() + w.slice(1))
+    .join(' ');
+
+console.log(titleCase('hello world again')); // "Hello World Again"</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>5. Trimming whitespace</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const messy = '   hello world   ';
+
+console.log(messy.trim());         // "hello world"
+console.log(messy.trimStart());    // "hello world   "
+console.log(messy.trimEnd());      // "   hello world"
+
+// Remove all whitespace
+const noSpace = '  a  b  c  '.replace(/\s+/g, '');
+console.log(noSpace);              // "abc"
+
+// Common form input cleanup
+const cleanInput = userInput =&gt; userInput.trim();
+
+console.log(cleanInput('  ali@example.com  '));   // "ali@example.com"</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>6. Searching — indexOf، includes، startsWith، endsWith</h3>
+      <table>
+        <thead>
+          <tr><th>Method</th><th>Returns</th><th>Use for</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>indexOf(sub)</code></td><td>Index or -1</td><td>Find the first occurrence</td></tr>
+          <tr><td><code>lastIndexOf(sub)</code></td><td>Index or -1</td><td>Find the last occurrence</td></tr>
+          <tr><td><code>includes(sub)</code></td><td>true / false</td><td>Simple contains check</td></tr>
+          <tr><td><code>startsWith(sub)</code></td><td>true / false</td><td>Prefix check</td></tr>
+          <tr><td><code>endsWith(sub)</code></td><td>true / false</td><td>Suffix check</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const text = 'The quick brown fox jumps over the lazy dog';
+
+console.log(text.indexOf('fox'));       // 16
+console.log(text.indexOf('cat'));       // -1
+console.log(text.lastIndexOf('the'));   // 31
+
+console.log(text.includes('fox'));      // true
+console.log(text.includes('cat'));      // false
+
+console.log(text.startsWith('The'));    // true
+console.log(text.startsWith('the'));    // false
+console.log(text.endsWith('dog'));      // true
+
+// With position argument
+console.log(text.includes('fox', 20));  // false (search starts at 20)
+console.log(text.startsWith('quick', 4));  // true</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>All methods are case-sensitive.</strong> For case-insensitive search, normalize both sides: <code>text.toLowerCase().includes(query.toLowerCase())</code>.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>7. Slicing and extracting</h3>
+      <table>
+        <thead>
+          <tr><th>Method</th><th>Arguments</th><th>Negative indices?</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>slice(start, end)</code></td><td>start, end (end exclusive)</td><td>✅ Yes</td></tr>
+          <tr><td><code>substring(start, end)</code></td><td>start, end (swaps if start &gt; end)</td><td>❌ No (treats as 0)</td></tr>
+          <tr><td><code>substr(start, length)</code></td><td>Deprecated — do not use</td><td>⚠️ Legacy</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const str = 'Hello, World!';
+
+console.log(str.slice(0, 5));      // "Hello"
+console.log(str.slice(7));         // "World!"
+console.log(str.slice(-6));        // "World!"
+console.log(str.slice(-6, -1));    // "World"
+
+console.log(str.substring(0, 5));  // "Hello"
+console.log(str.substring(7));     // "World!"
+
+// The difference:
+console.log(str.slice(-5));        // "orld!" (counts from end)
+console.log(str.substring(-5));    // "Hello, World!" (negative treated as 0)
+
+// Get domain from a URL — common pattern
+const url = 'https://example.com/path/page.html';
+const domain = url.slice(url.indexOf('//') + 2, url.indexOf('/', 8));
+console.log(domain);               // "example.com"</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Always use <code>slice</code>.</strong> It is the most predictable and supports negative indices.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. Replacing text</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const str = 'I like cats and cats like me';
+
+// replace — replaces only the FIRST match (string argument)
+console.log(str.replace('cats', 'dogs'));
+// "I like dogs and cats like me"
+
+// replaceAll — replaces every match
+console.log(str.replaceAll('cats', 'dogs'));
+// "I like dogs and dogs like me"
+
+// replace with a global regex — same as replaceAll
+console.log(str.replace(/cats/g, 'dogs'));
+
+// Case-insensitive replace
+console.log(str.replace(/CATS/gi, 'dogs'));
+
+// Replacement with a function
+const num = 'Price: 100';
+console.log(num.replace(/\d+/, n =&gt; n * 2));
+// "Price: 200"
+
+// Common patterns
+const phone = '0300-1234567';
+console.log(phone.replace(/-/g, ''));       // "03001234567"
+
+const camel = 'hello-world-again';
+console.log(camel.replace(/-(\w)/g, (_, c) =&gt; c.toUpperCase()));
+// "helloWorldAgain"</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong><code>replace</code> with a string replaces only the first occurrence.</strong> Use <code>replaceAll</code> or a global regex (<code>/.../g</code>).</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>9. Splitting and joining</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// String → array
+const csv = 'Ali,Sara,Bilal';
+console.log(csv.split(','));       // ['Ali', 'Sara', 'Bilal']
+
+const path = 'a/b/c/d';
+console.log(path.split('/'));      // ['a', 'b', 'c', 'd']
+
+// Split with limit
+console.log(csv.split(',', 2));    // ['Ali', 'Sara']
+
+// Split into characters
+console.log('hello'.split(''));    // ['h', 'e', 'l', 'l', 'o']
+
+// Array → string
+const arr = ['a', 'b', 'c'];
+console.log(arr.join('-'));        // "a-b-c"
+console.log(arr.join(''));         // "abc"
+console.log(arr.join(', '));       // "a, b, c"
+
+// Reverse a string — classic interview question
+const reverse = s =&gt; s.split('').reverse().join('');
+console.log(reverse('hello'));     // "olleh"
+
+// Word count
+const sentence = 'the quick brown fox';
+console.log(sentence.split(' ').length);   // 4</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>10. Padding and repeating</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// padStart(targetLength, padString)
+console.log('5'.padStart(3, '0'));      // "005"
+console.log('42'.padStart(5, '*'));     // "***42"
+
+// padEnd
+console.log('5'.padEnd(3, '0'));        // "500"
+console.log('abc'.padEnd(6, '.'));      // "abc..."
+
+// Format time
+const h = String(9).padStart(2, '0');
+const m = String(5).padStart(2, '0');
+console.log(`${h}:${m}`);               // "09:05"
+
+// Format currency
+const amount = 1500;
+console.log(`$${amount.toFixed(2).padStart(10, ' ')}`);
+// "  $1500.00"
+
+// repeat
+console.log('='.repeat(20));            // "===================="
+console.log('ab'.repeat(3));            // "ababab"
+console.log('-'.repeat(5) + ' title ' + '-'.repeat(5));
+// "----- title -----"</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>11. Template literals — recap and tricks</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const name = 'Ali';
+const age = 25;
+
+// Interpolation
+console.log(`Hello, ${name}!`);
+
+// Expressions
+console.log(`${name} is ${age * 2} in two years`);
+
+// Multi-line
+const html = `
+  &lt;div class="user"&gt;
+    &lt;h2&gt;${name}&lt;/h2&gt;
+    &lt;p&gt;${age} years old&lt;/p&gt;
+  &lt;/div&gt;
+`;
+
+// Function calls
+console.log(`Upper: ${name.toUpperCase()}`);
+
+// Nested template literals
+const items = ['a', 'b', 'c'];
+const list = `
+  &lt;ul&gt;
+    ${items.map(i =&gt; `&lt;li&gt;${i}&lt;/li&gt;`).join('')}
+  &lt;/ul&gt;
+`;
+console.log(list);
+
+// Tagged templates
+function highlight(strings, ...values) {
+  return strings.reduce((out, str, i) =&gt;
+    out + str + (values[i] ? `[${values[i]}]` : ''), '');
+}
+console.log(highlight`Hello ${name}, age ${age}`);
+// "Hello [Ali], age [25]"</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>12. Unicode and emoji — the tricky parts</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Some characters use two UTF-16 code units
+const emoji = '😀';
+console.log(emoji.length);          // 2  ← not 1!
+console.log(emoji[0]);              // "\uD83D" — half a character
+console.log(emoji.charAt(0));       // broken half
+
+// ✅ Use iterator or spread to get real characters
+console.log([...emoji].length);     // 1
+for (const ch of 'a😀b') {
+  console.log(ch);                  // "a", "😀", "b"
+}
+
+// ✅ Array.from also works
+console.log(Array.from('a😀b'));    // ['a', '😀', 'b']
+
+// Family emoji — multiple code points joined
+const family = '👨‍👩‍👧';
+console.log(family.length);         // 8
+console.log([...family].length);    // 5
+console.log([...family]);           // individual code points
+
+// Grapheme segmentation — get visual characters
+const segmenter = new Intl.Segmenter('en', { granularity: 'grapheme' });
+console.log([...segmenter.segment('a😀b')].map(s =&gt; s.segment));
+// ['a', '😀', 'b']</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Never trust <code>.length</code> for user-visible characters.</strong> Emojis, combining accents, and Urdu ligatures can span multiple code points. Use <code>[...str]</code> or <code>Intl.Segmenter</code> for accurate counting.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>13. Comparison — localeCompare</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Basic comparison
+console.log('apple' &lt; 'banana');            // true
+console.log('Apple' === 'apple');           // false (case)
+console.log('a' &lt; 'A');                     // false (uppercase first in Unicode)
+
+// Locale-aware — handles accents, case, and language rules
+console.log('a'.localeCompare('b'));        // -1
+console.log('b'.localeCompare('a'));        // 1
+console.log('a'.localeCompare('a'));        // 0
+
+// Sort an array of strings
+const names = ['Zara', 'ali', 'Ahmed', 'sara'];
+console.log([...names].sort());             // ["Ahmed", "Zara", "ali", "sara"] — case-sensitive
+
+// Locale-aware sort — the right way
+console.log([...names].sort((a, b) =&gt; a.localeCompare(b)));
+// ["Ahmed", "ali", "sara", "Zara"]
+
+// Urdu
+const urdu = ['ب', 'ا', 'ث'];
+console.log([...urdu].sort((a, b) =&gt; a.localeCompare(b, 'ur')));</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>14. Real-world patterns</h3>
+
+      <p><strong>Validate email (simple):</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const isValidEmail = email =&gt; /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+console.log(isValidEmail('a@b.com'));    // true
+console.log(isValidEmail('bad'));        // false</code></pre>
+      </div>
+
+      <p><strong>Format a slug for a URL:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const slugify = text =&gt;
+  text
+    .toLowerCase()
+    .trim()
+    .replace(/[^\w\s-]/g, '')
+    .replace(/[\s_]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+
+console.log(slugify('  Hello, World! This is JS.  '));
+// "hello-world-this-is-js"</code></pre>
+      </div>
+
+      <p><strong>Truncate text:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const truncate = (str, max = 50) =&gt;
+  str.length &lt;= max ? str : str.slice(0, max).trimEnd() + '…';
+
+console.log(truncate('Short text'));                     // "Short text"
+console.log(truncate('A very long sentence that keeps going and going and going', 30));
+// "A very long sentence that ke…"</code></pre>
+      </div>
+
+      <p><strong>Mask sensitive data:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const maskCard = card =&gt;
+  card.replace(/\d(?=\d{4})/g, '*');
+
+console.log(maskCard('1234567890123456'));
+// "************3456"
+
+const maskEmail = email =&gt; {
+  const [user, domain] = email.split('@');
+  const visible = user.slice(0, 2);
+  return `${visible}${'*'.repeat(user.length - 2)}@${domain}`;
+};
+console.log(maskEmail('ali.khan@example.com'));
+// "al*******@example.com"</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>15. Complete example — a text analyzer</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">function analyzeText(text) {
+  if (typeof text !== 'string' || text.trim() === '') {
+    return { error: 'Please provide some text.' };
+  }
+
+  const chars = [...text];
+  const words = text.trim().split(/\s+/);
+  const sentences = text.split(/[.!?]+/).filter(Boolean);
+  const lines = text.split('\n');
+
+  // Word frequency
+  const frequency = words.reduce((acc, word) =&gt; {
+    const key = word.toLowerCase().replace(/[^\w]/g, '');
+    if (key) acc[key] = (acc[key] || 0) + 1;
+    return acc;
+  }, {});
+
+  // Top word
+  const top = Object.entries(frequency)
+    .sort((a, b) =&gt; b[1] - a[1])[0];
+
+  return {
+    characters: chars.length,
+    withoutSpaces: text.replace(/\s/g, '').length,
+    words: words.length,
+    sentences: sentences.length,
+    lines: lines.length,
+    longestWord: words.reduce((a, b) =&gt; b.length &gt; a.length ? b : a, ''),
+    topWord: top ? { word: top[0], count: top[1] } : null
+  };
+}
+
+const sample = `JavaScript is amazing. It is versatile and everywhere.
+From simple scripts to complex apps, JavaScript powers the web.`;
+
+console.log(analyzeText(sample));
+// {
+//   characters: 130,
+//   withoutSpaces: 106,
+//   words: 18,
+//   sentences: 3,
+//   lines: 2,
+//   longestWord: 'JavaScript',
+//   topWord: { word: 'javascript', count: 2 }
+// }</code></pre>
+      </div>
+      <p>This example uses almost every method in the lesson: <code>trim</code>، <code>split</code>، <code>replace</code>، <code>reduce</code>، <code>toLowerCase</code>، <code>sort</code>، <code>Object.entries</code>، and the spread operator for accurate character counting.</p>
+    </li>
+
+    <li>
+      <h3>16. Best practices</h3>
+      <ul>
+        <li>✅ Use template literals instead of <code>+</code> concatenation.</li>
+        <li>✅ Remember strings are immutable — methods return new strings.</li>
+        <li>✅ Use <code>slice</code> over <code>substring</code> — it handles negative indices correctly.</li>
+        <li>✅ Use <code>replaceAll</code> or a global regex to replace every occurrence.</li>
+        <li>✅ Use <code>trim()</code> on any user input before processing.</li>
+        <li>✅ Use <code>includes</code> instead of <code>indexOf() !== -1</code>.</li>
+        <li>✅ Use <code>[...str]</code> when you need real characters (emoji safe).</li>
+        <li>✅ Use <code>localeCompare</code> for sorting text — especially in Urdu or Arabic.</li>
+        <li>✅ Normalize case with <code>toLowerCase</code> before comparing.</li>
+        <li>✅ Never trust <code>.length</code> for user-visible characters.</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>Comparing strings gives unexpected results</strong> — Strings compare by Unicode values. Use <code>localeCompare()</code> for language-aware comparison.</li>
+    <li><strong>replace only replaces the first match</strong> — Use <code>replaceAll()</code> or a global regex <code>/.../g</code>.</li>
+    <li><strong>Emoji length is 2 instead of 1</strong> — Emojis use two UTF-16 code units. Use <code>[...str].length</code>.</li>
+    <li><strong>Slice returns wrong text with negative numbers</strong> — Only <code>slice</code> supports negatives. <code>substring</code> treats them as 0.</li>
+    <li><strong>String manipulation is slow in a loop</strong> — Each operation creates a new string. Build an array and <code>join</code> at the end.</li>
+    <li><strong>Trim does not remove internal spaces</strong> — <code>trim</code> removes only leading and trailing whitespace. Use <code>replace(/\s+/g, '')</code> to strip all.</li>
+    <li><strong>Urdu text gets cut in the middle</strong> — Some Urdu characters use multiple code points. Use <code>Intl.Segmenter</code> for grapheme-safe slicing.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now know strings deeply: creation، immutability، length, indexing, case conversion, trimming, searching, slicing, replacing, splitting, joining, padding, repeating, template literals, Unicode, emoji, and locale-aware comparison. Strings are the language of input and output — every form, every URL, every message. In the next lesson, you will learn about numbers and math — how JavaScript handles calculations, precision, and the built-in <code>Math</code> object.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="js-lesson-9.html">← Lesson 9: Objects</a><a href="js-lesson-11.html">Lesson 11: Numbers &amp;amp; Math →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

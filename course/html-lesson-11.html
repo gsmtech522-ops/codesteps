@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 11: Head &amp; Meta Tags (Complete) – CodeSteps</title>
+<meta name="description" content="Complete guide to the HTML head element: all meta tags, Open Graph, Twitter Cards, favicon, canonical URL and robots directives.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#html">HTML</a></li></ol></nav>
+
+<article>
+  <h1>Lesson 11: Head &amp; Meta Tags (Complete)</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>HTML Head &amp; Metadata</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Beginner</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor, any modern browser</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>The <code class="tag-name">&lt;head&gt;</code> element holds everything the browser needs but the user does not see directly: encoding, description, icons, stylesheets, and social-media previews.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>Essential meta tags (always include)</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;meta charset="UTF-8"&gt;
+&lt;meta name="viewport"
+      content="width=device-width, initial-scale=1.0"&gt;
+&lt;title&gt;Page Title&lt;/title&gt;
+&lt;meta name="description" content="Short summary under 160 characters."&gt;</code></pre>
+      </div>
+      <div class="note">
+        <p><code class="attr-name">charset</code> must be the very first meta tag inside <code class="tag-name">&lt;head&gt;</code>.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>SEO meta tags</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;meta name="description" content="A complete beginner guide to HTML."&gt;
+&lt;meta name="keywords" content="html, css, beginners"&gt;
+&lt;meta name="author" content="Ali Khan"&gt;
+&lt;meta name="robots" content="index, follow"&gt;
+
+&lt;!-- Canonical URL (avoid duplicate content) --&gt;
+&lt;link rel="canonical" href="https://example.com/page.html"&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>Favicon (browser tab icon)</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;link rel="icon" href="favicon.ico" sizes="any"&gt;
+&lt;link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"&gt;
+&lt;link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png"&gt;
+&lt;link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>Open Graph (Facebook, WhatsApp, LinkedIn)</h3>
+      <p>Open Graph controls the preview when your page is shared on social media:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;meta property="og:type" content="article"&gt;
+&lt;meta property="og:title" content="Lesson 11: Head &amp; Meta Tags"&gt;
+&lt;meta property="og:description"
+      content="A complete guide to the HTML head element."&gt;
+&lt;meta property="og:image" content="https://example.com/preview.jpg"&gt;
+&lt;meta property="og:url" content="https://example.com/lesson-11.html"&gt;
+&lt;meta property="og:site_name" content="Tech Learn"&gt;
+&lt;meta property="og:locale" content="en_US"&gt;</code></pre>
+      </div>
+      <div class="note">
+        <p>Image should be at least 1200×630 pixels for good previews.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>Twitter Cards</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;meta name="twitter:card" content="summary_large_image"&gt;
+&lt;meta name="twitter:title" content="Lesson 11: Head &amp; Meta Tags"&gt;
+&lt;meta name="twitter:description"
+      content="A complete guide to the HTML head element."&gt;
+&lt;meta name="twitter:image" content="https://example.com/twitter.jpg"&gt;
+&lt;meta name="twitter:site" content="@yourusername"&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>Theme and mobile</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!-- Color of browser UI on mobile --&gt;
+&lt;meta name="theme-color" content="#1e40af"&gt;
+
+&lt;!-- Disable automatic phone number detection --&gt;
+&lt;meta name="format-detection" content="telephone=no"&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>Complete head example</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+  &lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport"
+          content="width=device-width, initial-scale=1.0"&gt;
+
+    &lt;title&gt;My Page — Tech Learn&lt;/title&gt;
+    &lt;meta name="description"
+          content="A complete guide to HTML head and meta tags."&gt;
+    &lt;meta name="author" content="Ali Khan"&gt;
+    &lt;meta name="theme-color" content="#1e40af"&gt;
+
+    &lt;link rel="canonical" href="https://example.com/page.html"&gt;
+    &lt;link rel="icon" href="favicon.ico"&gt;
+    &lt;link rel="stylesheet" href="style.css"&gt;
+
+    &lt;!-- Open Graph --&gt;
+    &lt;meta property="og:title" content="My Page — Tech Learn"&gt;
+    &lt;meta property="og:description"
+          content="A complete guide to HTML head and meta tags."&gt;
+    &lt;meta property="og:image"
+          content="https://example.com/preview.jpg"&gt;
+    &lt;meta property="og:url"
+          content="https://example.com/page.html"&gt;
+
+    &lt;!-- Twitter --&gt;
+    &lt;meta name="twitter:card" content="summary_large_image"&gt;
+    &lt;meta name="twitter:title" content="My Page — Tech Learn"&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    Content goes here.
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>Social preview empty</strong> — Use <a href="https://developers.facebook.com/tools/debug/" target="_blank">Facebook Sharing Debugger</a> to test.</li>
+    <li><strong>Favicon not appearing</strong> — Hard-refresh (Ctrl+F5) and confirm file path.</li>
+    <li><strong>Special characters broken</strong> — Ensure <code class="attr-name">charset="UTF-8"</code> is first.</li>
+    <li><strong>Page tiny on mobile</strong> — Add the viewport meta tag.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now know all essential and advanced meta tags — from charset and viewport to Open Graph and Twitter Cards. This makes your pages search-friendly, shareable, and mobile-ready. In the next lesson, you will learn about media elements.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="html-lesson-10.html">← Lesson 10: Using the &amp;lt;style&amp;gt; Tag (Internal CSS)</a><a href="html-lesson-12.html">Lesson 12: Media Elements (Complete) →</a></nav>
+</article>
+
+<footer><a href="index.html">Web development course</a></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => { button.innerText = "Copy"; button.classList.remove("copied"); }, 2000);
+  }).catch(err => console.error("Copy failed: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

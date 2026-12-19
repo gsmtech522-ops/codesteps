@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 1: Introduction to CSS – CodeSteps</title>
+<meta name="description" content="Learn what CSS is, why it matters, the three ways to add CSS to HTML, and how to write your first styles. Beginner-friendly tutorial.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#css">CSS</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 1: Introduction to CSS</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>CSS Basics</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Beginner</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor, any modern browser, a basic HTML file</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p><strong>CSS</strong> (Cascading Style Sheets) is the language that styles HTML. If HTML is the structure of a page — headings, paragraphs, images — CSS is what makes it look good: colors, fonts, spacing, layout, and animation. Together, HTML + CSS + JavaScript form the three pillars of the web.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. What is CSS?</h3>
+      <ul>
+        <li><strong>Cascading</strong> — multiple styles can apply to the same element; conflicts are resolved by priority rules.</li>
+        <li><strong>Style Sheets</strong> — a set of rules that describe how elements should look.</li>
+        <li>Separates <strong>content</strong> (HTML) from <strong>presentation</strong> (CSS) — the same HTML can look completely different with different CSS.</li>
+        <li>Works in every modern browser — no plugins or setup needed.</li>
+      </ul>
+      <div class="note">
+        <p><strong>Think of it this way:</strong> HTML is the skeleton, CSS is the skin and clothing, JavaScript is the muscles that move.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. Why CSS matters</h3>
+      <ul>
+        <li><strong>Design</strong> — control colors, fonts, spacing, and layout.</li>
+        <li><strong>Consistency</strong> — one stylesheet controls an entire site.</li>
+        <li><strong>Responsiveness</strong> — the same page adapts to phones, tablets, and desktops.</li>
+        <li><strong>Performance</strong> — external CSS files are cached and shared across pages.</li>
+        <li><strong>Accessibility</strong> — proper contrast, focus styles, and readable text.</li>
+        <li><strong>Maintainability</strong> — change a color once, update every page that uses it.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>3. The three ways to add CSS</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Method</th>
+            <th>Where</th>
+            <th>Best for</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Inline</strong></td>
+            <td><code>style</code> attribute on an element</td>
+            <td>Very quick tests, one-off overrides</td>
+          </tr>
+          <tr>
+            <td><strong>Internal</strong></td>
+            <td><code>&lt;style&gt;</code> block in <code>&lt;head&gt;</code></td>
+            <td>Small pages, single-file demos</td>
+          </tr>
+          <tr>
+            <td><strong>External</strong></td>
+            <td>Separate <code>.css</code> file linked with <code>&lt;link&gt;</code></td>
+            <td>Real projects — recommended</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <p><strong>Prefer external CSS.</strong> It keeps HTML clean, gets cached by the browser, and one file can style hundreds of pages.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. Inline CSS — quick and dirty</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;p style="color: red; font-size: 20px;"&gt;
+  This text is red and 20 pixels tall.
+&lt;/p&gt;</code></pre>
+      </div>
+      <ul>
+        <li>Written inside the <code class="attr-name">style</code> attribute of an element.</li>
+        <li>Highest priority in the cascade — hard to override.</li>
+        <li>Cannot be reused — every element needs its own copy.</li>
+      </ul>
+      <div class="warning">
+        <p><strong>Avoid inline CSS</strong> in real projects — it fights with everything else and is impossible to maintain.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>5. Internal CSS — one page, one style block</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+  &lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;title&gt;Internal CSS&lt;/title&gt;
+
+    &lt;style&gt;
+      body {
+        font-family: Arial, sans-serif;
+        background-color: #f4f4f5;
+      }
+      h1 {
+        color: #1e40af;
+      }
+      p {
+        color: #374151;
+        line-height: 1.6;
+      }
+    &lt;/style&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;h1&gt;Hello CSS&lt;/h1&gt;
+    &lt;p&gt;This page uses internal CSS.&lt;/p&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+      <ul>
+        <li>Placed inside <code class="tag-name">&lt;style&gt;</code> in the <code class="tag-name">&lt;head&gt;</code>.</li>
+        <li>Styles all elements of that page — but no other pages.</li>
+        <li>Great for single-page demos and small tutorials.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>6. External CSS — the professional way</h3>
+      <p><strong>index.html</strong> — link the stylesheet in the <code class="tag-name">&lt;head&gt;</code>:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+  &lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;title&gt;External CSS&lt;/title&gt;
+    &lt;link rel="stylesheet" href="style.css"&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;h1&gt;Hello CSS&lt;/h1&gt;
+    &lt;p&gt;This page uses external CSS.&lt;/p&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+      <p><strong>style.css</strong> — same folder as the HTML file:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">body {
+  font-family: Arial, sans-serif;
+  background-color: #f4f4f5;
+  margin: 0;
+}
+
+h1 {
+  color: #1e40af;
+  text-align: center;
+}
+
+p {
+  color: #374151;
+  line-height: 1.6;
+  padding: 0 20px;
+}</code></pre>
+      </div>
+      <ul>
+        <li>Save CSS in a <code>.css</code> file.</li>
+        <li>Link it with <code>&lt;link rel="stylesheet" href="style.css"&gt;</code>.</li>
+        <li>One file can style many pages — just link it from each.</li>
+      </ul>
+      <div class="note">
+        <p><strong>Path tips:</strong> <code>style.css</code> (same folder)، <code>styles/style.css</code> (subfolder)، <code>../style.css</code> (parent folder)، <code>/style.css</code> (site root).</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>7. CSS rule anatomy</h3>
+      <p>Every CSS rule has the same shape:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">selector {
+  property: value;
+  property: value;
+}</code></pre>
+      </div>
+      <p>A real example:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">h1 {
+  color: #1e40af;
+  font-size: 32px;
+}</code></pre>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Part</th><th>Meaning</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>h1</code></td><td><strong>Selector</strong> — which elements to style</td></tr>
+          <tr><td><code>color</code></td><td><strong>Property</strong> — what to change</td></tr>
+          <tr><td><code>#1e40af</code></td><td><strong>Value</strong> — the setting</td></tr>
+          <tr><td><code>color: #1e40af;</code></td><td><strong>Declaration</strong> — one property + value</td></tr>
+          <tr><td><code>{ ... }</code></td><td><strong>Declaration block</strong> — all declarations for the selector</td></tr>
+        </tbody>
+      </table>
+      <div class="warning">
+        <p><strong>Do not forget the semicolon</strong> after each declaration — the last one is optional but always include it for consistency.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. Basic selectors</h3>
+      <p>Three selectors you will use constantly:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Element selector — all matching tags */
+p {
+  color: #374151;
+}
+
+/* Class selector — all elements with class="note" */
+.note {
+  background: #fef3c7;
+  padding: 10px;
+}
+
+/* ID selector — the one element with id="header" */
+#header {
+  background: #1e40af;
+  color: white;
+}</code></pre>
+      </div>
+      <p>And in HTML:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;header id="header"&gt;...&lt;/header&gt;
+
+&lt;p class="note"&gt;This is a note.&lt;/p&gt;
+
+&lt;p&gt;Regular paragraph.&lt;/p&gt;</code></pre>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Selector</th><th>Symbol</th><th>Used for</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Element</td><td><code>p { }</code></td><td>All tags of one type</td></tr>
+          <tr><td>Class</td><td><code>.note { }</code></td><td>Reusable styles</td></tr>
+          <tr><td>ID</td><td><code>#header { }</code></td><td>One unique element</td></tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <p><strong>Prefer classes.</strong> Use IDs sparingly — IDs are hard to override and cannot be reused.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>9. Common CSS properties to start with</h3>
+      <table>
+        <thead>
+          <tr><th>Property</th><th>Effect</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>color</code></td><td>Text color</td></tr>
+          <tr><td><code>background-color</code></td><td>Background color</td></tr>
+          <tr><td><code>font-family</code></td><td>Font type</td></tr>
+          <tr><td><code>font-size</code></td><td>Text size</td></tr>
+          <tr><td><code>font-weight</code></td><td>Bold level</td></tr>
+          <tr><td><code>text-align</code></td><td>left / center / right</td></tr>
+          <tr><td><code>line-height</code></td><td>Space between lines</td></tr>
+          <tr><td><code>margin</code></td><td>Space outside the element</td></tr>
+          <tr><td><code>padding</code></td><td>Space inside the element</td></tr>
+          <tr><td><code>border</code></td><td>Outline around the element</td></tr>
+          <tr><td><code>width</code> / <code>height</code></td><td>Size of the element</td></tr>
+          <tr><td><code>display</code></td><td>How the element behaves in layout</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>10. Comments in CSS</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Single-line comment */
+
+/*
+  Multi-line comment
+  useful for section headers
+*/
+
+/* ===== HEADER ===== */
+.header {
+  background: #1e40af;
+}</code></pre>
+      </div>
+      <ul>
+        <li>Syntax: <code>/* ... */</code> (different from HTML's <code>&lt;!-- --&gt;</code>).</li>
+        <li>Use comments for section markers in large stylesheets.</li>
+        <li>Comments are stripped in production build for smaller files.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>11. Your first styled page</h3>
+      <p>Save both files in the same folder. Open the HTML file in your browser.</p>
+
+      <p><strong>index.html</strong>:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+  &lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport"
+          content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;My First Styled Page&lt;/title&gt;
+    &lt;link rel="stylesheet" href="style.css"&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;h1&gt;Welcome to CSS&lt;/h1&gt;
+
+    &lt;p&gt;
+      CSS transforms plain HTML into a beautiful page.
+      Try editing &lt;code&gt;style.css&lt;/code&gt; and refresh
+      the browser to see the changes.
+    &lt;/p&gt;
+
+    &lt;p class="note"&gt;
+      This is a highlighted note.
+    &lt;/p&gt;
+
+    &lt;button&gt;Click me&lt;/button&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+
+      <p><strong>style.css</strong>:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* ===== RESET ===== */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: system-ui, Arial, sans-serif;
+  background: #f4f4f5;
+  color: #111827;
+  margin: 0;
+  padding: 40px 20px;
+  line-height: 1.6;
+}
+
+/* ===== HEADINGS ===== */
+h1 {
+  color: #1e40af;
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+/* ===== PARAGRAPHS ===== */
+p {
+  max-width: 600px;
+  margin: 0 auto 16px;
+  padding: 0 16px;
+}
+
+/* ===== NOTE ===== */
+.note {
+  background: #fef3c7;
+  border-left: 4px solid #f59e0b;
+  padding: 12px 16px;
+  border-radius: 4px;
+}
+
+/* ===== BUTTON ===== */
+button {
+  display: block;
+  margin: 24px auto 0;
+  background: #1e40af;
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 6px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #1d4ed8;
+}</code></pre>
+      </div>
+      <p>Open <code>index.html</code> in your browser — you will see a centered heading, readable paragraphs, a highlighted note, and a styled button.</p>
+    </li>
+
+    <li>
+      <h3>12. How CSS "cascades" (a preview)</h3>
+      <p>If multiple rules target the same element, the more specific one wins:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">p {
+  color: black;
+}
+
+.note {
+  color: red;   /* wins — class is more specific */
+}
+
+#intro {
+  color: blue;  /* wins — ID beats class */
+}</code></pre>
+      </div>
+      <p>Specificity order (most → least powerful):</p>
+      <ol>
+        <li><code>!important</code> (avoid)</li>
+        <li>Inline styles</li>
+        <li>ID selectors</li>
+        <li>Class, attribute, pseudo-class</li>
+        <li>Element selectors</li>
+      </ol>
+      <div class="note">
+        <p>Full specificity rules are covered in Lesson 9.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>13. DevTools — your CSS playground</h3>
+      <ol>
+        <li>Open any page in Chrome or Edge.</li>
+        <li>Press <kbd>F12</kbd> to open DevTools.</li>
+        <li>Click the <strong>Elements</strong> tab.</li>
+        <li>Click the selector icon (top-left) and hover over any element on the page.</li>
+        <li>On the right, look at the <strong>Styles</strong> pane — you see every CSS rule affecting that element.</li>
+        <li>Edit values live — changes show instantly (but do not save).</li>
+        <li>Toggle checkboxes to enable/disable properties.</li>
+        <li>See which rule wins and which are struck through.</li>
+      </ol>
+      <div class="note">
+        <p>DevTools is the fastest way to learn CSS — you can try any idea without touching your files.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>14. Best practices from day one</h3>
+      <ul>
+        <li>✅ Prefer external stylesheets over inline / internal.</li>
+        <li>✅ Use classes for reusable styles, IDs only when needed.</li>
+        <li>✅ Keep selectors short and meaningful.</li>
+        <li>✅ Use lowercase with dashes for class names: <code>main-header</code>، not <code>MainHeader</code>.</li>
+        <li>✅ Group related rules with comments (<code>/* Header */</code>).</li>
+        <li>✅ Use CSS variables for colors (Lesson 10) so you can change them in one place.</li>
+        <li>✅ Include <code>box-sizing: border-box</code> at the top of your CSS.</li>
+        <li>✅ Use a good editor with syntax highlighting — VS Code is free.</li>
+        <li>✅ Test in DevTools before committing changes.</li>
+        <li>✅ Keep your CSS file under ~500 lines; split into multiple files for large sites.</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>CSS not applied at all</strong> — Check the <code>&lt;link&gt;</code> path. It is relative to the HTML file's location.</li>
+    <li><strong>Some rules work, others do not</strong> — Check for typos, missing semicolons, or extra braces in the CSS.</li>
+    <li><strong>Style ignored on one element</strong> — A more specific rule is overriding it. Check DevTools → Styles pane.</li>
+    <li><strong>Changes do not appear after editing</strong> — Hard refresh with <kbd>Ctrl</kbd>+<kbd>F5</kbd> (browser cache).</li>
+    <li><strong>Styles do nothing in the browser</strong> — File saved as <code>.css</code>? Editors sometimes save with <code>.css.txt</code> hidden extension.</li>
+    <li><strong>Only inline CSS works</strong> — Probably a wrong path or a missing <code>rel="stylesheet"</code> on the <code>&lt;link&gt;</code>.</li>
+    <li><strong>Colors look different on another screen</strong> — Different monitors render colors differently. Test on a real device.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now know what CSS is, why it matters, the three ways to add it, how to write your first rules with element, class, and ID selectors, and how to use DevTools to experiment. This is the foundation for everything else in CSS — from colors and fonts to full responsive layouts. In the next lesson, you will learn the full selector syntax: combinators, attributes, pseudo-classes, and more.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><span></span><a href="css-lesson-2.html">Lesson 2: CSS Syntax &amp;amp; Selectors →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/css.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 12: Media Elements (Complete) – CodeSteps</title>
+<meta name="description" content="Complete guide to HTML media: audio, video, source, track, picture, srcset, and responsive images.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#html">HTML</a></li></ol></nav>
+
+<article>
+  <h1>Lesson 12: Media Elements (Complete)</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>HTML Media</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Beginner</span></dd>
+    <dt>Requires</dt>
+    <dd>Audio, video and image files</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>HTML5 embeds audio, video and responsive images with native tags — no plugins needed. This lesson covers every attribute, subtitle support, and responsive image techniques.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>Audio — full example</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;audio controls preload="metadata" loop&gt;
+  &lt;source src="song.mp3" type="audio/mpeg"&gt;
+  &lt;source src="song.ogg" type="audio/ogg"&gt;
+  Your browser does not support the audio tag.
+&lt;/audio&gt;</code></pre>
+      </div>
+      <ul>
+        <li><code class="attr-name">controls</code> — show play/pause buttons</li>
+        <li><code class="attr-name">autoplay</code> — usually blocked unless <code class="attr-name">muted</code></li>
+        <li><code class="attr-name">loop</code> — repeat forever</li>
+        <li><code class="attr-name">muted</code> — start silent</li>
+        <li><code class="attr-name">preload</code> — <code>none</code> | <code>metadata</code> | <code>auto</code></li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>Video — full example</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;video controls width="640" height="360"
+       poster="cover.jpg" preload="metadata"&gt;
+  &lt;source src="clip.webm" type="video/webm"&gt;
+  &lt;source src="clip.mp4" type="video/mp4"&gt;
+  Your browser does not support the video tag.
+&lt;/video&gt;</code></pre>
+      </div>
+      <div class="note">
+        <p>Use WebM first (smaller file), MP4 last (widest support).</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>Subtitles with &lt;track&gt;</h3>
+      <p>Add captions or subtitles to a video using WebVTT (.vtt) files:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;video controls&gt;
+  &lt;source src="movie.mp4" type="video/mp4"&gt;
+
+  &lt;track kind="subtitles" src="en.vtt"
+         srclang="en" label="English" default&gt;
+  &lt;track kind="subtitles" src="ur.vtt"
+         srclang="ur" label="Urdu"&gt;
+  &lt;track kind="captions" src="captions.vtt"
+         srclang="en" label="English Captions"&gt;
+&lt;/video&gt;</code></pre>
+      </div>
+      <p><code>kind</code> can be <code>subtitles</code>, <code>captions</code>, <code>descriptions</code>, <code>chapters</code>, or <code>metadata</code>.</p>
+    </li>
+
+    <li>
+      <h3>Responsive images with srcset</h3>
+      <p>Serve the right size image based on screen width and pixel density:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;img src="photo-800.jpg"
+     srcset="photo-400.jpg 400w,
+             photo-800.jpg 800w,
+             photo-1600.jpg 1600w"
+     sizes="(max-width: 600px) 400px,
+            (max-width: 1200px) 800px,
+            1600px"
+     alt="Scenic mountain view"
+     loading="lazy"&gt;</code></pre>
+      </div>
+      <ul>
+        <li><code class="attr-name">srcset</code> — list of images with their widths</li>
+        <li><code class="attr-name">sizes</code> — how wide the image will appear at each breakpoint</li>
+        <li><code class="attr-name">loading="lazy"</code> — load only when about to appear</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>&lt;picture&gt; — art direction</h3>
+      <p>Serve different images or crops depending on screen or format:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;picture&gt;
+  &lt;!-- Modern WebP for capable browsers --&gt;
+  &lt;source srcset="photo.webp" type="image/webp"&gt;
+
+  &lt;!-- Tall crop for narrow screens --&gt;
+  &lt;source media="(max-width: 600px)" srcset="photo-tall.jpg"&gt;
+
+  &lt;!-- Fallback for everyone else --&gt;
+  &lt;img src="photo-wide.jpg"
+       alt="Scenic view" width="1200" height="800"&gt;
+&lt;/picture&gt;</code></pre>
+      </div>
+      <div class="note">
+        <p>Always include the final <code class="tag-name">&lt;img&gt;</code> as a fallback.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>Supported formats</h3>
+      <table>
+        <thead><tr><th>Type</th><th>Format</th><th>Best for</th></tr></thead>
+        <tbody>
+          <tr><td>Audio</td><td>MP3</td><td>Universal support</td></tr>
+          <tr><td>Audio</td><td>OGG</td><td>Open source, smaller</td></tr>
+          <tr><td>Audio</td><td>WAV</td><td>Lossless (large)</td></tr>
+          <tr><td>Video</td><td>MP4 (H.264)</td><td>Universal support</td></tr>
+          <tr><td>Video</td><td>WebM</td><td>Modern, smaller</td></tr>
+          <tr><td>Image</td><td>WebP</td><td>Modern, small, quality</td></tr>
+          <tr><td>Image</td><td>AVIF</td><td>Newest, smallest</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>Video plays but no sound</strong> — Check <code class="attr-name">muted</code> is not set.</li>
+    <li><strong>Autoplay does not work</strong> — Add <code class="attr-name">muted</code>.</li>
+    <li><strong>Track subtitles not showing</strong> — Ensure CORS headers allow the .vtt file if loading from another domain.</li>
+    <li><strong>srcset not switching</strong> — Test with browser device emulation mode.</li>
+    <li><strong>Picture tag ignored</strong> — Must have a final <code class="tag-name">&lt;img&gt;</code> inside.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now know every HTML media tag: audio, video, source, track, picture, and the responsive attributes srcset, sizes, and loading. In the next lesson, you will learn about iframes.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="html-lesson-11.html">← Lesson 11: Head &amp;amp; Meta Tags (Complete)</a><a href="html-lesson-13.html">Lesson 13: HTML Iframes (Complete) →</a></nav>
+</article>
+
+<footer><a href="index.html">Web development course</a></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => { button.innerText = "Copy"; button.classList.remove("copied"); }, 2000);
+  }).catch(err => console.error("Copy failed: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

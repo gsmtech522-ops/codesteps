@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 5: The Box Model – CodeSteps</title>
+<meta name="description" content="Learn the CSS box model: content, padding, border, margin, box-sizing, width and height, overflow and margin collapse with clear examples.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#css">CSS</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 5: The Box Model</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>CSS Box Model</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Beginner</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor, any modern browser</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>Every element on a page — every heading, paragraph, image, button — is drawn as a <strong>rectangular box</strong>. Understanding how the browser measures and lays out those boxes is the single most important concept in CSS. Once you get the box model, layout stops being a mystery.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. The four layers of a box</h3>
+      <p>From the inside out, every box has four layers:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-plaintext">┌─────────────────────────────────────┐
+│             MARGIN                  │   space outside the border
+│  ┌───────────────────────────────┐  │
+│  │           BORDER              │  │   the outline
+│  │  ┌─────────────────────────┐  │  │
+│  │  │        PADDING          │  │  │   space inside the border
+│  │  │  ┌───────────────────┐  │  │  │
+│  │  │  │     CONTENT       │  │  │  │   text, image, child elements
+│  │  │  └───────────────────┘  │  │  │
+│  │  └─────────────────────────┘  │  │
+│  └───────────────────────────────┘  │
+└─────────────────────────────────────┘</code></pre>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Layer</th><th>What it is</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Content</strong></td><td>The actual text or image inside the box</td></tr>
+          <tr><td><strong>Padding</strong></td><td>Space between content and border (inside the box)</td></tr>
+          <tr><td><strong>Border</strong></td><td>The visible edge around padding + content</td></tr>
+          <tr><td><strong>Margin</strong></td><td>Space between this box and its neighbors (outside the box)</td></tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <p><strong>Memory trick:</strong> Margin is outside — "m" for "move away". Padding is inside — "p" for "pack around the content".</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. Padding</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* All sides the same */
+.a { padding: 20px; }
+
+/* Vertical | Horizontal */
+.b { padding: 10px 20px; }
+
+/* Top | Horizontal | Bottom */
+.c { padding: 10px 20px 30px; }
+
+/* Top | Right | Bottom | Left (clockwise) */
+.d { padding: 10px 20px 30px 40px; }
+
+/* Longhand */
+.e {
+  padding-top: 10px;
+  padding-right: 20px;
+  padding-bottom: 30px;
+  padding-left: 40px;
+}</code></pre>
+      </div>
+      <ul>
+        <li>Padding cannot be negative.</li>
+        <li>Padding always shows the element's background.</li>
+        <li>Percentage padding is relative to the <strong>width</strong> of the containing block — even for <code>padding-top</code> and <code>padding-bottom</code>.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>3. Margin</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Same shorthand rules as padding */
+.a { margin: 20px; }
+.b { margin: 10px 20px; }
+.c { margin: 10px 20px 30px 40px; }
+
+/* Longhand */
+.d {
+  margin-top: 10px;
+  margin-right: auto;   /* push to the left */
+  margin-bottom: 30px;
+  margin-left: auto;    /* push to the right */
+}
+
+/* Negative margins are allowed */
+.e { margin-top: -20px; }
+
+/* Center a block horizontally */
+.center {
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;   /* or simply: margin: 0 auto; */
+}</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>auto margin</strong> is the classic way to center a block — but it only works if the element has a fixed <code>width</code> or <code>max-width</code>.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. Border</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Shorthand: width style color */
+.a { border: 2px solid #1e40af; }
+.b { border: 1px dashed #9ca3af; }
+.c { border: 4px double #e11d48; }
+
+/* Styles: solid, dashed, dotted, double, groove, ridge, inset, outset, none */
+
+/* Longhand */
+.d {
+  border-width: 2px;
+  border-style: solid;
+  border-color: #1e40af;
+}
+
+/* One side at a time */
+.e {
+  border-top: 2px solid #16a34a;
+  border-bottom: 2px solid #16a34a;
+  /* no left / right border */
+}
+
+/* Rounded corners */
+.f { border-radius: 8px; }
+.g { border-radius: 50%; }                    /* circle (for square) */
+.h { border-radius: 12px 0 12px 0; }          /* per-corner */
+.i { border-radius: 20px / 40px; }            /* elliptical */</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>5. box-sizing — the most important property</h3>
+      <p>By default, CSS adds padding and border <strong>on top of</strong> the width. That is called <code>content-box</code> and it makes sizing confusing:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.box {
+  width: 300px;
+  padding: 20px;
+  border: 5px solid black;
+}
+/* Actual rendered width = 300 + 40 + 10 = 350px 😱 */</code></pre>
+      </div>
+      <p>The fix — set <code>box-sizing: border-box</code> at the top of every stylesheet:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Universal border-box reset */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+.box {
+  width: 300px;
+  padding: 20px;
+  border: 5px solid black;
+}
+/* Actual rendered width = 300px. Content = 300 - 40 - 10 = 250px */</code></pre>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Value</th><th>What width means</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>content-box</code> (default)</td><td>width = content only; padding + border are added</td></tr>
+          <tr><td><code>border-box</code></td><td>width = content + padding + border combined</td></tr>
+        </tbody>
+      </table>
+      <div class="warning">
+        <p><strong>Always use <code>border-box</code>.</strong> Every modern framework and design system does. It is the single biggest quality-of-life improvement in CSS.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>6. width and height</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.box {
+  width: 400px;
+  height: 200px;
+}
+
+/* Percentages — relative to parent */
+.fluid {
+  width: 100%;       /* full width of parent */
+  height: auto;      /* height grows with content */
+}
+
+/* Viewport units */
+.hero {
+  width: 100vw;      /* 100% of viewport width */
+  min-height: 100vh; /* at least full viewport height */
+}</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Do not set fixed <code>height</code> on text boxes.</strong> If the text grows (larger font, longer content, translation), it will overflow. Use <code>min-height</code> instead.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>7. min-width / max-width</h3>
+      <p>These are the safest way to size content:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.container {
+  width: 100%;           /* fluid by default */
+  max-width: 1200px;     /* never wider than 1200px */
+  margin: 0 auto;        /* center on large screens */
+  padding: 0 20px;       /* gutter on small screens */
+}
+
+.card {
+  min-width: 200px;      /* never smaller than 200px */
+  max-width: 400px;      /* never larger than 400px */
+}
+
+/* Prevent text from becoming too wide to read */
+.article {
+  max-width: 65ch;       /* about 65 characters per line */
+}</code></pre>
+      </div>
+      <div class="note">
+        <p><code>65ch</code> is a unit measuring the width of the "0" character. Roughly 60–75 characters per line is the ideal reading length.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. Overflow — what happens when content is too big</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.a { overflow: visible; }  /* default — content spills out */
+.b { overflow: hidden; }   /* clip content — no scroll */
+.c { overflow: scroll; }   /* always show scrollbars */
+.d { overflow: auto; }     /* scrollbars only when needed */
+
+/* Axis-specific */
+.e {
+  overflow-x: hidden;      /* no horizontal scroll */
+  overflow-y: auto;        /* vertical scroll when needed */
+}
+
+/* Modern shorthand (both axes) */
+.f {
+  overflow: hidden auto;   /* x | y */
+}</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Careful with <code>overflow: hidden</code>.</strong> It also clips focus outlines, tooltips and dropdown menus that extend outside the element.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>9. Margin collapse</h3>
+      <p>When two vertical margins touch, they <strong>merge into one</strong> — the larger wins. This is a feature, not a bug.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.top    { margin-bottom: 30px; }
+.bottom { margin-top: 20px; }
+
+/* Result: 30px gap, not 50px */</code></pre>
+      </div>
+      <p>Margin collapse happens:</p>
+      <ul>
+        <li>Between adjacent siblings (vertical).</li>
+        <li>Between a parent and its first/last child (if no padding, border or inline content separates them).</li>
+        <li>On empty elements.</li>
+      </ul>
+      <p>Prevent it by adding padding, a border, <code>overflow: hidden</code>, or using <code>display: flex</code> / <code>grid</code> on the parent.</p>
+      <div class="note">
+        <p><strong>Modern approach:</strong> avoid margin collapse issues entirely by using Flexbox or Grid gap for spacing between elements.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>10. outline vs border</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.btn:focus {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}</code></pre>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Feature</th><th>border</th><th>outline</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Part of the box model</td><td>Yes — affects layout</td><td>No — drawn outside</td></tr>
+          <tr><td>Takes up space</td><td>Yes</td><td>No</td></tr>
+          <tr><td>Rounded corners</td><td>Yes (follows border-radius)</td><td>Follows in modern browsers</td></tr>
+          <tr><td>Best for</td><td>Design borders</td><td>Focus rings, debug outlines</td></tr>
+        </tbody>
+      </table>
+      <div class="warning">
+        <p><strong>Never remove outline</strong> without replacing it. Focus rings are essential for keyboard users. If you dislike the default, style it: <code>:focus-visible { outline: 2px solid #3b82f6; }</code>.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>11. The box model in DevTools</h3>
+      <ol>
+        <li>Open any page and press <kbd>F12</kbd>.</li>
+        <li>Click <strong>Elements</strong>.</li>
+        <li>Click any element in the DOM tree.</li>
+        <li>Look at the bottom-right — you will see a colored diagram of the box model:
+          <ul>
+            <li><strong>Blue</strong> = content</li>
+            <li><strong>Green</strong> = padding</li>
+            <li><strong>Yellow</strong> = border</li>
+            <li><strong>Orange</strong> = margin</li>
+          </ul>
+        </li>
+        <li>Hover over each region to highlight it on the page.</li>
+      </ol>
+      <div class="note">
+        <p>This diagram is the fastest way to debug spacing issues. If something is 20px too wide, you will see exactly where the space is going.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>12. Complete example — a card with the box model</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+  &lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport"
+          content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;Box Model&lt;/title&gt;
+    &lt;link rel="stylesheet" href="style.css"&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+
+    &lt;div class="container"&gt;
+      &lt;article class="card"&gt;
+        &lt;h2&gt;Box Model Demo&lt;/h2&gt;
+        &lt;p&gt;
+          This card has padding, a border, rounded corners,
+          and a shadow. Its width is exactly 400px thanks to
+          &lt;code&gt;box-sizing: border-box&lt;/code&gt;.
+        &lt;/p&gt;
+        &lt;button&gt;Learn more&lt;/button&gt;
+      &lt;/article&gt;
+
+      &lt;article class="card card-wide"&gt;
+        &lt;h2&gt;Wide card&lt;/h2&gt;
+        &lt;p&gt;
+          This one has a different max-width and a thicker
+          border.
+        &lt;/p&gt;
+      &lt;/article&gt;
+    &lt;/div&gt;
+
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* ===== Border-box reset ===== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* ===== Page ===== */
+body {
+  font-family: system-ui, sans-serif;
+  background: #f3f4f6;
+  margin: 0;
+  padding: 40px 20px;
+  color: #111827;
+  line-height: 1.6;
+}
+
+/* ===== Layout ===== */
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+  display: grid;
+  gap: 24px;
+}
+
+/* ===== Card ===== */
+.card {
+  /* Box model */
+  width: 400px;
+  max-width: 100%;       /* never overflow on mobile */
+  padding: 24px;         /* inside the border */
+  border: 2px solid #e5e7eb;
+  border-radius: 12px;   /* rounded corners */
+  margin: 0 auto;        /* centered */
+
+  /* Visual */
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+}
+
+.card-wide {
+  width: 100%;
+  max-width: 700px;
+  border: 4px solid #3b82f6;
+}
+
+/* ===== Typography inside card ===== */
+.card h2 {
+  margin: 0 0 12px;
+  font-size: 22px;
+}
+
+.card p {
+  margin: 0 0 16px;
+  color: #4b5563;
+}
+
+/* ===== Button ===== */
+button {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 6px;
+  background: #1e40af;
+  color: white;
+  font-size: 15px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+button:hover {
+  background: #1d4ed8;
+}
+
+button:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}</code></pre>
+      </div>
+      <p>Open the page and click the first card in DevTools. You will see the colored box model diagram on the right — 400px total width even with padding and border.</p>
+    </li>
+
+    <li>
+      <h3>13. Best practices</h3>
+      <ul>
+        <li>✅ Always include the universal <code>box-sizing: border-box</code> reset.</li>
+        <li>✅ Prefer <code>max-width</code> over fixed <code>width</code> for fluid layouts.</li>
+        <li>✅ Use <code>margin: 0 auto</code> with a max-width to center content.</li>
+        <li>✅ Use padding for space inside a box, margin for space between boxes.</li>
+        <li>✅ Prefer padding over margin for clickable areas (buttons, links) — it expands the hit target.</li>
+        <li>✅ Use <code>min-height</code> instead of <code>height</code> on text containers.</li>
+        <li>✅ Never remove focus outlines — replace them with something visible.</li>
+        <li>✅ Use <code>outline-offset</code> to separate focus rings from borders.</li>
+        <li>✅ Rely on Flex/Grid gap for spacing instead of margins when possible — avoids margin collapse.</li>
+        <li>✅ Inspect every layout issue with the DevTools box model diagram first.</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>Element is wider than expected</strong> — You forgot <code>box-sizing: border-box</code>. Padding and border are being added.</li>
+    <li><strong>Margins do not seem to apply</strong> — Margin collapse between siblings or parent/child. Add padding, border, or use Flex/Grid gap.</li>
+    <li><strong>Center with <code>margin: auto</code> does not work</strong> — The element needs a fixed or max width — it will not center a fluid-width block.</li>
+    <li><strong>Content spills out of a fixed height</strong> — Use <code>min-height</code> or <code>overflow: auto</code>.</li>
+    <li><strong>Rounded corners cut off a focus ring</strong> — Use <code>outline-offset</code> to separate the ring from the border.</li>
+    <li><strong>Percentage padding behaves oddly</strong> — Percentage padding is based on the <em>width</em> of the parent, even for vertical padding.</li>
+    <li><strong>Something 1–2px off</strong> — Probably a border or outline. Check DevTools box model diagram.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now understand the CSS box model — content, padding, border, margin — and how <code>box-sizing: border-box</code> makes sizing predictable. You know how to use width, min-width, max-width, overflow, outline and how to debug any spacing issue in DevTools. This is the foundation of every layout in CSS. In the next lesson, you will learn about borders, padding and margin in more depth — shorthand syntax, rounding, and common patterns.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="css-lesson-4.html">← Lesson 4: Text &amp;amp; Fonts</a><a href="css-lesson-6.html">Lesson 6: Borders, Padding &amp;amp; Margin (Advanced) →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/css.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

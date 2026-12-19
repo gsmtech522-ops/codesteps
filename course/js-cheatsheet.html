@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JavaScript Cheatsheet — Complete Reference – CodeSteps</title>
+<meta name="description" content="Complete JavaScript cheatsheet: variables, types, operators, arrays, objects, functions, DOM, events, async, classes and modern features on one page.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#javascript">JavaScript</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>JavaScript Cheatsheet</h1>
+
+  <dl class="guide-meta">
+    <dt>Type</dt>
+    <dd>Quick Reference</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">All Levels</span></dd>
+    <dt>Use</dt>
+    <dd>Bookmark this page — search (Ctrl+F) when you need syntax fast</dd>
+    <dt>Last updated</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>Every JavaScript feature you need on one page. Skim it, bookmark it, and use <kbd>Ctrl</kbd>+<kbd>F</kbd> to search. Each section links back to the full lesson.</p>
+
+  <h2>Reference</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. Variables</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const name = 'Ali';           // cannot reassign (default)
+let age = 25;                  // can reassign
+var old = 'legacy';            // function-scoped, avoid
+
+// Multiple declarations
+const a = 1, b = 2, c = 3;
+
+// No initialization (undefined)
+let unassigned;
+
+// Modern: never use `var` in new code</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. Data types</h3>
+      <table>
+        <thead>
+          <tr><th>Type</th><th>Example</th><th>typeof</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>number</td><td><code>42</code>، <code>3.14</code></td><td><code>"number"</code></td></tr>
+          <tr><td>string</td><td><code>'hi'</code>، <code>"hi"</code>، <code>`hi`</code></td><td><code>"string"</code></td></tr>
+          <tr><td>boolean</td><td><code>true</code>، <code>false</code></td><td><code>"boolean"</code></td></tr>
+          <tr><td>undefined</td><td><code>undefined</code></td><td><code>"undefined"</code></td></tr>
+          <tr><td>null</td><td><code>null</code></td><td><code>"object"</code> (bug)</td></tr>
+          <tr><td>symbol</td><td><code>Symbol('id')</code></td><td><code>"symbol"</code></td></tr>
+          <tr><td>bigint</td><td><code>123n</code></td><td><code>"bigint"</code></td></tr>
+          <tr><td>object</td><td><code>{}</code>، <code>[]</code>، <code>null</code></td><td><code>"object"</code></td></tr>
+          <tr><td>function</td><td><code>function(){}</code></td><td><code>"function"</code></td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Falsy values — everything else is truthy
+false، 0، -0، 0n، ''، null، undefined، NaN
+
+// Type checks
+typeof x              // "number"، "string"، etc.
+Array.isArray(x)      // true/false
+Number.isNaN(x)       // true if x is NaN
+Number.isInteger(x)   // true if whole number
+Number.isFinite(x)    // true if not Infinity/NaN</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>3. Operators</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Arithmetic
++ - * / % **            // 5 % 2 → 1، 2 ** 3 → 8
+
+// Assignment
+= += -= *= /= %= **=
+&amp;&amp;= ||= ??=            // logical assignment (ES2021)
+
+// Comparison
+=== !== &gt; &lt; &gt;= &lt;=       // ✅ use these
+==  !=                  // ❌ avoid (coerces types)
+
+// Logical
+&amp;&amp;  ||  !              // AND، OR، NOT
+&amp;&amp;                     // returns first falsy or last value
+||                     // returns first truthy or last value
+
+// Nullish — only null/undefined
+??                     // 'hi' ?? 'default' → 'hi'
+                       // '' ?? 'default'   → ''
+                       // null ?? 'default' → 'default'
+
+// Optional chaining
+obj?.prop              // undefined if obj is null/undefined
+obj?.method?.()        // call only if it exists
+arr?.[0]               // safe array access
+
+// Ternary
+cond ? valueIfTrue : valueIfFalse
+
+// Increment / Decrement
+++x  x++  --x  x--</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. Strings</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const s = 'Hello, World!';
+
+// Properties & access
+s.length                // 13
+s[0]                    // "H"
+s.at(-1)                // "!"
+s.charAt(0)             // "H"
+s.charCodeAt(0)         // 72
+
+// Search
+s.indexOf('World')      // 7
+s.lastIndexOf('o')      // 8
+s.includes('World')     // true
+s.startsWith('Hello')   // true
+s.endsWith('!')         // true
+s.search(/world/i)      // 7
+
+// Extract
+s.slice(0, 5)           // "Hello"
+s.slice(-6)             // "World!"
+s.substring(0, 5)       // "Hello"
+s.split(', ')           // ["Hello", "World!"]
+
+// Change
+s.toUpperCase()         // "HELLO, WORLD!"
+s.toLowerCase()         // "hello, world!"
+s.trim()                // removes whitespace ends
+s.trimStart() / trimEnd()
+s.replace('World', 'JS')  // only first match
+s.replaceAll('l', 'L')    // all matches
+s.padStart(20, '*')       // pads at start
+s.padEnd(20, '*')         // pads at end
+s.repeat(3)               // "Hello, World!Hello, World!..."
+
+// Template literals
+`Hi, ${name}! Total: ${1 + 2}`
+// Multi-line:
+`line1
+line2`</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>5. Numbers &amp; Math</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Conversion
+Number('42')            // 42
+parseInt('42px', 10)    // 42
+parseFloat('3.14abc')   // 3.14
++'42'                   // 42 (unary plus)
+
+// Formatting
+(3.14159).toFixed(2)    // "3.14"
+(1234.5).toPrecision(3) // "1.23e+3"
+(255).toString(16)      // "ff"
+
+// Math
+Math.round(4.5)         // 5
+Math.floor(4.9)         // 4
+Math.ceil(4.1)          // 5
+Math.trunc(4.9)         // 4
+Math.abs(-7)            // 7
+Math.sign(-5)           // -1
+Math.min(3, 7, 1)       // 1
+Math.max(...[3, 7, 1])  // 7
+Math.pow(2, 10)         // 1024 (or 2 ** 10)
+Math.sqrt(16)           // 4
+Math.random()           // 0 ≤ x < 1
+
+// Random integer in [min, max]
+Math.floor(Math.random() * (max - min + 1)) + min
+
+// Constants
+Math.PI، Math.E
+
+// Number limits
+Number.MAX_SAFE_INTEGER   // 2^53 - 1
+Number.isInteger(42)      // true
+Number.isFinite(42)       // true
+
+// BigInt
+9007199254740992n         // very large integers
+BigInt('9007199254740992')</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>6. Arrays</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const arr = [1, 2, 3, 4, 5];
+
+// Create
+Array.from('hello')          // ['h','e','l','l','o']
+Array.from({ length: 5 }, (_, i) =&gt; i)   // [0,1,2,3,4]
+Array.of(1, 2, 3)            // [1, 2, 3]
+[...new Set([1, 1, 2, 3])]   // [1, 2, 3]
+
+// Access & length
+arr.length                   // 5
+arr[0]                       // 1
+arr.at(-1)                   // 5
+arr[arr.length - 1]          // 5
+
+// Add / remove
+arr.push(6)                  // add to end → new length
+arr.pop()                    // remove from end → removed
+arr.unshift(0)               // add to start
+arr.shift()                  // remove from start
+arr.splice(1, 2)             // remove 2 items at index 1
+arr.splice(1, 0, 'a', 'b')   // insert without removing
+
+// Slice (does not mutate)
+arr.slice(1, 3)              // [2, 3]
+arr.slice(-2)                // [4, 5]
+arr.concat([6, 7])           // [1..7]
+
+// Search
+arr.indexOf(3)               // 2
+arr.includes(3)              // true
+arr.find(x =&gt; x &gt; 3)         // 4
+arr.findIndex(x =&gt; x &gt; 3)    // 3
+arr.some(x =&gt; x &gt; 4)         // true
+arr.every(x =&gt; x &gt; 0)        // true
+
+// Transform
+arr.map(x =&gt; x * 2)          // [2, 4, 6, 8, 10]
+arr.filter(x =&gt; x % 2)       // [1, 3, 5]
+arr.reduce((s, x) =&gt; s + x, 0)   // 15
+arr.flat()                   // flatten nested
+arr.flatMap(x =&gt; [x, x * 2]) // map + flat(1)
+arr.join(', ')               // "1, 2, 3, 4, 5"
+arr.reverse()                // mutates
+arr.sort((a, b) =&gt; a - b)    // numeric sort (mutates)
+
+// Destructuring
+const [first, second, ...rest] = arr;
+
+// Spread
+const copy = [...arr];
+const merged = [...arr1, ...arr2];
+
+// Loop
+for (const x of arr) { }
+arr.forEach((x, i) =&gt; { });</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>7. Objects</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const user = {
+  name: 'Ali',
+  age: 25,
+  greet() {
+    return `Hi, ${this.name}`;
+  }
+};
+
+// Access
+user.name                    // "Ali"
+user['name']                 // "Ali"
+user?.address?.city          // safe access
+user.age ?? 0                // default
+
+// Add / update / delete
+user.email = 'ali@example.com';
+delete user.age;
+'name' in user               // true
+Object.hasOwn(user, 'name')  // true (own property only)
+
+// Iterate
+Object.keys(user)            // ['name', 'age']
+Object.values(user)          // ['Ali', 25]
+Object.entries(user)         // [['name','Ali'], ['age',25]]
+
+for (const [k, v] of Object.entries(user)) { }
+
+// Copy / merge
+const copy = { ...user };
+const merged = { ...defaults, ...user };
+
+// Freeze / seal
+Object.freeze(obj)           // no changes at all
+Object.seal(obj)             // no add/delete, update ok
+
+// Destructuring
+const { name, age = 0 } = user;
+const { name: userName } = user;
+const { name, ...rest } = user;
+
+// Computed properties
+const key = 'name';
+const obj = { [key]: 'Ali', [`${key}Upper`]: 'ALI' };
+
+// Shorthand
+const name = 'Ali';
+const obj2 = { name };       // { name: 'Ali' }
+
+// Spread in function args
+function greet({ name, city = 'unknown' }) { }</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. Functions</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Declaration — hoisted
+function add(a, b) {
+  return a + b;
+}
+
+// Expression — not hoisted
+const add = function (a, b) { return a + b; };
+
+// Arrow
+const add = (a, b) =&gt; a + b;
+const square = x =&gt; x * x;
+const sayHi = () =&gt; console.log('Hi');
+const makeUser = n =&gt; ({ name: n });   // object → parenthesize
+
+// Default parameters
+function greet(name = 'Guest') { }
+
+// Rest parameters
+function sum(...nums) { }
+
+// Spread into call
+Math.max(...[1, 2, 3]);
+
+// IIFE
+(function () { /* ... */ })();
+
+// Callbacks
+[1, 2, 3].forEach(n =&gt; console.log(n));
+
+// Return
+function f() { return; }              // undefined
+function g() { return { a: 1 }; }     // object
+
+// Recursion
+function fact(n) {
+  return n &lt;= 1 ? 1 : n * fact(n - 1);
+}
+
+// Pure vs impure
+// Pure: same input → same output، no side effects</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>9. Control flow</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// if / else
+if (x &gt; 10) { }
+else if (x &gt; 5) { }
+else { }
+
+// Ternary
+const status = age &gt;= 18 ? 'adult' : 'minor';
+
+// switch
+switch (day) {
+  case 'Mon':
+    console.log('Start');
+    break;
+  case 'Sat':
+  case 'Sun':
+    console.log('Weekend');
+    break;
+  default:
+    console.log('Other');
+}
+
+// Loops
+for (let i = 0; i &lt; 5; i++) { }
+for (const x of arr) { }
+for (const key in obj) { }
+while (cond) { }
+do { } while (cond);
+
+// break / continue
+for (let i = 0; i &lt; 10; i++) {
+  if (i === 3) continue;   // skip
+  if (i === 7) break;      // stop
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>10. DOM</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Select
+document.getElementById('id')
+document.querySelector('.class')         // first match
+document.querySelectorAll('.class')      // NodeList (all)
+document.getElementsByClassName('x')
+document.getElementsByTagName('div')
+
+// Text & HTML
+el.textContent = 'plain'                 // ✅ safe
+el.innerHTML = '&lt;b&gt;html&lt;/b&gt;'            // ❌ XSS risk
+el.innerText                             // visible text only
+
+// Attributes
+el.getAttribute('href')
+el.setAttribute('href', '/new')
+el.removeAttribute('disabled')
+el.hasAttribute('disabled')
+el.dataset.userId                        // data-user-id
+el.dataset.userId = '42'
+
+// Classes
+el.classList.add('active')
+el.classList.remove('active')
+el.classList.toggle('active')
+el.classList.contains('active')
+el.classList.replace('old', 'new')
+
+// Styles
+el.style.color = 'red'
+el.style.cssText = 'color: red; padding: 10px;'
+el.style.setProperty('--brand', '#000')
+
+// Create / insert
+const div = document.createElement('div')
+parent.appendChild(child)
+parent.prepend(child)
+parent.append('text')
+parent.insertBefore(newEl, refEl)
+parent.replaceChildren(newEl)            // remove all + add
+parent.insertAdjacentHTML('beforeend', '&lt;p&gt;html&lt;/p&gt;')
+
+// Remove
+el.remove()
+parent.removeChild(el)
+
+// Traverse
+el.parentElement
+el.children                // element children only
+el.firstElementChild
+el.lastElementChild
+el.previousElementSibling
+el.nextElementSibling
+el.closest('.ancestor')
+parent.contains(child)     // true/false
+
+// Clone
+const clone = el.cloneNode(true)         // deep copy</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>11. Events</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Attach
+el.addEventListener('click', handler)
+el.addEventListener('click', handler, { once: true, passive: true })
+el.addEventListener('click', handler, { signal: controller.signal })
+
+// Remove
+el.removeEventListener('click', handler)   // named function required
+
+// AbortController — remove many at once
+const c = new AbortController();
+el.addEventListener('click', fn1, { signal: c.signal });
+el.addEventListener('input', fn2, { signal: c.signal });
+c.abort();
+
+// Event object
+event.type
+event.target           // actual element clicked
+event.currentTarget    // element the listener is on
+event.preventDefault() // stop default action
+event.stopPropagation()// stop bubbling
+
+// Common events
+// click، dblclick، mousedown، mouseup
+// keydown، keyup
+// input، change، submit، focus، blur
+// DOMContentLoaded، load
+// resize، scroll
+// touchstart، touchmove، touchend
+
+// Event delegation
+list.addEventListener('click', (e) =&gt; {
+  const btn = e.target.closest('.delete');
+  if (btn) btn.closest('li').remove();
+});
+
+// Custom events
+const evt = new CustomEvent('user:login', {
+  detail: { id: 42 },
+  bubbles: true
+});
+document.dispatchEvent(evt);
+document.addEventListener('user:login', (e) =&gt; {
+  console.log(e.detail.id);
+});</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>12. Async JavaScript</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// setTimeout / setInterval
+setTimeout(() =&gt; { }, 1000);
+const id = setInterval(() =&gt; { }, 500);
+clearInterval(id);
+
+// Promises
+const p = new Promise((resolve, reject) =&gt; {
+  if (ok) resolve(value);
+  else reject(new Error('failed'));
+});
+
+p.then(v =&gt; { })
+ .catch(e =&gt; { })
+ .finally(() =&gt; { });
+
+// Async / await
+async function load() {
+  try {
+    const res = await fetch('/api/data');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    return data;
+  } catch (err) {
+    console.error(err);
+  } finally {
+    // cleanup
+  }
+}
+
+// Parallel
+const [a, b] = await Promise.all([fetchA(), fetchB()]);
+const results = await Promise.allSettled([...]);  // never rejects
+const winner = await Promise.race([...]);          // first settled
+const first = await Promise.any([...]);            // first fulfilled
+
+// Delay helper
+const delay = ms =&gt; new Promise(r =&gt; setTimeout(r, ms));
+
+// Timeout wrapper
+const withTimeout = (p, ms) =&gt;
+  Promise.race([p, delay(ms).then(() =&gt; { throw new Error('timeout'); })]);
+
+// Dynamic import
+const mod = await import('./module.js');</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>13. Classes</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">class User {
+  // Private fields (must be declared)
+  #balance = 0;
+
+  // Static property
+  static count = 0;
+
+  constructor(name, age) {
+    this.name = name;
+    this.age = age;
+    User.count++;
+  }
+
+  // Method
+  greet() {
+    return `Hi, I am ${this.name}`;
+  }
+
+  // Getter
+  get info() {
+    return `${this.name} (${this.age})`;
+  }
+
+  // Setter
+  set age(value) {
+    if (value &lt; 0) throw new Error('Invalid age');
+    this._age = value;
+  }
+
+  // Static method
+  static create(name) {
+    return new User(name, 0);
+  }
+}
+
+// Inheritance
+class Admin extends User {
+  constructor(name, age, role) {
+    super(name, age);
+    this.role = role;
+  }
+
+  greet() {
+    return `${super.greet()} (${this.role})`;
+  }
+}
+
+const a = new Admin('Ali', 25, 'admin');
+a.greet();
+a instanceof User    // true
+a instanceof Admin   // true</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>14. Error handling</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// try / catch / finally
+try {
+  riskyCode();
+} catch (err) {
+  console.error(err.name, err.message);
+} finally {
+  cleanup();
+}
+
+// Throw — always use Error objects
+throw new Error('Something went wrong');
+throw new TypeError('Expected a number');
+throw new RangeError('Out of range');
+
+// Custom errors
+class ValidationError extends Error {
+  constructor(message, field) {
+    super(message);
+    this.name = 'ValidationError';
+    this.field = field;
+  }
+}
+
+// Error cause (ES2022)
+throw new Error('Load failed', { cause: originalError });
+
+// Built-in types
+Error، TypeError، ReferenceError، SyntaxError،
+RangeError، URIError، AggregateError
+
+// Error properties
+err.name
+err.message
+err.stack
+err.cause
+
+// Async errors — await inside try
+try {
+  const res = await fetch('/api');
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+} catch (err) {
+  console.error(err);
+}
+
+// Global handlers
+window.addEventListener('error', (e) =&gt; { });
+window.addEventListener('unhandledrejection', (e) =&gt; { });</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>15. Regular expressions</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Create
+const re = /pattern/flags;
+const re2 = new RegExp('pattern', 'flags');
+
+// Flags
+g — global          i — case-insensitive
+m — multiline       s — dotall
+u — unicode         y — sticky
+
+// Character classes
+\d  digit           \D  non-digit
+\w  word            \W  non-word
+\s  whitespace      \S  non-whitespace
+.   any             \.  literal dot
+[abc]  a، b, or c   [^abc]  not a/b/c
+[a-z]  range
+
+// Quantifiers
+*     0 or more       +     1 or more
+?     0 or 1          {n}   exactly n
+{n,}  n or more       {n,m} between
+*? +?  lazy
+
+// Anchors
+^  start            $  end            \b  word boundary
+
+// Groups
+(...)          capturing
+(?:...)        non-capturing
+(?&lt;name&gt;...)   named
+\n             backreference
+|              alternation
+
+// Lookaround
+(?=...)        positive lookahead
+(?!...)        negative lookahead
+(?&lt;=...)       positive lookbehind
+(?&lt;!...)       negative lookbehind
+
+// Methods
+re.test(str)             // true / false
+re.exec(str)             // match array or null
+str.match(re)            // array of matches
+str.matchAll(re)         // iterator of matches
+str.replace(re, x)       // replace
+str.replaceAll(re, x)
+str.split(re)            // split
+str.search(re)           // index or -1</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>16. JSON</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Object → string
+JSON.stringify({ name: 'Ali' })
+// '{"name":"Ali"}'
+
+// Pretty print
+JSON.stringify(obj, null, 2)
+
+// String → object
+JSON.parse('{"name":"Ali"}')
+// { name: 'Ali' }
+
+// With reviver
+JSON.parse(text, (key, value) =&gt; {
+  return key === 'date' ? new Date(value) : value;
+});
+
+// With replacer
+JSON.stringify(obj, ['name', 'age'], 2)
+
+// Safe parse
+try {
+  const data = JSON.parse(text);
+} catch {
+  // handle invalid JSON
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>17. LocalStorage &amp; browser APIs</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// LocalStorage
+localStorage.setItem('key', 'value');
+localStorage.getItem('key');            // null if missing
+localStorage.removeItem('key');
+localStorage.clear();
+
+// Save objects
+localStorage.setItem('user', JSON.stringify(user));
+const user = JSON.parse(localStorage.getItem('user') || '{}');
+
+// SessionStorage — same API، cleared on tab close
+sessionStorage.setItem('cartId', '123');
+
+// Fetch
+const res = await fetch('/api/data');
+if (!res.ok) throw new Error('HTTP ' + res.status);
+const data = await res.json();
+
+// POST JSON
+await fetch('/api/users', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ name: 'Ali' })
+});
+
+// Geolocation
+navigator.geolocation.getCurrentPosition(
+  pos =&gt; console.log(pos.coords),
+  err =&gt; console.error(err),
+  { enableHighAccuracy: true, timeout: 10000 }
+);
+
+// Clipboard
+await navigator.clipboard.writeText('copied text');
+const text = await navigator.clipboard.readText();
+
+// Notifications
+await Notification.requestPermission();
+new Notification('Title', { body: 'Message' });
+
+// History
+history.pushState({ page: 'about' }, '', '/about');
+window.addEventListener('popstate', (e) =&gt; { });
+
+// Online / offline
+navigator.onLine
+window.addEventListener('online', () =&gt; { });
+window.addEventListener('offline', () =&gt; { });</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>18. ES Modules</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Export — math.js
+export const PI = 3.14;
+export function add(a, b) { return a + b; }
+export default function greet() { }
+
+// Import
+import greet from './math.js';              // default
+import { add, PI } from './math.js';        // named
+import { add as sum } from './math.js';     // rename
+import * as math from './math.js';          // namespace
+import greet, { add } from './math.js';     // both
+
+// Dynamic import
+const mod = await import('./module.js');
+
+// HTML
+// &lt;script type="module" src="app.js"&gt;&lt;/script&gt;
+
+// Notes
+// — modules are strict mode by default
+// — modules are deferred by default
+// — each module has its own scope
+// — file extension (.js) is required in browsers</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>19. Utility patterns</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Debounce — delay until user stops
+function debounce(fn, delay = 300) {
+  let timer;
+  return (...args) =&gt; {
+    clearTimeout(timer);
+    timer = setTimeout(() =&gt; fn(...args), delay);
+  };
+}
+
+// Throttle — max once per N ms
+function throttle(fn, limit = 200) {
+  let last = 0;
+  return (...args) =&gt; {
+    const now = Date.now();
+    if (now - last &gt;= limit) {
+      last = now;
+      fn(...args);
+    }
+  };
+}
+
+// Once — run only one time
+function once(fn) {
+  let called = false, result;
+  return (...args) =&gt; {
+    if (!called) {
+      called = true;
+      result = fn(...args);
+    }
+    return result;
+  };
+}
+
+// Memoize — cache results
+function memoize(fn) {
+  const cache = new Map();
+  return (...args) =&gt; {
+    const key = JSON.stringify(args);
+    if (!cache.has(key)) cache.set(key, fn(...args));
+    return cache.get(key);
+  };
+}
+
+// Sleep
+const sleep = ms =&gt; new Promise(r =&gt; setTimeout(r, ms));
+
+// Random integer
+const randomInt = (min, max) =&gt;
+  Math.floor(Math.random() * (max - min + 1)) + min;
+
+// Shuffle (Fisher-Yates)
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i &gt; 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// Clone deep
+const deep = structuredClone(obj);
+
+// Group by
+const byKey = arr.reduce((acc, item) =&gt; {
+  (acc[item.key] ||= []).push(item);
+  return acc;
+}, {});
+
+// Unique
+const unique = [...new Set(arr)];
+
+// Chunk
+const chunk = (arr, size) =&gt;
+  Array.from({ length: Math.ceil(arr.length / size) },
+    (_, i) =&gt; arr.slice(i * size, i * size + size));
+
+// Range
+const range = (start, end) =&gt;
+  Array.from({ length: end - start + 1 }, (_, i) =&gt; start + i);
+
+// Capitalize
+const capitalize = s =&gt;
+  s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
+
+// Slugify
+const slugify = s =&gt;
+  s.toLowerCase().trim()
+   .replace(/[^\w\s-]/g, '')
+   .replace(/[\s_]+/g, '-')
+   .replace(/^-+|-+$/g, '');
+
+// Format currency
+new Intl.NumberFormat('en-PK', {
+  style: 'currency',
+  currency: 'PKR'
+}).format(1234.5);       // "PKR 1,234.50"
+
+// Format date
+new Intl.DateTimeFormat('en-US', {
+  dateStyle: 'medium'
+}).format(new Date());</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>20. Console methods</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">console.log(...)            // basic output
+console.warn(...)           // yellow warning
+console.error(...)          // red error
+console.info(...)           // info level
+console.debug(...)          // debug level
+
+console.table(users)        // table for arrays of objects
+console.table(users, ['name', 'age'])
+
+console.group('Label')      // collapsible group
+console.groupEnd()
+console.groupCollapsed('Label')
+
+console.time('label')       // start timer
+console.timeEnd('label')    // stop and log
+
+console.count('label')      // counts calls
+console.countReset('label')
+
+console.assert(cond, 'msg') // log only if false
+console.trace('msg')        // stack trace
+console.clear()             // clear console
+
+// Console-only helpers (DevTools)
+$0                          // selected element
+$_                          // last result
+$('selector')               // querySelector
+$$('selector')              // querySelectorAll</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>21. Shortcuts &amp; tips</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Swap two variables
+[a, b] = [b, a];
+
+// Default fallback
+const name = user?.name ?? 'Guest';
+
+// Toggle boolean
+isActive = !isActive;
+
+// Array → Object
+Object.fromEntries([['a', 1], ['b', 2]]);   // { a: 1, b: 2 }
+
+// Object → Array of pairs
+Object.entries({ a: 1, b: 2 });              // [['a',1],['b',2]]
+
+// Array → Set (unique)
+[...new Set(arr)];
+
+// Flatten deep
+arr.flat(Infinity);
+
+// Sum an array
+arr.reduce((a, b) =&gt; a + b, 0);
+
+// Max / min
+Math.max(...arr);
+Math.min(...arr);
+
+// Random element
+arr[Math.floor(Math.random() * arr.length)];
+
+// Check empty
+Object.keys(obj).length === 0;
+arr.length === 0;
+
+// Copy without reference
+const copy = structuredClone(obj);           // deep
+const shallow = { ...obj };                  // shallow
+
+// Freeze constant
+const CONFIG = Object.freeze({ x: 1 });
+
+// Log a table from array of objects
+console.table(users);
+
+// Check if a variable is defined
+typeof x !== 'undefined';
+
+// Safe number from input
+const n = Number(value);
+if (!Number.isFinite(n)) throw new Error('Not a number');</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>22. Common error messages</h3>
+      <table>
+        <thead>
+          <tr><th>Error</th><th>Cause</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>ReferenceError: x is not defined</code></td><td>Variable does not exist or is out of scope</td></tr>
+          <tr><td><code>TypeError: Cannot read property 'x' of undefined</code></td><td>Accessing property on undefined — use <code>?.</code></td></tr>
+          <tr><td><code>TypeError: x is not a function</code></td><td>Calling something that is not a function</td></tr>
+          <tr><td><code>SyntaxError: Unexpected token</code></td><td>Missing brace، bracket, or quote</td></tr>
+          <tr><td><code>RangeError: Maximum call stack size exceeded</code></td><td>Infinite recursion</td></tr>
+          <tr><td><code>Uncaught (in promise)</code></td><td>A rejected promise was not caught</td></tr>
+          <tr><td><code>Assignment to constant variable</code></td><td>You tried to reassign a <code>const</code></td></tr>
+          <tr><td><code>Cannot access 'x' before initialization</code></td><td>Temporal Dead Zone — <code>let</code>/<code>const</code> used before declaration</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>23. Naming &amp; style conventions</h3>
+      <table>
+        <thead>
+          <tr><th>Item</th><th>Convention</th><th>Example</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Variables</td><td>camelCase</td><td><code>userName</code></td></tr>
+          <tr><td>Functions</td><td>camelCase، verb</td><td><code>getUserById</code></td></tr>
+          <tr><td>Classes</td><td>PascalCase</td><td><code>UserService</code></td></tr>
+          <tr><td>Constants</td><td>UPPER_SNAKE_CASE</td><td><code>MAX_RETRIES</code></td></tr>
+          <tr><td>Booleans</td><td>is/has/can prefix</td><td><code>isActive</code></td></tr>
+          <tr><td>Private fields</td><td># prefix</td><td><code>#balance</code></td></tr>
+          <tr><td>Files</td><td>kebab-case</td><td><code>user-service.js</code></td></tr>
+          <tr><td>CSS classes</td><td>kebab-case</td><td><code>main-header</code></td></tr>
+        </tbody>
+      </table>
+    </li>
+
+  </ol>
+
+  <div class="note">
+    <p><strong>Tip:</strong> bookmark this page and use <kbd>Ctrl</kbd>+<kbd>F</kbd> (Cmd+F on Mac) to search any syntax in seconds. This is meant as a lookup sheet — not as a replacement for the lessons.</p>
+  </div>
+
+  <div class="related">
+    <h2>Related guides</h2>
+    <ul>
+      <li><a href="js-array-methods-reference.html">Array Methods Reference</a></li>
+      <li><a href="js-string-methods-reference.html">String Methods Reference</a></li>
+      <li>Lesson 1: Introduction to JavaScript</li>
+      <li>Lesson 8: Arrays</li>
+      <li>Lesson 9: Objects</li>
+      <li>Lesson 20: Async JavaScript</li>
+      <li>Lesson 23: Regular Expressions</li>
+      <li>Lesson 26: JavaScript Patterns &amp; Best Practices</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/plaintext.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

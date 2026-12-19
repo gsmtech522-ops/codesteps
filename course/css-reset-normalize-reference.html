@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSS Reset &amp; Normalize Reference — Complete Guide – CodeSteps</title>
+<meta name="description" content="Complete CSS reset and normalize reference: modern reset, Normalize.css, box-sizing, margin reset, :where() resets, form resets, and best practices.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#css">CSS</a></li></ol></nav>
+
+<article>
+  <h1>CSS Reset &amp; Normalize Reference</h1>
+
+  <dl class="guide-meta">
+    <dt>Type</dt>
+    <dd>Quick Reference</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">All Levels</span></dd>
+    <dt>Use</dt>
+    <dd>Bookmark — copy the modern reset straight into any project</dd>
+    <dt>Last updated</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>A CSS reset removes browser default styling so you start from a clean slate. A normalize keeps useful defaults while smoothing cross-browser inconsistencies. This reference covers both, plus a modern hybrid reset that works in 2026.</p>
+
+  <h2>Reference</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. Reset vs Normalize — what's the difference?</h3>
+      <table>
+        <thead>
+          <tr><th>Aspect</th><th>Reset</th><th>Normalize</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Philosophy</td><td>Remove all defaults</td><td>Keep useful defaults</td></tr>
+          <tr><td>Margins</td><td>Zeroed</td><td>Preserved</td></tr>
+          <tr><td>Heading sizes</td><td>Flattened</td><td>Kept</td></tr>
+          <tr><td>Lists</td><td>Bullets removed</td><td>Preserved</td></tr>
+          <tr><td>Form styling</td><td>Wiped</td><td>Standardized</td></tr>
+          <tr><td>File size</td><td>Small (~1 KB)</td><td>Medium (~7 KB)</td></tr>
+          <tr><td>Best for</td><td>Full control, design systems</td><td>Content sites, quick starts</td></tr>
+          <tr><td>Popular</td><td>Eric Meyer, Josh Comeau</td><td>Normalize.css, Sanitize.css</td></tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <p><strong>Modern recommendation:</strong> use a small hybrid reset (see item #3) — it zeros problematic defaults but keeps helpful ones like <code>font-family: inherit</code> on forms.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. The classic Eric Meyer reset (simplified)</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Eric Meyer Reset — v2.0 */
+html, body, div, span, applet, object, iframe,
+h1, h2, h3, h4, h5, h6, p, blockquote, pre,
+a, abbr, acronym, address, big, cite, code,
+del, dfn, em, img, ins, kbd, q, s, samp,
+small, strike, strong, sub, sup, tt, var,
+b, u, i, center,
+dl, dt, dd, ol, ul, li,
+fieldset, form, label, legend,
+table, caption, tbody, tfoot, thead, tr, th, td,
+article, aside, canvas, details, embed,
+figure, figcaption, footer, header, hgroup,
+menu, nav, output, ruby, section, summary,
+time, mark, audio, video {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 100%;
+  font: inherit;
+  vertical-align: baseline;
+}
+
+/* HTML5 display-role reset */
+article, aside, details, figcaption, figure,
+footer, header, hgroup, menu, nav, section {
+  display: block;
+}
+
+body { line-height: 1; }
+ol, ul { list-style: none; }
+blockquote, q { quotes: none; }
+blockquote::before, blockquote::after,
+q::before, q::after { content: ''; content: none; }
+
+table {
+  border-collapse: collapse;
+  border-spacing: 0;
+}</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Downside:</strong> the classic reset is heavy-handed. It strips heading sizes and list bullets, so you have to re-add them everywhere. Modern resets avoid this.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>3. Modern hybrid reset (recommended)</h3>
+      <p>A clean, small reset for 2026. Balances total control with sensible defaults and accessibity.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Modern CSS Reset — Josh Comeau inspired, hybrid */
+
+/* 1. Box sizing everywhere */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* 2. Reset margins — scoped with :where for zero specificity */
+:where(body, h1, h2, h3, h4, h5, h6, p, figure, blockquote, dl, dd) {
+  margin: 0;
+}
+
+/* 3. Body defaults */
+body {
+  min-height: 100vh;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* 4. Media defaults */
+img, picture, video, canvas, svg {
+  display: block;
+  max-width: 100%;
+}
+
+/* 5. Inherit fonts in form controls */
+input, button, textarea, select {
+  font: inherit;
+  color: inherit;
+}
+
+/* 6. Avoid text overflow */
+p, h1, h2, h3, h4, h5, h6 {
+  overflow-wrap: break-word;
+}
+
+/* 7. Headings — balance lines */
+h1, h2, h3, h4, h5, h6 {
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+/* 8. Reduce motion for sensitive users */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* 9. Root stacking context (optional, for modals) */
+#root, #__next {
+  isolation: isolate;
+}</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Why <code>:where()</code>؟</strong> It gives the reset zero specificity, so your component styles always override it without <code>!important</code> or specificity wars.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. Normalize.css — what it does</h3>
+      <p>Normalize.css keeps browser defaults but fixes inconsistencies. It handles ~40 browser bugs. Here's what it targets:</p>
+      <table>
+        <thead>
+          <tr><th>Area</th><th>Fix</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Box sizing</td><td><code>border-box</code> on <code>html</code>, <code>inherit</code> on all</td></tr>
+          <tr><td>Body margin</td><td>Zeroed</td></tr>
+          <tr><td><code>&lt;hr&gt;</code></td><td>Consistent height, <code>overflow: visible</code></td></tr>
+          <tr><td>Headings</td><td>Consistent <code>font-size</code>, <code>margin</code></td></tr>
+          <tr><td>Links</td><td>Consistent background, no IE10 gray</td></tr>
+          <tr><td><code>&lt;abbr&gt;</code></td><td><code>text-decoration: underline dotted</code></td></tr>
+          <tr><td><code>&lt;b&gt;</code>, <code>&lt;strong&gt;</code></td><td>Restore <code>bolder</code></td></tr>
+          <tr><td><code>&lt;code&gt;</code>, <code>&lt;pre&gt;</code></td><td>Consistent monospace size</td></tr>
+          <tr><td><code>&lt;small&gt;</code></td><td><code>font-size: 80%</code></td></tr>
+          <tr><td><code>&lt;sub&gt;</code>, <code>&lt;sup&gt;</code></td><td>Fix line-height, positioning</td></tr>
+          <tr><td><code>&lt;img&gt;</code></td><td>Remove border in IE</td></tr>
+          <tr><td>Forms</td><td>Inherit font, consistent margins</td></tr>
+          <tr><td><code>&lt;button&gt;</code></td><td>Remove iOS styling</td></tr>
+          <tr><td>Tables</td><td>Remove text-indent, border-collapse</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/normalize.css@8.0.1/normalize.css"&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>5. Sanitize.css — a modern alternative</h3>
+      <p>Like Normalize but more opinionated. Zeroes some defaults, keeps others, adds sensible form styles.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sanitize.css@13.0.0/sanitize.css"&gt;
+&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sanitize.css@13.0.0/forms.css"&gt;
+&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sanitize.css@13.0.0/typography.css"&gt;
+&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sanitize.css@13.0.0/assets.css"&gt;</code></pre>
+      </div>
+      <p>Sanitize.css is modular — you can include only the parts you need.</p>
+    </li>
+
+    <li>
+      <h3>6. Using @layer with a reset</h3>
+      <p>Modern approach: put the reset in the lowest layer, so any of your own CSS wins automatically.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Declare layer order */
+@layer reset, base, components, utilities;
+
+/* Reset goes in the lowest layer */
+@layer reset {
+  *, *::before, *::after { box-sizing: border-box; }
+  :where(body, h1, h2, h3, p, figure, blockquote) { margin: 0; }
+  img, picture, video, canvas { display: block; max-width: 100%; }
+  input, button, textarea, select { font: inherit; }
+}
+
+/* Your styles always win — no !important needed */
+@layer components {
+  .card { margin: 1rem; } /* overrides reset margin: 0 */
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>7. Box-sizing — the single most important reset</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}</code></pre>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Value</th><th>Width includes padding + border?</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>content-box</code> (default)</td><td>❌ No</td></tr>
+          <tr><td><code>border-box</code></td><td>✅ Yes</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* With border-box — predictable layouts */
+.box {
+  box-sizing: border-box;
+  width: 300px;
+  padding: 20px;
+  border: 2px solid;
+  /* Total width = 300px (not 344px) */
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. Margin reset — scoped with :where</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Option 1 — aggressive */
+* { margin: 0; }
+
+/* Option 2 — scoped (recommended) */
+:where(body, h1, h2, h3, h4, h5, h6, p,
+       figure, blockquote, dl, dd) {
+  margin: 0;
+}
+
+/* Option 3 — only body */
+body { margin: 0; }</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Why not <code>* { margin: 0 }</code>؟</strong> It kills margins on form controls, list items, and inline elements where they serve a purpose. Scoping is safer.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>9. List reset</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Remove bullets AND padding */
+ul, ol { list-style: none; padding: 0; margin: 0; }
+
+/* But keep semantic lists styled when needed */
+.prose ul { list-style: disc; padding-inline-start: 1.25rem; }
+.prose ol { list-style: decimal; padding-inline-start: 1.25rem; }
+
+/* Or scope the reset — only nav lists lose bullets */
+nav ul { list-style: none; padding: 0; }</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Accessibility:</strong> <code>list-style: none</code> removes list semantics in Safari. Add <code>role="list"</code> in HTML or set <code>content: ""</code> on the marker to preserve them.</p>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Preserve semantics in Safari */
+ul { list-style: none; }
+ul li::before { content: "\200B"; } /* zero-width space */</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>10. Form reset</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Inherit fonts and colors */
+input, button, textarea, select {
+  font: inherit;
+  color: inherit;
+}
+
+/* Remove native appearance */
+button, input[type="submit"], input[type="reset"] {
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+/* Remove spinner from number inputs */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] { -moz-appearance: textfield; }
+
+/* Search input — remove iOS rounding */
+input[type="search"] {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* Placeholder styling */
+input::placeholder, textarea::placeholder {
+  color: #9ca3af;
+  opacity: 1; /* Firefox fix */
+}
+
+/* Remove textarea resize handle (only if you must) */
+textarea { resize: vertical; }
+
+/* Fieldset */
+fieldset {
+  padding: 0;
+  border: 0;
+  margin: 0;
+}
+legend { padding: 0; }</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>11. Media reset</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Block display + fluid width */
+img, picture, video, canvas, svg {
+  display: block;
+  max-width: 100%;
+}
+
+/* Preserve aspect ratio */
+img, video { height: auto; }
+
+/* Remove default iframe border */
+iframe { border: 0; }
+
+/* Background for transparent PNGs (optional) */
+img { background-color: transparent; }</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>12. Typography reset</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Body defaults */
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Headings — consistent line-height */
+h1, h2, h3, h4, h5, h6 {
+  font-size: inherit;      /* or set your own scale */
+  font-weight: inherit;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+/* Paragraph overflow */
+p {
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+}
+
+/* Code / monospace */
+code, pre, kbd, samp {
+  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  font-size: 0.9em;
+}
+
+/* Links */
+a {
+  color: inherit;
+  text-decoration-skip-ink: auto;
+}
+
+/* Bold / italic — restore if reset stripped them */
+b, strong { font-weight: bolder; }
+i, em { font-style: italic; }
+
+/* Horizontal rule */
+hr {
+  border: none;
+  border-top: 1px solid #e5e7eb;
+  margin: 1.5rem 0;
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>13. Table reset</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">table {
+  border-collapse: collapse;
+  border-spacing: 0;
+  width: 100%;
+}
+
+th, td {
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+}
+
+th { font-weight: 600; }</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>14. Accessibility-preserving resets</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Never remove focus outlines without a replacement */
+:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Preserve list semantics (Safari) */
+ul[role="list"], ol[role="list"] {
+  list-style: none;
+  padding: 0;
+}
+
+/* Hide visually but keep for screen readers */
+.visually-hidden {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>15. Minimal reset (3 lines)</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, sans-serif; }
+img { max-width: 100%; display: block; }</code></pre>
+      </div>
+      <p>That's enough for most small projects. Add more only when you hit a specific problem.</p>
+    </li>
+
+    <li>
+      <h3>16. Complete modern reset (copy-paste ready)</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* ============================================
+   Modern CSS Reset — 2026
+   Copy into the top of your stylesheet
+   ============================================ */
+
+/* 1. Box sizing */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+/* 2. Reset margins — zero specificity */
+:where(body, h1, h2, h3, h4, h5, h6, p,
+       figure, blockquote, dl, dd) {
+  margin: 0;
+}
+
+/* 3. Body defaults */
+body {
+  min-height: 100vh;
+  line-height: 1.5;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 4. Media */
+img, picture, video, canvas, svg {
+  display: block;
+  max-width: 100%;
+}
+img, video { height: auto; }
+
+/* 5. Form controls inherit fonts */
+input, button, textarea, select {
+  font: inherit;
+  color: inherit;
+}
+button, input[type="submit"] {
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+/* 6. Lists */
+ul, ol {
+  list-style: none;
+  padding: 0;
+}
+
+/* 7. Headings */
+h1, h2, h3, h4, h5, h6 {
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+/* 8. Paragraph overflow */
+p, h1, h2, h3, h4, h5, h6 {
+  overflow-wrap: break-word;
+}
+
+/* 9. Links inherit color */
+a { color: inherit; }
+
+/* 10. Focus visible */
+:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+/* 11. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* 12. Root stacking context (SPA mount) */
+#root, #__next {
+  isolation: isolate;
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>17. Reset with @layer (modern workflow)</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Declare layers */
+@layer reset, base, components, utilities;
+
+@layer reset {
+  *, *::before, *::after { box-sizing: border-box; }
+  :where(body, h1, h2, h3, p) { margin: 0; }
+  img, video { display: block; max-width: 100%; }
+  input, button, textarea, select { font: inherit; }
+}
+
+@layer base {
+  body { font-family: system-ui; line-height: 1.5; }
+  a { color: inherit; }
+}
+
+@layer components {
+  .card { margin: 1rem; }  /* wins over reset */
+}
+
+@layer utilities {
+  .text-center { text-align: center; }
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>18. Which reset should you use?</h3>
+      <table>
+        <thead>
+          <tr><th>Project</th><th>Recommended</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Tiny landing page</td><td>Minimal 3-line reset</td></tr>
+          <tr><td>Blog / content site</td><td>Modern hybrid reset</td></tr>
+          <tr><td>Design system</td><td>Custom reset + <code>@layer reset</code></td></tr>
+          <tr><td>React / Vue / Svelte app</td><td>Modern hybrid reset</td></tr>
+          <tr><td>Quick prototype</td><td>Normalize.css</td></tr>
+          <tr><td>Legacy project</td><td>Eric Meyer reset</td></tr>
+          <tr><td>Accessibility-first</td><td>Modern hybrid + focus-visible + reduced-motion</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>19. Best practices</h3>
+      <ul>
+        <li>✅ Include the reset <strong>first</strong> in your stylesheet — before any other rule.</li>
+        <li>✅ Use <code>box-sizing: border-box</code> universally.</li>
+        <li>✅ Wrap resets in <code>:where()</code> for zero specificity.</li>
+        <li>✅ Use <code>@layer reset</code> in modern projects.</li>
+        <li>✅ Keep only what you actually need — do not copy-paste giant resets.</li>
+        <li>✅ Preserve list semantics in Safari (<code>role="list"</code>).</li>
+        <li>✅ Always keep <code>:focus-visible</code> styling.</li>
+        <li>✅ Include <code>prefers-reduced-motion</code> in the reset.</li>
+        <li>✅ Test with your reset and without — know what it changes.</li>
+        <li>✅ Set sensible defaults (<code>font-family</code>, <code>line-height</code>) in <code>body</code>.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>20. Common gotchas</h3>
+      <ul>
+        <li><strong>Removing <code>:focus</code> without replacement</strong> breaks keyboard accessibility. Always provide a visible alternative.</li>
+        <li><strong><code>* { margin: 0 }</code> is too aggressive</strong> — it affects inline elements, form controls, and lists. Scope it.</li>
+        <li><strong><code>list-style: none</code> breaks semantics in Safari.</strong> Add <code>role="list"</code> or <code>::before { content: "" }</code>.</li>
+        <li><strong>Overly heavy resets hurt performance.</strong> The classic Meyer reset hits ~30 selectors on every element.</li>
+        <li><strong>Reset without defaults</strong> means everything looks like plain HTML. Pair the reset with a base layer.</li>
+        <li><strong>Forgetting <code>box-sizing</code></strong> on pseudo-elements — include <code>*::before</code>, <code>*::after</code>.</li>
+        <li><strong>Removing <code>appearance</code> on all inputs</strong> breaks checkboxes and radios. Scope it to specific types.</li>
+        <li><strong><code>!important</code> in reduced-motion</strong> is intentional — do not remove it.</li>
+        <li><strong>Not testing RTL</strong> — use logical properties in the reset for internationalization.</li>
+        <li><strong>Reset does not fix everything</strong> — you still need base styles for typography, spacing, and color.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>21. Complete reference — quick syntax</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* ---- BOX SIZING ---- */
+*, *::before, *::after { box-sizing: border-box; }
+
+/* ---- MARGIN RESET ---- */
+* { margin: 0; }                          /* aggressive */
+:where(body, h1, h2, h3, p) { margin: 0; } /* scoped */
+
+/* ---- BODY ---- */
+body {
+  margin: 0;
+  min-height: 100vh;
+  line-height: 1.5;
+  font-family: system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---- MEDIA ---- */
+img, picture, video, canvas, svg {
+  display: block;
+  max-width: 100%;
+}
+img, video { height: auto; }
+
+/* ---- FORMS ---- */
+input, button, textarea, select { font: inherit; color: inherit; }
+button { background: none; border: none; cursor: pointer; }
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+input::placeholder { color: #9ca3af; opacity: 1; }
+
+/* ---- LISTS ---- */
+ul, ol { list-style: none; padding: 0; margin: 0; }
+ul[role="list"] { list-style: none; }
+
+/* ---- HEADINGS ---- */
+h1, h2, h3, h4, h5, h6 {
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+/* ---- TEXT OVERFLOW ---- */
+p, h1, h2, h3, h4, h5, h6 { overflow-wrap: break-word; }
+p { text-wrap: pretty; }
+
+/* ---- LINKS ---- */
+a { color: inherit; text-decoration-skip-ink: auto; }
+
+/* ---- FOCUS ---- */
+:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
+
+/* ---- TABLES ---- */
+table { border-collapse: collapse; border-spacing: 0; }
+
+/* ---- HR ---- */
+hr { border: none; border-top: 1px solid #e5e7eb; }
+
+/* ---- ACCESSIBILITY ---- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- LAYERS (modern) ---- */
+@layer reset, base, components, utilities;
+@layer reset { /* reset rules */ }</code></pre>
+      </div>
+    </li>
+
+  </ol>
+
+  <div class="note">
+    <p><strong>Tip:</strong> bookmark this page and use <kbd>Ctrl</kbd>+<kbd>F</kbd> to find any reset section. Start with item #16 (Complete modern reset) — copy it into the top of your stylesheet and add only what your project actually needs.</p>
+  </div>
+
+  <div class="related">
+    <h2>Related guides</h2>
+    <ul>
+      <li><a href="css-selectors-reference.html">CSS Selectors Reference</a></li>
+      <li><a href="css-modern-features-reference.html">CSS Modern Features Reference</a></li>
+      <li><a href="css-media-queries-reference.html">CSS Media Queries Reference</a></li>
+      <li><a href="css-position-display-reference.html">CSS Position &amp; Display Reference</a></li>
+      <li><a href="css-cheatsheet.html">CSS Cheatsheet</a></li>
+      <li>Lesson 1: Introduction to CSS</li>
+      <li>Lesson 5: The Box Model</li>
+      <li>Lesson 30: Cascade Layers</li>
+      <li>Lesson 32: Accessibility in CSS</li>
+    </ul>
+  </div>
+</article>
+
+<footer><a href="index.html">Web development course</a></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/css.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/xml.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

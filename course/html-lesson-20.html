@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 20: Accessibility in HTML (a11y) – CodeSteps</title>
+<meta name="description" content="Learn HTML accessibility (a11y): alt text, ARIA attributes, roles, keyboard navigation, focus management, and testing tools for inclusive web pages.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#html">HTML</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 20: Accessibility in HTML (a11y)</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>Web Accessibility</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Intermediate</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor, any modern browser, screen reader (optional)</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p><strong>Accessibility</strong> (often written as <strong>a11y</strong> — "a" + 11 letters + "y") means building pages that everyone can use — including people who are blind, deaf, motor-impaired, or using assistive technology. It is not optional: it is a legal requirement in many countries and improves SEO and usability for everyone.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. Why accessibility matters</h3>
+      <ul>
+        <li><strong>Legal:</strong> Laws like WCAG, ADA, and EU Directive 2016/2102 require accessible websites.</li>
+        <li><strong>Human:</strong> ~15% of the world has some form of disability.</li>
+        <li><strong>SEO:</strong> Search engines read the same signals screen readers use.</li>
+        <li><strong>Universal:</strong> Curb cuts help wheelchairs — they also help cyclists and parents with strollers. Same with accessibility.</li>
+      </ul>
+      <div class="note">
+        <p><strong>WCAG</strong> = Web Content Accessibility Guidelines. The four principles: <strong>POUR</strong> — Perceivable, Operable, Understandable, Robust.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. Start with semantic HTML</h3>
+      <p>The single most important accessibility rule: <strong>use the right tag for the job</strong>.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!-- ✅ Good — semantic, accessible --&gt;
+&lt;nav&gt;
+  &lt;ul&gt;
+    &lt;li&gt;&lt;a href="/"&gt;Home&lt;/a&gt;&lt;/li&gt;
+    &lt;li&gt;&lt;a href="/about"&gt;About&lt;/a&gt;&lt;/li&gt;
+  &lt;/ul&gt;
+&lt;/nav&gt;
+
+&lt;button type="button"&gt;Click me&lt;/button&gt;
+
+&lt;!-- ❌ Bad — divs pretending to be buttons and links --&gt;
+&lt;div class="nav"&gt;
+  &lt;div class="link" onclick="goHome()"&gt;Home&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;div class="button" onclick="doThing()"&gt;Click me&lt;/div&gt;</code></pre>
+      </div>
+      <div class="warning">
+        <p>A <code class="tag-name">&lt;div&gt;</code> with an <code class="attr-name">onclick</code> is <strong>not</strong> a button. Screen readers, keyboard users, and search engines cannot treat it as one.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>3. Alt text on images</h3>
+      <p>Every image needs an <code class="attr-name">alt</code> attribute. Screen readers read it aloud.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!-- ✅ Descriptive alt --&gt;
+&lt;img src="team.jpg"
+     alt="Five team members standing in an office lobby"&gt;
+
+&lt;!-- ✅ Decorative image — empty alt (correct) --&gt;
+&lt;img src="divider.png" alt=""&gt;
+
+&lt;!-- ❌ No alt at all --&gt;
+&lt;img src="team.jpg"&gt;
+
+&lt;!-- ❌ Redundant — "image of" is already implied --&gt;
+&lt;img src="team.jpg" alt="image of team"&gt;
+
+&lt;!-- ❌ File name — useless to a screen reader --&gt;
+&lt;img src="team.jpg" alt="IMG_2026.jpg"&gt;</code></pre>
+      </div>
+      <ul>
+        <li><strong>Functional images</strong> (inside links/buttons) → describe what the image <em>does</em>, e.g. "Search".</li>
+        <li><strong>Decorative images</strong> → use empty <code>alt=""</code>, not <code>alt="decoration"</code>.</li>
+        <li><strong>Complex images</strong> (charts) → provide a short alt and describe in the surrounding text.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>4. Labels and form accessibility</h3>
+      <p>Every input must have a programmatically associated label. Clicking the label focuses the input — helpful for touch and motor-impaired users.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!-- ✅ Explicit label --&gt;
+&lt;label for="email"&gt;Email&lt;/label&gt;
+&lt;input type="email" id="email" name="email"&gt;
+
+&lt;!-- ✅ Wrapping label --&gt;
+&lt;label&gt;
+  &lt;input type="checkbox" name="terms"&gt;
+  I agree to the terms
+&lt;/label&gt;
+
+&lt;!-- ✅ Group related fields --&gt;
+&lt;fieldset&gt;
+  &lt;legend&gt;Shipping method&lt;/legend&gt;
+  &lt;label&gt;&lt;input type="radio" name="ship" value="standard"&gt; Standard&lt;/label&gt;
+  &lt;label&gt;&lt;input type="radio" name="ship" value="express"&gt; Express&lt;/label&gt;
+&lt;/fieldset&gt;
+
+&lt;!-- ❌ Placeholder is not a label --&gt;
+&lt;input type="email" placeholder="Email"&gt;</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Placeholders are not labels.</strong> They disappear when the user types, and screen readers treat them inconsistently.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>5. Keyboard navigation</h3>
+      <p>Some users cannot use a mouse. Everything that works with a click must also work with the keyboard.</p>
+      <ul>
+        <li><kbd>Tab</kbd> — move forward through focusable elements.</li>
+        <li><kbd>Shift</kbd> + <kbd>Tab</kbd> — move backward.</li>
+        <li><kbd>Enter</kbd> — activate a link or button.</li>
+        <li><kbd>Space</kbd> — activate a button or checkbox.</li>
+        <li><kbd>Esc</kbd> — close a dialog or dropdown.</li>
+      </ul>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!-- Native focusable elements — no extra work needed --&gt;
+&lt;a href="/page"&gt;Link&lt;/a&gt;
+&lt;button&gt;Button&lt;/button&gt;
+&lt;input type="text"&gt;
+&lt;select&gt;&lt;option&gt;Choose&lt;/option&gt;&lt;/select&gt;
+
+&lt;!-- Custom element with tabindex — use sparingly --&gt;
+&lt;div tabindex="0" role="button"
+     onclick="doThing()"
+     onkeydown="if(event.key==='Enter'||event.key===' ')doThing()"&gt;
+  Custom button
+&lt;/div&gt;</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Best practice:</strong> Avoid <code>tabindex</code> above <code>0</code>. Use native elements whenever possible.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>6. ARIA — roles, states, and properties</h3>
+      <p><strong>ARIA</strong> = Accessible Rich Internet Applications. ARIA adds meaning when native HTML is not enough — for complex widgets like tabs, sliders, or live regions.</p>
+      <table>
+        <thead>
+          <tr><th>Attribute</th><th>Purpose</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code class="attr-name">role</code></td><td>What the element <em>is</em> (button, dialog, navigation, etc.)</td></tr>
+          <tr><td><code class="attr-name">aria-label</code></td><td>An accessible name when no visible text exists</td></tr>
+          <tr><td><code class="attr-name">aria-labelledby</code></td><td>Points to the id of a visible label</td></tr>
+          <tr><td><code class="attr-name">aria-describedby</code></td><td>Points to the id of descriptive text</td></tr>
+          <tr><td><code class="attr-name">aria-hidden</code></td><td>Hides decorative elements from screen readers</td></tr>
+          <tr><td><code class="attr-name">aria-live</code></td><td>Announces dynamic changes (<code>polite</code> or <code>assertive</code>)</td></tr>
+          <tr><td><code class="attr-name">aria-expanded</code></td><td>State of collapsible widgets: <code>true</code> / <code>false</code></td></tr>
+          <tr><td><code class="attr-name">aria-current</code></td><td>Marks the current item in a navigation</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!-- Icon-only button — needs a label --&gt;
+&lt;button aria-label="Close dialog"&gt;
+  &lt;svg&gt;&lt;!-- X icon --&gt;&lt;/svg&gt;
+&lt;/button&gt;
+
+&lt;!-- Current page in navigation --&gt;
+&lt;nav&gt;
+  &lt;a href="/"&gt;Home&lt;/a&gt;
+  &lt;a href="/about" aria-current="page"&gt;About&lt;/a&gt;
+&lt;/nav&gt;
+
+&lt;!-- Live region for status messages --&gt;
+&lt;p aria-live="polite"&gt;Saving...&lt;/p&gt;
+
+&lt;!-- Decorative icon hidden from screen readers --&gt;
+&lt;span aria-hidden="true"&gt;🎉&lt;/span&gt; Welcome!
+
+&lt;!-- Custom collapsible --&gt;
+&lt;button aria-expanded="false"
+        aria-controls="menu-1"
+        onclick="toggleMenu()"&gt;
+  Menu
+&lt;/button&gt;
+&lt;ul id="menu-1" hidden&gt;&lt;!-- items --&gt;&lt;/ul&gt;</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>First rule of ARIA:</strong> don't use ARIA if a native HTML element does the job. A real <code class="tag-name">&lt;button&gt;</code> beats <code>&lt;div role="button"&gt;</code> every time.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>7. Focus management</h3>
+      <p>When content changes (modals open, menus expand), you should move focus to a sensible place.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;button id="openBtn"&gt;Open dialog&lt;/button&gt;
+
+&lt;dialog id="dlg"&gt;
+  &lt;h2 id="dlgTitle"&gt;Confirm&lt;/h2&gt;
+  &lt;p&gt;Continue?&lt;/p&gt;
+  &lt;button id="closeBtn"&gt;Close&lt;/button&gt;
+&lt;/dialog&gt;
+
+&lt;script&gt;
+  const dlg = document.getElementById('dlg');
+  const openBtn = document.getElementById('openBtn');
+  const closeBtn = document.getElementById('closeBtn');
+
+  openBtn.addEventListener('click', () =&gt; {
+    dlg.showModal();
+    closeBtn.focus();               // move focus into the dialog
+  });
+
+  closeBtn.addEventListener('click', () =&gt; {
+    dlg.close();
+    openBtn.focus();                // return focus to where it was
+  });
+&lt;/script&gt;</code></pre>
+      </div>
+      <ul>
+        <li><strong>Do not use <code>display:none</code></strong> on focusable elements you only want invisible temporarily — they cannot receive focus.</li>
+        <li><strong>Skip link:</strong> add a "Skip to content" link at the top of the page for keyboard users.</li>
+      </ul>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!-- Skip link — visible only when focused --&gt;
+&lt;a href="#main" class="skip-link"&gt;Skip to main content&lt;/a&gt;
+
+&lt;main id="main"&gt;
+  &lt;h1&gt;Welcome&lt;/h1&gt;
+&lt;/main&gt;
+
+&lt;style&gt;
+  .skip-link {
+    position: absolute;
+    left: -9999px;
+  }
+  .skip-link:focus {
+    left: 1rem;
+    top: 1rem;
+    background: #000;
+    color: #fff;
+    padding: 0.5rem 1rem;
+  }
+&lt;/style&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. Color contrast</h3>
+      <p>Text must have enough contrast against its background. WCAG minimums:</p>
+      <table>
+        <thead>
+          <tr><th>Level</th><th>Normal text</th><th>Large text (18pt+/14pt bold)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>AA (minimum)</td><td>4.5:1</td><td>3:1</td></tr>
+          <tr><td>AAA (enhanced)</td><td>7:1</td><td>4.5:1</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!-- ✅ Good contrast --&gt;
+&lt;p style="color:#111827; background:#ffffff;"&gt;Readable&lt;/p&gt;
+
+&lt;!-- ❌ Fails contrast check --&gt;
+&lt;p style="color:#cccccc; background:#eeeeee;"&gt;Hard to read&lt;/p&gt;</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Never rely on color alone</strong> to convey meaning. Add text or an icon. For example, instead of a red border for an error, also show "⚠ Error: ...".</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>9. Language and document structure</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;           &lt;!-- helps screen readers choose voice --&gt;
+  &lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;title&gt;Page Title&lt;/title&gt;  &lt;!-- required for a11y --&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;h1&gt;Main heading&lt;/h1&gt;     &lt;!-- one per page --&gt;
+    &lt;h2&gt;Section&lt;/h2&gt;          &lt;!-- do not skip levels --&gt;
+    &lt;h3&gt;Subsection&lt;/h3&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+      <ul>
+        <li><strong>Language:</strong> set <code class="attr-name">lang</code> on <code class="tag-name">&lt;html&gt;</code> and override with <code class="attr-name">lang</code> on any block that switches language.</li>
+        <li><strong>Headings:</strong> use them as an outline. Screen readers navigate by headings.</li>
+        <li><strong>Page title:</strong> every page needs a unique, descriptive <code class="tag-name">&lt;title&gt;</code>.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>10. Testing tools</h3>
+      <table>
+        <thead>
+          <tr><th>Tool</th><th>What it checks</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Lighthouse</strong> (in Chrome DevTools)</td><td>Overall accessibility score, contrast, missing alt</td></tr>
+          <tr><td><strong>axe DevTools</strong> (browser extension)</td><td>Detailed ARIA and contrast issues</td></tr>
+          <tr><td><strong>WAVE</strong> (webaim.org)</td><td>Visual annotations on the page</td></tr>
+          <tr><td><strong>NVDA</strong> (Windows، free)</td><td>Screen reader to test real usage</td></tr>
+          <tr><td><strong>VoiceOver</strong> (macOS/iOS، built-in)</td><td>Screen reader</td></tr>
+          <tr><td><strong>Keyboard only</strong></td><td>Unplug the mouse and Tab through the page</td></tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <p>Automated tools catch ~30% of issues. Manual testing (keyboard + screen reader) catches the rest.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>11. Common accessibility mistakes</h3>
+      <ul>
+        <li>❌ Using <code class="tag-name">&lt;div&gt;</code> or <code class="tag-name">&lt;span&gt;</code> as buttons or links.</li>
+        <li>❌ Removing default focus outline with <code>outline: none</code> and not replacing it.</li>
+        <li>❌ Using placeholder text instead of <code class="tag-name">&lt;label&gt;</code>.</li>
+        <li>❌ Missing or lazy <code class="attr-name">alt</code> text (e.g. <code>alt="image"</code>).</li>
+        <li>❌ Poor color contrast.</li>
+        <li>❌ Auto-playing video or audio with sound.</li>
+        <li>❌ Skipping heading levels (<code>h1</code> → <code>h4</code>).</li>
+        <li>❌ Using ARIA when a native element exists.</li>
+        <li>❌ Text inside images that screen readers cannot read.</li>
+        <li>❌ Forms without associated labels.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>12. Complete accessible page example</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+  &lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport"
+          content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;Accessible Page — Tech Learn&lt;/title&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+
+    &lt;!-- Skip link for keyboard users --&gt;
+    &lt;a href="#main"&gt;Skip to main content&lt;/a&gt;
+
+    &lt;header&gt;
+      &lt;h1&gt;My Accessible Site&lt;/h1&gt;
+      &lt;nav aria-label="Main navigation"&gt;
+        &lt;ul&gt;
+          &lt;li&gt;&lt;a href="/" aria-current="page"&gt;Home&lt;/a&gt;&lt;/li&gt;
+          &lt;li&gt;&lt;a href="/about"&gt;About&lt;/a&gt;&lt;/li&gt;
+        &lt;/ul&gt;
+      &lt;/nav&gt;
+    &lt;/header&gt;
+
+    &lt;main id="main"&gt;
+      &lt;article&gt;
+        &lt;h2&gt;Welcome&lt;/h2&gt;
+        &lt;p&gt;This page follows accessibility best practices.&lt;/p&gt;
+
+        &lt;figure&gt;
+          &lt;img src="hero.jpg"
+               alt="Team collaborating around a laptop"
+               width="800" height="500"&gt;
+          &lt;figcaption&gt;Our team at work&lt;/figcaption&gt;
+        &lt;/figure&gt;
+
+        &lt;form&gt;
+          &lt;label for="email"&gt;Email address&lt;/label&gt;
+          &lt;input type="email" id="email" name="email" required&gt;
+
+          &lt;button type="submit" aria-label="Subscribe to newsletter"&gt;
+            Subscribe
+          &lt;/button&gt;
+        &lt;/form&gt;
+      &lt;/article&gt;
+    &lt;/main&gt;
+
+    &lt;footer&gt;
+      &lt;p&gt;&amp;copy; 2026 My Site&lt;/p&gt;
+    &lt;/footer&gt;
+
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>13. Accessibility checklist</h3>
+      <ul>
+        <li>✅ Set <code class="attr-name">lang</code> on <code class="tag-name">&lt;html&gt;</code>.</li>
+        <li>✅ One <code class="tag-name">&lt;h1&gt;</code> per page; do not skip heading levels.</li>
+        <li>✅ Every image has meaningful <code class="attr-name">alt</code> (or empty <code>alt=""</code> for decorative).</li>
+        <li>✅ Every form input has a <code class="tag-name">&lt;label&gt;</code>.</li>
+        <li>✅ All interactive elements are keyboard-accessible.</li>
+        <li>✅ Focus outline is visible (never remove without replacement).</li>
+        <li>✅ Color contrast meets WCAG AA (4.5:1).</li>
+        <li>✅ Never use color alone to convey meaning.</li>
+        <li>✅ Buttons and links use native tags (<code class="tag-name">&lt;button&gt;</code>, <code class="tag-name">&lt;a&gt;</code>).</li>
+        <li>✅ ARIA only when native HTML cannot do the job.</li>
+        <li>✅ Test with keyboard and a screen reader.</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>Lighthouse reports low contrast</strong> — Use a contrast checker and pick darker/lighter colors until you hit 4.5:1.</li>
+    <li><strong>Screen reader reads "link link link"</strong> — Your link text is not descriptive. Use text like "Read the accessibility guide", not "Click here".</li>
+    <li><strong>Button does not work with keyboard</strong> — You used <code class="tag-name">&lt;div&gt;</code> with <code>onclick</code>. Replace with a real <code class="tag-name">&lt;button&gt;</code>.</li>
+    <li><strong>Focus jumps unexpectedly</strong> — Track focus when hiding/showing elements. Do not use <code>display:none</code> on focusable elements.</li>
+    <li><strong>Form fields not announced</strong> — Add a <code class="tag-name">&lt;label&gt;</code> with <code class="attr-name">for</code> matching the input's <code class="attr-name">id</code>.</li>
+    <li><strong>Dialog focus escapes</strong> — Use the native <code class="tag-name">&lt;dialog&gt;</code> element with <code>showModal()</code>; it manages focus automatically.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now know the principles of web accessibility: start with semantic HTML, provide <code class="attr-name">alt</code> text and labels, make everything keyboard-accessible, use ARIA only when needed, meet contrast requirements, and test with real tools. Accessibility is not extra work — it is good engineering. In the next lesson, you will learn HTML best practices for performance and clean code.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="html-lesson-19.html">← Lesson 19: Responsive &amp;amp; Modern HTML</a><a href="html-lesson-21.html">Lesson 21: HTML Best Practices &amp;amp; Performance →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

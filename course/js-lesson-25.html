@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 25: Performance &amp; Optimization – CodeSteps</title>
+<meta name="description" content="Learn JavaScript performance: measure with performance.now, debounce, throttle, efficient DOM, requestAnimationFrame, Web Workers and profiling.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#javascript">JavaScript</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 25: Performance &amp; Optimization</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>Performance</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Advanced</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor, any modern browser, DevTools</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>Fast software feels better. Slow software loses users — a 1-second delay drops conversions by 7%، a 3-second load loses half your visitors. This lesson teaches you the practical techniques that make JavaScript fast: measuring، batching، throttling, avoiding layout thrashing, and moving heavy work off the main thread.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. Why performance matters</h3>
+      <ul>
+        <li><strong>User experience</strong> — 100ms feels instant; 1s breaks focus; 10s loses the user.</li>
+        <li><strong>SEO</strong> — Core Web Vitals are ranking factors.</li>
+        <li><strong>Battery</strong> — inefficient code drains phones.</li>
+        <li><strong>Scale</strong> — a small inefficiency that runs 10,000 times becomes a big problem.</li>
+      </ul>
+      <div class="note">
+        <p><strong>Rule of thumb:</strong> do not optimize what you have not measured. Gut feelings are usually wrong.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. Measuring — performance.now()</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// High-resolution timestamp — accurate to microseconds
+const t0 = performance.now();
+
+// ... the work you want to measure ...
+let sum = 0;
+for (let i = 0; i &lt; 1_000_000; i++) sum += i;
+
+const t1 = performance.now();
+console.log(`Took ${(t1 - t0).toFixed(2)} ms`);
+
+// Simpler with console.time
+console.time('loop');
+for (let i = 0; i &lt; 1_000_000; i++) sum += i;
+console.timeEnd('loop');   // "loop: 3.45ms"</code></pre>
+      </div>
+      <div class="note">
+        <p><strong><code>performance.now()</code> never jumps backward and is not affected by system clock changes.</strong> Use it, not <code>Date.now()</code>، for measuring duration.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>3. Live demo — see how big the difference is</h3>
+      <div class="demo-box">
+        <div class="demo-output">
+          <button id="perf-1m" class="demo-btn">Loop 1M (fast)</button>
+          <button id="perf-100m" class="demo-btn">Loop 100M (slow)</button>
+          <pre id="perf-out" style="margin-top: 12px; padding: 12px; background: white; border: 1px solid #e5e7eb; border-radius: 6px; font-size: 13px; min-height: 60px;">Ready.</pre>
+        </div>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const out = document.getElementById('perf-out');
+
+document.getElementById('perf-1m').addEventListener('click', () =&gt; {
+  const t0 = performance.now();
+  let sum = 0;
+  for (let i = 0; i &lt; 1_000_000; i++) sum += i;
+  const t1 = performance.now();
+  out.textContent = `1M iterations: ${(t1 - t0).toFixed(2)} ms (sum: ${sum})`;
+});
+
+document.getElementById('perf-100m').addEventListener('click', () =&gt; {
+  const t0 = performance.now();
+  let sum = 0;
+  for (let i = 0; i &lt; 100_000_000; i++) sum += i;
+  const t1 = performance.now();
+  out.textContent = `100M iterations: ${(t1 - t0).toFixed(2)} ms (sum: ${sum})`;
+});</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>The 100M loop will freeze the page for a second or two.</strong> That is the point — you will feel the main thread blocking. This is exactly what you want to avoid in production.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. Debounce — wait until the user stops</h3>
+      <p>Use for search inputs، autosave, form validation — anything that should fire only once the user pauses.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">function debounce(fn, delay = 300) {
+  let timer;
+  return function (...args) {
+    clearTimeout(timer);
+    timer = setTimeout(() =&gt; fn.apply(this, args), delay);
+  };
+}
+
+// Usage — fires only 300ms after the last keystroke
+const search = debounce((query) =&gt; {
+  console.log('Searching for:', query);
+}, 300);
+
+input.addEventListener('input', (e) =&gt; search(e.target.value));</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>5. Throttle — fire at most once every N ms</h3>
+      <p>Use for scroll، resize، mousemove — events that fire dozens of times per second.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">function throttle(fn, limit = 200) {
+  let lastCall = 0;
+  return function (...args) {
+    const now = Date.now();
+    if (now - lastCall &gt;= limit) {
+      lastCall = now;
+      fn.apply(this, args);
+    }
+  };
+}
+
+// Usage — fires at most 5 times per second during scroll
+window.addEventListener('scroll', throttle(() =&gt; {
+  console.log('Scroll position:', window.scrollY);
+}, 200));</code></pre>
+      </div>
+      <table>
+        <thead>
+          <tr><th></th><th>Debounce</th><th>Throttle</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Fires</td><td>After events stop</td><td>Regularly during events</td></tr>
+          <tr><td>Use for</td><td>Input، autosave, validation</td><td>Scroll، resize, mousemove</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>6. Live demo — debounce vs throttle</h3>
+      <div class="demo-box">
+        <div class="demo-output">
+          <input id="perf-input" type="text" placeholder="Type quickly here..." style="padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 6px; width: 100%;">
+          <div style="margin-top: 12px; font-size: 14px;">
+            <p>Raw events: <strong id="perf-raw">0</strong></p>
+            <p>Debounced (300ms): <strong id="perf-debounced">0</strong></p>
+            <p>Throttled (500ms): <strong id="perf-throttled">0</strong></p>
+          </div>
+        </div>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const input = document.getElementById('perf-input');
+const rawEl = document.getElementById('perf-raw');
+const debEl = document.getElementById('perf-debounced');
+const thrEl = document.getElementById('perf-throttled');
+
+let raw = 0, deb = 0, thr = 0;
+
+function debounce(fn, delay) {
+  let timer;
+  return (...args) =&gt; {
+    clearTimeout(timer);
+    timer = setTimeout(() =&gt; fn(...args), delay);
+  };
+}
+
+function throttle(fn, limit) {
+  let last = 0;
+  return (...args) =&gt; {
+    const now = Date.now();
+    if (now - last &gt;= limit) {
+      last = now;
+      fn(...args);
+    }
+  };
+}
+
+const onDebounced = debounce(() =&gt; debEl.textContent = ++deb, 300);
+const onThrottled = throttle(() =&gt; thrEl.textContent = ++thr, 500);
+
+input.addEventListener('input', () =&gt; {
+  rawEl.textContent = ++raw;
+  onDebounced();
+  onThrottled();
+});</code></pre>
+      </div>
+      <p>Type quickly — raw counts every keystroke. Debounce only fires when you pause. Throttle fires at most every 500ms.</p>
+    </li>
+
+    <li>
+      <h3>7. Efficient DOM — batch your changes</h3>
+      <p>The DOM is slow. Every change triggers style recalculation and layout.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// ❌ Bad — 1000 layout recalculations
+const list = document.getElementById('list');
+for (let i = 0; i &lt; 1000; i++) {
+  const li = document.createElement('li');
+  li.textContent = `Item ${i}`;
+  list.appendChild(li);   // reflow every time
+}
+
+// ✅ Good — one reflow at the end
+const fragment = document.createDocumentFragment();
+for (let i = 0; i &lt; 1000; i++) {
+  const li = document.createElement('li');
+  li.textContent = `Item ${i}`;
+  fragment.appendChild(li);
+}
+list.appendChild(fragment);   // one insertion, one reflow</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// ❌ Bad — reads and writes interleaved (layout thrashing)
+items.forEach(item =&gt; {
+  const height = item.offsetHeight;    // forces layout
+  item.style.height = height + 10 + 'px';  // forces another layout
+});
+
+// ✅ Good — read all, then write all
+const heights = items.map(item =&gt; item.offsetHeight);  // reads
+items.forEach((item, i) =&gt; {
+  item.style.height = heights[i] + 10 + 'px';          // writes
+});</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Never mix DOM reads and writes in a loop.</strong> It forces the browser to recalculate layout on every iteration — this is called <em>layout thrashing</em>.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. Live demo — 1000 items: naive vs fragment</h3>
+      <div class="demo-box">
+        <div class="demo-output">
+          <button id="perf-naive" class="demo-btn">Add 1000 (naive)</button>
+          <button id="perf-fragment" class="demo-btn">Add 1000 (fragment)</button>
+          <button id="perf-clear" class="demo-btn" style="background:#6b7280;">Clear</button>
+          <p style="margin-top: 12px; font-size: 14px;">
+            Last: <strong id="perf-list-out">—</strong>
+          </p>
+          <ul id="perf-list" style="max-height: 200px; overflow: auto; padding-left: 20px; background: white; border: 1px solid #e5e7eb; border-radius: 6px; padding: 12px 20px; font-size: 13px;"></ul>
+        </div>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const list = document.getElementById('perf-list');
+const out = document.getElementById('perf-list-out');
+
+document.getElementById('perf-naive').addEventListener('click', () =&gt; {
+  list.replaceChildren();
+  const t0 = performance.now();
+
+  for (let i = 0; i &lt; 1000; i++) {
+    const li = document.createElement('li');
+    li.textContent = `Item ${i}`;
+    list.appendChild(li);
+  }
+
+  out.textContent = `Naive: ${(performance.now() - t0).toFixed(2)} ms`;
+});
+
+document.getElementById('perf-fragment').addEventListener('click', () =&gt; {
+  list.replaceChildren();
+  const t0 = performance.now();
+
+  const fragment = document.createDocumentFragment();
+  for (let i = 0; i &lt; 1000; i++) {
+    const li = document.createElement('li');
+    li.textContent = `Item ${i}`;
+    fragment.appendChild(li);
+  }
+  list.appendChild(fragment);
+
+  out.textContent = `Fragment: ${(performance.now() - t0).toFixed(2)} ms`;
+});
+
+document.getElementById('perf-clear').addEventListener('click', () =&gt; {
+  list.replaceChildren();
+  out.textContent = 'Cleared';
+});</code></pre>
+      </div>
+      <p>Click both — on fast machines the difference is small for 1000 items, but it grows fast. Try 10,000 in a real project.</p>
+    </li>
+
+    <li>
+      <h3>9. requestAnimationFrame — smooth animations</h3>
+      <p>Instead of <code>setInterval</code> for animations, use <code>requestAnimationFrame</code> — it syncs with the browser's refresh rate.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// ❌ setInterval — not synced, can stutter
+let x = 0;
+setInterval(() =&gt; {
+  x++;
+  element.style.transform = `translateX(${x}px)`;
+}, 16);   // "60fps" — but never actually 60fps
+
+// ✅ requestAnimationFrame — always smooth
+let x2 = 0;
+function animate() {
+  x2 = (x2 + 2) % 400;
+  element.style.transform = `translateX(${x2}px)`;
+  requestAnimationFrame(animate);   // next frame
+}
+requestAnimationFrame(animate);</code></pre>
+      </div>
+      <ul>
+        <li>Runs once per frame — typically 60Hz or 120Hz.</li>
+        <li>Automatically pauses in background tabs — saves battery.</li>
+        <li>Ideal for animation، scroll effects، game loops.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>10. Live demo — smooth animation with rAF</h3>
+      <div class="demo-box">
+        <div class="demo-output">
+          <div style="height: 60px; background: white; border: 1px solid #e5e7eb; border-radius: 6px; position: relative; overflow: hidden;">
+            <div id="perf-ball" style="position: absolute; left: 0; top: 15px; width: 30px; height: 30px; background: #1e40af; border-radius: 50%;"></div>
+          </div>
+          <button id="perf-animate" class="demo-btn" style="margin-top: 12px;">Animate</button>
+        </div>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const ball = document.getElementById('perf-ball');
+const container = ball.parentElement;
+
+let pos = 0;
+let direction = 1;
+let running = false;
+
+function frame() {
+  pos += 3 * direction;
+
+  if (pos + 30 &gt;= container.clientWidth || pos &lt;= 0) {
+    direction *= -1;
+  }
+
+  ball.style.transform = `translateX(${pos}px)`;
+
+  if (running) requestAnimationFrame(frame);
+}
+
+document.getElementById('perf-animate').addEventListener('click', () =&gt; {
+  running = !running;
+  if (running) requestAnimationFrame(frame);
+});</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>11. Lazy loading — load only what is needed</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Images — native lazy loading
+&lt;img src="hero.webp" loading="lazy" width="1200" height="600" alt="..."&gt;
+
+// Code — dynamic import, loaded only when needed
+async function openEditor() {
+  const { Editor } = await import('./editor.js');
+  new Editor().mount();
+}
+
+// IntersectionObserver — load when scrolled into view
+const observer = new IntersectionObserver((entries) =&gt; {
+  entries.forEach(async (entry) =&gt; {
+    if (!entry.isIntersecting) return;
+    const { renderChart } = await import('./chart.js');
+    renderChart(entry.target);
+    observer.unobserve(entry.target);
+  });
+}, { rootMargin: '100px' });
+
+document.querySelectorAll('.chart').forEach(el =&gt; observer.observe(el));</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>12. Web Workers — move heavy work off the main thread</h3>
+      <p>Heavy computation freezes the UI. A Web Worker runs it in a separate thread.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// worker.js
+self.onmessage = (event) =&gt; {
+  const { n } = event.data;
+  let sum = 0;
+  for (let i = 0; i &lt; n; i++) sum += i;
+  self.postMessage({ sum, n });
+};
+
+// main.js
+const worker = new Worker('worker.js');
+
+worker.postMessage({ n: 100_000_000 });
+
+worker.onmessage = (event) =&gt; {
+  console.log('Result:', event.data.sum);
+};
+
+// The page never freezes — the heavy loop runs in the background</code></pre>
+      </div>
+      <table>
+        <thead>
+          <tr><th></th><th>Main thread</th><th>Web Worker</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>DOM access</td><td>✅ Yes</td><td>❌ No</td></tr>
+          <tr><td>Blocks UI</td><td>✅ Yes</td><td>❌ No</td></tr>
+          <tr><td>Best for</td><td>Rendering، events</td><td>Parsing، computing</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>13. Live demo — heavy work blocking the UI</h3>
+      <div class="demo-box">
+        <div class="demo-output">
+          <button id="perf-block" class="demo-btn">Block UI (heavy loop)</button>
+          <button id="perf-check" class="demo-btn" style="background:#16a34a;">Click me (should respond)</button>
+          <p style="margin-top: 12px; font-size: 13px; color: #6b7280;">
+            Try clicking "Block UI" first، then immediately click "Click me" — the second click will not respond until the loop finishes.
+          </p>
+          <p style="font-size: 14px;">Clicks: <strong id="perf-clicks">0</strong></p>
+        </div>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const clicks = document.getElementById('perf-clicks');
+let count = 0;
+
+document.getElementById('perf-check').addEventListener('click', () =&gt; {
+  clicks.textContent = ++count;
+});
+
+document.getElementById('perf-block').addEventListener('click', () =&gt; {
+  // ❌ This blocks the whole page for ~2 seconds
+  let sum = 0;
+  for (let i = 0; i &lt; 300_000_000; i++) sum += i;
+  console.log('Sum:', sum);
+});
+
+// ✅ In production, this work would be moved to a Web Worker</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>14. Memory — avoid leaks</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// ❌ Leak — listener never removed
+function attach() {
+  const el = document.querySelector('#button');
+  el.addEventListener('click', () =&gt; doSomething());
+  // element removed from DOM elsewhere, but listener and closure stay alive
+}
+
+// ✅ Clean up when done
+function attachAndCleanup() {
+  const el = document.querySelector('#button');
+
+  function handleClick() { doSomething(); }
+  el.addEventListener('click', handleClick);
+
+  return function cleanup() {
+    el.removeEventListener('click', handleClick);
+  };
+}
+
+const cleanup = attachAndCleanup();
+// call cleanup() when the element is removed
+
+// ✅ Modern — AbortController for bulk cleanup
+const controller = new AbortController();
+
+el.addEventListener('click', handler, { signal: controller.signal });
+el.addEventListener('scroll', handler2, { signal: controller.signal });
+
+// Remove all listeners at once
+controller.abort();</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Common leaks:</strong> forgotten timers (<code>setInterval</code>), detached DOM nodes with listeners, growing arrays in global scope, and closures holding big data forever.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>15. Profiling with DevTools Performance tab</h3>
+      <ol>
+        <li>Open DevTools → <strong>Performance</strong> tab.</li>
+        <li>Click the record button (⏺).</li>
+        <li>Interact with the page — click، scroll, trigger the slow code.</li>
+        <li>Stop recording.</li>
+        <li>Read the flame chart:
+          <ul>
+            <li><strong>Long tasks</strong> — anything over 50ms blocks interactions.</li>
+            <li><strong>Scripting</strong> — JS execution time.</li>
+            <li><strong>Rendering</strong> — style and layout.</li>
+            <li><strong>Painting</strong> — pixel drawing.</li>
+          </ul>
+        </li>
+        <li>Click a task to see the call tree — which function took the time.</li>
+      </ol>
+      <div class="note">
+        <p><strong>Aim for tasks under 50ms.</strong> Anything over that is felt by the user as lag. If one function dominates, that is your optimization target.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>16. Complete example — a fast search</h3>
+      <p>Combines debounce، efficient DOM, and performance measurement.</p>
+      <div class="demo-box">
+        <div class="demo-output">
+          <input id="perf-search" type="text" placeholder="Search 10,000 items..." style="padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 6px; width: 100%;">
+          <p style="margin-top: 8px; font-size: 13px; color: #6b7280;">
+            <span id="perf-search-info">Type to search…</span>
+          </p>
+          <ul id="perf-search-results" style="max-height: 200px; overflow: auto; list-style: none; padding: 0; margin-top: 8px;"></ul>
+        </div>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Generate a large dataset
+const items = Array.from({ length: 10_000 }, (_, i) =&gt; ({
+  id: i,
+  name: `Item ${i} - ${Math.random().toString(36).slice(2, 8)}`
+}));
+
+const input = document.getElementById('perf-search');
+const info = document.getElementById('perf-search-info');
+const results = document.getElementById('perf-search-results');
+
+// Debounced search
+function debounce(fn, delay) {
+  let timer;
+  return (...args) =&gt; {
+    clearTimeout(timer);
+    timer = setTimeout(() =&gt; fn(...args), delay);
+  };
+}
+
+const search = debounce((query) =&gt; {
+  const t0 = performance.now();
+
+  const q = query.toLowerCase();
+  const matches = q
+    ? items.filter(item =&gt; item.name.toLowerCase().includes(q)).slice(0, 20)
+    : [];
+
+  const t1 = performance.now();
+
+  // Batch DOM updates with a fragment
+  const fragment = document.createDocumentFragment();
+  matches.forEach(item =&gt; {
+    const li = document.createElement('li');
+    li.textContent = item.name;
+    li.style.cssText = 'padding: 8px 12px; border-bottom: 1px solid #f3f4f6; font-size: 13px;';
+    fragment.appendChild(li);
+  });
+
+  results.replaceChildren(fragment);
+  info.textContent = `Found ${matches.length} matches in ${(t1 - t0).toFixed(2)} ms`;
+}, 250);
+
+input.addEventListener('input', (e) =&gt; search(e.target.value));</code></pre>
+      </div>
+      <p>Type a query — notice the info line shows the exact search time. Thanks to debouncing, it does not run on every keystroke.</p>
+    </li>
+
+    <li>
+      <h3>17. Best practices</h3>
+      <ul>
+        <li>✅ Measure before you optimize — <code>performance.now()</code> and the Performance tab.</li>
+        <li>✅ Debounce inputs — never run expensive work on every keystroke.</li>
+        <li>✅ Throttle scroll, resize, and mousemove events.</li>
+        <li>✅ Use <code>DocumentFragment</code> for bulk DOM insertion.</li>
+        <li>✅ Never mix DOM reads and writes — batch them.</li>
+        <li>✅ Use <code>requestAnimationFrame</code> for anything visual.</li>
+        <li>✅ Lazy-load images and split code with dynamic <code>import()</code>.</li>
+        <li>✅ Move heavy computation to Web Workers.</li>
+        <li>✅ Clean up listeners, timers, and observers when no longer needed.</li>
+        <li>✅ Profile in DevTools — aim for tasks under 50ms.</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>Page freezes when a button is clicked</strong> — You are running heavy synchronous work. Move it to a Web Worker, split into chunks, or <code>await</code> between batches.</li>
+    <li><strong>Scroll feels laggy</strong> — You are doing DOM reads/writes on every scroll event. Throttle the handler and use <code>requestAnimationFrame</code>.</li>
+    <li><strong>Adding 5000 DOM nodes is slow</strong> — Use <code>DocumentFragment</code> or build HTML strings and set <code>innerHTML</code> once.</li>
+    <li><strong>Animation stutters</strong> — You are using <code>setInterval</code>. Switch to <code>requestAnimationFrame</code>.</li>
+    <li><strong>Memory grows over time</strong> — Event listeners، timers, or closures are not cleaned up. Use <code>AbortController</code>، <code>clearInterval</code>، and remove listeners.</li>
+    <li><strong>Performance tab shows many small tasks</strong> — Not a problem. Focus on the <strong>long tasks</strong> (over 50ms).</li>
+    <li><strong>Optimizing makes code unreadable</strong> — Only optimize what DevTools shows as slow. Readable code beats micro-optimizations.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now know how to make JavaScript fast: measuring with <code>performance.now()</code>، debouncing inputs، throttling scroll، batching DOM changes, avoiding layout thrashing, animating with <code>requestAnimationFrame</code>، lazy-loading code، moving heavy work to Web Workers, avoiding memory leaks, and profiling with DevTools. Performance is a discipline — measure, optimize the bottleneck, verify. In the next lesson, you will learn JavaScript patterns and best practices — how to write code that is not just fast, but maintainable.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="js-lesson-24.html">← Lesson 24: Debugging with DevTools</a><a href="js-lesson-26.html">Lesson 26: JavaScript Patterns &amp;amp; Best Practices →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- ==================== DEMO STYLES ==================== -->
+<style>
+.demo-box {
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 20px;
+  margin: 20px 0;
+}
+.demo-output {
+  font-family: system-ui, sans-serif;
+}
+.demo-output pre {
+  white-space: pre-wrap;
+  font-family: Consolas, Monaco, monospace;
+  overflow: auto;
+  max-height: 260px;
+}
+.demo-btn {
+  padding: 8px 16px;
+  background: #1e40af;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.15s;
+  margin-right: 8px;
+  margin-bottom: 4px;
+}
+.demo-btn:hover { background: #1d4ed8; }
+</style>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+
+<script>
+// ====== Copy button ======
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+
+// ====== highlight.js + live demos ======
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+
+  // --- Demo 1: loop benchmark ---
+  const perf1m = document.getElementById('perf-1m');
+  const perf100m = document.getElementById('perf-100m');
+  const perfOut = document.getElementById('perf-out');
+
+  if (perf1m) {
+    perf1m.addEventListener('click', () => {
+      const t0 = performance.now();
+      let sum = 0;
+      for (let i = 0; i < 1_000_000; i++) sum += i;
+      const t1 = performance.now();
+      perfOut.textContent = `1M iterations: ${(t1 - t0).toFixed(2)} ms (sum: ${sum})`;
+    });
+
+    perf100m.addEventListener('click', () => {
+      perfOut.textContent = 'Running 100M iterations...';
+      setTimeout(() => {
+        const t0 = performance.now();
+        let sum = 0;
+        for (let i = 0; i < 100_000_000; i++) sum += i;
+        const t1 = performance.now();
+        perfOut.textContent = `100M iterations: ${(t1 - t0).toFixed(2)} ms (sum: ${sum})`;
+      }, 20);
+    });
+  }
+
+  // --- Demo 2: debounce vs throttle ---
+  const perfInput = document.getElementById('perf-input');
+  if (perfInput) {
+    const rawEl = document.getElementById('perf-raw');
+    const debEl = document.getElementById('perf-debounced');
+    const thrEl = document.getElementById('perf-throttled');
+
+    let raw = 0, deb = 0, thr = 0;
+
+    const debounce = (fn, delay) => {
+      let timer;
+      return (...args) => {
+        clearTimeout(timer);
+        timer = setTimeout(() => fn(...args), delay);
+      };
+    };
+
+    const throttle = (fn, limit) => {
+      let last = 0;
+      return (...args) => {
+        const now = Date.now();
+        if (now - last >= limit) {
+          last = now;
+          fn(...args);
+        }
+      };
+    };
+
+    const onDebounced = debounce(() => debEl.textContent = ++deb, 300);
+    const onThrottled = throttle(() => thrEl.textContent = ++thr, 500);
+
+    perfInput.addEventListener('input', () => {
+      rawEl.textContent = ++raw;
+      onDebounced();
+      onThrottled();
+    });
+  }
+
+  // --- Demo 3: DOM insertion (naive vs fragment) ---
+  const perfList = document.getElementById('perf-list');
+  if (perfList) {
+    const listOut = document.getElementById('perf-list-out');
+
+    document.getElementById('perf-naive').addEventListener('click', () => {
+      perfList.replaceChildren();
+      const t0 = performance.now();
+      for (let i = 0; i < 1000; i++) {
+        const li = document.createElement('li');
+        li.textContent = `Item ${i}`;
+        perfList.appendChild(li);
+      }
+      listOut.textContent = `Naive: ${(performance.now() - t0).toFixed(2)} ms`;
+    });
+
+    document.getElementById('perf-fragment').addEventListener('click', () => {
+      perfList.replaceChildren();
+      const t0 = performance.now();
+      const fragment = document.createDocumentFragment();
+      for (let i = 0; i < 1000; i++) {
+        const li = document.createElement('li');
+        li.textContent = `Item ${i}`;
+        fragment.appendChild(li);
+      }
+      perfList.appendChild(fragment);
+      listOut.textContent = `Fragment: ${(performance.now() - t0).toFixed(2)} ms`;
+    });
+
+    document.getElementById('perf-clear').addEventListener('click', () => {
+      perfList.replaceChildren();
+      listOut.textContent = 'Cleared';
+    });
+  }
+
+  // --- Demo 4: requestAnimationFrame ball ---
+  const ball = document.getElementById('perf-ball');
+  if (ball) {
+    const container = ball.parentElement;
+    let pos = 0, direction = 1, running = false;
+
+    const frame = () => {
+      pos += 3 * direction;
+      if (pos + 30 >= container.clientWidth || pos <= 0) direction *= -1;
+      ball.style.transform = `translateX(${pos}px)`;
+      if (running) requestAnimationFrame(frame);
+    };
+
+    document.getElementById('perf-animate').addEventListener('click', () => {
+      running = !running;
+      if (running) requestAnimationFrame(frame);
+    });
+  }
+
+  // --- Demo 5: blocking UI + click counter ---
+  const perfCheck = document.getElementById('perf-check');
+  if (perfCheck) {
+    const clicksEl = document.getElementById('perf-clicks');
+    let count = 0;
+
+    perfCheck.addEventListener('click', () => {
+      clicksEl.textContent = ++count;
+    });
+
+    document.getElementById('perf-block').addEventListener('click', () => {
+      let sum = 0;
+      for (let i = 0; i < 300_000_000; i++) sum += i;
+      console.log('Sum:', sum);
+    });
+  }
+
+  // --- Demo 6: fast search ---
+  const perfSearch = document.getElementById('perf-search');
+  if (perfSearch) {
+    const items = Array.from({ length: 10_000 }, (_, i) => ({
+      id: i,
+      name: `Item ${i} - ${Math.random().toString(36).slice(2, 8)}`
+    }));
+
+    const info = document.getElementById('perf-search-info');
+    const results = document.getElementById('perf-search-results');
+
+    const debounce = (fn, delay) => {
+      let timer;
+      return (...args) => {
+        clearTimeout(timer);
+        timer = setTimeout(() => fn(...args), delay);
+      };
+    };
+
+    const search = debounce((query) => {
+      const t0 = performance.now();
+      const q = query.toLowerCase();
+      const matches = q
+        ? items.filter(item => item.name.toLowerCase().includes(q)).slice(0, 20)
+        : [];
+      const t1 = performance.now();
+
+      const fragment = document.createDocumentFragment();
+      matches.forEach(item => {
+        const li = document.createElement('li');
+        li.textContent = item.name;
+        li.style.cssText = 'padding: 8px 12px; border-bottom: 1px solid #f3f4f6; font-size: 13px;';
+        fragment.appendChild(li);
+      });
+
+      results.replaceChildren(fragment);
+      info.textContent = `Found ${matches.length} matches in ${(t1 - t0).toFixed(2)} ms`;
+    }, 250);
+
+    perfSearch.addEventListener('input', (e) => search(e.target.value));
+  }
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JavaScript Promise &amp; Async Reference — Complete List – CodeSteps</title>
+<meta name="description" content="Complete JavaScript Promise and async/await reference: create, chain, all, race, any, allSettled, async functions and error handling.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#javascript">JavaScript</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>JavaScript Promise &amp; Async Reference</h1>
+
+  <dl class="guide-meta">
+    <dt>Type</dt>
+    <dd>Quick Reference</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">All Levels</span></dd>
+    <dt>Use</dt>
+    <dd>Bookmark — search (Ctrl+F) to find any method fast</dd>
+    <dt>Last updated</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>Every Promise method، async pattern، and error handling technique. Async code is where most real bugs live — this reference keeps everything in one place.</p>
+
+  <h2>Reference</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. Creating promises</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Basic — resolve / reject
+const p = new Promise((resolve, reject) =&gt; {
+  const ok = true;
+  setTimeout(() =&gt; {
+    if (ok) resolve('Done!');
+    else reject(new Error('Failed'));
+  }, 1000);
+});
+
+// Resolved / rejected shortcuts
+Promise.resolve('value');       // already resolved
+Promise.reject(new Error('x')); // already rejected
+
+// Delay helper — wraps setTimeout
+const delay = ms =&gt; new Promise(resolve =&gt; setTimeout(resolve, ms));
+
+// Await the delay
+await delay(500);</code></pre>
+      </div>
+      <table>
+        <thead>
+          <tr><th>State</th><th>Meaning</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>pending</strong></td><td>Still working</td></tr>
+          <tr><td><strong>fulfilled</strong></td><td>Finished successfully (<code>resolve</code>)</td></tr>
+          <tr><td><strong>rejected</strong></td><td>Failed (<code>reject</code>)</td></tr>
+          <tr><td><strong>settled</strong></td><td>Either fulfilled or rejected</td></tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <p><strong>A promise can only settle once.</strong> The first <code>resolve</code> or <code>reject</code> wins — everything after is ignored.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. Consuming promises — .then / .catch / .finally</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">fetch('/api/user/1')
+  .then(res =&gt; res.json())
+  .then(user =&gt; console.log(user))
+  .catch(err =&gt; console.error('Error:', err))
+  .finally(() =&gt; console.log('Done'));
+
+// Each .then() returns a NEW promise
+const p = fetch('/api/data')
+  .then(res =&gt; res.json())
+  .then(data =&gt; data.items)       // pass value forward
+  .then(items =&gt; items.length)    // chain continues
+  .catch(err =&gt; {                 // catches ANY error above
+    console.error(err);
+    return [];                    // recovered value
+  })
+  .finally(() =&gt; {
+    // cleanup — always runs
+  });
+
+// Chaining returns
+promise.then(x =&gt; x + 1)          // returns a value
+promise.then(x =&gt; Promise.resolve(x + 1))  // returns a promise</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>One <code>.catch()</code> at the end</strong> of a chain catches errors from every step. Add <code>.finally()</code> for cleanup that must run either way.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>3. async / await — the modern way</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// .then() version
+function loadUser() {
+  return fetch('/api/user/1')
+    .then(res =&gt; res.json())
+    .then(user =&gt; user.name);
+}
+
+// async/await — same behavior, cleaner
+async function loadUser() {
+  const res = await fetch('/api/user/1');
+  const user = await res.json();
+  return user.name;
+}
+
+// await only inside async
+async function main() {
+  const name = await loadUser();
+  console.log(name);
+}
+
+// async functions ALWAYS return a promise
+loadUser() instanceof Promise;      // true
+
+// Top-level await — ES modules only
+const data = await fetch('/api/data').then(r =&gt; r.json());</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong><code>await</code> only pauses the current <code>async</code> function، not the whole program.</strong> Everything else keeps running.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. Error handling with async/await</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// try / catch — the standard pattern
+async function load() {
+  try {
+    const res = await fetch('/api/data');
+
+    // ⚠️ fetch does NOT reject on HTTP errors
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+    return await res.json();
+  } catch (err) {
+    console.error('Load failed:', err.message);
+    return null;
+  } finally {
+    console.log('Finished');
+  }
+}
+
+// ❌ Common bug — forgetting await inside try
+async function bad() {
+  try {
+    fetch('/api');               // no await — error escapes
+  } catch (err) {
+    // never runs
+  }
+}
+
+// ✅ Await inside try
+async function good() {
+  try {
+    await fetch('/api');
+  } catch (err) {
+    // catches network errors
+  }
+}
+
+// Return the promise inside try — also fine
+async function alsoGood() {
+  try {
+    return fetch('/api');
+  } catch (err) { }
+}</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Fetch only rejects on network failure، not on 4xx/5xx.</strong> Always check <code>res.ok</code> and throw manually.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>5. Promise.all — run in parallel</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Wait for ALL to resolve — array in same order
+const [a, b, c] = await Promise.all([
+  fetchA(),
+  fetchB(),
+  fetchC()
+]);
+
+// ❌ Sequential — 3 seconds total
+const a1 = await fetchA();
+const a2 = await fetchB();
+const a3 = await fetchC();
+
+// ✅ Parallel — 1 second total
+const [a4, a5, a6] = await Promise.all([
+  fetchA(),
+  fetchB(),
+  fetchC()
+]);
+
+// Rejects on the FIRST rejection
+try {
+  await Promise.all([ok(), fail(), ok()]);
+} catch (err) {
+  // only the first failure lands here
+}
+
+// Empty array resolves immediately
+await Promise.all([]);   // []</code></pre>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Behavior</th><th><code>Promise.all</code></th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Resolves when</td><td>All resolve</td></tr>
+          <tr><td>Rejects when</td><td>First rejects</td></tr>
+          <tr><td>Result</td><td>Array in original order</td></tr>
+          <tr><td>Best for</td><td>All must succeed</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>6. Promise.allSettled — get every result</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const results = await Promise.allSettled([
+  fetch('/api/users'),
+  fetch('/api/missing'),
+  fetch('/api/posts')
+]);
+
+// Result for each:
+// { status: 'fulfilled', value: Response }
+// { status: 'rejected',  reason: Error }
+
+results.forEach(r =&gt; {
+  if (r.status === 'fulfilled') {
+    console.log('✓', r.value.status);
+  } else {
+    console.log('✗', r.reason.message);
+  }
+});
+
+// Perfect when partial success is OK</code></pre>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Behavior</th><th><code>Promise.allSettled</code></th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Resolves when</td><td>All settle (fulfill or reject)</td></tr>
+          <tr><td>Rejects when</td><td>Never</td></tr>
+          <tr><td>Result</td><td>Array of <code>{status, value|reason}</code></td></tr>
+          <tr><td>Best for</td><td>Independent tasks، partial success</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>7. Promise.race — first to settle wins</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// First one wins — resolved OR rejected
+const fastest = await Promise.race([
+  fetch('/api/fast'),
+  fetch('/api/slow')
+]);
+
+// Classic use — timeout wrapper
+function withTimeout(promise, ms) {
+  const timeout = new Promise((_, reject) =&gt;
+    setTimeout(() =&gt; reject(new Error('Timed out')), ms)
+  );
+  return Promise.race([promise, timeout]);
+}
+
+try {
+  const data = await withTimeout(fetch('/slow-api'), 5000);
+} catch (err) {
+  console.error(err.message);   // "Timed out"
+}</code></pre>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Behavior</th><th><code>Promise.race</code></th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Resolves when</td><td>First promise settles (either way)</td></tr>
+          <tr><td>Rejects when</td><td>First settles as rejected</td></tr>
+          <tr><td>Result</td><td>Value/reason of the winning promise</td></tr>
+          <tr><td>Best for</td><td>Timeouts، fastest response</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>8. Promise.any — first success wins</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Resolves with the FIRST fulfilled promise
+try {
+  const result = await Promise.any([
+    fetch('/api/a'),
+    fetch('/api/b'),
+    fetch('/api/c')
+  ]);
+  console.log(result);
+} catch (err) {
+  // Only rejects if ALL reject
+  // err is AggregateError with `.errors` array
+  console.error(err.errors);
+}</code></pre>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Behavior</th><th><code>Promise.any</code></th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Resolves when</td><td>First promise fulfills</td></tr>
+          <tr><td>Rejects when</td><td>All promises reject</td></tr>
+          <tr><td>Result</td><td>Value of first fulfilled promise</td></tr>
+          <tr><td>Error</td><td><code>AggregateError</code> with <code>.errors</code></td></tr>
+          <tr><td>Best for</td><td>Any source is fine</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>9. All four methods compared</h3>
+      <table>
+        <thead>
+          <tr><th>Method</th><th>Fulfills when</th><th>Rejects when</th><th>Result</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>Promise.all</code></td>
+            <td>All fulfill</td>
+            <td>First rejects</td>
+            <td>Array of values</td>
+          </tr>
+          <tr>
+            <td><code>Promise.allSettled</code></td>
+            <td>All settle</td>
+            <td>Never</td>
+            <td>Array of <code>{status, ...}</code></td>
+          </tr>
+          <tr>
+            <td><code>Promise.race</code></td>
+            <td>First fulfills</td>
+            <td>First rejects</td>
+            <td>Value or reason</td>
+          </tr>
+          <tr>
+            <td><code>Promise.any</code></td>
+            <td>First fulfills</td>
+            <td>All reject</td>
+            <td>Value of first</td>
+          </tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>10. Chaining sequentially vs parallel</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// ❌ Sequential — wait for each
+for (const id of [1, 2, 3]) {
+  const user = await fetchUser(id);
+  console.log(user);
+}
+// 3 seconds if each takes 1s
+
+// ✅ Parallel — start all at once
+const users = await Promise.all(
+  [1, 2, 3].map(id =&gt; fetchUser(id))
+);
+// 1 second total
+
+// Sequential but with a break condition
+for (const id of ids) {
+  const user = await fetchUser(id);
+  if (!user) break;            // stop early
+}
+
+// Parallel with limited concurrency (batch)
+async function inBatches(items, size, fn) {
+  const results = [];
+  for (let i = 0; i &lt; items.length; i += size) {
+    const batch = items.slice(i, i + size);
+    results.push(...await Promise.all(batch.map(fn)));
+  }
+  return results;
+}
+
+await inBatches(ids, 5, fetchUser);   // 5 at a time</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Use <code>Promise.all</code> + <code>map</code> for parallel fetching، not <code>for...of</code> with <code>await</code>.</strong> The loop version is sequential and much slower.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>11. Real patterns — retry, timeout, cache</h3>
+
+      <p><strong>Retry with exponential backoff:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">async function retry(fn, attempts = 3, delayMs = 500) {
+  for (let i = 1; i &lt;= attempts; i++) {
+    try {
+      return await fn();
+    } catch (err) {
+      if (i === attempts) throw err;
+      console.log(`Attempt ${i} failed. Retrying in ${delayMs}ms...`);
+      await new Promise(r =&gt; setTimeout(r, delayMs));
+      delayMs *= 2;
+    }
+  }
+}
+
+const data = await retry(() =&gt;
+  fetch('/api/data').then(r =&gt; r.json())
+);</code></pre>
+      </div>
+
+      <p><strong>Timeout:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">function withTimeout(promise, ms, message = 'Timed out') {
+  return Promise.race([
+    promise,
+    new Promise((_, reject) =&gt;
+      setTimeout(() =&gt; reject(new Error(message)), ms)
+    )
+  ]);
+}
+
+const res = await withTimeout(fetch('/api'), 5000);
+
+// Modern alternative — AbortController
+const controller = new AbortController();
+setTimeout(() =&gt; controller.abort(), 5000);
+
+try {
+  const res = await fetch('/api', { signal: controller.signal });
+} catch (err) {
+  if (err.name === 'AbortError') console.log('Request aborted');
+}</code></pre>
+      </div>
+
+      <p><strong>Fetch with automatic JSON and error check:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">async function fetchJSON(url, options = {}) {
+  const res = await fetch(url, options);
+
+  if (!res.ok) {
+    const body = await res.text().catch(() =&gt; '');
+    throw new Error(`HTTP ${res.status}: ${body || res.statusText}`);
+  }
+
+  return res.json();
+}
+
+const user = await fetchJSON('/api/users/1');</code></pre>
+      </div>
+
+      <p><strong>Simple promise cache:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">function cached(fn) {
+  const cache = new Map();
+  return (...args) =&gt; {
+    const key = JSON.stringify(args);
+    if (!cache.has(key)) cache.set(key, fn(...args));
+    return cache.get(key);
+  };
+}
+
+const getUser = cached(id =&gt; fetchJSON(`/api/users/${id}`));</code></pre>
+      </div>
+
+      <p><strong>Debounced async search:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">function debounceAsync(fn, delay = 300) {
+  let timer;
+  return (...args) =&gt;
+    new Promise(resolve =&gt; {
+      clearTimeout(timer);
+      timer = setTimeout(() =&gt; resolve(fn(...args)), delay);
+    });
+}
+
+const search = debounceAsync(q =&gt;
+  fetch(`/api/search?q=${q}`).then(r =&gt; r.json())
+);
+
+await search('javascript');</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>12. Microtasks and the event loop</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">console.log('1 — sync');
+
+setTimeout(() =&gt; console.log('4 — macrotask'), 0);
+
+Promise.resolve().then(() =&gt; console.log('3 — microtask'));
+
+console.log('2 — sync');
+
+// Output:
+// 1 — sync
+// 2 — sync
+// 3 — microtask
+// 4 — macrotask</code></pre>
+      </div>
+      <ul>
+        <li><strong>Synchronous code</strong> runs first، top to bottom.</li>
+        <li><strong>Microtasks</strong> (Promise callbacks) run right after sync code.</li>
+        <li><strong>Macrotasks</strong> (setTimeout، events) run after microtasks drain.</li>
+        <li>All microtasks run before the next macrotask — even if scheduled later.</li>
+      </ul>
+      <div class="note">
+        <p><strong>Useful mental model:</strong> sync → all microtasks → one macrotask → all microtasks → next macrotask... forever.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>13. Async iteration</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// for await...of — iterate async iterables
+for await (const chunk of stream) {
+  console.log(chunk);
+}
+
+// Read a file line by line (Node.js)
+for await (const line of readLines('file.txt')) {
+  console.log(line);
+}
+
+// Async generator
+async function* countdown(n) {
+  for (let i = n; i &gt; 0; i--) {
+    await new Promise(r =&gt; setTimeout(r, 1000));
+    yield i;
+  }
+}
+
+for await (const n of countdown(5)) {
+  console.log(n);       // 5, 4, 3, 2, 1
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>14. Common patterns and utilities</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Sleep
+const sleep = ms =&gt; new Promise(r =&gt; setTimeout(r, ms));
+await sleep(1000);
+
+// Wait for a condition
+async function waitFor(check, intervalMs = 100, timeoutMs = 5000) {
+  const start = Date.now();
+  while (!check()) {
+    if (Date.now() - start &gt; timeoutMs) throw new Error('Timeout');
+    await sleep(intervalMs);
+  }
+}
+
+// Run promises with a max time budget
+async function settleAfter(promises, ms) {
+  return Promise.race([
+    Promise.allSettled(promises),
+    sleep(ms).then(() =&gt; 'timeout')
+  ]);
+}
+
+// Chain async tasks in order
+const tasks = [fn1, fn2, fn3];
+let result;
+for (const task of tasks) {
+  result = await task(result);
+}
+
+// Or with reduce
+const final = await tasks.reduce(
+  (promise, task) =&gt; promise.then(task),
+  Promise.resolve()
+);
+
+// Race with fallback
+async function tryOr(promise, fallback) {
+  try {
+    return await promise;
+  } catch {
+    return fallback;
+  }
+}
+
+const user = await tryOr(fetchUser(1), { name: 'Guest' });
+
+// Parallel with status report
+const tasks2 = {
+  users: fetch('/api/users'),
+  posts: fetch('/api/posts'),
+  comments: fetch('/api/comments')
+};
+
+const entries = await Promise.all(
+  Object.entries(tasks2).map(async ([key, p]) =&gt; {
+    try {
+      const res = await p;
+      return [key, { ok: true, data: await res.json() }];
+    } catch (err) {
+      return [key, { ok: false, error: err.message }];
+    }
+  })
+);
+
+const result = Object.fromEntries(entries);</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>15. Quick lookup by task</h3>
+      <table>
+        <thead>
+          <tr><th>I want to…</th><th>Use</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Create a promise</td><td><code>new Promise((res, rej) =&gt; {})</code></td></tr>
+          <tr><td>Already-resolved value</td><td><code>Promise.resolve(v)</code></td></tr>
+          <tr><td>Already-rejected</td><td><code>Promise.reject(err)</code></td></tr>
+          <tr><td>Wait for a promise</td><td><code>await p</code> (inside async)</td></tr>
+          <tr><td>Handle error</td><td><code>try / catch</code> or <code>.catch()</code></td></tr>
+          <tr><td>Clean up</td><td><code>finally</code> or <code>.finally()</code></td></tr>
+          <tr><td>Run in parallel</td><td><code>await Promise.all([...])</code></td></tr>
+          <tr><td>Every result (no throw)</td><td><code>await Promise.allSettled([...])</code></td></tr>
+          <tr><td>First settled</td><td><code>await Promise.race([...])</code></td></tr>
+          <tr><td>First success</td><td><code>await Promise.any([...])</code></td></tr>
+          <tr><td>Timeout a promise</td><td><code>Promise.race</code> + setTimeout</td></tr>
+          <tr><td>Retry on failure</td><td>Loop with <code>await sleep</code></td></tr>
+          <tr><td>Delay</td><td><code>new Promise(r =&gt; setTimeout(r, ms))</code></td></tr>
+          <tr><td>Batch parallel work</td><td>Loop in chunks of <code>Promise.all</code></td></tr>
+          <tr><td>Iterate async</td><td><code>for await (const x of iter)</code></td></tr>
+          <tr><td>Make an async function</td><td><code>async function f() {}</code></td></tr>
+          <tr><td>Call async without await</td><td><code>f().catch(handleErr)</code></td></tr>
+          <tr><td>Safe fetch with JSON</td><td>Wrap <code>fetch</code> + check <code>res.ok</code></td></tr>
+          <tr><td>Cancel a fetch</td><td><code>AbortController</code></td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>16. Full API list</h3>
+      <table>
+        <thead>
+          <tr><th>API</th><th>Purpose</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>new Promise(fn)</code></td><td>Create a promise</td></tr>
+          <tr><td><code>Promise.resolve(v)</code></td><td>Fulfilled promise</td></tr>
+          <tr><td><code>Promise.reject(e)</code></td><td>Rejected promise</td></tr>
+          <tr><td><code>Promise.all(iter)</code></td><td>All fulfill or first reject</td></tr>
+          <tr><td><code>Promise.allSettled(iter)</code></td><td>Wait for all — never rejects</td></tr>
+          <tr><td><code>Promise.race(iter)</code></td><td>First settled wins</td></tr>
+          <tr><td><code>Promise.any(iter)</code></td><td>First fulfilled wins</td></tr>
+          <tr><td><code>.then(onFulfilled, onRejected?)</code></td><td>Attach handlers</td></tr>
+          <tr><td><code>.catch(onRejected)</code></td><td>Attach rejection handler</td></tr>
+          <tr><td><code>.finally(onFinally)</code></td><td>Cleanup handler</td></tr>
+          <tr><td><code>async function f() {}</code></td><td>Async function</td></tr>
+          <tr><td><code>await p</code></td><td>Pause until settled</td></tr>
+          <tr><td><code>for await (const x of iter)</code></td><td>Async iteration</td></tr>
+          <tr><td><code>async function* gen() {}</code></td><td>Async generator</td></tr>
+          <tr><td><code>AggregateError</code></td><td>Multiple errors from <code>Promise.any</code></td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>17. Common gotchas</h3>
+      <ul>
+        <li><strong>Forgetting <code>await</code></strong> — you get a Promise, not the value.</li>
+        <li><strong><code>await</code> in a loop</strong> — runs sequentially; use <code>Promise.all</code> + <code>map</code> for parallel.</li>
+        <li><strong>Fetch doesn't reject on 4xx/5xx</strong> — always check <code>res.ok</code>.</li>
+        <li><strong>Unhandled rejections</strong> — always attach <code>.catch()</code> or use <code>try/catch</code>.</li>
+        <li><strong>Promise.all rejects early</strong> — other promises keep running but their results are lost.</li>
+        <li><strong>Two <code>.then()</code> on the same promise</strong> — both run، separately.</li>
+        <li><strong><code>throw</code> inside <code>.then()</code></strong> — rejects the returned promise; caught by the next <code>.catch()</code>.</li>
+        <li><strong>Return inside <code>.then()</code></strong> — the next <code>.then()</code> receives the returned value.</li>
+        <li><strong>Microtasks before macrotasks</strong> — Promise callbacks run before <code>setTimeout(…, 0)</code>.</li>
+        <li><strong>Async function returns a promise</strong> — even if you <code>return 42</code>، the caller gets <code>Promise&lt;42&gt;</code>.</li>
+      </ul>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// ❌ Forgot await — you have a promise, not a value
+async function bad() {
+  const user = fetchUser(1);
+  console.log(user.name);       // undefined — user is a Promise
+}
+
+// ✅ Await it
+async function good() {
+  const user = await fetchUser(1);
+  console.log(user.name);       // works
+}
+
+// ❌ Await in loop — sequential
+for (const id of ids) {
+  await fetchUser(id);          // slow
+}
+
+// ✅ Parallel
+await Promise.all(ids.map(fetchUser));
+
+// ❌ No error handling — silent unhandled rejection
+fetch('/api/data').then(r =&gt; r.json());
+
+// ✅ Attach catch
+fetch('/api/data')
+  .then(r =&gt; r.json())
+  .catch(console.error);</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>18. Promise vs async/await — which to use?</h3>
+      <table>
+        <thead>
+          <tr><th></th><th>Promise (then/catch)</th><th>async/await</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Readability</td><td>Chained، harder to follow</td><td>Linear، reads like sync</td></tr>
+          <tr><td>Error handling</td><td><code>.catch()</code></td><td><code>try / catch</code></td></tr>
+          <tr><td>Debugging</td><td>Extra stack frames</td><td>Cleaner stack</td></tr>
+          <tr><td>Parallel work</td><td>Easy via <code>Promise.all</code></td><td>Easy via <code>Promise.all</code></td></tr>
+          <tr><td>Conditional chains</td><td>Requires care</td><td>Straightforward</td></tr>
+          <tr><td>Best for</td><td>Tiny scripts, one-off calls</td><td>Most real code</td></tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <p><strong>Use <code>async/await</code> for most code.</strong> Use raw Promises when you want a chainable، reusable object — like <code>Promise.all([...]).then(...)</code> in a data pipeline.</p>
+      </div>
+    </li>
+
+  </ol>
+
+  <div class="note">
+    <p><strong>Tip:</strong> bookmark this page. Whenever you need to remember a Promise method or an async pattern — search (<kbd>Ctrl</kbd>+<kbd>F</kbd>) here.</p>
+  </div>
+
+  <div class="related">
+    <h2>Related guides</h2>
+    <ul>
+      <li><a href="js-array-methods-reference.html">Array Methods Reference</a></li>
+      <li><a href="js-object-methods-reference.html">Object Methods Reference</a></li>
+      <li><a href="js-dom-methods-reference.html">DOM Methods Reference</a></li>
+      <li><a href="js-regexp-cheatsheet.html">RegExp Cheatsheet</a></li>
+      <li><a href="js-cheatsheet.html">JavaScript Cheatsheet</a></li>
+      <li>Lesson 20: Async JavaScript (Promises, async/await)</li>
+      <li>Lesson 22: Error Handling</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

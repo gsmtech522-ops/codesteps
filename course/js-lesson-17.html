@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 17: Events &amp; Event Listeners – CodeSteps</title>
+<meta name="description" content="Learn JavaScript events: addEventListener, event object, bubbling, delegation, preventDefault, stopPropagation with live interactive demos.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#javascript">JavaScript</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 17: Events &amp; Event Listeners</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>Events &amp; Event Listeners</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Beginner</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor, any modern browser</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>Events are how the browser tells your code that something happened: a click، a key press، a form submission, a scroll. Without events, your page would be a static document. With them, every interaction becomes possible. This lesson covers everything from the basic <code>addEventListener</code> to advanced patterns like event delegation.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. What is an event?</h3>
+      <ul>
+        <li>An <strong>action or occurrence</strong> that happens in the browser.</li>
+        <li>Triggered by the user (click، typing), the browser (page load), or your code (custom events).</li>
+        <li>Each event is delivered to a specific element as an <strong>Event object</strong>.</li>
+        <li>You attach a <strong>listener</strong> — a function that runs when the event fires.</li>
+      </ul>
+      <div class="note">
+        <p><strong>Mental model:</strong> element → "when X happens, run Y". That is the entire pattern.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. The three ways to attach a listener</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!-- ❌ Inline — avoid in real code --&gt;
+&lt;button onclick="handleClick()"&gt;Click&lt;/button&gt;
+
+&lt;!-- ✅ HTML attribute-style property (also avoid) --&gt;
+&lt;button id="btn1"&gt;Click&lt;/button&gt;
+&lt;script&gt;
+  document.getElementById('btn1').onclick = function () {
+    console.log('clicked');
+  };
+&lt;/script&gt;
+
+&lt;!-- ✅ addEventListener — the modern way --&gt;
+&lt;button id="btn2"&gt;Click&lt;/button&gt;
+&lt;script&gt;
+  document.getElementById('btn2')
+    .addEventListener('click', () =&gt; {
+      console.log('clicked');
+    });
+&lt;/script&gt;</code></pre>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Method</th><th>Multiple listeners?</th><th>Recommended</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Inline <code>onclick="..."</code></td><td>❌ No</td><td>❌ Avoid</td></tr>
+          <tr><td><code>el.onclick = fn</code></td><td>❌ Only one</td><td>⚠️ OK for simple cases</td></tr>
+          <tr><td><code>el.addEventListener('click', fn)</code></td><td>✅ Yes</td><td>✅ Recommended</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>3. Live demo — a click counter</h3>
+      <div class="demo-box">
+        <div class="demo-output">
+          <button id="demo-count-btn" class="demo-btn">Click me</button>
+          <p style="margin-top: 12px;">
+            Clicks: <strong id="demo-count">0</strong>
+          </p>
+        </div>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const btn = document.getElementById('demo-count-btn');
+const output = document.getElementById('demo-count');
+
+let count = 0;
+
+btn.addEventListener('click', () =&gt; {
+  count++;
+  output.textContent = count;
+});</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. The event object</h3>
+      <p>Every listener receives an <code>Event</code> object with details about what happened.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">element.addEventListener('click', (event) =&gt; {
+  // Common properties
+  console.log(event.type);            // "click"
+  console.log(event.target);          // the element that triggered the event
+  console.log(event.currentTarget);   // the element the listener is attached to
+  console.log(event.timeStamp);       // milliseconds since page load
+
+  // Mouse-specific
+  console.log(event.clientX);         // x relative to viewport
+  console.log(event.clientY);         // y relative to viewport
+  console.log(event.pageX);           // x relative to document
+  console.log(event.button);          // 0 = left، 1 = middle، 2 = right
+
+  // Keyboard-specific
+  console.log(event.key);             // "a"، "Enter"، "ArrowUp"
+  console.log(event.code);            // "KeyA"، "Enter"، "ArrowUp" (physical)
+  console.log(event.ctrlKey);         // true if Ctrl was held
+  console.log(event.shiftKey);        // true if Shift was held
+  console.log(event.altKey);          // true if Alt was held
+  console.log(event.metaKey);         // true if Cmd/Win was held
+});</code></pre>
+      </div>
+      <div class="note">
+        <p><strong><code>event.target</code> vs <code>event.currentTarget</code></strong> — <code>target</code> is the actual element clicked، which may be a child. <code>currentTarget</code> is the element the listener is attached to. This matters for event delegation.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>5. Common event types</h3>
+      <table>
+        <thead>
+          <tr><th>Category</th><th>Events</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Mouse</td><td><code>click</code>، <code>dblclick</code>، <code>mousedown</code>، <code>mouseup</code>، <code>mousemove</code>، <code>mouseenter</code>، <code>mouseleave</code>، <code>contextmenu</code></td></tr>
+          <tr><td>Keyboard</td><td><code>keydown</code>، <code>keyup</code> (keypress is deprecated)</td></tr>
+          <tr><td>Form</td><td><code>submit</code>، <code>reset</code>، <code>input</code>، <code>change</code>، <code>focus</code>، <code>blur</code>، <code>invalid</code></td></tr>
+          <tr><td>Document</td><td><code>DOMContentLoaded</code>، <code>load</code>، <code>beforeunload</code></td></tr>
+          <tr><td>Window</td><td><code>resize</code>، <code>scroll</code>، <code>online</code>، <code>offline</code></td></tr>
+          <tr><td>Touch</td><td><code>touchstart</code>، <code>touchmove</code>، <code>touchend</code></td></tr>
+          <tr><td>Drag</td><td><code>dragstart</code>، <code>dragover</code>، <code>drop</code></td></tr>
+          <tr><td>Clipboard</td><td><code>copy</code>، <code>cut</code>، <code>paste</code></td></tr>
+          <tr><td>Media</td><td><code>play</code>، <code>pause</code>، <code>ended</code>، <code>timeupdate</code></td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>6. Live demo — keyboard events</h3>
+      <div class="demo-box">
+        <div class="demo-output">
+          <input id="demo-key-input" type="text" placeholder="Type anything..." style="padding: 8px; border-radius: 6px; border: 1px solid #d1d5db; width: 250px;">
+          <p style="margin-top: 12px;">Last key: <strong id="demo-key-out">—</strong></p>
+          <p>Preview: <strong id="demo-input-out">—</strong></p>
+        </div>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const input = document.getElementById('demo-key-input');
+const keyOut = document.getElementById('demo-key-out');
+const inputOut = document.getElementById('demo-input-out');
+
+input.addEventListener('keydown', (e) =&gt; {
+  keyOut.textContent = e.key;
+});
+
+input.addEventListener('input', (e) =&gt; {
+  inputOut.textContent = e.target.value || '—';
+});</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>7. Event bubbling</h3>
+      <p>When an event fires on an element, it "bubbles up" through its ancestors — the innermost element first, then parents، grandparents, up to <code>document</code>.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;div id="outer"&gt;
+  &lt;div id="middle"&gt;
+    &lt;button id="inner"&gt;Click me&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">document.getElementById('outer').addEventListener('click', () =&gt; {
+  console.log('outer');
+});
+document.getElementById('middle').addEventListener('click', () =&gt; {
+  console.log('middle');
+});
+document.getElementById('inner').addEventListener('click', () =&gt; {
+  console.log('inner');
+});
+
+// Click the button — the console shows:
+// inner
+// middle
+// outer
+// Because the event bubbles from inner to outer</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Some events do not bubble:</strong> <code>focus</code>، <code>blur</code>، <code>mouseenter</code>، <code>mouseleave</code>، <code>load</code>، <code>scroll</code> (on elements other than document). For those, use the capture phase or attach directly.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. stopPropagation and preventDefault</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// stopPropagation — stop the bubbling
+inner.addEventListener('click', (e) =&gt; {
+  console.log('inner only');
+  e.stopPropagation();   // outer and middle will NOT fire
+});
+
+// preventDefault — stop the default browser behavior
+const link = document.querySelector('a');
+link.addEventListener('click', (e) =&gt; {
+  e.preventDefault();    // the link no longer navigates
+  console.log('link blocked');
+});
+
+// Classic use — form validation
+const form = document.querySelector('form');
+form.addEventListener('submit', (e) =&gt; {
+  e.preventDefault();    // do not reload the page
+  // handle submission with fetch()
+});
+
+// Right-click menu
+document.addEventListener('contextmenu', (e) =&gt; {
+  e.preventDefault();    // disable the context menu
+});</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Use <code>stopPropagation</code> sparingly.</strong> It can break event delegation and make debugging hard. Usually you only need <code>preventDefault</code>.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>9. The three phases of event flow</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-plaintext">1. Capture phase  → document → outer → middle → inner
+2. Target phase   → the element the event fired on
+3. Bubble phase   → inner → middle → outer → document</code></pre>
+      </div>
+      <p>By default, listeners run during the <strong>bubble phase</strong>. Pass <code>true</code> (or <code>{ capture: true }</code>) to run during capture.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Bubble phase (default)
+element.addEventListener('click', fn);
+
+// Capture phase — runs before target
+element.addEventListener('click', fn, true);
+
+// Modern options object
+element.addEventListener('click', fn, {
+  capture: true,
+  once: true,       // remove automatically after first call
+  passive: true     // promise not to call preventDefault — better scroll perf
+});</code></pre>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Option</th><th>Meaning</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>capture</code></td><td>Run during capture phase</td></tr>
+          <tr><td><code>once</code></td><td>Auto-remove after first call</td></tr>
+          <tr><td><code>passive</code></td><td>Never call preventDefault — improves scroll performance</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>10. Live demo — bubbling and stopPropagation</h3>
+      <div class="demo-box">
+        <div class="demo-output">
+          <div id="demo-bubble-outer" style="padding: 20px; background: #dbeafe; border-radius: 8px; cursor: pointer;">
+            Outer
+            <div id="demo-bubble-middle" style="padding: 20px; margin-top: 8px; background: #bfdbfe; border-radius: 8px; cursor: pointer;">
+              Middle
+              <button id="demo-bubble-inner" class="demo-btn" style="display: block; margin-top: 8px;">
+                Inner (click me)
+              </button>
+            </div>
+          </div>
+          <p style="margin-top: 16px;">
+            Last fired: <strong id="demo-bubble-out">—</strong>
+          </p>
+          <label style="display: block; margin-top: 8px; font-size: 14px;">
+            <input type="checkbox" id="demo-bubble-stop">
+            Stop propagation on inner click
+          </label>
+        </div>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const outer = document.getElementById('demo-bubble-outer');
+const middle = document.getElementById('demo-bubble-middle');
+const inner = document.getElementById('demo-bubble-inner');
+const out = document.getElementById('demo-bubble-out');
+const stopCheck = document.getElementById('demo-bubble-stop');
+
+outer.addEventListener('click', () =&gt; {
+  out.textContent = 'Outer fired';
+});
+
+middle.addEventListener('click', () =&gt; {
+  out.textContent = 'Middle fired';
+});
+
+inner.addEventListener('click', (e) =&gt; {
+  out.textContent = 'Inner fired';
+  if (stopCheck.checked) {
+    e.stopPropagation();   // prevent outer and middle
+  }
+});</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>11. Event delegation — the powerful pattern</h3>
+      <p>Instead of attaching a listener to every child، attach one listener to a parent and check <code>event.target</code>.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;ul id="list"&gt;
+  &lt;li&gt;Item 1 &lt;button class="del"&gt;✕&lt;/button&gt;&lt;/li&gt;
+  &lt;li&gt;Item 2 &lt;button class="del"&gt;✕&lt;/button&gt;&lt;/li&gt;
+  &lt;li&gt;Item 3 &lt;button class="del"&gt;✕&lt;/button&gt;&lt;/li&gt;
+&lt;/ul&gt;</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// ✅ One listener on the parent
+document.getElementById('list').addEventListener('click', (e) =&gt; {
+  if (e.target.classList.contains('del')) {
+    e.target.closest('li').remove();
+  }
+});
+
+// ❌ Without delegation — one listener per button
+// document.querySelectorAll('.del').forEach(btn =&gt; {
+//   btn.addEventListener('click', () =&gt; { ... });
+// });
+// (also broken for dynamically added items)</code></pre>
+      </div>
+      <ul>
+        <li>One listener handles all current and future children.</li>
+        <li>Fewer listeners = less memory.</li>
+        <li>Works with elements added after page load.</li>
+      </ul>
+      <div class="note">
+        <p><strong>Use <code>e.target.closest(selector)</code></strong> to find the actual element you care about — it is the safest pattern inside delegated handlers.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>12. Live demo — event delegation with a list</h3>
+      <div class="demo-box">
+        <div class="demo-output">
+          <ul id="demo-delegate-list" style="list-style: none; padding: 0; margin-bottom: 12px;">
+            <li style="padding: 8px 12px; background: white; border: 1px solid #e5e7eb; border-radius: 6px; margin-bottom: 6px; display: flex; justify-content: space-between;">
+              <span>Learn DOM</span>
+              <button class="demo-delete" style="background: none; border: none; color: #dc2626; cursor: pointer;">✕</button>
+            </li>
+            <li style="padding: 8px 12px; background: white; border: 1px solid #e5e7eb; border-radius: 6px; margin-bottom: 6px; display: flex; justify-content: space-between;">
+              <span>Learn Events</span>
+              <button class="demo-delete" style="background: none; border: none; color: #dc2626; cursor: pointer;">✕</button>
+            </li>
+          </ul>
+          <button id="demo-delegate-add" class="demo-btn">Add item</button>
+        </div>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const list = document.getElementById('demo-delegate-list');
+const addBtn = document.getElementById('demo-delegate-add');
+let nextId = 1;
+
+// ONE listener for the entire list
+list.addEventListener('click', (e) =&gt; {
+  const btn = e.target.closest('.demo-delete');
+  if (!btn) return;
+  btn.closest('li').remove();
+});
+
+// Add new items — they work automatically
+addBtn.addEventListener('click', () =&gt; {
+  const li = document.createElement('li');
+  li.style.cssText = `
+    padding: 8px 12px;
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+  `;
+  li.innerHTML = `
+    &lt;span&gt;New item ${nextId++}&lt;/span&gt;
+    &lt;button class="demo-delete" style="background:none; border:none; color:#dc2626; cursor:pointer;"&gt;✕&lt;/button&gt;
+  `;
+  list.appendChild(li);
+});</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>13. Removing listeners</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Named function — required for removal
+function handleClick() {
+  console.log('clicked');
+}
+
+const btn = document.querySelector('button');
+btn.addEventListener('click', handleClick);
+
+// Remove
+btn.removeEventListener('click', handleClick);
+
+// ⚠️ Anonymous functions CANNOT be removed
+btn.addEventListener('click', () =&gt; {});    // cannot be removed later
+
+// ✅ once: true — automatically removes after the first call
+btn.addEventListener('click', () =&gt; {
+  console.log('only once');
+}, { once: true });
+
+// ✅ AbortController — modern way to remove many listeners
+const controller = new AbortController();
+
+btn.addEventListener('click', () =&gt; console.log('a'), {
+  signal: controller.signal
+});
+btn.addEventListener('mouseenter', () =&gt; console.log('b'), {
+  signal: controller.signal
+});
+
+// Remove both at once
+controller.abort();</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>14. Custom events</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Create
+const event = new CustomEvent('user:login', {
+  detail: { id: 42, name: 'Ali' },
+  bubbles: true,
+  cancelable: true
+});
+
+// Listen
+document.addEventListener('user:login', (e) =&gt; {
+  console.log('User logged in:', e.detail.name);
+});
+
+// Dispatch — from anywhere
+document.dispatchEvent(event);
+// "User logged in: Ali"
+
+// Real use — a component communicates up
+class Cart {
+  constructor() {
+    this.items = [];
+  }
+  add(item) {
+    this.items.push(item);
+    document.dispatchEvent(new CustomEvent('cart:updated', {
+      detail: { count: this.items.length }
+    }));
+  }
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>15. Live demo — a small interactive component</h3>
+      <p>Combine everything: delegation، events، custom events, and DOM updates.</p>
+      <div class="demo-box">
+        <div class="demo-output">
+          <h4 style="margin: 0 0 12px;">Like Counter</h4>
+          <div id="demo-likes"></div>
+          <p style="margin-top: 12px;">
+            Total likes: <strong id="demo-likes-total">0</strong>
+          </p>
+          <button id="demo-add-post" class="demo-btn">Add post</button>
+        </div>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const likes = document.getElementById('demo-likes');
+const total = document.getElementById('demo-likes-total');
+const addPost = document.getElementById('demo-add-post');
+
+let nextPost = 1;
+let totalLikes = 0;
+
+// Create a new post card
+function createPost(title) {
+  const card = document.createElement('div');
+  card.style.cssText = `
+    padding: 12px;
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  `;
+  card.innerHTML = `
+    &lt;span&gt;${title}&lt;/span&gt;
+    &lt;button class="like-btn" style="background:#1e40af; color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer;"&gt;
+      ♥ 0
+    &lt;/button&gt;
+  `;
+  return card;
+}
+
+// Delegation — one listener for all like buttons
+likes.addEventListener('click', (e) =&gt; {
+  const btn = e.target.closest('.like-btn');
+  if (!btn) return;
+
+  const current = Number(btn.dataset.likes || 0) + 1;
+  btn.dataset.likes = current;
+  btn.textContent = `♥ ${current}`;
+  totalLikes++;
+
+  total.textContent = totalLikes;
+
+  // Custom event — tell the rest of the app
+  likes.dispatchEvent(new CustomEvent('post:liked', {
+    detail: { total: totalLikes },
+    bubbles: true
+  }));
+});
+
+// Add posts
+addPost.addEventListener('click', () =&gt; {
+  likes.appendChild(createPost(`Post ${nextPost++}`));
+});
+
+// React to the custom event
+document.addEventListener('post:liked', (e) =&gt; {
+  // Could save to a server here
+  // console.log('Total likes now:', e.detail.total);
+});
+
+// Add two starter posts
+addPost.click();
+addPost.click();</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>16. Best practices</h3>
+      <ul>
+        <li>✅ Use <code>addEventListener</code>، not <code>onclick</code> — allows multiple listeners.</li>
+        <li>✅ Use event delegation when many similar elements need the same handler.</li>
+        <li>✅ Use <code>e.target.closest(selector)</code> inside delegated handlers.</li>
+        <li>✅ Use <code>e.preventDefault()</code> for forms and links.</li>
+        <li>✅ Use <code>stopPropagation</code> sparingly — it can break delegation.</li>
+        <li>✅ Use <code>{ once: true }</code> for one-time setup handlers.</li>
+        <li>✅ Use <code>{ passive: true }</code> for scroll and touch events.</li>
+        <li>✅ Use named functions for listeners you may need to remove.</li>
+        <li>✅ Use <code>AbortController</code> to clean up many listeners at once.</li>
+        <li>✅ Use custom events to decouple components in large apps.</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>Listener does not fire</strong> — The element was not found, or the script ran before it existed. Check for <code>null</code> and add <code>defer</code>.</li>
+    <li><strong>Handler runs multiple times</strong> — You added the listener more than once, or the same listener on many ancestors is bubbling. Use delegation or remove before adding.</li>
+    <li><strong>Cannot remove listener</strong> — You used an anonymous function. Switch to a named function.</li>
+    <li><strong>Event fires on the wrong element</strong> — Use <code>e.currentTarget</code> instead of <code>this</code>، and <code>e.target</code> for the actual clicked node.</li>
+    <li><strong>Form reloads the page</strong> — Add <code>e.preventDefault()</code> inside the submit handler.</li>
+    <li><strong>Delegation breaks when a child is clicked</strong> — You checked <code>e.target === myButton</code> instead of <code>e.target.closest(selector)</code>.</li>
+    <li><strong>Scroll handler janky</strong> — Add <code>{ passive: true }</code>، or throttle the handler.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now know events in depth: attaching listeners، reading the event object، the bubbling and capture phases، <code>preventDefault</code> and <code>stopPropagation</code>، event delegation, removing listeners, and creating custom events. These are the tools that make your pages interactive and reactive. In the next lesson, you will learn forms and validation — the way users send data to your application.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="js-lesson-16.html">← Lesson 16: DOM Basics</a><a href="js-lesson-18.html">Lesson 18: Forms &amp;amp; Validation →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- ==================== DEMO STYLES ==================== -->
+<style>
+.demo-box {
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 20px;
+  margin: 20px 0;
+}
+.demo-output {
+  font-family: system-ui, sans-serif;
+}
+.demo-btn {
+  padding: 8px 16px;
+  background: #1e40af;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.demo-btn:hover { background: #1d4ed8; }
+</style>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/html.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/plaintext.min.js"></script>
+
+<script>
+// ====== Copy button ======
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+
+// ====== highlight.js + live demos ======
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+
+  // --- Demo 1: click counter ---
+  const countBtn = document.getElementById('demo-count-btn');
+  const countOut = document.getElementById('demo-count');
+  if (countBtn) {
+    let n = 0;
+    countBtn.addEventListener('click', () => {
+      n++;
+      countOut.textContent = n;
+    });
+  }
+
+  // --- Demo 2: keyboard ---
+  const keyInput = document.getElementById('demo-key-input');
+  const keyOut = document.getElementById('demo-key-out');
+  const inputOut = document.getElementById('demo-input-out');
+  if (keyInput) {
+    keyInput.addEventListener('keydown', (e) => {
+      keyOut.textContent = e.key;
+    });
+    keyInput.addEventListener('input', (e) => {
+      inputOut.textContent = e.target.value || '—';
+    });
+  }
+
+  // --- Demo 3: bubbling ---
+  const outer = document.getElementById('demo-bubble-outer');
+  const middle = document.getElementById('demo-bubble-middle');
+  const inner = document.getElementById('demo-bubble-inner');
+  const bubbleOut = document.getElementById('demo-bubble-out');
+  const stopCheck = document.getElementById('demo-bubble-stop');
+  if (outer) {
+    outer.addEventListener('click', () => {
+      bubbleOut.textContent = 'Outer fired';
+    });
+    middle.addEventListener('click', () => {
+      bubbleOut.textContent = 'Middle fired';
+    });
+    inner.addEventListener('click', (e) => {
+      bubbleOut.textContent = 'Inner fired';
+      if (stopCheck.checked) e.stopPropagation();
+    });
+  }
+
+  // --- Demo 4: delegation ---
+  const delegateList = document.getElementById('demo-delegate-list');
+  const delegateAdd = document.getElementById('demo-delegate-add');
+  if (delegateList) {
+    let nextId = 1;
+    delegateList.addEventListener('click', (e) => {
+      const btn = e.target.closest('.demo-delete');
+      if (!btn) return;
+      btn.closest('li').remove();
+    });
+    delegateAdd.addEventListener('click', () => {
+      const li = document.createElement('li');
+      li.style.cssText = `
+        padding: 8px 12px;
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 6px;
+        margin-bottom: 6px;
+        display: flex;
+        justify-content: space-between;
+      `;
+      const span = document.createElement('span');
+      span.textContent = `New item ${nextId++}`;
+      const del = document.createElement('button');
+      del.className = 'demo-delete';
+      del.textContent = '✕';
+      del.style.cssText = 'background: none; border: none; color: #dc2626; cursor: pointer;';
+      li.append(span, del);
+      delegateList.appendChild(li);
+    });
+  }
+
+  // --- Demo 5: like counter ---
+  const likes = document.getElementById('demo-likes');
+  const total = document.getElementById('demo-likes-total');
+  const addPost = document.getElementById('demo-add-post');
+  if (likes) {
+    let nextPost = 1;
+    let totalLikes = 0;
+
+    function createPost(title) {
+      const card = document.createElement('div');
+      card.style.cssText = `
+        padding: 12px;
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        margin-bottom: 8px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      `;
+      const span = document.createElement('span');
+      span.textContent = title;
+      const btn = document.createElement('button');
+      btn.className = 'like-btn';
+      btn.textContent = '♥ 0';
+      btn.style.cssText = 'background: #1e40af; color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer;';
+      card.append(span, btn);
+      return card;
+    }
+
+    likes.addEventListener('click', (e) => {
+      const btn = e.target.closest('.like-btn');
+      if (!btn) return;
+      const current = Number(btn.dataset.likes || 0) + 1;
+      btn.dataset.likes = current;
+      btn.textContent = `♥ ${current}`;
+      totalLikes++;
+      total.textContent = totalLikes;
+    });
+
+    addPost.addEventListener('click', () => {
+      likes.appendChild(createPost(`Post ${nextPost++}`));
+    });
+
+    // Start with two posts
+    likes.appendChild(createPost('Post ' + (nextPost++)));
+    likes.appendChild(createPost('Post ' + (nextPost++)));
+  }
+});
+</script>
+
+</body>
+</html>

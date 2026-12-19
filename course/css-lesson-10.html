@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 10: CSS Variables (Custom Properties) – CodeSteps</title>
+<meta name="description" content="Learn CSS variables (custom properties): syntax, var() with fallback, scoping, theming light/dark, design tokens, @property and JavaScript interaction.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#css">CSS</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 10: CSS Variables (Custom Properties)</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>CSS Custom Properties</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Intermediate</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor, any modern browser</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p><strong>CSS variables</strong> — officially called <strong>custom properties</strong> — let you store values once and reuse them everywhere. Change one line, and the whole site updates. They are the foundation of every design system, theme, and dark-mode implementation in modern CSS.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. What are CSS variables?</h3>
+      <ul>
+        <li>A variable starts with <code>--</code> (two dashes).</li>
+        <li>You read it with the <code>var()</code> function.</li>
+        <li>They live in the cascade — inherited, overridable, scoped.</li>
+        <li>They can hold <em>any</em> CSS value: colors, sizes, fonts, even whole rules.</li>
+        <li>They are live — JavaScript can read and change them at runtime.</li>
+      </ul>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">:root {
+  --brand-color: #1e40af;
+  --radius: 8px;
+}
+
+.button {
+  background: var(--brand-color);
+  border-radius: var(--radius);
+}</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Different from Sass variables:</strong> Sass variables are compiled away. CSS variables live in the browser and can change at runtime — that is their superpower.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. Declaring and using variables</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Declare on :root to be global */
+:root {
+  --color-primary: #1e40af;
+  --color-text: #111827;
+  --color-bg: #ffffff;
+  --space-4: 16px;
+  --space-5: 24px;
+  --radius-md: 10px;
+  --font-body: system-ui, sans-serif;
+}
+
+/* Use with var() */
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+}
+
+.card {
+  padding: var(--space-5);
+  border-radius: var(--radius-md);
+}
+
+.btn-primary {
+  background: var(--color-primary);
+}</code></pre>
+      </div>
+      <ul>
+        <li>Names are case-sensitive: <code>--Color</code> ≠ <code>--color</code>.</li>
+        <li>Values can contain spaces، commas, and even other variables.</li>
+        <li>No need for <code>calc()</code> when the whole expression is a single value.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>3. var() with fallback</h3>
+      <p>If a variable is missing, provide a fallback — everything after the first comma:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.card {
+  /* Use --card-bg if defined, otherwise white */
+  background: var(--card-bg, white);
+
+  /* Fallback can itself be another variable */
+  color: var(--text-color, var(--color-text, black));
+
+  /* Fallback can be a full expression */
+  padding: var(--card-padding, 16px 24px);
+}</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Great for libraries:</strong> ship a component with sensible fallbacks so users can override only what they want.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. Scope — variables live in the cascade</h3>
+      <p>A variable is visible only inside the element it was declared on, plus all its descendants.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">:root {
+  --primary: #1e40af;   /* global */
+}
+
+.card {
+  --primary: #e11d48;   /* local — overrides the global */
+  background: var(--primary);   /* red */
+}
+
+.card .title {
+  color: var(--primary);   /* still red — inherited from .card */
+}
+
+.outside {
+  color: var(--primary);   /* still blue — outside the card */
+}</code></pre>
+      </div>
+      <div class="note">
+        <p>This is what makes theming possible: the same <code>var(--primary)</code> can be a different color depending on where it is used.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>5. A real design system with variables</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">:root {
+  /* Colors */
+  --color-primary:     #1e40af;
+  --color-primary-700: #1d4ed8;
+  --color-success:     #16a34a;
+  --color-warning:     #f59e0b;
+  --color-danger:      #dc2626;
+
+  --color-text:        #111827;
+  --color-text-muted:  #6b7280;
+  --color-border:      #e5e7eb;
+  --color-bg:          #ffffff;
+  --color-bg-subtle:   #f9fafb;
+
+  /* Spacing scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-8: 64px;
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-pill: 9999px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.15);
+
+  /* Typography */
+  --font-body:    system-ui, -apple-system, sans-serif;
+  --font-heading: Georgia, serif;
+  --text-sm:      0.875rem;
+  --text-md:      1rem;
+  --text-lg:      1.125rem;
+  --text-xl:      clamp(1.25rem, 3vw, 1.5rem);
+  --text-3xl:     clamp(2rem, 5vw, 3rem);
+}</code></pre>
+      </div>
+      <p>Now every component reads from the same tokens:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.card {
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-5);
+  box-shadow: var(--shadow-sm);
+}
+
+.card h2 {
+  font-family: var(--font-heading);
+  font-size: var(--text-xl);
+  color: var(--color-text);
+  margin: 0 0 var(--space-3);
+}
+
+.card p {
+  font-size: var(--text-md);
+  color: var(--color-text-muted);
+}</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Design tokens</strong> = the collection of these variables. They are the single source of truth for a design system.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>6. Theming with variables — light and dark</h3>
+      <p>Change a small set of variables to switch the entire theme:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">:root {
+  --color-bg:     #ffffff;
+  --color-text:   #111827;
+  --color-border: #e5e7eb;
+  --color-primary: #1e40af;
+}
+
+/* Automatic dark mode — user's system preference */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg:     #0f172a;
+    --color-text:   #e5e7eb;
+    --color-border: #1e293b;
+    --color-primary: #3b82f6;
+  }
+}
+
+/* Manual override with a class */
+.dark {
+  --color-bg:     #0f172a;
+  --color-text:   #e5e7eb;
+  --color-border: #1e293b;
+  --color-primary: #3b82f6;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+}</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Toggle theme with JavaScript
+document.documentElement.classList.toggle('dark');</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Result:</strong> one class on the <code>&lt;html&gt;</code> element switches the entire site — because every color reads from a variable.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>7. Component-scoped variables</h3>
+      <p>Give a component its own variables so users can customize it from the outside:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.button {
+  /* Defaults — user can override from outside */
+  --button-bg: var(--color-primary);
+  --button-color: white;
+  --button-padding: 10px 20px;
+
+  background: var(--button-bg);
+  color: var(--button-color);
+  padding: var(--button-padding);
+  border-radius: var(--radius-md);
+}
+
+/* Override variants */
+.button--success {
+  --button-bg: var(--color-success);
+}
+
+.button--danger {
+  --button-bg: var(--color-danger);
+}
+
+.button--small {
+  --button-padding: 6px 12px;
+}
+
+/* Deep override from any wrapper */
+.checkout-form .button {
+  --button-bg: #7c3aed;
+}</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;button class="button"&gt;Primary&lt;/button&gt;
+&lt;button class="button button--success"&gt;Success&lt;/button&gt;
+&lt;button class="button button--danger"&gt;Delete&lt;/button&gt;
+&lt;button class="button button--small"&gt;Small&lt;/button&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. Using variables with calc()</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">:root {
+  --base: 16px;
+  --scale: 1.5;
+  --sidebar-width: 260px;
+  --gap: 20px;
+}
+
+h1 {
+  font-size: calc(var(--base) * 2);
+}
+
+h2 {
+  font-size: calc(var(--base) * var(--scale));
+}
+
+.main {
+  /* Content = viewport − sidebar − two gaps */
+  width: calc(100% - var(--sidebar-width) - var(--gap) * 2);
+}
+
+.spacing {
+  /* Combine different units — impossible without variables */
+  padding: calc(var(--base) + 1rem + 2vw);
+}</code></pre>
+      </div>
+      <div class="note">
+        <p>Variables are the only way to store values and use them inside <code>calc()</code> — much cleaner than repeating numbers everywhere.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>9. Changing variables with JavaScript</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Read a variable
+const root = document.documentElement;
+const brand = getComputedStyle(root)
+  .getPropertyValue('--color-primary')
+  .trim();
+console.log(brand);   // "#1e40af"
+
+// Set a variable globally
+root.style.setProperty('--color-primary', '#7c3aed');
+
+// Set a variable on a specific element
+document.querySelector('.card')
+  .style.setProperty('--card-bg', '#fee2e2');
+
+// Remove an inline override
+root.style.removeProperty('--color-primary');</code></pre>
+      </div>
+      <p><strong>Real use:</strong> a color picker that lets users customize their theme without reloading:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;input type="color" id="picker" value="#1e40af"&gt;
+
+&lt;script&gt;
+  const picker = document.getElementById('picker');
+  picker.addEventListener('input', (e) =&gt; {
+    document.documentElement
+      .style.setProperty('--color-primary', e.target.value);
+  });
+&lt;/script&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>10. @property — typed variables</h3>
+      <p>By default variables are untyped — any text is allowed. <code>@property</code> lets you declare a type, default, and whether it inherits.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">@property --brand-hue {
+  syntax: "&lt;number&gt;";
+  inherits: true;
+  initial-value: 220;
+}
+
+@property --angle {
+  syntax: "&lt;angle&gt;";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.badge {
+  background: hsl(var(--brand-hue) 80% 40%);
+  transition: --brand-hue 0.4s ease;   /* animatable! */
+}
+
+.badge:hover {
+  --brand-hue: 10;   /* smoothly transition the hue */
+}</code></pre>
+      </div>
+      <ul>
+        <li><strong>Types:</strong> <code>&lt;color&gt;</code>، <code>&lt;length&gt;</code>، <code>&lt;number&gt;</code>، <code>&lt;angle&gt;</code>، <code>&lt;percentage&gt;</code>.</li>
+        <li>Typed properties can be <strong>animated</strong> with <code>transition</code> — untyped ones cannot.</li>
+        <li>Fallbacks and validation are stricter — safer for libraries.</li>
+      </ul>
+      <div class="note">
+        <p><strong>Use case:</strong> animating a gradient or a hue rotation smoothly — impossible with classic variables.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>11. Complete example — themeable card system</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+  &lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport"
+          content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;CSS Variables&lt;/title&gt;
+    &lt;link rel="stylesheet" href="style.css"&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+
+    &lt;header class="site-header"&gt;
+      &lt;h1&gt;Themeable Cards&lt;/h1&gt;
+      &lt;button id="themeBtn"&gt;Toggle theme&lt;/button&gt;
+    &lt;/header&gt;
+
+    &lt;main class="container"&gt;
+      &lt;article class="card"&gt;
+        &lt;h2&gt;Default card&lt;/h2&gt;
+        &lt;p&gt;
+          Uses the global variables from &lt;code&gt;:root&lt;/code&gt;.
+        &lt;/p&gt;
+        &lt;button class="btn"&gt;Primary action&lt;/button&gt;
+      &lt;/article&gt;
+
+      &lt;article class="card card--accent"&gt;
+        &lt;h2&gt;Accent card&lt;/h2&gt;
+        &lt;p&gt;
+          Locally overrides &lt;code&gt;--accent&lt;/code&gt; only
+          on this card.
+        &lt;/p&gt;
+        &lt;button class="btn"&gt;Primary action&lt;/button&gt;
+      &lt;/article&gt;
+
+      &lt;article class="card card--danger"&gt;
+        &lt;h2&gt;Danger card&lt;/h2&gt;
+        &lt;p&gt;
+          Same variables — different values, entirely
+          different look.
+        &lt;/p&gt;
+        &lt;button class="btn"&gt;Delete&lt;/button&gt;
+      &lt;/article&gt;
+    &lt;/main&gt;
+
+    &lt;script&gt;
+      const btn = document.getElementById('themeBtn');
+      btn.addEventListener('click', () =&gt; {
+        document.documentElement
+          .classList.toggle('dark');
+      });
+    &lt;/script&gt;
+
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* ===== Tokens ===== */
+:root {
+  --color-bg:     #f3f4f6;
+  --color-surface: #ffffff;
+  --color-text:   #111827;
+  --color-muted:  #6b7280;
+  --color-border: #e5e7eb;
+  --accent:       #1e40af;
+
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  --radius-md: 10px;
+  --radius-lg: 16px;
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* ===== Dark theme ===== */
+.dark {
+  --color-bg:     #0f172a;
+  --color-surface: #1e293b;
+  --color-text:   #e5e7eb;
+  --color-muted:  #94a3b8;
+  --color-border: #334155;
+  --accent:       #3b82f6;
+}
+
+/* ===== Reset ===== */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+/* ===== Page ===== */
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: var(--color-bg);
+  color: var(--color-text);
+  line-height: 1.6;
+  transition: background 0.3s, color 0.3s;
+}
+
+.site-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-5) var(--space-6);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.site-header h1 {
+  margin: 0;
+  font-size: 22px;
+}
+
+#themeBtn {
+  padding: 8px 16px;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg);
+  color: var(--color-text);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+/* ===== Layout ===== */
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4);
+  display: grid;
+  gap: var(--space-5);
+}
+
+/* ===== Card ===== */
+.card {
+  /* Component variables with defaults */
+  --card-accent: var(--accent);
+  --card-bg: var(--color-surface);
+  --card-text: var(--color-text);
+
+  background: var(--card-bg);
+  color: var(--card-text);
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-top: 4px solid var(--card-accent);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+
+.card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.card h2 {
+  margin: 0 0 var(--space-3);
+  font-size: 20px;
+}
+
+.card p {
+  margin: 0 0 var(--space-4);
+  color: var(--color-muted);
+}
+
+/* ===== Variants — only override the variable ===== */
+.card--accent {
+  --card-accent: #f59e0b;
+}
+
+.card--danger {
+  --card-accent: #dc2626;
+}
+
+/* ===== Button ===== */
+.btn {
+  --btn-bg: var(--accent);
+  --btn-color: white;
+
+  background: var(--btn-bg);
+  color: var(--btn-color);
+  padding: 10px 18px;
+  border: none;
+  border-radius: var(--radius-md);
+  font-size: 15px;
+  cursor: pointer;
+  transition: filter 0.2s;
+}
+
+.btn:hover {
+  filter: brightness(1.1);
+}
+
+.card--danger .btn {
+  --btn-bg: var(--card-accent);
+}</code></pre>
+      </div>
+      <p>Click <strong>Toggle theme</strong> — the entire page switches from light to dark because every color reads from a variable. The accent and danger cards use the same card styles, only overriding <code>--card-accent</code>.</p>
+    </li>
+
+    <li>
+      <h3>12. Best practices</h3>
+      <ul>
+        <li>✅ Declare global tokens on <code>:root</code>.</li>
+        <li>✅ Use semantic names: <code>--color-primary</code>، not <code>--blue</code>.</li>
+        <li>✅ Group tokens: colors, spacing, radii, shadows, fonts.</li>
+        <li>✅ Use fallbacks in reusable components: <code>var(--bg, white)</code>.</li>
+        <li>✅ Scope component overrides locally — never edit <code>:root</code> for variants.</li>
+        <li>✅ Use <code>@property</code> when you need typed, animatable variables.</li>
+        <li>✅ Prefer variables over <code>!important</code> for theme changes.</li>
+        <li>✅ Update variables with JavaScript for live theming.</li>
+        <li>✅ Avoid using variables for one-off values — they are for reuse.</li>
+        <li>✅ Document your token system in a comment block at the top of the file.</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>var() returns nothing</strong> — The variable is not declared on this element or an ancestor. Check the case and the scope.</li>
+    <li><strong>Value is wrong</strong> — A local variable is overriding the global one. Inspect the element in DevTools → Computed → Custom properties.</li>
+    <li><strong>Variable contains a fallback that also fails</strong> — The last fallback must be a real value, not another variable. Nest carefully.</li>
+    <li><strong>Cannot animate a variable</strong> — Without <code>@property</code>، the browser does not know its type. Declare it with <code>@property</code> and use <code>transition: --my-var 0.3s</code>.</li>
+    <li><strong>Variables break with spaces</strong> — Fine — but if you insert a variable into a <code>calc()</code> expression, ensure the units are consistent.</li>
+    <li><strong>Dark theme not applying</strong> — Check that the class is on <code>&lt;html&gt;</code> (documentElement), not just on <code>&lt;body&gt;</code>.</li>
+    <li><strong>Some colors did not change</strong> — Those styles still use hard-coded values. Replace them with <code>var()</code>.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now know how to declare and use CSS variables, scope them locally, provide fallbacks, build a design token system, implement light and dark themes, override variables from JavaScript, and type them with <code>@property</code> for animation. Variables are the single most impactful modern CSS feature — they turn static stylesheets into themable, maintainable systems. In the next lesson, you will start learning layout with Flexbox.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="css-lesson-9.html">← Lesson 9: Specificity &amp;amp; Cascade</a><a href="css-lesson-11.html">Lesson 11: Flexbox Basics →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/css.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

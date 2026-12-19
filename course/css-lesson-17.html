@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 17: Animations &amp; Keyframes – CodeSteps</title>
+<meta name="description" content="Learn CSS animations and @keyframes: syntax, animation shorthand, fill-mode, iteration, direction, timing, spinners, pulse and complete examples.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#css">CSS</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 17: Animations &amp; Keyframes</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>CSS Keyframe Animations</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Intermediate</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor, any modern browser</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>Transitions respond to a change (hover، focus، click). <strong>Animations</strong> run on their own — after a page load, on a loop, or when a class is added. With <code>@keyframes</code> you can choreograph any series of steps, from simple spinners to complex narrative effects.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. Transitions vs animations</h3>
+      <table>
+        <thead>
+          <tr><th></th><th>Transition</th><th>Animation</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Trigger</td><td>A property change</td><td>Runs automatically or on class change</td></tr>
+          <tr><td>Steps</td><td>Two (start → end)</td><td>Many (via <code>@keyframes</code>)</td></tr>
+          <tr><td>Loop</td><td>No</td><td>Yes (<code>infinite</code>)</td></tr>
+          <tr><td>Control</td><td>Simple</td><td>Play، pause, reverse, delay, direction</td></tr>
+          <tr><td>Best for</td><td>Hover، focus, small UI</td><td>Loading, onboarding, complex effects</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>2. Your first @keyframes</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.hero {
+  animation: fade-in 1s ease-out;
+}</code></pre>
+      </div>
+      <ul>
+        <li><code>@keyframes name</code> — declares the animation.</li>
+        <li><code>from</code> and <code>to</code> — shorthand for 0% and 100%.</li>
+        <li><code>animation</code> shorthand applies it to an element.</li>
+      </ul>
+      <div class="note">
+        <p><strong>Naming:</strong> kebab-case is common (<code>fade-in</code>، <code>slide-up</code>). Names are case-sensitive.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>3. Multi-step keyframes with percentages</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">@keyframes bounce {
+  0%   { transform: translateY(0); }
+  25%  { transform: translateY(-30px); }
+  50%  { transform: translateY(0); }
+  75%  { transform: translateY(-15px); }
+  100% { transform: translateY(0); }
+}
+
+.ball {
+  animation: bounce 1.2s ease-in-out infinite;
+}</code></pre>
+      </div>
+      <ul>
+        <li>Percentages mark points in the timeline.</li>
+        <li>You can group multiple percentages with commas: <code>0%, 100% { ... }</code>.</li>
+        <li>Properties between keyframes are interpolated automatically.</li>
+      </ul>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Multiple percentages for one rule */
+@keyframes pulse {
+  0%, 100% { transform: scale(1);   opacity: 1; }
+  50%      { transform: scale(1.1); opacity: 0.7; }
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. The animation properties</h3>
+      <table>
+        <thead>
+          <tr><th>Property</th><th>Meaning</th><th>Default</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>animation-name</code></td><td>The <code>@keyframes</code> to use</td><td>—</td></tr>
+          <tr><td><code>animation-duration</code></td><td>How long one cycle takes</td><td><code>0s</code></td></tr>
+          <tr><td><code>animation-timing-function</code></td><td>Easing per cycle</td><td><code>ease</code></td></tr>
+          <tr><td><code>animation-delay</code></td><td>Wait before starting</td><td><code>0s</code></td></tr>
+          <tr><td><code>animation-iteration-count</code></td><td>How many times (or <code>infinite</code>)</td><td><code>1</code></td></tr>
+          <tr><td><code>animation-direction</code></td><td><code>normal</code> | <code>reverse</code> | <code>alternate</code> | <code>alternate-reverse</code></td><td><code>normal</code></td></tr>
+          <tr><td><code>animation-fill-mode</code></td><td>Styles before/after the animation</td><td><code>none</code></td></tr>
+          <tr><td><code>animation-play-state</code></td><td><code>running</code> | <code>paused</code></td><td><code>running</code></td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Shorthand: name duration timing delay iteration direction fill-mode play-state */
+.spinner {
+  animation: spin 1s linear 0s infinite normal none running;
+}
+
+/* Common practical shorthand */
+.spinner {
+  animation: spin 1s linear infinite;
+}</code></pre>
+      </div>
+      <div class="note">
+        <p>The shorthand accepts values in any order except that the first time value is <code>duration</code> and the second is <code>delay</code>.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>5. animation-iteration-count</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.once   { animation: fade-in 1s 1; }
+.three  { animation: fade-in 1s 3; }
+.loop   { animation: spin   1s infinite; }
+
+/* Fractional — stops mid-cycle */
+.half   { animation: spin 2s 2.5; }</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>6. animation-direction</h3>
+      <table>
+        <thead>
+          <tr><th>Value</th><th>Effect</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>normal</code></td><td>0% → 100% each cycle</td></tr>
+          <tr><td><code>reverse</code></td><td>100% → 0% each cycle</td></tr>
+          <tr><td><code>alternate</code></td><td>0% → 100% → 0% → 100%...</td></tr>
+          <tr><td><code>alternate-reverse</code></td><td>Starts backwards</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Pendulum — natural back-and-forth */
+@keyframes swing {
+  from { transform: rotate(-15deg); }
+  to   { transform: rotate(15deg); }
+}
+
+.pendulum {
+  transform-origin: top center;
+  animation: swing 1.5s ease-in-out infinite alternate;
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>7. animation-fill-mode — critical for real use</h3>
+      <p>By default, after an animation finishes, the element snaps back to its original state. <code>animation-fill-mode</code> controls what happens before, during, and after.</p>
+      <table>
+        <thead>
+          <tr><th>Value</th><th>Behavior</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>none</code> (default)</td><td>Element uses its own styles outside the animation</td></tr>
+          <tr><td><code>forwards</code></td><td>Keeps the final keyframe values after finishing</td></tr>
+          <tr><td><code>backwards</code></td><td>Applies the first keyframe values before starting (during delay)</td></tr>
+          <tr><td><code>both</code></td><td>Applies both backwards and forwards</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">@keyframes slide-in {
+  from { transform: translateX(-100%); opacity: 0; }
+  to   { transform: translateX(0);     opacity: 1; }
+}
+
+.notification {
+  /* Without forwards, it slides in and then pops back to hidden */
+  animation: slide-in 0.4s ease-out forwards;
+}</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Most common real-world use:</strong> entry animations for alerts، modals, and notification toasts — you almost always want <code>forwards</code>.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. animation-play-state — pausing</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.spinner {
+  animation: spin 1s linear infinite;
+}
+
+/* Pause when the user hovers over the containing element */
+.loader:hover .spinner {
+  animation-play-state: paused;
+}
+
+/* Toggle from JavaScript */
+.paused { animation-play-state: paused; }</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Control from JavaScript
+const spinner = document.querySelector('.spinner');
+spinner.style.animationPlayState = 'paused';
+spinner.style.animationPlayState = 'running';</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>9. Common animations</h3>
+
+      <p><strong>Spinner:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid #e5e7eb;
+  border-top-color: #1e40af;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}</code></pre>
+      </div>
+
+      <p><strong>Pulse:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">@keyframes pulse {
+  0%, 100% { transform: scale(1);    opacity: 1;   }
+  50%      { transform: scale(1.08); opacity: 0.7; }
+}
+
+.notification-dot {
+  animation: pulse 2s ease-in-out infinite;
+}</code></pre>
+      </div>
+
+      <p><strong>Bounce:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-20px); }
+}
+
+.arrow {
+  animation: bounce 1s ease-in-out infinite;
+}</code></pre>
+      </div>
+
+      <p><strong>Fade-in-up (entrance):</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">@keyframes fade-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0);    }
+}
+
+.card {
+  animation: fade-up 0.6s ease-out backwards;
+}
+
+/* Staggered entrance */
+.card:nth-child(1) { animation-delay: 0s;    }
+.card:nth-child(2) { animation-delay: 0.1s;  }
+.card:nth-child(3) { animation-delay: 0.2s;  }
+.card:nth-child(4) { animation-delay: 0.3s;  }</code></pre>
+      </div>
+
+      <p><strong>Shake (form error):</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">@keyframes shake {
+  0%, 100% { transform: translateX(0);    }
+  20%      { transform: translateX(-8px); }
+  40%      { transform: translateX(8px);  }
+  60%      { transform: translateX(-4px); }
+  80%      { transform: translateX(4px);  }
+}
+
+.input-error {
+  animation: shake 0.4s ease-in-out;
+  border-color: #dc2626;
+}</code></pre>
+      </div>
+
+      <p><strong>Skeleton loading shimmer:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">@keyframes shimmer {
+  to { background-position: -200% 0; }
+}
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    #f3f4f6 25%,
+    #e5e7eb 50%,
+    #f3f4f6 75%
+  );
+  background-size: 200% 100%;
+  border-radius: 6px;
+  animation: shimmer 1.5s ease-in-out infinite;
+  height: 20px;
+}</code></pre>
+      </div>
+
+      <p><strong>Heartbeat:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">@keyframes heartbeat {
+  0%, 100% { transform: scale(1);    }
+  25%      { transform: scale(1.15); }
+  40%      { transform: scale(0.95); }
+  60%      { transform: scale(1.05); }
+}
+
+.heart {
+  color: #dc2626;
+  animation: heartbeat 1.4s ease-in-out infinite;
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>10. Chaining and staggering animations</h3>
+      <p>Multiple animations on one element — comma-separated:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Fade in AND pulse — two independent animations */
+.notification {
+  animation:
+    fade-in 0.3s ease-out,
+    pulse   2s  ease-in-out 0.3s infinite;
+}</code></pre>
+      </div>
+      <p><strong>Staggered entrance with a loop:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.item {
+  animation: fade-up 0.5s ease-out backwards;
+}
+
+.item:nth-child(1) { animation-delay: 0.05s; }
+.item:nth-child(2) { animation-delay: 0.10s; }
+.item:nth-child(3) { animation-delay: 0.15s; }
+.item:nth-child(4) { animation-delay: 0.20s; }
+.item:nth-child(5) { animation-delay: 0.25s; }</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>11. Triggering animations with JavaScript</h3>
+      <p>Sometimes you want to play an animation only after a click or when an element scrolls into view. Add or remove a class from JavaScript:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">@keyframes fade-in {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0);    }
+}
+
+.animate-in {
+  animation: fade-in 0.6s ease-out forwards;
+}</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Trigger on click
+document.querySelector('.btn').addEventListener('click', () => {
+  document.querySelector('.modal').classList.add('animate-in');
+});
+
+// Trigger on scroll into view
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((entry) => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('animate-in');
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.2 });
+
+document.querySelectorAll('.animate-on-scroll')
+  .forEach((el) => observer.observe(el));</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>12. Respecting user motion preferences</h3>
+      <p>Some users get motion sickness from animations. Always offer a reduced-motion path.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>This is not optional.</strong> Motion-triggered vertigo and nausea are real. Users can turn on "Reduce Motion" in their operating system — your CSS must respect it.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>13. Performance tips for animations</h3>
+      <ul>
+        <li>Animate only <code>transform</code>، <code>opacity</code>، and <code>filter</code> for smooth 60fps.</li>
+        <li>Avoid animating <code>width</code>، <code>height</code>، <code>top</code>، <code>left</code>، <code>margin</code>، <code>padding</code>.</li>
+        <li>Use <code>will-change: transform;</code> on elements that animate frequently — but remove it after the animation.</li>
+        <li>Force GPU layers with <code>transform: translateZ(0);</code> when needed.</li>
+        <li>Keep <code>animation-iteration-count</code> finite when possible — infinite animations drain battery.</li>
+        <li>Pause off-screen animations with <code>animation-play-state: paused</code> or by removing the class.</li>
+        <li>Test on real devices — DevTools may not reveal jank on low-end phones.</li>
+        <li>Use Chrome DevTools → Rendering → Paint Flashing and Layer Borders to spot heavy repaints.</li>
+        <li>Inspect animations in DevTools → Animations panel — you can slow them down 10x for debugging.</li>
+      </ul>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* ❌ Causes jank */
+@keyframes slide-bad {
+  from { left: 0; }
+  to   { left: 200px; }
+}
+
+/* ✅ GPU-friendly */
+@keyframes slide-good {
+  from { transform: translateX(0);    }
+  to   { transform: translateX(200px); }
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>14. Complete example — animated dashboard</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+  &lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport"
+          content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;Keyframe Animations&lt;/title&gt;
+    &lt;link rel="stylesheet" href="style.css"&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+
+    &lt;header class="topbar"&gt;
+      &lt;h1&gt;Animations Showcase&lt;/h1&gt;
+      &lt;span class="dot"&gt;&lt;/span&gt;
+    &lt;/header&gt;
+
+    &lt;main class="grid"&gt;
+
+      &lt;div class="card"&gt;
+        &lt;div class="spinner"&gt;&lt;/div&gt;
+        &lt;h3&gt;Spinner&lt;/h3&gt;
+        &lt;p&gt;Loading indicator.&lt;/p&gt;
+      &lt;/div&gt;
+
+      &lt;div class="card"&gt;
+        &lt;div class="heart"&gt;❤&lt;/div&gt;
+        &lt;h3&gt;Heartbeat&lt;/h3&gt;
+        &lt;p&gt;Pulsing attention grab.&lt;/p&gt;
+      &lt;/div&gt;
+
+      &lt;div class="card"&gt;
+        &lt;div class="skeleton"&gt;&lt;/div&gt;
+        &lt;div class="skeleton skeleton--short"&gt;&lt;/div&gt;
+        &lt;h3&gt;Skeleton&lt;/h3&gt;
+        &lt;p&gt;Loading placeholder.&lt;/p&gt;
+      &lt;/div&gt;
+
+      &lt;div class="card card--fade"&gt;
+        &lt;h3&gt;Fade &amp; Slide&lt;/h3&gt;
+        &lt;p&gt;Entrance animation.&lt;/p&gt;
+      &lt;/div&gt;
+
+      &lt;button class="shake-btn" id="shakeBtn"&gt;
+        Click to shake
+      &lt;/button&gt;
+
+    &lt;/main&gt;
+
+    &lt;script&gt;
+      const btn = document.getElementById('shakeBtn');
+      btn.addEventListener('click', () =&gt; {
+        btn.classList.remove('shake');
+        void btn.offsetWidth;    // restart animation
+        btn.classList.add('shake');
+      });
+    &lt;/script&gt;
+
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* ===== Reduced motion ===== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* ===== Reset ===== */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: #f3f4f6;
+  color: #111827;
+  line-height: 1.6;
+}
+
+/* ===== Topbar ===== */
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 32px;
+  background: white;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.topbar h1 { margin: 0; font-size: 20px; }
+
+.dot {
+  width: 12px;
+  height: 12px;
+  background: #16a34a;
+  border-radius: 50%;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+/* ===== Grid ===== */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+  max-width: 1000px;
+  margin: 40px auto;
+  padding: 0 20px;
+}
+
+/* ===== Cards ===== */
+.card {
+  background: white;
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+  min-height: 180px;
+  justify-content: center;
+}
+
+.card h3 { margin: 0; font-size: 16px; color: #1e40af; }
+.card p  { margin: 0; font-size: 13px; color: #6b7280; }
+
+/* ===== Spinner ===== */
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid #e5e7eb;
+  border-top-color: #1e40af;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ===== Heartbeat ===== */
+.heart {
+  font-size: 36px;
+  color: #dc2626;
+  animation: heartbeat 1.4s ease-in-out infinite;
+}
+
+@keyframes heartbeat {
+  0%, 100% { transform: scale(1);    }
+  25%      { transform: scale(1.15); }
+  40%      { transform: scale(0.95); }
+  60%      { transform: scale(1.05); }
+}
+
+/* ===== Skeleton ===== */
+.skeleton {
+  width: 100%;
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(
+    90deg,
+    #f3f4f6 25%,
+    #e5e7eb 50%,
+    #f3f4f6 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s ease-in-out infinite;
+}
+
+.skeleton--short { width: 60%; }
+
+@keyframes shimmer {
+  to { background-position: -200% 0; }
+}
+
+/* ===== Fade-in-up card ===== */
+.card--fade {
+  animation: fade-up 0.8s ease-out backwards;
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0);    }
+}
+
+/* ===== Shake button ===== */
+.shake-btn {
+  grid-column: 1 / -1;
+  justify-self: center;
+  padding: 12px 24px;
+  background: #1e40af;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.shake-btn:hover { background: #1d4ed8; }
+
+.shake {
+  animation: shake 0.4s ease-in-out;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0);    }
+  20%      { transform: translateX(-8px); }
+  40%      { transform: translateX(8px);  }
+  60%      { transform: translateX(-4px); }
+  80%      { transform: translateX(4px);  }
+}</code></pre>
+      </div>
+      <p>Open the file — the spinner spins continuously, the heart beats, the skeleton shimmers, the last card fades in on load, and the button shakes each time you click it.</p>
+    </li>
+
+    <li>
+      <h3>15. Best practices</h3>
+      <ul>
+        <li>✅ Use <code>@keyframes</code> with clear semantic names (<code>fade-in</code>، <code>slide-up</code>).</li>
+        <li>✅ Use <code>animation-fill-mode: forwards</code> for entrance animations.</li>
+        <li>✅ Prefer <code>transform</code> and <code>opacity</code> for smooth 60fps.</li>
+        <li>✅ Respect <code>prefers-reduced-motion</code> — always.</li>
+        <li>✅ Keep <code>animation-duration</code> short for UI (150–500ms)، longer for hero effects (1–3s).</li>
+        <li>✅ Add <code>will-change: transform;</code> sparingly on complex animations.</li>
+        <li>✅ Stagger repeated items with <code>animation-delay</code> for a polished feel.</li>
+        <li>✅ Trigger on scroll with <code>IntersectionObserver</code> instead of animating everything at once.</li>
+        <li>✅ Pause off-screen animations to save battery and CPU.</li>
+        <li>✅ Debug with DevTools → Animations panel; slow down to 10x to inspect every frame.</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>Animation does not run</strong> — Check that the name matches the <code>@keyframes</code> exactly, and that <code>animation-duration</code> is not zero.</li>
+    <li><strong>Element snaps back after animation</strong> — You need <code>animation-fill-mode: forwards</code>.</li>
+    <li><strong>Animation restarts every time you click</strong> — This is expected. To restart, remove the class, force a reflow (<code>void el.offsetWidth;</code>)، then re-add it.</li>
+    <li><strong>Animation causes layout shift</strong> — You are animating <code>width</code>، <code>height</code>، or position. Switch to <code>transform</code>.</li>
+    <li><strong>Spinner wobbles or jitters</strong> — Use <code>linear</code> timing for continuous rotation.</li>
+    <li><strong>Animation affects child elements unexpectedly</strong> — <code>opacity</code> and <code>transform</code> affect the whole element. Animate each child instead.</li>
+    <li><strong>Animations feel too slow on mobile</strong> — Many devices ignore long animations or run them at lower priority. Keep durations short and use transform-only properties.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now know CSS keyframe animations: how to declare them, apply the shorthand, control direction, iteration, fill-mode, and play-state, and how to build spinners, pulses, skeletons, and entrance effects. You also know how to keep them accessible and performant. In the next lesson, you will learn shadows, gradients and filters — the visual polish that gives UI depth.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="css-lesson-16.html">← Lesson 16: Transitions &amp;amp; Transforms</a><a href="css-lesson-18.html">Lesson 18: Shadows, Gradients &amp;amp; Filters →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/css.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

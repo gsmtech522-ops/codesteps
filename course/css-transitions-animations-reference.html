@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSS Transitions &amp; Animations Reference — Complete Guide with Examples – CodeSteps</title>
+<meta name="description" content="Complete CSS transitions and animations reference: transition properties, timing functions, keyframes, animation properties, performance tips, accessibility and real-world patterns.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#css">CSS</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>CSS Transitions &amp; Animations Reference</h1>
+
+  <dl class="guide-meta">
+    <dt>Type</dt>
+    <dd>Quick Reference</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">All Levels</span></dd>
+    <dt>Use</dt>
+    <dd>Bookmark — search (Ctrl+F) to find any transition or animation property fast</dd>
+    <dt>Last updated</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>Transitions smoothly interpolate between two states. Animations play multi-step sequences with keyframes. This reference covers every property, timing function, performance rule, and real-world pattern for both.</p>
+
+  <h2>Reference</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. Transitions vs animations — when to use which</h3>
+      <table>
+        <thead>
+          <tr><th>Feature</th><th>Transitions</th><th>Animations</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Trigger</td><td>State change (:hover, :focus, class)</td><td>Automatic on load or via class</td></tr>
+          <tr><td>Steps</td><td>Two states (from → to)</td><td>Unlimited keyframes</td></tr>
+          <tr><td>Looping</td><td>No</td><td>Yes — <code>infinite</code></td></tr>
+          <tr><td>Pause/resume</td><td>No</td><td>Yes — <code>animation-play-state</code></td></tr>
+          <tr><td>Complex sequences</td><td>Limited</td><td>Full control</td></tr>
+          <tr><td>Best for</td><td>Hover, focus, toggles</td><td>Loaders, attention, multi-step</td></tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <p><strong>Rule of thumb:</strong> if you can describe it as "A becomes B", use a transition. If it needs more than two steps or must loop, use an animation.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. Transition properties</h3>
+      <table>
+        <thead>
+          <tr><th>Property</th><th>Description</th><th>Default</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>transition-property</code></td><td>CSS property to animate</td><td><code>all</code></td></tr>
+          <tr><td><code>transition-duration</code></td><td>Time (s or ms)</td><td><code>0s</code></td></tr>
+          <tr><td><code>transition-timing-function</code></td><td>Easing curve</td><td><code>ease</code></td></tr>
+          <tr><td><code>transition-delay</code></td><td>Wait before starting</td><td><code>0s</code></td></tr>
+          <tr><td><code>transition-behavior</code></td><td>Allow discrete properties</td><td><code>normal</code></td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Longhand */
+.btn {
+  transition-property: background-color, transform;
+  transition-duration: 0.3s, 0.2s;
+  transition-timing-function: ease-in-out, ease-out;
+  transition-delay: 0s, 0.1s;
+}
+
+/* Shorthand — property duration timing delay */
+.btn {
+  transition: background-color 0.3s ease-in-out 0s,
+              transform 0.2s ease-out 0.1s;
+}
+
+/* Most common */
+.btn {
+  transition: all 0.3s ease;
+}</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Avoid <code>transition: all</code></strong> in production. It animates every property — including ones you did not intend (color, layout, box-shadow). Always list properties explicitly.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>3. Timing functions</h3>
+      <table>
+        <thead>
+          <tr><th>Value</th><th>Curve</th><th>Use</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>linear</code></td><td>Constant speed</td><td>Progress bars, loaders</td></tr>
+          <tr><td><code>ease</code></td><td>Slow → fast → slow</td><td>Default, general use</td></tr>
+          <tr><td><code>ease-in</code></td><td>Slow start</td><td>Elements leaving the screen</td></tr>
+          <tr><td><code>ease-out</code></td><td>Slow end</td><td>Elements entering (most natural)</td></tr>
+          <tr><td><code>ease-in-out</code></td><td>Slow both ends</td><td>Toggles, back-and-forth</td></tr>
+          <tr><td><code>cubic-bezier(x1,y1,x2,y2)</code></td><td>Custom curve</td><td>Brand-specific motion</td></tr>
+          <tr><td><code>steps(n, start|end)</code></td><td>Stepped</td><td>Sprite sheets, typing effect</td></tr>
+          <tr><td><code>step-start</code> / <code>step-end</code></td><td>Single step</td><td>Instant state flips</td></tr>
+          <tr><td><code>linear()</code></td><td>Multi-point linear</td><td>Spring/bounce easings</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Named */
+.fade  { transition: opacity 0.3s ease-out; }
+.slide { transition: transform 0.4s ease-in-out; }
+
+/* Custom cubic-bezier */
+.bounce-in {
+  transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Stepped — typewriter effect */
+.typing {
+  animation: typing 2s steps(20, end) forwards;
+}
+
+/* Spring easing with linear() */
+.spring {
+  transition: transform 0.6s linear(
+    0, 0.5, 0.9, 1.05, 1.02, 1
+  );
+}</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Visualize curves</strong> at <code>cubic-bezier.com</code> or <code>easings.net</code> — they show live previews of every easing function.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. Which properties can transition</h3>
+      <table>
+        <thead>
+          <tr><th>Type</th><th>Transitions?</th><th>Examples</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Animatable (length, color, number)</td><td>✅ Smooth</td><td><code>width</code>, <code>color</code>, <code>opacity</code>, <code>transform</code></td></tr>
+          <tr><td>Discrete (keyword)</td><td>⚠️ Instant (or with <code>transition-behavior</code>)</td><td><code>display</code>, <code>visibility</code>, <code>position</code></td></tr>
+          <tr><td>Non-animatable</td><td>❌ No effect</td><td><code>font-family</code>, <code>background-image</code> (URLs)</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* display can now transition (discrete) */
+.modal {
+  display: none;
+  opacity: 0;
+  transition: opacity 0.3s, display 0.3s allow-discrete;
+}
+.modal.open {
+  display: block;
+  opacity: 1;
+}
+
+/* @starting-style for enter animation */
+.modal.open {
+  @starting-style {
+    opacity: 0;
+  }
+}</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Modern trick:</strong> <code>transition-behavior: allow-discrete</code> + <code>@starting-style</code> lets you animate <code>display: none</code> → <code>block</code> — previously impossible without JavaScript.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>5. Multi-property transitions</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Each property gets its own timing */
+.card {
+  transition:
+    transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.3s ease-out,
+    background-color 0.2s linear;
+}
+
+.card:hover {
+  transform: translateY(-6px) scale(1.02);
+  box-shadow: 0 20px 40px rgb(0 0 0 / 0.15);
+  background-color: #f9fafb;
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>6. Keyframe syntax</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* from/to shorthand */
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* Percentages */
+@keyframes slide-in {
+  0%   { transform: translateX(-100%); opacity: 0; }
+  60%  { transform: translateX(10%);   opacity: 1; }
+  100% { transform: translateX(0);     opacity: 1; }
+}
+
+/* Multiple selectors per step */
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.1); }
+}</code></pre>
+      </div>
+      <ul>
+        <li><strong><code>from</code></strong> = <code>0%</code>, <strong><code>to</code></strong> = <code>100%</code>.</li>
+        <li>Steps are optional — the browser interpolates between the ones you define.</li>
+        <li>Properties not mentioned in a step use the element's base value.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>7. Animation properties</h3>
+      <table>
+        <thead>
+          <tr><th>Property</th><th>Description</th><th>Default</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>animation-name</code></td><td>Keyframe name</td><td><code>none</code></td></tr>
+          <tr><td><code>animation-duration</code></td><td>Length (s or ms)</td><td><code>0s</code></td></tr>
+          <tr><td><code>animation-timing-function</code></td><td>Easing per step</td><td><code>ease</code></td></tr>
+          <tr><td><code>animation-delay</code></td><td>Start delay</td><td><code>0s</code></td></tr>
+          <tr><td><code>animation-iteration-count</code></td><td>Number or <code>infinite</code></td><td><code>1</code></td></tr>
+          <tr><td><code>animation-direction</code></td><td>Play direction</td><td><code>normal</code></td></tr>
+          <tr><td><code>animation-fill-mode</code></td><td>Styles before/after</td><td><code>none</code></td></tr>
+          <tr><td><code>animation-play-state</code></td><td><code>running</code> / <code>paused</code></td><td><code>running</code></td></tr>
+          <tr><td><code>animation-composition</code></td><td>How to combine keyframes</td><td><code>replace</code></td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Shorthand */
+/* name duration timing delay iteration direction fill-mode play-state */
+.spinner {
+  animation: spin 1s linear infinite;
+}
+
+/* Longhand — full control */
+.spinner {
+  animation-name: spin;
+  animation-duration: 1s;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  animation-direction: normal;
+  animation-fill-mode: none;
+  animation-play-state: running;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Shorthand order is flexible</strong> except: the <strong>first time value</strong> is always <code>duration</code>, and the <strong>second time value</strong> is always <code>delay</code>.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. animation-direction</h3>
+      <table>
+        <thead>
+          <tr><th>Value</th><th>Behavior</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>normal</code></td><td>0% → 100%, restart at 0%</td></tr>
+          <tr><td><code>reverse</code></td><td>100% → 0%, restart at 100%</td></tr>
+          <tr><td><code>alternate</code></td><td>0% → 100% → 0% → 100%…</td></tr>
+          <tr><td><code>alternate-reverse</code></td><td>100% → 0% → 100% → 0%…</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Smooth breathing pulse */
+.pulse {
+  animation: pulse 1.5s ease-in-out infinite alternate;
+}
+
+@keyframes pulse {
+  from { transform: scale(1);   opacity: 1; }
+  to   { transform: scale(1.1); opacity: 0.8; }
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>9. animation-fill-mode</h3>
+      <table>
+        <thead>
+          <tr><th>Value</th><th>Before start</th><th>After end</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>none</code></td><td>Base styles</td><td>Base styles</td></tr>
+          <tr><td><code>forwards</code></td><td>Base styles</td><td>Keeps last keyframe</td></tr>
+          <tr><td><code>backwards</code></td><td>Applies first keyframe</td><td>Base styles</td></tr>
+          <tr><td><code>both</code></td><td>First keyframe</td><td>Last keyframe</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Element stays at final state after animation */
+.slide-in {
+  animation: slide-in 0.5s ease-out forwards;
+}
+
+/* Element starts at first keyframe during delay */
+.fade-in-delayed {
+  animation: fade-in 0.5s ease-out 0.3s backwards;
+}
+
+/* Both ends */
+.enter {
+  animation: enter 0.4s ease-out both;
+}</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Without <code>forwards</code></strong>, the element snaps back to its original state when the animation ends. This is the most common animation gotcha.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>10. animation-play-state — pause &amp; resume</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Pause on hover */
+.spinner {
+  animation: spin 1s linear infinite;
+}
+.spinner:hover {
+  animation-play-state: paused;
+}
+
+/* Toggle via class */
+.carousel.paused {
+  animation-play-state: paused;
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>11. Multiple animations on one element</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Comma-separate — each animation runs independently */
+.hero-title {
+  animation:
+    fade-in 0.8s ease-out,
+    slide-up 0.6s ease-out 0.2s,
+    pulse 2s ease-in-out 1.2s infinite;
+}
+
+@keyframes fade-in  { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slide-up { from { transform: translateY(20px); } to { transform: translateY(0); } }
+@keyframes pulse    { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Timing tip:</strong> stagger animations with <code>animation-delay</code> to create a sequence. Add <code>backwards</code> fill mode so delayed elements do not flash their base state.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>12. Performance — GPU vs layout</h3>
+      <table>
+        <thead>
+          <tr><th>Property</th><th>Cost</th><th>Why</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>transform</code></td><td>✅ Cheap (GPU)</td><td>Compositor only</td></tr>
+          <tr><td><code>opacity</code></td><td>✅ Cheap (GPU)</td><td>Compositor only</td></tr>
+          <tr><td><code>filter</code></td><td>✅ Cheap-ish (GPU)</td><td>Usually compositor</td></tr>
+          <tr><td><code>color</code>, <code>background-color</code></td><td>⚠️ Paint</td><td>Repaints the layer</td></tr>
+          <tr><td><code>width</code>, <code>height</code>, <code>top</code>, <code>left</code></td><td>❌ Layout</td><td>Reflows the whole page</td></tr>
+          <tr><td><code>box-shadow</code>, <code>border-radius</code></td><td>⚠️ Paint</td><td>Repaints</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* ❌ Slow — triggers layout on every frame */
+.box {
+  transition: left 0.3s, width 0.3s;
+}
+.box:hover {
+  left: 20px;
+  width: 200px;
+}
+
+/* ✅ Fast — GPU-composited only */
+.box {
+  transition: transform 0.3s, opacity 0.3s;
+}
+.box:hover {
+  transform: translateX(20px) scale(1.05);
+  opacity: 0.9;
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>13. will-change — hint the browser</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Promote to its own layer before animation starts */
+.card {
+  will-change: transform, opacity;
+}
+
+.card:hover {
+  transform: translateY(-8px);
+}</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Do not overuse <code>will-change</code>.</strong> Every declaration forces a new layer in memory. Use it only on elements that <em>will actually</em> animate, and remove it after the animation if possible.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>14. Accessibility — prefers-reduced-motion</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Respect the user's OS setting */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Or: disable only non-essential motion */
+@media (prefers-reduced-motion: reduce) {
+  .decorative-animation {
+    animation: none;
+  }
+  .essential-fade {
+    animation-duration: 0.2s;
+  }
+}</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Why it matters:</strong> for people with vestibular disorders, motion can cause dizziness or nausea. Reduced-motion is not optional — it is a WCAG 2.1 requirement.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>15. Common animation patterns</h3>
+
+      <p><strong>Fade in:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+.fade-in { animation: fade-in 0.4s ease-out both; }</code></pre>
+      </div>
+
+      <p><strong>Slide + fade up (entrance):</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">@keyframes slide-up {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.slide-up { animation: slide-up 0.5s ease-out both; }</code></pre>
+      </div>
+
+      <p><strong>Spinner:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+.spinner {
+  width: 32px; height: 32px;
+  border: 3px solid #e5e7eb;
+  border-top-color: #1e40af;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}</code></pre>
+      </div>
+
+      <p><strong>Bounce:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">@keyframes bounce {
+  0%, 100% { transform: translateY(0);     animation-timing-function: ease-out; }
+  50%      { transform: translateY(-20px); animation-timing-function: ease-in;  }
+}
+.bounce { animation: bounce 1s infinite; }</code></pre>
+      </div>
+
+      <p><strong>Shimmer skeleton loader:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position:  200% 0; }
+}
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    #f3f4f6 25%,
+    #e5e7eb 50%,
+    #f3f4f6 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite linear;
+}</code></pre>
+      </div>
+
+      <p><strong>Typing effect:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">@keyframes typing {
+  from { width: 0; }
+  to   { width: 100%; }
+}
+@keyframes caret {
+  50% { border-color: transparent; }
+}
+.typewriter {
+  overflow: hidden;
+  white-space: nowrap;
+  border-right: 2px solid #111;
+  width: 0;
+  animation:
+    typing 3s steps(40, end) forwards,
+    caret 0.75s step-end infinite;
+}</code></pre>
+      </div>
+
+      <p><strong>Ripple button:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">@keyframes ripple {
+  to { transform: scale(4); opacity: 0; }
+}
+.btn-ripple::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.5);
+  transform: scale(0);
+  animation: ripple 0.6s ease-out;
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>16. Chaining &amp; staggering animations</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Stagger list items via nth-child */
+.list li {
+  animation: slide-up 0.4s ease-out both;
+  opacity: 0;
+}
+.list li:nth-child(1) { animation-delay: 0.05s; }
+.list li:nth-child(2) { animation-delay: 0.10s; }
+.list li:nth-child(3) { animation-delay: 0.15s; }
+.list li:nth-child(4) { animation-delay: 0.20s; }
+.list li:nth-child(5) { animation-delay: 0.25s; }
+
+/* Cleaner with a CSS variable */
+.list li {
+  animation: slide-up 0.4s ease-out both;
+  animation-delay: calc(var(--i, 0) * 0.05s);
+}
+
+/* HTML: <li style="--i: 0"> … <li style="--i: 1"> … */</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>17. Animating on scroll (scroll-driven animations)</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Modern — no JavaScript needed */
+.progress {
+  animation: grow-progress linear;
+  animation-timeline: scroll();
+}
+
+@keyframes grow-progress {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+
+/* View-triggered reveal */
+.reveal {
+  animation: reveal linear both;
+  animation-timeline: view();
+  animation-range: entry 0% entry 40%;
+}
+
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(40px); }
+  to   { opacity: 1; transform: translateY(0); }
+}</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Browser support:</strong> scroll-driven animations work in Chromium 115+ and are being implemented elsewhere. Provide a non-animated fallback with <code>@supports</code>.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>18. Quick lookup by task</h3>
+      <table>
+        <thead>
+          <tr><th>I want to…</th><th>Use</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Animate on hover</td><td><code>transition: transform 0.3s ease</code></td></tr>
+          <tr><td>Animate on focus</td><td><code>:focus-visible { transition: … }</code></td></tr>
+          <tr><td>Smooth color change</td><td><code>transition: background-color 0.3s</code></td></tr>
+          <tr><td>Loop forever</td><td><code>animation: name 1s infinite</code></td></tr>
+          <tr><td>Keep final state</td><td><code>animation-fill-mode: forwards</code></td></tr>
+          <tr><td>Pause on hover</td><td><code>animation-play-state: paused</code></td></tr>
+          <tr><td>Play back and forth</td><td><code>animation-direction: alternate</code></td></tr>
+          <tr><td>Multiple animations</td><td>Comma-separated in shorthand</td></tr>
+          <tr><td>Stagger animations</td><td><code>animation-delay</code> with <code>--i</code> var</td></tr>
+          <tr><td>Smooth spinner</td><td><code>animation: spin 1s linear infinite</code></td></tr>
+          <tr><td>Animate height</td><td>Use <code>grid-template-rows: 0fr → 1fr</code> trick</td></tr>
+          <tr><td>Animate <code>display</code></td><td><code>transition-behavior: allow-discrete</code></td></tr>
+          <tr><td>Start state on enter</td><td><code>@starting-style</code></td></tr>
+          <tr><td>Respect reduced motion</td><td><code>@media (prefers-reduced-motion: reduce)</code></td></tr>
+          <tr><td>Faster animations</td><td>Animate <code>transform</code> + <code>opacity</code> only</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>19. Best practices</h3>
+      <ul>
+        <li>✅ Animate <code>transform</code> and <code>opacity</code> — they are GPU-accelerated.</li>
+        <li>✅ Keep durations 150–400ms for UI feedback. Anything longer feels sluggish.</li>
+        <li>✅ Use <code>ease-out</code> for entrances, <code>ease-in</code> for exits.</li>
+        <li>✅ Add <code>animation-fill-mode: both</code> (or <code>forwards</code>) when the final state matters.</li>
+        <li>✅ Always wrap motion in a <code>prefers-reduced-motion</code> check.</li>
+        <li>✅ List explicit transition properties — never <code>transition: all</code>.</li>
+        <li>✅ Use CSS variables (<code>--i</code>) for staggered delays.</li>
+        <li>✅ Use <code>will-change</code> sparingly, only on elements about to animate.</li>
+        <li>✅ Test on low-end devices — animations expose jank.</li>
+        <li>✅ Prefer CSS over JavaScript for simple transitions.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>20. Common gotchas</h3>
+      <ul>
+        <li><strong>Forgot <code>forwards</code>.</strong> Element snaps back to base state after the animation ends.</li>
+        <li><strong>Used <code>transition: all</code>.</strong> Animates unintended properties and hurts performance.</li>
+        <li><strong>Animated <code>left/top/width/height</code>.</strong> Causes layout reflow — use <code>transform</code> instead.</li>
+        <li><strong>Expected <code>display</code> to transition.</strong> Needs <code>transition-behavior: allow-discrete</code> + <code>@starting-style</code>.</li>
+        <li><strong>Delay without <code>backwards</code>.</strong> Element shows base styles during the delay — use <code>fill-mode: both</code>.</li>
+        <li><strong>Shorthand time order.</strong> First time = duration, second = delay. Mixing them up breaks timing.</li>
+        <li><strong>Animating <code>height: auto</code>.</strong> Not animatable — use <code>grid-template-rows</code> or <code>max-height</code>.</li>
+        <li><strong>Forgetting reduced-motion.</strong> Fails WCAG 2.1 and can harm users with vestibular disorders.</li>
+        <li><strong>Using <code>will-change</code> everywhere.</strong> Wastes GPU memory and can <em>slow</em> the page.</li>
+        <li><strong>Too many simultaneous animations.</strong> Each one costs frames — profile with DevTools Performance tab.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>21. Complete reference — quick syntax</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* ---- TRANSITIONS ---- */
+
+/* Shorthand */
+transition: property duration timing-function delay;
+
+/* Longhand */
+transition-property: transform, opacity;
+transition-duration: 0.3s, 0.2s;
+transition-timing-function: ease-out, linear;
+transition-delay: 0s, 0.1s;
+transition-behavior: normal | allow-discrete;
+
+/* Timing functions */
+linear | ease | ease-in | ease-out | ease-in-out
+cubic-bezier(x1, y1, x2, y2)
+steps(n, start | end) | step-start | step-end
+linear(0, 0.5, 1, 1.05, 1)
+
+/* ---- ANIMATIONS ---- */
+
+/* Shorthand */
+/* name duration timing delay iteration direction fill-mode play-state */
+animation: spin 1s linear 0s infinite normal none running;
+
+/* Longhand */
+animation-name: spin;
+animation-duration: 1s;
+animation-timing-function: linear;
+animation-delay: 0s;
+animation-iteration-count: infinite;
+animation-direction: normal | reverse | alternate | alternate-reverse;
+animation-fill-mode: none | forwards | backwards | both;
+animation-play-state: running | paused;
+animation-composition: replace | add | accumulate;
+
+/* Keyframes */
+@keyframes name {
+  from { /* … */ }
+  to   { /* … */ }
+}
+
+@keyframes name {
+  0%, 100% { /* … */ }
+  50%      { /* … */ }
+}
+
+/* Scroll-driven */
+animation-timeline: scroll() | view() | scroll(root) | view(inline);
+animation-range: entry 0% entry 40% | cover 0% cover 100%;
+
+/* Enter animation for display change */
+@starting-style { opacity: 0; }
+
+/* ---- ACCESSIBILITY ---- */
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important; }
+}</code></pre>
+      </div>
+    </li>
+
+  </ol>
+
+  <div class="note">
+    <p><strong>Tip:</strong> bookmark this page and use <kbd>Ctrl</kbd>+<kbd>F</kbd> to search any transition or animation property in seconds. For visual debugging, use DevTools → Animations panel — it lets you slow down, pause, and inspect every keyframe live.</p>
+  </div>
+
+  <div class="related">
+    <h2>Related guides</h2>
+    <ul>
+      <li><a href="css-selectors-reference.html">CSS Selectors Reference</a></li>
+      <li><a href="css-properties-reference.html">CSS Properties Reference</a></li>
+      <li><a href="css-flexbox-reference.html">CSS Flexbox Reference</a></li>
+      <li><a href="css-grid-reference.html">CSS Grid Reference</a></li>
+      <li><a href="css-cheatsheet.html">CSS Cheatsheet</a></li>
+      <li>Lesson 21: CSS Transitions</li>
+      <li>Lesson 22: CSS Keyframe Animations</li>
+      <li>Lesson 23: Animation Performance</li>
+      <li>Lesson 24: Reduced Motion &amp; Accessibility</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/css.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/xml.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

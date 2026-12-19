@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSS Modern Features Reference — Container Queries, Layers, :has() – CodeSteps</title>
+<meta name="description" content="Complete CSS modern features reference: container queries, cascade layers, :has(), :is(), :where(), nesting, @scope, @starting-style, subgrid, and more.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#css">CSS</a></li></ol></nav>
+
+<article>
+  <h1>CSS Modern Features Reference</h1>
+
+  <dl class="guide-meta">
+    <dt>Type</dt>
+    <dd>Quick Reference</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Intermediate → Advanced</span></dd>
+    <dt>Use</dt>
+    <dd>Bookmark — search (Ctrl+F) to find any modern CSS feature fast</dd>
+    <dt>Last updated</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>The CSS features that landed in the last few years — container queries, cascade layers, <code>:has()</code>, native nesting, <code>@scope</code>, and more. These change how you write and organize CSS.</p>
+
+  <h2>Reference</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. Container queries</h3>
+      <p>Query the <strong>parent container's</strong> size instead of the viewport. Components become truly reusable.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* 1. Define a container */
+.card-wrapper {
+  container-type: inline-size;
+  container-name: card;
+  /* shorthand: container: card / inline-size; */
+}
+
+/* 2. Query it */
+@container card (min-width: 400px) {
+  .card {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+  }
+}
+
+/* Anonymous */
+.sidebar { container-type: inline-size; }
+@container (min-width: 300px) {
+  .widget { font-size: 1.1rem; }
+}</code></pre>
+      </div>
+      <table>
+        <thead>
+          <tr><th><code>container-type</code></th><th>Queries allowed</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>inline-size</code></td><td>Width only — most common</td></tr>
+          <tr><td><code>size</code></td><td>Width + height (needs definite size)</td></tr>
+          <tr><td><code>normal</code></td><td>No size queries</td></tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <p><strong>Container query units:</strong> <code>cqw</code>, <code>cqh</code>, <code>cqi</code>, <code>cqb</code>, <code>cqmin</code>, <code>cqmax</code> — like <code>vw</code>/<code>vh</code> but relative to the container.</p>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Fluid text inside a container */
+.card-title {
+  font-size: clamp(1rem, 5cqi, 2rem);
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. Cascade layers — <code>@layer</code></h3>
+      <p>Explicitly control which group of styles wins, regardless of selector specificity.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Declare order — later layers win */
+@layer reset, base, components, utilities;
+
+@layer reset {
+  * { box-sizing: border-box; margin: 0; }
+}
+
+@layer base {
+  body { font-family: system-ui, sans-serif; line-height: 1.5; }
+}
+
+@layer components {
+  .btn { background: #1e40af; color: white; padding: 0.5rem 1rem; }
+}
+
+@layer utilities {
+  .text-center { text-align: center !important; }
+}</code></pre>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Rule</th><th>Effect</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Layers declared first</td><td>Have lower priority</td></tr>
+          <tr><td>Layers declared later</td><td>Win — regardless of specificity</td></tr>
+          <tr><td>Unlayered styles</td><td>Win over <em>all</em> layered styles</td></tr>
+          <tr><td><code>!important</code> inside a layer</td><td>Reverses the order — first layer wins</td></tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <p><strong>Use case:</strong> put resets and third-party CSS in low-priority layers so your own styles always win — no <code>!important</code> needed.</p>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Import third-party CSS into a layer */
+@import url("bootstrap.css") layer(vendor);
+
+/* Or a whole file */
+@import url("reset.css") layer(reset);</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>3. :has() — the parent selector</h3>
+      <p>Match an element based on its descendants or siblings. Previously required JavaScript.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Card containing an image */
+.card:has(img) { padding: 0; }
+
+/* Form field with invalid input */
+.field:has(input:invalid) { border-color: #dc2626; }
+
+/* Label whose checkbox is checked */
+label:has(input:checked) { font-weight: bold; }
+
+/* Section without an h2 */
+section:not(:has(h2)) { border-left: 3px solid #f59e0b; }
+
+/* Heading immediately followed by a paragraph */
+h2:has(+ p) { margin-bottom: 0.25rem; }
+
+/* Any element containing a focused input */
+.form:has(:focus) { box-shadow: 0 0 0 3px rgb(59 130 246 / 0.3); }</code></pre>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Pattern</th><th>Meaning</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>.a:has(.b)</code></td><td><code>.a</code> containing <code>.b</code> anywhere</td></tr>
+          <tr><td><code>.a:has(&gt; .b)</code></td><td><code>.a</code> with direct child <code>.b</code></td></tr>
+          <tr><td><code>.a:has(+ .b)</code></td><td><code>.a</code> immediately followed by <code>.b</code></td></tr>
+          <tr><td><code>.a:has(~ .b)</code></td><td><code>.a</code> followed by any <code>.b</code> sibling</td></tr>
+          <tr><td><code>.a:has(.b, .c)</code></td><td>Contains <code>.b</code> or <code>.c</code></td></tr>
+        </tbody>
+      </table>
+      <div class="warning">
+        <p><strong>Performance:</strong> <code>:has()</code> is powerful but can be slow on very large DOMs if the argument is broad. Prefer specific arguments.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. :is() and :where()</h3>
+      <table>
+        <thead>
+          <tr><th>Pseudo-class</th><th>Specificity</th><th>Use for</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>:is()</code></td><td>Highest argument</td><td>Normal grouping</td></tr>
+          <tr><td><code>:where()</code></td><td>Always 0</td><td>Resets, forgiving base styles</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Instead of: h1, h2, h3 { … } */
+:is(h1, h2, h3) { font-family: Georgia, serif; }
+
+/* Instead of: .card h1, .card h2, .card h3 { … } */
+.card :is(h1, h2, h3) { margin-top: 0; }
+
+/* Zero specificity — never fights anything */
+:where(ul, ol) { padding-inline-start: 1.25rem; }
+
+/* Chained with :not() — modern syntax */
+a:not(.primary, .secondary, .danger) { color: #6b7280; }</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Use <code>:where()</code> in resets</strong> — the zero specificity means your component styles always win without <code>!important</code>.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>5. Native CSS nesting</h3>
+      <p>Nest rules inside rules — like Sass, but native. The <code>&amp;</code> refers to the parent selector.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.card {
+  padding: 1rem;
+  background: white;
+  border-radius: 8px;
+
+  /* Nested element — implicitly .card .title */
+  .title {
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+
+  /* & = .card */
+  &:hover {
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.1);
+  }
+
+  /* Compound — .card.featured */
+  &.featured {
+    border: 2px solid #1e40af;
+  }
+
+  /* Pseudo-element */
+  &::before {
+    content: "";
+    display: block;
+  }
+
+  /* Media query inside */
+  @media (min-width: 768px) {
+    padding: 2rem;
+  }
+
+  /* Container query inside */
+  @container (min-width: 400px) {
+    display: grid;
+  }
+}</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Specificity warning:</strong> nested selectors add the parent's specificity. <code>.card .title</code> is (0, 2, 0), not (0, 1, 0). Prefer <code>&amp;</code> when you need to keep it flat.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>6. @scope</h3>
+      <p>Limit styles to a subtree — like a scoped stylesheet, but native. Unlike nesting, <code>@scope</code> does not raise specificity.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Scope to .card subtree, but not inside .card-footer */
+@scope (.card) to (.card-footer) {
+  :scope { padding: 1rem; }          /* .card itself */
+  h2     { margin-top: 0; }          /* any h2 inside */
+  img    { border-radius: 8px; }
+}
+
+/* Donut scope — applies between two boundaries */
+@scope (.article) to (.comments) {
+  p { line-height: 1.7; }
+}</code></pre>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Feature</th><th>Nesting</th><th>@scope</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Specificity</td><td>Raises it</td><td>Keeps flat</td></tr>
+          <tr><td>Subtree boundary</td><td>No</td><td>Yes (<code>to</code>)</td></tr>
+          <tr><td>Root selector</td><td>Parent</td><td><code>:scope</code></td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>7. @starting-style</h3>
+      <p>Define the <em>entry</em> state for elements that are being rendered for the first time (or after <code>display: none</code>). Enables enter animations without JavaScript.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.modal {
+  display: none;
+  opacity: 1;
+  transform: scale(1);
+  transition:
+    opacity 0.3s,
+    transform 0.3s,
+    display 0.3s allow-discrete;
+}
+
+.modal.open {
+  display: block;
+
+  /* Entry state */
+  @starting-style {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Combine with <code>transition-behavior: allow-discrete</code></strong> to animate <code>display: none ↔ block</code> — previously impossible in pure CSS.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. Subgrid</h3>
+      <p>Let a grid item inherit its parent's grid tracks — perfect for aligning nested content.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+
+.card {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid; /* inherit parent rows */
+}
+
+/* Horizontal subgrid */
+.layout {
+  display: grid;
+  grid-template-columns: 200px 1fr 200px;
+}
+.article {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>9. Logical properties</h3>
+      <p>Direction-agnostic properties — better for RTL languages.</p>
+      <table>
+        <thead>
+          <tr><th>Physical</th><th>Logical</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>margin-left</code></td><td><code>margin-inline-start</code></td></tr>
+          <tr><td><code>margin-right</code></td><td><code>margin-inline-end</code></td></tr>
+          <tr><td><code>margin-top</code></td><td><code>margin-block-start</code></td></tr>
+          <tr><td><code>margin-bottom</code></td><td><code>margin-block-end</code></td></tr>
+          <tr><td><code>padding-left</code></td><td><code>padding-inline-start</code></td></tr>
+          <tr><td><code>width</code></td><td><code>inline-size</code></td></tr>
+          <tr><td><code>height</code></td><td><code>block-size</code></td></tr>
+          <tr><td><code>border-left</code></td><td><code>border-inline-start</code></td></tr>
+          <tr><td><code>left</code> / <code>right</code></td><td><code>inset-inline-start</code> / <code>inset-inline-end</code></td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.box {
+  margin-inline: auto;         /* center horizontally */
+  padding-block: 1rem;
+  border-inline-start: 3px solid #1e40af;
+  inline-size: 100%;
+  max-inline-size: 60ch;
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>10. clamp(), min(), max()</h3>
+      <p>Fluid values without media queries.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* clamp(min, preferred, max) */
+h1 { font-size: clamp(1.5rem, 4vw, 3rem); }
+.container { width: clamp(320px, 90%, 1200px); }
+
+/* min() — always the smaller */
+.card { width: min(100%, 400px); }
+
+/* max() — always the larger */
+.button { padding: max(0.5rem, 2vmin) max(1rem, 4vmin); }
+
+/* Fluid spacing */
+.section { padding-block: clamp(2rem, 6vw, 6rem); }</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>11. color-mix() and modern color functions</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Mix two colors */
+.tint  { background: color-mix(in srgb, #1e40af 20%, white); }
+.shade { background: color-mix(in srgb, #1e40af 80%, black); }
+
+/* OKLCH — perceptually uniform */
+:root {
+  --brand: oklch(55% 0.18 250);
+  --brand-light: oklch(85% 0.08 250);
+  --brand-dark:  oklch(35% 0.15 250);
+}
+
+/* Relative color syntax */
+.btn {
+  background: var(--brand);
+  border: 1px solid oklch(from var(--brand) calc(l - 15%) c h);
+}
+
+/* Lighten on hover with color-mix */
+.btn:hover {
+  background: color-mix(in oklch, var(--brand) 85%, white);
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>12. aspect-ratio</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.thumb {
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  object-fit: cover;
+}
+
+.avatar { aspect-ratio: 1; }  /* square */</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>13. gap in flexbox</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* No more margin hacks */
+.row {
+  display: flex;
+  gap: 1rem;             /* both axes */
+  /* gap: 1rem 2rem; */  /* row column */
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>14. scroll-behavior &amp; scroll-snap</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Smooth scrolling */
+html { scroll-behavior: smooth; }
+
+/* Snap carousel */
+.carousel {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+}
+.slide {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+}
+
+/* Snap points */
+.slide:nth-child(2) { scroll-snap-align: center; }</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>15. :focus-visible</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Remove focus ring for mouse clicks, keep for keyboard */
+.btn:focus { outline: none; }
+.btn:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>16. popover attribute</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;button popovertarget="menu"&gt;Open&lt;/button&gt;
+&lt;div id="menu" popover&gt;Popover content&lt;/div&gt;</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">[popover] {
+  padding: 1rem;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.15);
+}
+
+[popover]:popover-open {
+  animation: fade-in 0.2s ease-out;
+}</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Popover</strong> gives you the top-layer rendering, backdrop, and dismiss behavior automatically — no JavaScript needed.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>17. dialog element</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;dialog id="modal"&gt;
+  &lt;h2&gt;Confirm&lt;/h2&gt;
+  &lt;button onclick="modal.close()"&gt;Close&lt;/button&gt;
+&lt;/dialog&gt;
+
+&lt;button onclick="modal.showModal()"&gt;Open&lt;/button&gt;</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">dialog {
+  padding: 2rem;
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 20px 60px rgb(0 0 0 / 0.25);
+}
+dialog::backdrop {
+  background: rgb(0 0 0 / 0.5);
+  backdrop-filter: blur(4px);
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>18. text-wrap: balance &amp; pretty</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Balance headings */
+h1, h2, h3 { text-wrap: balance; }
+
+/* Avoid orphans in paragraphs */
+p { text-wrap: pretty; }</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>19. Individual transform properties</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Old — one property */
+.box { transform: translateX(20px) rotate(45deg) scale(1.2); }
+
+/* New — animate individually */
+.box {
+  translate: 20px 0;
+  rotate: 45deg;
+  scale: 1.2;
+  transition: rotate 0.3s;
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>20. Quick lookup by task</h3>
+      <table>
+        <thead>
+          <tr><th>I want to…</th><th>Use</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Responsive by parent size</td><td><code>@container</code> + <code>container-type</code></td></tr>
+          <tr><td>Control priority independent of specificity</td><td><code>@layer</code></td></tr>
+          <tr><td>Parent selector</td><td><code>:has()</code></td></tr>
+          <tr><td>Group without raising specificity</td><td><code>:where()</code></td></tr>
+          <tr><td>Group with normal specificity</td><td><code>:is()</code></td></tr>
+          <tr><td>Nest selectors</td><td>Native nesting with <code>&amp;</code></td></tr>
+          <tr><td>Limit styles to a subtree</td><td><code>@scope</code></td></tr>
+          <tr><td>Animate <code>display: none</code></td><td><code>@starting-style</code> + <code>allow-discrete</code></td></tr>
+          <tr><td>Align nested grids</td><td><code>grid-template-*: subgrid</code></td></tr>
+          <tr><td>RTL-friendly layout</td><td>Logical properties</td></tr>
+          <tr><td>Fluid sizes</td><td><code>clamp()</code> / <code>min()</code> / <code>max()</code></td></tr>
+          <tr><td>Mix colors</td><td><code>color-mix()</code></td></tr>
+          <tr><td>Modern color space</td><td><code>oklch()</code> / <code>oklab()</code></td></tr>
+          <tr><td>Fixed ratio box</td><td><code>aspect-ratio</code></td></tr>
+          <tr><td>Flex gaps</td><td><code>gap</code> in flex</td></tr>
+          <tr><td>Smooth scroll</td><td><code>scroll-behavior: smooth</code></td></tr>
+          <tr><td>Snap carousel</td><td><code>scroll-snap-type</code></td></tr>
+          <tr><td>Keyboard-only focus</td><td><code>:focus-visible</code></td></tr>
+          <tr><td>Native tooltip/menu</td><td><code>popover</code> attribute</td></tr>
+          <tr><td>Native modal</td><td><code>&lt;dialog&gt;</code></td></tr>
+          <tr><td>Balanced headings</td><td><code>text-wrap: balance</code></td></tr>
+          <tr><td>Individual transforms</td><td><code>translate</code> / <code>rotate</code> / <code>scale</code></td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>21. Best practices &amp; gotchas</h3>
+      <p><strong>Best practices:</strong></p>
+      <ul>
+        <li>✅ Use <code>@layer</code> to organize: <code>reset → base → components → utilities</code>.</li>
+        <li>✅ Use <code>:where()</code> in resets for zero specificity.</li>
+        <li>✅ Use container queries for <em>components</em>, media queries for <em>pages</em>.</li>
+        <li>✅ Prefer logical properties for internationalization.</li>
+        <li>✅ Use <code>clamp()</code> for fluid type before adding breakpoints.</li>
+        <li>✅ Use <code>:has()</code> instead of JavaScript for state-based styling.</li>
+        <li>✅ Use <code>popover</code> and <code>&lt;dialog&gt;</code> before reaching for JS libraries.</li>
+        <li>✅ Use <code>@scope</code> for design-system components that must not leak.</li>
+      </ul>
+      <p><strong>Gotchas:</strong></p>
+      <ul>
+        <li><strong><code>:has()</code> can be slow</strong> on huge DOMs with broad arguments.</li>
+        <li><strong>Nesting raises specificity</strong> — different from Sass.</li>
+        <li><strong><code>@layer</code> + <code>!important</code></strong> reverses order — surprising until you know it.</li>
+        <li><strong>Unlayered styles always win</strong> over layered ones.</li>
+        <li><strong>Container queries need a sized container</strong> — <code>inline-size</code> requires a definite width.</li>
+        <li><strong><code>subgrid</code> only inherits</strong> the tracks, not the gaps or lines beyond its span.</li>
+        <li><strong><code>@starting-style</code> needs a transition</strong> — no transition, no animation.</li>
+        <li><strong><code>popover</code> and <code>&lt;dialog&gt;</code></strong> ship in modern browsers, not IE-era ones.</li>
+        <li><strong>Check compatibility</strong> at <code>caniuse.com</code> before shipping if you support older browsers.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>22. Complete reference — quick syntax</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* ---- CONTAINER QUERIES ---- */
+.parent {
+  container-type: inline-size | size | normal;
+  container-name: card;
+  container: card / inline-size;
+}
+@container card (min-width: 400px) { }
+@container (min-width: 300px) { }
+/* Units: cqw cqh cqi cqb cqmin cqmax */
+
+/* ---- CASCADE LAYERS ---- */
+@layer reset, base, components, utilities;
+@layer base { }
+@import url("x.css") layer(vendor);
+
+/* ---- LOGICAL SELECTORS ---- */
+:is(s1, s2, …)      /* highest argument specificity */
+:where(s1, s2, …)   /* always 0 */
+:has(s1, s2, …)     /* parent selector */
+:not(s1, s2, …)     /* multi-arg exclusion */
+
+/* ---- NESTING ---- */
+.parent {
+  color: red;
+  .child { }
+  &:hover { }
+  &.modifier { }
+  &::before { }
+  @media (min-width: 768px) { }
+  @container (min-width: 400px) { }
+}
+
+/* ---- @SCOPE ---- */
+@scope (.card) { }
+@scope (.card) to (.footer) { }
+@scope (.a) to (.b) { :scope { } }
+
+/* ---- @STARTING-STYLE ---- */
+.modal.open {
+  display: block;
+  @starting-style { opacity: 0; }
+}
+
+/* ---- SUBGRID ---- */
+grid-template-columns: subgrid;
+grid-template-rows: subgrid;
+
+/* ---- LOGICAL PROPERTIES ---- */
+margin-inline, margin-block;
+padding-inline, padding-block;
+border-inline-start, border-block-end;
+inset-inline, inset-block;
+inline-size, block-size;
+min-inline-size, max-block-size;
+
+/* ---- FUNCTIONS ---- */
+clamp(min, preferred, max);
+min(a, b, …);
+max(a, b, …);
+color-mix(in srgb | oklch, color1 p%, color2);
+oklch(l c h);
+oklab(l a b);
+rgb(r g b / a);
+hsl(h s l / a);
+
+/* ---- TRANSFORM (individual) ---- */
+translate: 10px 20px;
+rotate: 45deg;
+scale: 1.5;
+
+/* ---- TEXT ---- */
+text-wrap: balance | pretty;
+text-box-trim: trim-both;
+text-box-edge: cap alphabetic;
+
+/* ---- SCROLL ---- */
+scroll-behavior: smooth;
+scroll-snap-type: x mandatory;
+scroll-snap-align: start | center | end;
+overscroll-behavior: contain;
+
+/* ---- NATIVE UI ---- */
+&lt;dialog&gt; + ::backdrop
+[popover] + :popover-open
+&lt;details&gt; + &lt;summary&gt;</code></pre>
+      </div>
+    </li>
+
+  </ol>
+
+  <div class="note">
+    <p><strong>Tip:</strong> bookmark this page and use <kbd>Ctrl</kbd>+<kbd>F</kbd> to search any modern feature. Always check <code>caniuse.com</code> and <code>web.dev/baseline</code> before shipping a modern feature to a wide audience.</p>
+  </div>
+
+  <div class="related">
+    <h2>Related guides</h2>
+    <ul>
+      <li><a href="css-selectors-reference.html">CSS Selectors Reference</a></li>
+      <li><a href="css-media-queries-reference.html">CSS Media Queries Reference</a></li>
+      <li><a href="css-position-display-reference.html">CSS Position &amp; Display Reference</a></li>
+      <li><a href="css-transitions-animations-reference.html">CSS Transitions &amp; Animations Reference</a></li>
+      <li><a href="css-flexbox-reference.html">CSS Flexbox Reference</a></li>
+      <li><a href="css-grid-reference.html">CSS Grid Reference</a></li>
+      <li>Lesson 20: Modern Selectors (:is, :where, :has)</li>
+      <li>Lesson 27: Container Queries</li>
+      <li>Lesson 30: Cascade Layers</li>
+      <li>Lesson 31: Native Nesting &amp; @scope</li>
+    </ul>
+  </div>
+</article>
+
+<footer><a href="index.html">Web development course</a></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/css.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/xml.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

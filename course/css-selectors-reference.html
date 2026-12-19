@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSS Selectors Reference — Complete List with Examples – CodeSteps</title>
+<meta name="description" content="Complete CSS selectors reference: element, class, ID, attribute, combinators, pseudo-classes, pseudo-elements, modern selectors and specificity.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#css">CSS</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>CSS Selectors Reference</h1>
+
+  <dl class="guide-meta">
+    <dt>Type</dt>
+    <dd>Quick Reference</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">All Levels</span></dd>
+    <dt>Use</dt>
+    <dd>Bookmark — search (Ctrl+F) to find any selector fast</dd>
+    <dt>Last updated</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>Every CSS selector type، with examples, specificity scores, and when to use it. Selectors decide <em>which</em> elements get styled — this reference covers them all.</p>
+
+  <h2>Reference</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. Anatomy of a CSS rule</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">selector {
+  property: value;
+  property: value;
+}
+
+/* Real example */
+h1 {
+  color: #1e40af;
+  font-size: 2rem;
+}</code></pre>
+      </div>
+      <ul>
+        <li><strong>Selector</strong> — which elements to target.</li>
+        <li><strong>Declaration block</strong> — <code>{ ... }</code> with one or more declarations.</li>
+        <li><strong>Declaration</strong> — <code>property: value;</code> ending with a semicolon.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>2. Basic selectors</h3>
+      <table>
+        <thead>
+          <tr><th>Selector</th><th>Example</th><th>Matches</th><th>Specificity</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Universal</td><td><code>*</code></td><td>Everything</td><td>(0, 0, 0)</td></tr>
+          <tr><td>Element</td><td><code>p</code></td><td>All <code>&lt;p&gt;</code></td><td>(0, 0, 1)</td></tr>
+          <tr><td>Class</td><td><code>.note</code></td><td>class="note"</td><td>(0, 1, 0)</td></tr>
+          <tr><td>ID</td><td><code>#header</code></td><td>id="header"</td><td>(1, 0, 0)</td></tr>
+          <tr><td>Group</td><td><code>h1, h2, h3</code></td><td>All three</td><td>highest of each</td></tr>
+          <tr><td>Chained</td><td><code>a.external</code></td><td>Link + class</td><td>(0, 1, 1)</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">*,
+*::before,
+*::after { box-sizing: border-box; }
+
+p { line-height: 1.6; }
+.note { background: #fef3c7; }
+#header { background: #1e40af; }
+h1, h2, h3 { font-family: Georgia, serif; }
+a.external { color: #1e40af; font-weight: 600; }</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Prefer classes over IDs.</strong> Classes can be reused and are easy to override. Reserve IDs for JavaScript and anchor links.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>3. Combinators — targeting by relationship</h3>
+      <table>
+        <thead>
+          <tr><th>Combinator</th><th>Symbol</th><th>Meaning</th><th>Example</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Descendant</td><td>space</td><td>Any depth inside</td><td><code>div p</code></td></tr>
+          <tr><td>Child</td><td><code>&gt;</code></td><td>Direct child only</td><td><code>ul &gt; li</code></td></tr>
+          <tr><td>Adjacent sibling</td><td><code>+</code></td><td>Immediately after</td><td><code>h2 + p</code></td></tr>
+          <tr><td>General sibling</td><td><code>~</code></td><td>Any later sibling</td><td><code>h2 ~ p</code></td></tr>
+          <tr><td>Column</td><td><code>||</code></td><td>Cells in a table column</td><td><code>col || td</code></td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Any span inside a paragraph */
+p span { color: #dc2626; }
+
+/* Direct children only */
+ul > li { list-style: square; }
+
+/* The p immediately after an h2 */
+h2 + p { font-size: 1.1rem; font-weight: 500; }
+
+/* All p after an h2 (same parent) */
+h2 ~ p { margin-top: 0.5rem; }</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;div class="card"&gt;
+  &lt;h2&gt;Title&lt;/h2&gt;
+  &lt;p&gt;First paragraph.&lt;/p&gt;
+  &lt;p&gt;Second with &lt;span&gt;span&lt;/span&gt;.&lt;/p&gt;
+  &lt;div&gt;
+    &lt;p&gt;Deeply nested.&lt;/p&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+      </div>
+      <ul>
+        <li><code>.card p</code> matches all three paragraphs.</li>
+        <li><code>.card &gt; p</code> matches only the first two.</li>
+        <li><code>.card h2 + p</code> matches only the first paragraph.</li>
+        <li><code>.card h2 ~ p</code> matches the first two paragraphs.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>4. Attribute selectors</h3>
+      <table>
+        <thead>
+          <tr><th>Selector</th><th>Matches</th><th>Example</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>[attr]</code></td><td>Has the attribute</td><td><code>[disabled]</code></td></tr>
+          <tr><td><code>[attr="value"]</code></td><td>Exact value</td><td><code>[type="text"]</code></td></tr>
+          <tr><td><code>[attr~="value"]</code></td><td>One of the space-separated words</td><td><code>[class~="btn"]</code></td></tr>
+          <tr><td><code>[attr|="en"]</code></td><td>Equals "en" or starts with "en-"</td><td><code>[lang|="en"]</code></td></tr>
+          <tr><td><code>[attr^="http"]</code></td><td>Starts with</td><td><code>[href^="https"]</code></td></tr>
+          <tr><td><code>[attr$=".pdf"]</code></td><td>Ends with</td><td><code>[href$=".pdf"]</code></td></tr>
+          <tr><td><code>[attr*="login"]</code></td><td>Contains substring</td><td><code>[href*="login"]</code></td></tr>
+          <tr><td><code>[attr="VALUE" i]</code></td><td>Case-insensitive match</td><td><code>[type="EMAIL" i]</code></td></tr>
+          <tr><td><code>[attr="VALUE" s]</code></td><td>Case-sensitive (explicit)</td><td>—</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* All inputs */
+input[type] { border: 1px solid #ccc; }
+
+/* Text inputs only */
+input[type="text"] { background: #f9fafb; }
+
+/* External links */
+a[href^="http"]::after { content: " ↗"; }
+
+/* PDF links */
+a[href$=".pdf"] { color: #b91c1c; }
+
+/* Email links */
+a[href^="mailto:"] { color: #16a34a; }
+
+/* Downloadable files */
+a[download] { font-weight: bold; }
+
+/* Case-insensitive */
+input[type="EMAIL" i] { border-color: #3b82f6; }
+
+/* Elements with data-role="admin" */
+[data-role="admin"] { background: #fee2e2; }</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>5. Pseudo-classes — user action states</h3>
+      <table>
+        <thead>
+          <tr><th>Pseudo-class</th><th>Matches when…</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>:hover</code></td><td>Pointer is over the element</td></tr>
+          <tr><td><code>:active</code></td><td>Element is being activated (mouse down)</td></tr>
+          <tr><td><code>:focus</code></td><td>Element has keyboard focus</td></tr>
+          <tr><td><code>:focus-visible</code></td><td>Focus came from keyboard (not mouse)</td></tr>
+          <tr><td><code>:focus-within</code></td><td>Element <em>or a descendant</em> has focus</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.btn { transition: background 0.2s; }
+.btn:hover  { background: #1d4ed8; }
+.btn:active { transform: scale(0.97); }
+.btn:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
+
+/* Highlight the whole card when the input inside is focused */
+.search-card:focus-within {
+  box-shadow: 0 0 0 3px rgb(59 130 246 / 0.4);
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>6. Pseudo-classes — link states</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* ⚠️ Order matters: LVHA */
+a:link    { color: #1e40af; }       /* unvisited */
+a:visited { color: #7c3aed; }       /* visited */
+a:hover   { color: #1d4ed8; }       /* hovered */
+a:active  { color: #dc2626; }       /* clicked */</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>LVHA order</strong> — Link، Visited, Hover, Active. If you write them out of order، the earlier rules will be overridden.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>7. Pseudo-classes — form states</h3>
+      <table>
+        <thead>
+          <tr><th>Pseudo-class</th><th>Matches when…</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>:checked</code></td><td>Checkbox / radio is checked</td></tr>
+          <tr><td><code>:disabled</code> / <code>:enabled</code></td><td>Form control state</td></tr>
+          <tr><td><code>:required</code> / <code>:optional</code></td><td>Has / does not have the <code>required</code> attribute</td></tr>
+          <tr><td><code>:valid</code> / <code>:invalid</code></td><td>Passes / fails validation</td></tr>
+          <tr><td><code>:in-range</code> / <code>:out-of-range</code></td><td>Value inside / outside min-max</td></tr>
+          <tr><td><code>:read-only</code> / <code>:read-write</code></td><td>Editable state</td></tr>
+          <tr><td><code>:placeholder-shown</code></td><td>Placeholder is visible (field empty)</td></tr>
+          <tr><td><code>:default</code></td><td>Default option in a group</td></tr>
+          <tr><td><code>:indeterminate</code></td><td>Checkbox is partially selected</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">input:focus         { outline: 2px solid #3b82f6; }
+input:invalid:not(:placeholder-shown) { border-color: #dc2626; background: #fef2f2; }
+input:valid:not(:placeholder-shown)   { border-color: #16a34a; background: #f0fdf4; }
+input:disabled      { background: #f3f4f6; color: #9ca3af; cursor: not-allowed; }
+input:required      { border-left: 3px solid #dc2626; }
+input:checked + span { font-weight: bold; }</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Why <code>:not(:placeholder-shown)</code>؟</strong> Without it، the error style shows on empty fields the user has not touched yet — annoying UX.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. Pseudo-classes — structural</h3>
+      <table>
+        <thead>
+          <tr><th>Pseudo-class</th><th>Matches</th><th>Specificity</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>:first-child</code></td><td>First child of its parent</td><td>(0, 1, 0)</td></tr>
+          <tr><td><code>:last-child</code></td><td>Last child of its parent</td><td>(0, 1, 0)</td></tr>
+          <tr><td><code>:only-child</code></td><td>The only child</td><td>(0, 1, 0)</td></tr>
+          <tr><td><code>:first-of-type</code></td><td>First of its type among siblings</td><td>(0, 1, 0)</td></tr>
+          <tr><td><code>:last-of-type</code></td><td>Last of its type among siblings</td><td>(0, 1, 0)</td></tr>
+          <tr><td><code>:nth-child(n)</code></td><td>Nth child (1-based)</td><td>(0, 1, 0)</td></tr>
+          <tr><td><code>:nth-last-child(n)</code></td><td>Nth from the end</td><td>(0, 1, 0)</td></tr>
+          <tr><td><code>:nth-of-type(n)</code></td><td>Nth of its type</td><td>(0, 1, 0)</td></tr>
+          <tr><td><code>:nth-child(An+B of S)</code></td><td>Filter-then-count (ES2023)</td><td>(0, 1, 0)</td></tr>
+          <tr><td><code>:empty</code></td><td>Has no children or text</td><td>(0, 1, 0)</td></tr>
+          <tr><td><code>:root</code></td><td>The document root (<code>&lt;html&gt;</code>)</td><td>(0, 1, 0)</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">li:first-child  { font-weight: bold; }
+li:last-child   { color: #6b7280; }
+li:only-child   { text-align: center; }
+
+/* Striped rows */
+tr:nth-child(odd)  { background: #f9fafb; }
+tr:nth-child(even) { background: #ffffff; }
+
+/* Every 3rd item */
+li:nth-child(3n)    { color: #dc2626; }
+
+/* First 4 items */
+li:nth-child(-n+4)  { font-size: 1.2rem; }
+
+/* All but the first 4 */
+li:nth-child(n+5)   { font-size: 0.9rem; }
+
+/* Filter-then-count: second .task regardless of other items */
+li:nth-child(2 of .task) { background: #fef3c7; }
+
+/* Empty state message */
+.empty-state:empty::before {
+  content: "Nothing here yet.";
+  color: #9ca3af;
+  font-style: italic;
+}</code></pre>
+      </div>
+      <div class="note">
+        <p><strong><code>nth-child()</code> formulas:</strong></p>
+        <ul>
+          <li><code>2n</code> — every 2nd (even)</li>
+          <li><code>2n+1</code> — every 2nd starting from 1 (odd)</li>
+          <li><code>3n</code> — every 3rd</li>
+          <li><code>n+4</code> — the 4th and onward</li>
+          <li><code>-n+4</code> — the first 4</li>
+        </ul>
+      </div>
+    </li>
+
+    <li>
+      <h3>9. Pseudo-classes — logical</h3>
+      <table>
+        <thead>
+          <tr><th>Pseudo-class</th><th>Purpose</th><th>Specificity</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>:not(selector)</code></td><td>Excludes matching elements</td><td>Highest argument</td></tr>
+          <tr><td><code>:is(s1, s2, ...)</code></td><td>Matches any of the list</td><td>Highest argument</td></tr>
+          <tr><td><code>:where(...)</code></td><td>Same as <code>:is()</code></td><td>Always 0</td></tr>
+          <tr><td><code>:has(selector)</code></td><td>Parent selector — matches if it contains</td><td>Highest argument</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Exclude certain elements */
+input:not([type="submit"]) { border: 1px solid #d1d5db; }
+
+/* Modern: a full list — cleaner than chaining */
+a:not(.primary, .secondary, .danger) { color: #6b7280; }
+
+/* Group multiple selectors */
+:is(h1, h2, h3) { font-family: Georgia, serif; line-height: 1.2; }
+
+/* Same as :is but zero specificity */
+:where(h1, h2, h3) { margin-top: 1.5em; }
+
+/* Parent selector — the new superpower */
+.card:has(img) { padding: 0; }
+.form-field:has(input:invalid) { border-color: #dc2626; }
+label:has(input:checked) { font-weight: bold; color: #1e40af; }
+section:not(:has(h2)) { border-left: 3px solid #f59e0b; }</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Use <code>:where()</code> in resets</strong> — zero specificity means the rule never fights with anything else. Use <code>:is()</code> for normal grouping.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>10. Pseudo-elements</h3>
+      <table>
+        <thead>
+          <tr><th>Pseudo-element</th><th>Targets</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>::before</code></td><td>Insert content before the element's content</td></tr>
+          <tr><td><code>::after</code></td><td>Insert content after the element's content</td></tr>
+          <tr><td><code>::first-letter</code></td><td>The first letter of the block</td></tr>
+          <tr><td><code>::first-line</code></td><td>The first line of the block</td></tr>
+          <tr><td><code>::selection</code></td><td>Text selected by the user</td></tr>
+          <tr><td><code>::placeholder</code></td><td>The placeholder text of an input</td></tr>
+          <tr><td><code>::marker</code></td><td>List bullet or number</td></tr>
+          <tr><td><code>::backdrop</code></td><td>Backdrop of a fullscreen element</td></tr>
+          <tr><td><code>::file-selector-button</code></td><td>Button of a file input</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Content is REQUIRED for ::before / ::after */
+.note::before { content: "ℹ "; color: #1e40af; font-weight: bold; }
+a.external::after { content: " ↗"; }
+
+/* Drop cap */
+.article p::first-letter {
+  font-size: 3em;
+  float: left;
+  line-height: 0.9;
+  padding-right: 6px;
+  font-family: Georgia, serif;
+  color: #1e40af;
+}
+
+/* Highlight the first line */
+.intro::first-line { font-weight: bold; color: #374151; }
+
+/* Custom text selection */
+::selection { background: #fde68a; color: #111827; }
+
+/* Style inputs */
+input::placeholder { color: #9ca3af; font-style: italic; }
+
+/* Style list markers */
+li::marker { color: #1e40af; font-weight: bold; }</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>::before and ::after require <code>content</code>.</strong> Even <code>content: ""</code> works — but without it, the pseudo-element never renders.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>11. Chaining vs grouping vs descendant</h3>
+      <table>
+        <thead>
+          <tr><th>Syntax</th><th>Meaning</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>.btn.primary</code></td><td>Must have <em>both</em> classes</td></tr>
+          <tr><td><code>.btn, .link</code></td><td>Match <em>either</em> selector</td></tr>
+          <tr><td><code>.card .title</code></td><td><code>.title</code> anywhere inside <code>.card</code></td></tr>
+          <tr><td><code>.card &gt; .title</code></td><td><code>.title</code> as direct child of <code>.card</code></td></tr>
+          <tr><td><code>a.external</code></td><td>Link that also has class <code>external</code></td></tr>
+          <tr><td><code>input[type="text"]:focus</code></td><td>Text input that is currently focused</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Both — element must have both classes */
+.btn.primary { background: #1e40af; color: white; }
+
+/* Either — group with commas */
+h1, h2, h3 { font-family: Georgia, serif; }
+
+/* Descendant */
+.card .title { font-weight: 600; }
+
+/* Direct child only */
+.card > .title { margin: 0; }
+
+/* Pseudo-class chain */
+input[type="text"]:focus { border-color: #3b82f6; }</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>12. Specificity — the (a, b, c) system</h3>
+      <table>
+        <thead>
+          <tr><th>Column</th><th>Counts</th><th>Example</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>a</strong></td><td>ID selectors</td><td><code>#header</code></td></tr>
+          <tr><td><strong>b</strong></td><td>Classes، attributes, pseudo-classes</td><td><code>.note</code>، <code>[type="text"]</code>، <code>:hover</code></td></tr>
+          <tr><td><strong>c</strong></td><td>Elements، pseudo-elements</td><td><code>div</code>، <code>::before</code></td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">*                    /* (0, 0, 0) */
+p                    /* (0, 0, 1) */
+.note                /* (0, 1, 0) */
+p.note               /* (0, 1, 1) */
+#header              /* (1, 0, 0) */
+#header .note        /* (1, 1, 0) */
+#header .note p      /* (1, 1, 1) */
+a:hover              /* (0, 1, 1) */
+input[type="text"]   /* (0, 1, 1) */
+li:nth-child(2)      /* (0, 1, 1) */
+::before             /* (0, 0, 1) */
+
+/* Special */
+:is(h1, #id)         /* matches highest argument — (1, 0, 0) here */
+:where(h1, #id)      /* always (0, 0, 0) */
+:not(.a, .b)         /* matches highest argument */
+:has(.x)             /* matches highest argument */</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Compare left to right.</strong> Only if the higher column ties do you compare the next one. <code>(1, 0, 0)</code> beats <code>(0, 99, 99)</code> — one ID always wins over any number of classes and elements.</p>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;p id="intro" class="note highlight"&gt;Hello&lt;/p&gt;</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">p               { color: black; }    /* (0, 0, 1) */
+.note           { color: blue; }     /* (0, 1, 0) — wins */
+.note.highlight { color: green; }    /* (0, 2, 0) — wins */
+#intro          { color: red; }      /* (1, 0, 0) — wins */
+#intro.note     { color: gold; }     /* (1, 1, 0) — wins */
+
+/* Final: gold */</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Keep specificity flat.</strong> Use single-class selectors and stack behavior with composition — not with deeper selectors.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>13. Cascade order — the priority list</h3>
+      <table>
+        <thead>
+          <tr><th>Priority</th><th>Source</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>User agent styles (browser defaults)</td></tr>
+          <tr><td>2</td><td>User styles</td></tr>
+          <tr><td>3</td><td>Author styles — your CSS</td></tr>
+          <tr><td>4</td><td>Author <code>!important</code></td></tr>
+          <tr><td>5</td><td>User <code>!important</code></td></tr>
+          <tr><td>6</td><td>User agent <code>!important</code></td></tr>
+        </tbody>
+      </table>
+      <p>Within author styles, the cascade resolves by:</p>
+      <ol>
+        <li><strong>Origin and importance</strong></li>
+        <li><strong>Specificity</strong></li>
+        <li><strong>Source order</strong> (later wins)</li>
+      </ol>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Same specificity — later rule wins */
+.btn { color: red; }
+.btn { color: blue; }   /* ✅ this wins */</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>14. Modern selectors — full list</h3>
+      <table>
+        <thead>
+          <tr><th>Selector</th><th>Purpose</th><th>Since</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>:is(...)</code></td><td>Group with highest specificity</td><td>2021</td></tr>
+          <tr><td><code>:where(...)</code></td><td>Group with zero specificity</td><td>2021</td></tr>
+          <tr><td><code>:has(...)</code></td><td>Parent selector</td><td>2023</td></tr>
+          <tr><td><code>:not(.a, .b)</code></td><td>Multi-argument exclusion</td><td>2021</td></tr>
+          <tr><td><code>:nth-child(An+B of S)</code></td><td>Filter-then-count</td><td>2023</td></tr>
+          <tr><td><code>:focus-visible</code></td><td>Keyboard-only focus</td><td>2021</td></tr>
+          <tr><td><code>[attr="v" i]</code></td><td>Case-insensitive attribute</td><td>2018</td></tr>
+          <tr><td><code>::marker</code></td><td>List bullet / number</td><td>2020</td></tr>
+          <tr><td><code>::file-selector-button</code></td><td>File input button</td><td>2020</td></tr>
+          <tr><td><code>:dir(rtl)</code></td><td>Direction-aware</td><td>2022</td></tr>
+          <tr><td><code>:autofill</code></td><td>Autofilled input</td><td>2021</td></tr>
+          <tr><td><code>:modal</code></td><td>Modal dialog</td><td>2022</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* :is and :where for grouping */
+:is(h1, h2, h3) { line-height: 1.2; }
+:where(ul, ol) { padding-inline-start: 1.25rem; }
+
+/* :has for parent selection */
+.card:has(img) { padding: 0; }
+label:has(input:checked) { font-weight: bold; }
+
+/* :not with list */
+a:not(.primary, .secondary) { color: #6b7280; }
+
+/* :nth-child with filter */
+li:nth-child(2 of .task) { background: #fef3c7; }
+
+/* :focus-visible */
+:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
+
+/* :dir() */
+.card:dir(rtl) { border-inline-start: 4px solid #dc2626; }
+
+/* :autofill */
+input:autofill { background: #fef3c7; }</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>15. Real-world selector patterns</h3>
+
+      <p><strong>External link decoration:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">a[href^="http"]:not([href*="yoursite.com"])::after {
+  content: " ↗";
+}</code></pre>
+      </div>
+
+      <p><strong>Custom checkbox without images:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.checkbox input:checked + span::before {
+  background: #1e40af;
+  border-color: #1e40af;
+}
+.checkbox input:focus-visible + span::before {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}</code></pre>
+      </div>
+
+      <p><strong>Form field wrapper reacts to invalid input:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.field:has(input:invalid:not(:placeholder-shown)) {
+  border-color: #dc2626;
+  background: #fef2f2;
+}
+.field:has(input:focus) label {
+  color: #1e40af;
+}</code></pre>
+      </div>
+
+      <p><strong>Striped table:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">tbody tr:nth-child(even) { background: #f9fafb; }
+tbody tr:hover { background: #eff6ff; }</code></pre>
+      </div>
+
+      <p><strong>Skip first paragraph:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.article p:not(:first-child) { text-indent: 1em; }</code></pre>
+      </div>
+
+      <p><strong>Only child that is empty:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">ul:empty::after {
+  content: "No items";
+  color: #9ca3af;
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>16. Quick lookup by task</h3>
+      <table>
+        <thead>
+          <tr><th>I want to…</th><th>Use</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>All elements of a type</td><td><code>p</code></td></tr>
+          <tr><td>All elements with a class</td><td><code>.note</code></td></tr>
+          <tr><td>One unique element</td><td><code>#header</code></td></tr>
+          <tr><td>Any of several selectors</td><td><code>:is(h1, h2, h3)</code></td></tr>
+          <tr><td>Exclude selectors</td><td><code>:not(.x, .y)</code></td></tr>
+          <tr><td>Parent selector</td><td><code>.card:has(img)</code></td></tr>
+          <tr><td>Direct children</td><td><code>ul &gt; li</code></td></tr>
+          <tr><td>First / last child</td><td><code>:first-child</code> / <code>:last-child</code></td></tr>
+          <tr><td>Every other row</td><td><code>:nth-child(odd)</code> / <code>:nth-child(even)</code></td></tr>
+          <tr><td>Every Nth</td><td><code>:nth-child(3n)</code></td></tr>
+          <tr><td>First N</td><td><code>:nth-child(-n+4)</code></td></tr>
+          <tr><td>Filter-then-count</td><td><code>:nth-child(2 of .task)</code></td></tr>
+          <tr><td>Attribute exists</td><td><code>[disabled]</code></td></tr>
+          <tr><td>Attribute equals</td><td><code>[type="text"]</code></td></tr>
+          <tr><td>Attribute starts with</td><td><code>[href^="https"]</code></td></tr>
+          <tr><td>Attribute ends with</td><td><code>[href$=".pdf"]</code></td></tr>
+          <tr><td>Attribute contains</td><td><code>[href*="login"]</code></td></tr>
+          <tr><td>Case-insensitive attribute</td><td><code>[type="EMAIL" i]</code></td></tr>
+          <tr><td>Hover state</td><td><code>:hover</code></td></tr>
+          <tr><td>Keyboard focus</td><td><code>:focus-visible</code></td></tr>
+          <tr><td>Parent of focused child</td><td><code>:focus-within</code></td></tr>
+          <tr><td>Checked input</td><td><code>:checked</code></td></tr>
+          <tr><td>Invalid input</td><td><code>:invalid:not(:placeholder-shown)</code></td></tr>
+          <tr><td>Before / after content</td><td><code>::before</code> / <code>::after</code></td></tr>
+          <tr><td>First letter</td><td><code>::first-letter</code></td></tr>
+          <tr><td>Text selection</td><td><code>::selection</code></td></tr>
+          <tr><td>Placeholder</td><td><code>::placeholder</code></td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>17. Full selector list (alphabetical)</h3>
+      <table>
+        <thead>
+          <tr><th>Selector</th><th>Type</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>*</code></td><td>Universal</td></tr>
+          <tr><td><code>[attr]</code>، <code>[attr=v]</code>، <code>[attr^=v]</code>، <code>[attr$=v]</code>، <code>[attr*=v]</code>، <code>[attr|=v]</code>، <code>[attr~=v]</code></td><td>Attribute</td></tr>
+          <tr><td><code>::after</code></td><td>Pseudo-element</td></tr>
+          <tr><td><code>::backdrop</code></td><td>Pseudo-element</td></tr>
+          <tr><td><code>::before</code></td><td>Pseudo-element</td></tr>
+          <tr><td><code>::file-selector-button</code></td><td>Pseudo-element</td></tr>
+          <tr><td><code>::first-letter</code></td><td>Pseudo-element</td></tr>
+          <tr><td><code>::first-line</code></td><td>Pseudo-element</td></tr>
+          <tr><td><code>::marker</code></td><td>Pseudo-element</td></tr>
+          <tr><td><code>::placeholder</code></td><td>Pseudo-element</td></tr>
+          <tr><td><code>::selection</code></td><td>Pseudo-element</td></tr>
+          <tr><td><code>:active</code></td><td>Pseudo-class</td></tr>
+          <tr><td><code>:any-link</code></td><td>Pseudo-class</td></tr>
+          <tr><td><code>:autofill</code></td><td>Pseudo-class</td></tr>
+          <tr><td><code>:checked</code></td><td>Pseudo-class</td></tr>
+          <tr><td><code>:default</code></td><td>Pseudo-class</td></tr>
+          <tr><td><code>:dir()</code></td><td>Pseudo-class</td></tr>
+          <tr><td><code>:disabled</code></td><td>Pseudo-class</td></tr>
+          <tr><td><code>:empty</code></td><td>Pseudo-class</td></tr>
+          <tr><td><code>:enabled</code></td><td>Pseudo-class</td></tr>
+          <tr><td><code>:first-child</code></td><td>Pseudo-class</td></tr>
+          <tr><td><code>:first-of-type</code></td><td>Pseudo-class</td></tr>
+          <tr><td><code>:focus</code></td><td>Pseudo-class</td></tr>
+          <tr><td><code>:focus-visible</code></td><td>Pseudo-class</td></tr>
+          <tr><td><code>:focus-within</code></td><td>Pseudo-class</td></tr>
+          <tr><td><code>:has()</code></td><td>Pseudo-class</td></tr>
+          <tr><td><code>:hover</code></td><td>Pseudo-class</td></tr>
+          <tr><td><code>:in-range</code> / <code>:out-of-range</code></td><td>Pseudo-class</td></tr>
+          <tr><td><code>:indeterminate</code></td><td>Pseudo-class</td></tr>
+          <tr><td><code>:invalid</code> / <code>:valid</code></td><td>Pseudo-class</td></tr>
+          <tr><td><code>:is()</code></td><td>Pseudo-class</td></tr>
+          <tr><td><code>:lang()</code></td><td>Pseudo-class</td></tr>
+          <tr><td><code>:last-child</code></td><td>Pseudo-class</td></tr>
+          <tr><td><code>:last-of-type</code></td><td>Pseudo-class</td></tr>
+          <tr><td><code>:link</code></td><td>Pseudo-class</td></tr>
+          <tr><td><code>:modal</code></td><td>Pseudo-class</td></tr>
+          <tr><td><code>:not()</code></td><td>Pseudo-class</td></tr>
+          <tr><td><code>:nth-child()</code> / <code>:nth-last-child()</code></td><td>Pseudo-class</td></tr>
+          <tr><td><code>:nth-of-type()</code> / <code>:nth-last-of-type()</code></td><td>Pseudo-class</td></tr>
+          <tr><td><code>:only-child</code> / <code>:only-of-type</code></td><td>Pseudo-class</td></tr>
+          <tr><td><code>:optional</code> / <code>:required</code></td><td>Pseudo-class</td></tr>
+          <tr><td><code>:placeholder-shown</code></td><td>Pseudo-class</td></tr>
+          <tr><td><code>:read-only</code> / <code>:read-write</code></td><td>Pseudo-class</td></tr>
+          <tr><td><code>:root</code></td><td>Pseudo-class</td></tr>
+          <tr><td><code>:target</code></td><td>Pseudo-class</td></tr>
+          <tr><td><code>:visited</code></td><td>Pseudo-class</td></tr>
+          <tr><td><code>:where()</code></td><td>Pseudo-class</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>18. Best practices</h3>
+      <ul>
+        <li>✅ Prefer classes over IDs for styling.</li>
+        <li>✅ Keep selectors short — 1–3 simple parts.</li>
+        <li>✅ Avoid universal <code>*</code> for non-reset purposes.</li>
+        <li>✅ Use <code>:where()</code> in resets — zero specificity.</li>
+        <li>✅ Use <code>:is()</code> for normal grouping.</li>
+        <li>✅ Use <code>:has()</code> for parent-based styling instead of JavaScript.</li>
+        <li>✅ Use attribute selectors for forms — cleaner than adding classes.</li>
+        <li>✅ Use <code>:focus-visible</code> instead of <code>:focus</code> for focus rings.</li>
+        <li>✅ Remember <strong>LVHA</strong> order for link pseudo-classes.</li>
+        <li>✅ Use <code>:nth-child(An+B of S)</code> when you need to filter before counting.</li>
+        <li>✅ Never remove focus outlines without a replacement.</li>
+        <li>✅ Test selectors with DevTools — it shows which rule wins.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>19. Common gotchas</h3>
+      <ul>
+        <li><strong>Chained vs descendant.</strong> <code>.a.b</code> means both classes on one element. <code>.a .b</code> means <code>.b</code> inside <code>.a</code>.</li>
+        <li><strong>ID beats class.</strong> <code>#id</code> (1, 0, 0) beats <code>.a.b.c.d.e</code> (0, 5, 0).</li>
+        <li><strong><code>:is()</code> uses the highest argument's specificity.</strong> A single ID inside can make the whole rule hard to override.</li>
+        <li><strong><code>:has()</code> does not work in old browsers.</strong> Feature-check if you support older devices.</li>
+        <li><strong><code>::before</code> needs <code>content</code>.</strong> Even <code>content: ""</code> works — empty string still counts.</li>
+        <li><strong>Link order matters.</strong> <code>:visited</code> before <code>:hover</code> means hover styles get overridden by visited.</li>
+        <li><strong>Duplicate IDs break selectors.</strong> <code>#id</code> matches the first, others silently ignored by querySelector.</li>
+        <li><strong>Universal <code>*</code> is fine for resets</strong> — heavier rules on <code>*</code> slow down large pages.</li>
+        <li><strong>Deep descendants are slow.</strong> <code>.a .b .c .d</code> has to walk up the chain for every element.</li>
+        <li><strong>Always test in DevTools.</strong> The Styles pane shows which rule wins and why.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>20. Complete reference — quick syntax</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Basic */
+* { }                       /* universal */
+p { }                       /* element */
+.class { }                  /* class */
+#id { }                     /* id */
+h1, h2 { }                  /* group */
+a.class { }                 /* chained */
+
+/* Combinators */
+div p     { }               /* descendant */
+div > p   { }               /* child */
+h2 + p    { }               /* adjacent sibling */
+h2 ~ p    { }               /* general sibling */
+
+/* Attribute */
+[attr]                      /* exists */
+[attr="v"]                  /* exact */
+[attr^="v"]                 /* starts */
+[attr$="v"]                 /* ends */
+[attr*="v"]                 /* contains */
+[attr~="v"]                 /* word */
+[attr|="v"]                 /* prefix-with-dash */
+[attr="v" i]                /* case-insensitive */
+
+/* Pseudo-classes — state */
+:hover  :active  :focus  :focus-visible  :focus-within
+:checked  :disabled  :enabled  :required  :optional
+:valid  :invalid  :in-range  :out-of-range
+:placeholder-shown  :default  :indeterminate
+:read-only  :read-write
+
+/* Pseudo-classes — structural */
+:first-child  :last-child  :only-child
+:first-of-type  :last-of-type  :only-of-type
+:nth-child(n)  :nth-last-child(n)
+:nth-of-type(n)  :nth-last-of-type(n)
+:nth-child(An+B of S)  :empty  :root
+
+/* Pseudo-classes — logical */
+:not(s)  :is(s1, s2)  :where(s1, s2)  :has(s)
+:dir(rtl)  :lang(en)  :target  :any-link
+
+/* Pseudo-elements */
+::before  ::after  ::first-letter  ::first-line
+::selection  ::placeholder  ::marker  ::backdrop
+::file-selector-button</code></pre>
+      </div>
+    </li>
+
+  </ol>
+
+  <div class="note">
+    <p><strong>Tip:</strong> bookmark this page and use <kbd>Ctrl</kbd>+<kbd>F</kbd> to search any selector in seconds. When in doubt, open DevTools → Elements → Styles pane to see exactly which rules apply.</p>
+  </div>
+
+  <div class="related">
+    <h2>Related guides</h2>
+    <ul>
+      <li><a href="css-cheatsheet.html">CSS Cheatsheet</a></li>
+      <li><a href="css-properties-reference.html">CSS Properties Reference</a></li>
+      <li><a href="css-colors-reference.html">CSS Colors Reference</a></li>
+      <li><a href="css-units-reference.html">CSS Units Reference</a></li>
+      <li><a href="css-flexbox-reference.html">CSS Flexbox Reference</a></li>
+      <li><a href="css-grid-reference.html">CSS Grid Reference</a></li>
+      <li>Lesson 2: CSS Syntax &amp; Selectors</li>
+      <li>Lesson 9: Specificity &amp; Cascade</li>
+      <li>Lesson 19: Pseudo-classes &amp; Pseudo-elements</li>
+      <li>Lesson 20: Modern CSS Selectors (:is, :where, :has)</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/css.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/xml.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

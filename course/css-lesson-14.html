@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 14: CSS Grid Advanced – CodeSteps</title>
+<meta name="description" content="Advanced CSS Grid: auto-fit vs auto-fill, dense packing, named lines, subgrid, masonry, grid + flexbox patterns and dashboard layouts.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#css">CSS</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 14: CSS Grid Advanced</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>Advanced Grid Layout</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Advanced</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor, any modern browser, DevTools</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>Lesson 13 covered the fundamentals of Grid. This lesson is about the power features: <code>auto-fit</code> vs <code>auto-fill</code>، dense packing، named lines، subgrid، masonry workarounds, and how to combine Grid with Flexbox for real production layouts.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. auto-fit vs auto-fill — the crucial difference</h3>
+      <p>Both are used inside <code>repeat()</code> to create responsive grids. They look identical until there are fewer items than tracks.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.auto-fill {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.auto-fit {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}</code></pre>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Value</th><th>Empty tracks</th><th>Items stretch?</th><th>Best for</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>auto-fill</code></td>
+            <td>Kept</td>
+            <td>No — items keep min size</td>
+            <td>Consistent card width regardless of count</td>
+          </tr>
+          <tr>
+            <td><code>auto-fit</code></td>
+            <td>Collapsed</td>
+            <td>Yes — remaining items stretch</td>
+            <td>Full-width layout when there are few items</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-plaintext">Container width 1000px, items 200px:
+
+auto-fill with 3 items:
+| item | item | item | empty | empty |
+
+auto-fit with 3 items:
+|  item  |  item  |  item  |   ← stretch to fill</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Rule of thumb:</strong> use <code>auto-fit</code> for most cases — it avoids awkward empty space. Use <code>auto-fill</code> when all cards must stay the same width.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. Dense packing — backfilling gaps</h3>
+      <p>When some items span multiple cells، auto-placement can leave gaps. <code>grid-auto-flow: dense</code> tells the browser to fill those gaps with later items.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: 120px;
+  gap: 12px;
+  grid-auto-flow: row dense;   /* try removing "dense" to see gaps */
+}
+
+.wide {
+  grid-column: span 2;
+}</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;div class="grid"&gt;
+  &lt;div&gt;1&lt;/div&gt;
+  &lt;div class="wide"&gt;2 (wide)&lt;/div&gt;
+  &lt;div&gt;3&lt;/div&gt;
+  &lt;div&gt;4&lt;/div&gt;
+  &lt;div&gt;5&lt;/div&gt;
+  &lt;div&gt;6&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Accessibility warning:</strong> dense packing changes the visual order, which can confuse screen readers and keyboard navigation. Use sparingly and only for decorative grids.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>3. Named grid lines</h3>
+      <p>Instead of remembering line numbers, name them:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.layout {
+  display: grid;
+  grid-template-columns:
+    [sidebar-start] 240px
+    [sidebar-end main-start] 1fr
+    [main-end];
+  grid-template-rows:
+    [header-start] 60px
+    [header-end content-start] 1fr
+    [content-end];
+}
+
+.sidebar {
+  grid-column: sidebar-start / sidebar-end;
+}
+
+.main {
+  grid-column: main-start / main-end;
+}
+
+.site-header {
+  grid-row: header-start / header-end;
+}</code></pre>
+      </div>
+      <p>Multiple names per line are allowed — <code>[sidebar-end main-start]</code> names the same line twice.</p>
+      <div class="note">
+        <p><strong>Tip:</strong> Named lines make layout changes much easier. When you adjust column sizes, the names still point to the correct lines.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. Named grid areas — recap and best practices</h3>
+      <p>Lesson 13 introduced <code>grid-template-areas</code>. The advanced tip: name your areas to match semantic HTML regions.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.page {
+  display: grid;
+  grid-template-areas:
+    "header header header"
+    "nav    main   aside"
+    "footer footer footer";
+  grid-template-columns: 200px 1fr 250px;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100dvh;
+}
+
+header  { grid-area: header; }
+nav     { grid-area: nav;    }
+main    { grid-area: main;   }
+aside   { grid-area: aside;  }
+footer  { grid-area: footer; }
+
+/* On mobile, collapse into a single column */
+@media (max-width: 800px) {
+  .page {
+    grid-template-areas:
+      "header"
+      "nav"
+      "main"
+      "aside"
+      "footer";
+    grid-template-columns: 1fr;
+  }
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>5. Subgrid — nested grids that align</h3>
+      <p>By default, a nested grid cannot align to its parent's tracks — it creates its own. <strong>Subgrid</strong> lets children inherit the parent's tracks.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.card {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;   /* inherit rows from parent */
+  gap: 8px;
+}
+
+/* Every card's title and body now align with the others */</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;div class="cards"&gt;
+  &lt;article class="card"&gt;
+    &lt;h3&gt;Title&lt;/h3&gt;
+    &lt;p&gt;Body text of card one.&lt;/p&gt;
+    &lt;button&gt;Open&lt;/button&gt;
+  &lt;/article&gt;
+  &lt;article class="card"&gt;
+    &lt;h3&gt;Another title&lt;/h3&gt;
+    &lt;p&gt;A slightly longer body that wraps onto two lines.&lt;/p&gt;
+    &lt;button&gt;Open&lt;/button&gt;
+  &lt;/article&gt;
+  &lt;article class="card"&gt;
+    &lt;h3&gt;Third&lt;/h3&gt;
+    &lt;p&gt;Short.&lt;/p&gt;
+    &lt;button&gt;Open&lt;/button&gt;
+  &lt;/article&gt;
+&lt;/div&gt;</code></pre>
+      </div>
+      <ul>
+        <li>The parent defines the tracks.</li>
+        <li>The child uses <code>grid-template-rows: subgrid</code> (or columns) to inherit them.</li>
+        <li>Every card's title row lines up, every body row lines up, every button lines up.</li>
+      </ul>
+      <div class="note">
+        <p><strong>Browser support:</strong> subgrid is supported in all modern browsers (since 2023). Check <a href="https://caniuse.com/css-subgrid" target="_blank">caniuse.com/css-subgrid</a> before relying on it for critical layouts.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>6. Masonry layouts</h3>
+      <p>Pinterest-style staggered grid. Native <code>grid-template-rows: masonry</code> is not yet supported in browsers. Two working approaches today:</p>
+
+      <p><strong>Option A — CSS columns (simple, no alignment across columns):</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.masonry {
+  columns: 3 260px;    /* column-count or ideal width */
+  column-gap: 20px;
+}
+
+.masonry .item {
+  break-inside: avoid;    /* prevent an item being split */
+  margin-bottom: 20px;
+}</code></pre>
+      </div>
+
+      <p><strong>Option B — Grid with row-span (better alignment):</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.masonry {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-auto-rows: 8px;      /* small base unit */
+  gap: 0 16px;
+}
+
+.masonry .item {
+  /* span as many rows as needed — needs JS to compute */
+  grid-row: span var(--rows, 20);
+  margin-bottom: 16px;
+}</code></pre>
+      </div>
+      <p>Grid masonry requires JavaScript to measure each item's height and set <code>--rows</code>. Libraries like Masonry.js and Colcade do this well.</p>
+      <div class="note">
+        <p><strong>Coming soon:</strong> CSS <code>grid-template-rows: masonry</code> is in development. When released, masonry will be native and JS-free.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>7. Grid + Flexbox together</h3>
+      <p>The best layouts use both. Grid for the outer skeleton, Flexbox for internal component layout.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Grid for the page */
+.page {
+  display: grid;
+  grid-template-areas:
+    "header header"
+    "sidebar main"
+    "footer footer";
+  grid-template-columns: 240px 1fr;
+  min-height: 100dvh;
+}
+
+/* Flexbox for the header inside */
+.site-header {
+  grid-area: header;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 32px;
+}
+
+/* Flexbox for a card inside the main grid */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  border-radius: 12px;
+}
+
+/* Grid for the main content area */
+.main {
+  grid-area: main;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+  padding: 24px;
+}</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Mental model:</strong> Grid is where the boxes go، Flexbox is how the content inside each box flows.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. Animating grid items</h3>
+      <p>You can animate the size and position of grid items with transitions.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.item {
+  grid-column: span 1;
+  grid-row: span 1;
+  transition: grid-column 0.4s ease,
+              grid-row    0.4s ease;
+}
+
+/* On hover, the item spans 2 columns and 2 rows */
+.item:hover {
+  grid-column: span 2;
+  grid-row: span 2;
+}</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Note:</strong> grid track animation has limited browser support. For reliable animation, use <code>transform</code> and <code>opacity</code> on the items themselves (Lesson 16).</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>9. Grid overlay in DevTools</h3>
+      <ol>
+        <li>Open DevTools → <strong>Elements</strong>.</li>
+        <li>Click a grid container in the DOM.</li>
+        <li>Look for a small <strong>grid badge</strong> next to the element in the DOM tree.</li>
+        <li>Click it to toggle the grid overlay on the page.</li>
+        <li>Or open the <strong>Layout</strong> tab (in the drawer) and check "Show line numbers" / "Show area names".</li>
+      </ol>
+      <p>The overlay shows:</p>
+      <ul>
+        <li>Track lines with numbers — every column and row line.</li>
+        <li>Named areas as colored rectangles.</li>
+        <li>Gaps between tracks.</li>
+        <li>Extended lines beyond the grid container.</li>
+      </ul>
+      <div class="note">
+        <p>Debugging grid without the overlay is guesswork. Turn it on and watch line numbers glow.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>10. Complete example — analytics dashboard</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+  &lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport"
+          content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;Dashboard&lt;/title&gt;
+    &lt;link rel="stylesheet" href="style.css"&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+
+    &lt;div class="dashboard"&gt;
+
+      &lt;header class="topbar"&gt;
+        &lt;h1&gt;Analytics&lt;/h1&gt;
+        &lt;div class="user"&gt;Ali Khan&lt;/div&gt;
+      &lt;/header&gt;
+
+      &lt;aside class="sidebar"&gt;
+        &lt;nav&gt;
+          &lt;a href="#" class="active"&gt;Overview&lt;/a&gt;
+          &lt;a href="#"&gt;Reports&lt;/a&gt;
+          &lt;a href="#"&gt;Settings&lt;/a&gt;
+        &lt;/nav&gt;
+      &lt;/aside&gt;
+
+      &lt;main class="main"&gt;
+
+        &lt;div class="stat"&gt;
+          &lt;small&gt;Visitors&lt;/small&gt;
+          &lt;strong&gt;12,480&lt;/strong&gt;
+          &lt;span class="up"&gt;↑ 8.2%&lt;/span&gt;
+        &lt;/div&gt;
+
+        &lt;div class="stat"&gt;
+          &lt;small&gt;Revenue&lt;/small&gt;
+          &lt;strong&gt;$24,300&lt;/strong&gt;
+          &lt;span class="up"&gt;↑ 3.1%&lt;/span&gt;
+        &lt;/div&gt;
+
+        &lt;div class="stat"&gt;
+          &lt;small&gt;Orders&lt;/small&gt;
+          &lt;strong&gt;1,240&lt;/strong&gt;
+          &lt;span class="down"&gt;↓ 2.4%&lt;/span&gt;
+        &lt;/div&gt;
+
+        &lt;div class="stat"&gt;
+          &lt;small&gt;Conversion&lt;/small&gt;
+          &lt;strong&gt;4.8%&lt;/strong&gt;
+          &lt;span class="up"&gt;↑ 0.6%&lt;/span&gt;
+        &lt;/div&gt;
+
+        &lt;div class="chart"&gt;
+          &lt;h3&gt;Traffic (last 30 days)&lt;/h3&gt;
+          &lt;div class="bars"&gt;
+            &lt;div style="height:40%"&gt;&lt;/div&gt;
+            &lt;div style="height:70%"&gt;&lt;/div&gt;
+            &lt;div style="height:55%"&gt;&lt;/div&gt;
+            &lt;div style="height:85%"&gt;&lt;/div&gt;
+            &lt;div style="height:60%"&gt;&lt;/div&gt;
+            &lt;div style="height:75%"&gt;&lt;/div&gt;
+            &lt;div style="height:95%"&gt;&lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;div class="activity"&gt;
+          &lt;h3&gt;Recent Activity&lt;/h3&gt;
+          &lt;ul&gt;
+            &lt;li&gt;New user signed up&lt;/li&gt;
+            &lt;li&gt;Order #1234 shipped&lt;/li&gt;
+            &lt;li&gt;Payment received&lt;/li&gt;
+            &lt;li&gt;New review posted&lt;/li&gt;
+          &lt;/ul&gt;
+        &lt;/div&gt;
+
+      &lt;/main&gt;
+
+    &lt;/div&gt;
+
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* ===== Reset ===== */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: #f3f4f6;
+  color: #111827;
+  line-height: 1.5;
+}
+
+/* ===== Outer layout (Grid + Areas) ===== */
+.dashboard {
+  display: grid;
+  grid-template-areas:
+    "sidebar topbar"
+    "sidebar main";
+  grid-template-columns: 220px 1fr;
+  grid-template-rows: auto 1fr;
+  min-height: 100dvh;
+}
+
+/* ===== Topbar (Flexbox) ===== */
+.topbar {
+  grid-area: topbar;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 32px;
+  background: white;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.topbar h1 { margin: 0; font-size: 20px; }
+.user { color: #6b7280; font-size: 14px; }
+
+/* ===== Sidebar ===== */
+.sidebar {
+  grid-area: sidebar;
+  background: #111827;
+  padding: 24px 16px;
+}
+
+.sidebar nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sidebar a {
+  color: #d1d5db;
+  text-decoration: none;
+  padding: 8px 12px;
+  border-radius: 6px;
+}
+
+.sidebar a:hover,
+.sidebar a.active {
+  background: #1f2937;
+  color: white;
+}
+
+/* ===== Main (Grid) ===== */
+.main {
+  grid-area: main;
+  display: grid;
+  gap: 20px;
+  padding: 24px;
+
+  /* The magic responsive grid line */
+  grid-template-columns:
+    repeat(auto-fit, minmax(220px, 1fr));
+  align-content: start;
+}
+
+/* Stat cards */
+.stat {
+  padding: 20px;
+  background: white;
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.stat small {
+  color: #6b7280;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.stat strong {
+  font-size: 28px;
+  color: #111827;
+  line-height: 1.1;
+}
+
+.up   { color: #16a34a; font-size: 13px; font-weight: 600; }
+.down { color: #dc2626; font-size: 13px; font-weight: 600; }
+
+/* Chart and activity span all columns */
+.chart,
+.activity {
+  grid-column: 1 / -1;
+  padding: 24px;
+  background: white;
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+}
+
+.chart h3,
+.activity h3 {
+  margin: 0 0 16px;
+  font-size: 16px;
+}
+
+.bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  height: 160px;
+}
+
+.bars &gt; div {
+  flex: 1;
+  background: linear-gradient(180deg, #3b82f6, #1e40af);
+  border-radius: 6px 6px 0 0;
+  min-height: 10px;
+}
+
+.activity ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.activity li {
+  padding: 8px 12px;
+  background: #f9fafb;
+  border-radius: 6px;
+  font-size: 14px;
+  color: #374151;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 800px) {
+  .dashboard {
+    grid-template-areas:
+      "topbar"
+      "sidebar"
+      "main";
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto 1fr;
+  }
+
+  .sidebar {
+    padding: 12px 16px;
+  }
+
+  .sidebar nav {
+    flex-direction: row;
+    overflow-x: auto;
+  }
+
+  .topbar {
+    padding: 12px 20px;
+  }
+}</code></pre>
+      </div>
+      <p>Resize the browser — the sidebar moves from left to top, the stat cards reflow from 4 columns, to 2, to 1 automatically, and the chart and activity panel stay full-width thanks to <code>grid-column: 1 / -1</code>.</p>
+    </li>
+
+    <li>
+      <h3>11. Best practices</h3>
+      <ul>
+        <li>✅ Use <code>auto-fit</code> for most responsive grids, <code>auto-fill</code> when items must not stretch.</li>
+        <li>✅ Use <code>minmax(220px, 1fr)</code> — a good default for card grids.</li>
+        <li>✅ Use named lines or named areas for complex layouts — much more maintainable.</li>
+        <li>✅ Use <code>grid-column: 1 / -1</code> for full-width items inside a grid.</li>
+        <li>✅ Use <code>subgrid</code> to align nested grids with their parent.</li>
+        <li>✅ Use <code>grid-auto-flow: dense</code> sparingly — only for decorative galleries.</li>
+        <li>✅ Combine Grid (macro) with Flexbox (micro) — do not force one to do everything.</li>
+        <li>✅ Add <code>min-width: 0</code> or use <code>minmax(0, 1fr)</code> for grid items with truncatable text.</li>
+        <li>✅ Debug with the DevTools grid overlay — it shows lines and named areas.</li>
+        <li>✅ Avoid relying on the future <code>grid-template-rows: masonry</code> until it ships in all browsers.</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>auto-fit and auto-fill look identical</strong> — The difference only appears when there are fewer items than the container can hold. Test with 2–3 items.</li>
+    <li><strong>Grid items overflow their track</strong> — Set <code>min-width: 0</code> on the item or use <code>minmax(0, 1fr)</code> instead of <code>1fr</code>.</li>
+    <li><strong>Dense packing causes keyboard tab order problems</strong> — Visual order changed but DOM order did not. Use it only for decorative grids.</li>
+    <li><strong>Subgrid does not work</strong> — Check browser support or that the parent has enough explicit tracks to inherit from.</li>
+    <li><strong>Masonry via CSS columns splits an item across columns</strong> — Add <code>break-inside: avoid</code> to each item.</li>
+    <li><strong>Grid item inside a Flexbox parent collapses</strong> — Add <code>min-width: 0</code> to the flex item that contains the grid.</li>
+    <li><strong>Named area does not line up</strong> — Every row in <code>grid-template-areas</code> must be the same length (same number of columns).</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now know the full power of CSS Grid: <code>auto-fit</code> vs <code>auto-fill</code>، dense packing، named lines, subgrid, masonry workarounds, and how to combine Grid with Flexbox. Together with Lesson 13, this is the complete toolkit for any two-dimensional layout you will ever build. In the next lesson, you will learn Responsive Design — media queries, mobile-first strategy, and how to make any layout adapt beautifully.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="css-lesson-13.html">← Lesson 13: CSS Grid Basics</a><a href="css-lesson-15.html">Lesson 15: Responsive Design &amp;amp; Media Queries →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/css.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

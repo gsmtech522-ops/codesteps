@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JavaScript Date &amp; Time Reference — Complete List – CodeSteps</title>
+<meta name="description" content="Complete JavaScript Date reference: create, get, set, format, compare, time zones and Intl.DateTimeFormat with examples and gotchas.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#javascript">JavaScript</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>JavaScript Date &amp; Time Reference</h1>
+
+  <dl class="guide-meta">
+    <dt>Type</dt>
+    <dd>Quick Reference</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">All Levels</span></dd>
+    <dt>Use</dt>
+    <dd>Bookmark — search (Ctrl+F) to find any method fast</dd>
+    <dt>Last updated</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>Every standard <code>Date</code> method، getter, setter, formatting option, and gotcha. Dates are timezone-aware، mutable, and full of surprises — especially the 0-indexed months. This reference keeps you on track.</p>
+
+  <h2>Reference</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. Creating dates</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Current date and time
+const now = new Date();
+
+// From milliseconds since epoch (Jan 1, 1970 UTC)
+const fromMs = new Date(0);              // 1970-01-01T00:00:00Z
+const today = new Date(Date.now());
+
+// From date string (ISO 8601 recommended)
+new Date('2026-01-15');
+new Date('2026-01-15T10:30:00Z');        // UTC
+new Date('2026-01-15T10:30:00+05:00');   // +5h offset
+new Date('January 15, 2026 10:30:00');   // non-ISO — avoid
+
+// From components (⚠️ month is 0-indexed!)
+new Date(2026, 0, 15, 10, 30, 0, 0);
+//        year  ↑  ↑   ↑   ↑  ↑  ↑
+//           month  day  hr min sec ms
+
+// Components overloads
+new Date(year, month)
+new Date(year, month, day)
+new Date(year, month, day, hours)
+new Date(year, month, day, hours, minutes)
+new Date(year, month, day, hours, minutes, seconds)
+new Date(year, month, day, hours, minutes, seconds, ms)
+
+// Copy a date (Dates are mutable!)
+const copy = new Date(now);
+
+// Static — parse a string to milliseconds
+Date.parse('2026-01-15T10:30:00Z');       // 1768473000000
+Date.parse('invalid');                    // NaN
+
+// Static — milliseconds since epoch
+Date.now();                               // 1768500000000
+
+// Static — the "current" epoch-based constructors
+Date.UTC(2026, 0, 15);                    // returns ms in UTC</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Months are 0-indexed (0–11).</strong> January is <code>0</code>، December is <code>11</code>. Use <code>new Date(2026, 0, 15)</code> for January 15, not <code>new Date(2026, 1, 15)</code>.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. Timestamps</h3>
+      <table>
+        <thead>
+          <tr><th>Method / Expression</th><th>Returns</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>Date.now()</code></td><td>Milliseconds since epoch (static)</td></tr>
+          <tr><td><code>date.getTime()</code></td><td>Same value for a specific Date</td></tr>
+          <tr><td><code>+date</code></td><td>Same — unary plus</td></tr>
+          <tr><td><code>date.valueOf()</code></td><td>Same</td></tr>
+          <tr><td><code>new Date(ms)</code></td><td>Convert milliseconds back to Date</td></tr>
+          <tr><td><code>Math.floor(Date.now() / 1000)</code></td><td>Unix timestamp in seconds</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">Date.now();                  // 1768500000000
+new Date().getTime();        // 1768500000000
++new Date();                 // 1768500000000
+
+Math.floor(Date.now() / 1000);   // Unix seconds
+
+// Convert back
+const d = new Date(1768500000000);
+d.toISOString();             // "2026-01-15T10:30:00.000Z"
+
+// Compare dates — always via getTime()
+const a = new Date('2026-01-15');
+const b = new Date('2026-06-20');
+a.getTime() &lt; b.getTime();   // true
+a &lt; b;                       // true (Date coerces)
+a.getTime() === a.getTime(); // true</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Never compare Date objects with <code>===</code>.</strong> Two dates with the same value are still two different objects. Compare <code>getTime()</code> values instead.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>3. Getters — local time</h3>
+      <table>
+        <thead>
+          <tr><th>Method</th><th>Returns</th><th>Range</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>getFullYear()</code></td><td>Year</td><td>e.g. 2026</td></tr>
+          <tr><td><code>getMonth()</code></td><td>Month</td><td>0–11 ⚠️</td></tr>
+          <tr><td><code>getDate()</code></td><td>Day of month</td><td>1–31</td></tr>
+          <tr><td><code>getDay()</code></td><td>Day of week</td><td>0–6 (Sun = 0)</td></tr>
+          <tr><td><code>getHours()</code></td><td>Hour</td><td>0–23</td></tr>
+          <tr><td><code>getMinutes()</code></td><td>Minutes</td><td>0–59</td></tr>
+          <tr><td><code>getSeconds()</code></td><td>Seconds</td><td>0–59</td></tr>
+          <tr><td><code>getMilliseconds()</code></td><td>Milliseconds</td><td>0–999</td></tr>
+          <tr><td><code>getTimezoneOffset()</code></td><td>Minutes from UTC</td><td>−720 to +720</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const d = new Date('2026-01-15T10:30:45.123');
+
+d.getFullYear();        // 2026
+d.getMonth();           // 0    (January)
+d.getDate();            // 15
+d.getDay();             // 4    (Thursday)
+d.getHours();           // 10   (local)
+d.getMinutes();         // 30
+d.getSeconds();         // 45
+d.getMilliseconds();    // 123
+d.getTimezoneOffset();  // -300 (PKT is UTC+5, offsets are inverted)
+
+// Name helpers
+const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const months = [
+  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+];
+
+days[d.getDay()];       // "Thu"
+months[d.getMonth()];   // "Jan"</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. Getters — UTC variants</h3>
+      <p>Same methods، suffixed with <code>UTC</code>، returning values in Coordinated Universal Time instead of the local timezone.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const d = new Date('2026-01-15T10:30:00Z');
+
+d.getFullYear();        // 2026   (local — maybe shifted)
+d.getUTCFullYear();     // 2026   (UTC)
+
+d.getHours();           // 15 if local is PKT (UTC+5)
+d.getUTCHours();        // 10 — always UTC
+
+d.getUTCMonth();
+d.getUTCDate();
+d.getUTCDay();
+d.getUTCMinutes();
+d.getUTCSeconds();
+d.getUTCMilliseconds();</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Use UTC methods</strong> when the value must be consistent regardless of where the user is — timestamps، storage, comparisons.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>5. Setters — local time</h3>
+      <table>
+        <thead>
+          <tr><th>Method</th><th>Sets</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>setFullYear(y, m?, d?)</code></td><td>Year</td></tr>
+          <tr><td><code>setMonth(m, d?)</code></td><td>Month (0–11)</td></tr>
+          <tr><td><code>setDate(d)</code></td><td>Day of month</td></tr>
+          <tr><td><code>setHours(h, m?, s?, ms?)</code></td><td>Hour</td></tr>
+          <tr><td><code>setMinutes(m, s?, ms?)</code></td><td>Minutes</td></tr>
+          <tr><td><code>setSeconds(s, ms?)</code></td><td>Seconds</td></tr>
+          <tr><td><code>setMilliseconds(ms)</code></td><td>Milliseconds</td></tr>
+          <tr><td><code>setTime(ms)</code></td><td>From a timestamp</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const d = new Date('2026-01-15T10:30:00');
+
+// ⚠️ Setters mutate the Date object!
+d.setFullYear(2027);
+d.setMonth(5);           // June
+d.setDate(20);
+d.setHours(14, 30, 0, 0);
+d.setMinutes(45);
+d.setSeconds(0);
+
+d.toISOString();
+// "2027-06-20T14:45:00.000Z" (converted to UTC)
+
+// Set from timestamp
+d.setTime(0);            // 1970-01-01T00:00:00Z
+
+// Overflow is handled automatically
+const jan31 = new Date('2026-01-31');
+jan31.setMonth(1);       // Feb 31 → Mar 3
+jan31.toDateString();    // "Tue Mar 03 2026"
+
+// Add days — the safe way
+const addDays = (date, n) =&gt; {
+  const copy = new Date(date);
+  copy.setDate(copy.getDate() + n);
+  return copy;
+};
+addDays(new Date('2026-01-15'), 30);
+// 2026-02-14</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>UTC setters exist too:</strong> <code>setUTCFullYear</code>، <code>setUTCMonth</code>، etc. Use them when working with UTC-only values.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>6. Formatting — built-in methods</h3>
+      <table>
+        <thead>
+          <tr><th>Method</th><th>Example output</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>toString()</code></td><td><code>"Thu Jan 15 2026 15:30:00 GMT+0500 (PKT)"</code></td></tr>
+          <tr><td><code>toDateString()</code></td><td><code>"Thu Jan 15 2026"</code></td></tr>
+          <tr><td><code>toTimeString()</code></td><td><code>"15:30:00 GMT+0500 (PKT)"</code></td></tr>
+          <tr><td><code>toISOString()</code></td><td><code>"2026-01-15T10:30:00.000Z"</code></td></tr>
+          <tr><td><code>toUTCString()</code></td><td><code>"Thu, 15 Jan 2026 10:30:00 GMT"</code></td></tr>
+          <tr><td><code>toJSON()</code></td><td>Same as <code>toISOString()</code></td></tr>
+          <tr><td><code>toLocaleString()</code></td><td>Locale-aware date + time</td></tr>
+          <tr><td><code>toLocaleDateString()</code></td><td>Locale-aware date</td></tr>
+          <tr><td><code>toLocaleTimeString()</code></td><td>Locale-aware time</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const d = new Date('2026-01-15T10:30:00Z');
+
+d.toString();
+// "Thu Jan 15 2026 15:30:00 GMT+0500 (Pakistan Standard Time)"
+
+d.toDateString();
+// "Thu Jan 15 2026"
+
+d.toTimeString();
+// "15:30:00 GMT+0500 (Pakistan Standard Time)"
+
+d.toISOString();
+// "2026-01-15T10:30:00.000Z"  ← always UTC
+
+d.toUTCString();
+// "Thu, 15 Jan 2026 10:30:00 GMT"
+
+d.toJSON();                    // same as toISOString
+JSON.stringify({ when: d });   // uses toJSON automatically
+
+// Locale-aware
+d.toLocaleDateString('en-US');
+// "1/15/2026"
+
+d.toLocaleDateString('en-GB');
+// "15/01/2026"
+
+d.toLocaleTimeString('en-US');
+// "3:30:00 PM"
+
+// With options
+d.toLocaleDateString('en-US', {
+  weekday: 'long',
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric'
+});
+// "Thursday, January 15, 2026"</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>7. Intl.DateTimeFormat — professional formatting</h3>
+      <table>
+        <thead>
+          <tr><th>Option</th><th>Values</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>dateStyle</code></td><td><code>full</code>، <code>long</code>، <code>medium</code>، <code>short</code></td></tr>
+          <tr><td><code>timeStyle</code></td><td><code>full</code>، <code>long</code>، <code>medium</code>، <code>short</code></td></tr>
+          <tr><td><code>weekday</code></td><td><code>long</code>، <code>short</code>، <code>narrow</code></td></tr>
+          <tr><td><code>year</code></td><td><code>numeric</code>، <code>2-digit</code></td></tr>
+          <tr><td><code>month</code></td><td><code>numeric</code>، <code>2-digit</code>، <code>long</code>، <code>short</code>، <code>narrow</code></td></tr>
+          <tr><td><code>day</code></td><td><code>numeric</code>، <code>2-digit</code></td></tr>
+          <tr><td><code>hour</code> / <code>minute</code> / <code>second</code></td><td><code>numeric</code>، <code>2-digit</code></td></tr>
+          <tr><td><code>timeZone</code></td><td><code>"America/New_York"</code>، <code>"UTC"</code>، etc.</td></tr>
+          <tr><td><code>timeZoneName</code></td><td><code>long</code>، <code>short</code></td></tr>
+          <tr><td><code>hour12</code></td><td><code>true</code> / <code>false</code></td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const d = new Date('2026-01-15T14:30:00Z');
+
+// Reusable formatter
+const fmt = new Intl.DateTimeFormat('en-US', {
+  weekday: 'long',
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit'
+});
+fmt.format(d);
+// "Thursday, January 15, 2026 at 7:30 PM" (if local is PKT)
+
+// Short styles
+['full', 'long', 'medium', 'short'].forEach(style =&gt; {
+  const f = new Intl.DateTimeFormat('en-US', { dateStyle: style });
+  console.log(style, '→', f.format(d));
+});
+// full   → Thursday, January 15, 2026
+// long   → January 15, 2026
+// medium → Jan 15, 2026
+// short  → 1/15/26
+
+// Different locale — Urdu
+new Intl.DateTimeFormat('ur-PK', {
+  dateStyle: 'full',
+  timeStyle: 'short'
+}).format(d);
+
+// Arabic
+new Intl.DateTimeFormat('ar-EG', {
+  dateStyle: 'long'
+}).format(d);
+
+// Show in another time zone
+new Intl.DateTimeFormat('en-US', {
+  timeZone: 'America/New_York',
+  dateStyle: 'full',
+  timeStyle: 'long'
+}).format(d);
+// "Thursday, January 15, 2026 at 9:30:00 AM EST"
+
+// Extract formatted parts
+new Intl.DateTimeFormat('en-US', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric'
+}).formatToParts(d);
+// [{type:"month", value:"January"}, {type:"literal", value:" "}, ...]</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. Relative time — Intl.RelativeTimeFormat</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const rtf = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
+
+rtf.format(-1, 'day');        // "yesterday"
+rtf.format(1, 'day');         // "tomorrow"
+rtf.format(-3, 'hour');       // "3 hours ago"
+rtf.format(5, 'minute');      // "in 5 minutes"
+rtf.format(-2, 'month');      // "2 months ago"
+rtf.format(1, 'year');        // "next year"
+
+// Time-ago helper
+function timeAgo(date) {
+  const rtf = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
+  const seconds = Math.round((date - Date.now()) / 1000);
+
+  const ranges = [
+    { limit: 60,        unit: 'second', div: 1 },
+    { limit: 3600,      unit: 'minute', div: 60 },
+    { limit: 86400,     unit: 'hour',   div: 3600 },
+    { limit: 604800,    unit: 'day',    div: 86400 },
+    { limit: 2629800,   unit: 'week',   div: 604800 },
+    { limit: 31557600,  unit: 'month',  div: 2629800 },
+    { limit: Infinity,  unit: 'year',   div: 31557600 }
+  ];
+
+  for (const r of ranges) {
+    if (Math.abs(seconds) &lt; r.limit) {
+      return rtf.format(Math.round(seconds / r.div), r.unit);
+    }
+  }
+}
+
+timeAgo(new Date(Date.now() - 5000));          // "5 seconds ago"
+timeAgo(new Date(Date.now() - 3_600_000));      // "1 hour ago"
+timeAgo(new Date(Date.now() - 3 * 86_400_000)); // "3 days ago"</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>9. Date arithmetic</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Time constants
+const MS = 1000;
+const SECOND = MS;
+const MINUTE = 60 * SECOND;
+const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
+const WEEK = 7 * DAY;
+
+// Add time — millisecond math
+const now = new Date();
+new Date(now.getTime() + 3 * DAY);          // +3 days
+new Date(now.getTime() - 2 * HOUR);         // -2 hours
+
+// Add days with setDate — handles month rollover
+const addDays = (date, n) =&gt; {
+  const d = new Date(date);
+  d.setDate(d.getDate() + n);
+  return d;
+};
+
+// Add months — safe
+const addMonths = (date, n) =&gt; {
+  const d = new Date(date);
+  d.setMonth(d.getMonth() + n);
+  return d;
+};
+
+// Difference between two dates
+const daysBetween = (a, b) =&gt;
+  Math.floor(Math.abs(b - a) / DAY);
+
+// Minutes between
+const minutesBetween = (a, b) =&gt;
+  Math.floor(Math.abs(b - a) / MINUTE);
+
+// Add business days (skip weekends)
+const addBusinessDays = (date, n) =&gt; {
+  const d = new Date(date);
+  let added = 0;
+  while (added &lt; n) {
+    d.setDate(d.getDate() + 1);
+    const day = d.getDay();
+    if (day !== 0 &amp;&amp; day !== 6) added++;
+  }
+  return d;
+};
+
+// Date boundaries
+const startOfDay = d =&gt; {
+  const x = new Date(d);
+  x.setHours(0, 0, 0, 0);
+  return x;
+};
+
+const endOfDay = d =&gt; {
+  const x = new Date(d);
+  x.setHours(23, 59, 59, 999);
+  return x;
+};
+
+const startOfMonth = d =&gt;
+  new Date(d.getFullYear(), d.getMonth(), 1);
+
+const endOfMonth = d =&gt;
+  new Date(d.getFullYear(), d.getMonth() + 1, 0);
+
+const startOfWeek = (d, firstDay = 0) =&gt; {   // 0 = Sunday
+  const x = new Date(d);
+  const diff = (x.getDay() - firstDay + 7) % 7;
+  x.setDate(x.getDate() - diff);
+  x.setHours(0, 0, 0, 0);
+  return x;
+};</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>10. Comparing and checking</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const a = new Date('2026-01-15');
+const b = new Date('2026-06-20');
+const c = new Date('2026-01-15');
+
+// ✅ Compare via getTime()
+a.getTime() &lt; b.getTime();           // true
+a.getTime() === c.getTime();         // true
+
+// ✅ Or use &lt; and &gt; directly
+a &lt; b;                               // true
+a &gt; b;                               // false
+
+// ❌ Never use ===
+a === c;                             // false — different objects!
+
+// Same day?
+const isSameDay = (x, y) =&gt;
+  x.getFullYear() === y.getFullYear() &amp;&amp;
+  x.getMonth() === y.getMonth() &amp;&amp;
+  x.getDate() === y.getDate();
+
+isSameDay(a, c);                     // true
+
+// Is a date valid?
+const isValidDate = d =&gt;
+  d instanceof Date &amp;&amp; !isNaN(d.getTime());
+isValidDate(new Date('invalid'));    // false
+isValidDate(new Date());             // true
+
+// Is between two dates?
+const isBetween = (d, start, end) =&gt;
+  d.getTime() &gt;= start.getTime() &amp;&amp;
+  d.getTime() &lt;= end.getTime();
+
+// Is in the past / future?
+const isPast = d =&gt; d.getTime() &lt; Date.now();
+const isFuture = d =&gt; d.getTime() &gt; Date.now();
+
+// Age from birthdate
+function age(birthdate) {
+  const today = new Date();
+  const birth = new Date(birthdate);
+  let years = today.getFullYear() - birth.getFullYear();
+  const m = today.getMonth() - birth.getMonth();
+  if (m &lt; 0 || (m === 0 &amp;&amp; today.getDate() &lt; birth.getDate())) {
+    years--;
+  }
+  return years;
+}
+age('2000-06-15');                   // e.g. 25</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>11. Time zones</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const d = new Date('2026-01-15T10:00:00Z');   // 10:00 UTC
+
+// Local — depends on user's OS setting
+d.toString();
+// "Thu Jan 15 2026 15:00:00 GMT+0500 (PKT)" in Karachi
+
+// Always UTC
+d.toISOString();             // "2026-01-15T10:00:00.000Z"
+d.getUTCHours();             // 10
+
+// Local hours
+d.getHours();                // 15 in PKT
+
+// Offset in minutes (note: inverted)
+d.getTimezoneOffset();       // -300 for UTC+5
+
+// Show a date in another time zone
+const formatter = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'America/New_York',
+  dateStyle: 'full',
+  timeStyle: 'long'
+});
+formatter.format(d);
+// "Thursday, January 15, 2026 at 5:00:00 AM EST"
+
+// List available time zones (modern browsers)
+Intl.supportedValuesOf('timeZone');
+// ['Africa/Abidjan', 'Africa/Accra', ...]
+
+// Get a specific time zone's offset
+const tzOffset = (date, tz) =&gt; {
+  const utc = new Date(date.toLocaleString('en-US', { timeZone: 'UTC' }));
+  const local = new Date(date.toLocaleString('en-US', { timeZone: tz }));
+  return (local - utc) / 60000;   // minutes
+};
+tzOffset(d, 'Asia/Karachi');       // 300
+tzOffset(d, 'America/New_York');   // -300</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Always store dates as UTC</strong> (ISO strings or timestamps). Convert to the user's time zone only for display.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>12. Mutating vs non-mutating</h3>
+      <table>
+        <thead>
+          <tr><th>Operation</th><th>Mutates?</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>date.setFullYear(2027)</code></td><td>✅ Yes</td></tr>
+          <tr><td><code>date.setMonth(5)</code></td><td>✅ Yes</td></tr>
+          <tr><td><code>date.setDate(20)</code></td><td>✅ Yes</td></tr>
+          <tr><td><code>date.setHours(...)</code></td><td>✅ Yes</td></tr>
+          <tr><td><code>date.setTime(ms)</code></td><td>✅ Yes</td></tr>
+          <tr><td><code>date.getTime()</code></td><td>❌ No</td></tr>
+          <tr><td><code>date.getFullYear()</code></td><td>❌ No</td></tr>
+          <tr><td><code>date.toString()</code></td><td>❌ No</td></tr>
+          <tr><td><code>date.toISOString()</code></td><td>❌ No</td></tr>
+          <tr><td><code>date.toLocaleString()</code></td><td>❌ No</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const original = new Date('2026-01-15');
+
+// ❌ This changes `original`
+original.setFullYear(2027);
+console.log(original);       // 2027
+
+// ✅ Copy first
+const copy = new Date(original);
+copy.setFullYear(2028);
+console.log(original);       // 2027 — unchanged
+console.log(copy);           // 2028</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>13. Common gotchas</h3>
+      <ul>
+        <li><strong>Months are 0-indexed.</strong> January is <code>0</code>، December is <code>11</code>.</li>
+        <li><strong>Dates are mutable.</strong> Every setter changes the original.</li>
+        <li><strong><code>===</code> never works on Dates.</strong> Compare <code>getTime()</code> values.</li>
+        <li><strong>Adding days via milliseconds ignores DST.</strong> Use <code>setDate()</code> instead.</li>
+        <li><strong>Parsing is inconsistent.</strong> Use ISO 8601 format.</li>
+        <li><strong>Local by default.</strong> <code>new Date()</code> uses local time — call <code>toISOString()</code> before sending to a server.</li>
+        <li><strong>Time zone offsets are inverted.</strong> UTC+5 shows as <code>-300</code> minutes from <code>getTimezoneOffset()</code>.</li>
+        <li><strong>Leap seconds are ignored.</strong> JavaScript uses a simplified time model.</li>
+      </ul>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Parsing differences — always use ISO
+new Date('2026-01-15');           // UTC
+new Date('2026-01-15T00:00:00');  // local
+new Date('01/15/2026');           // local, US format — inconsistent
+
+// Safest: provide all components
+new Date(2026, 0, 15);            // local, January 15, 2026
+
+// ISO string that always works
+new Date('2026-01-15T00:00:00.000Z').toISOString();
+// "2026-01-15T00:00:00.000Z"
+
+// Reconstruct from UTC to avoid local timezone surprises
+const parts = { year: 2026, month: 0, day: 15 };
+new Date(Date.UTC(parts.year, parts.month, parts.day));
+// 2026-01-15T00:00:00.000Z</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>14. Common utilities</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Today at midnight (local)
+const startOfToday = () =&gt; {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  return d;
+};
+
+// Format as YYYY-MM-DD (local)
+const toYMD = (date = new Date()) =&gt; {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+};
+toYMD();   // "2026-01-15"
+
+// Format as HH:MM
+const toHM = (date = new Date()) =&gt; {
+  const h = String(date.getHours()).padStart(2, '0');
+  const m = String(date.getMinutes()).padStart(2, '0');
+  return `${h}:${m}`;
+};
+
+// Format as DD/MM/YYYY (local)
+const toDMY = (date = new Date()) =&gt; {
+  const d = String(date.getDate()).padStart(2, '0');
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  return `${d}/${m}/${date.getFullYear()}`;
+};
+toDMY();   // "15/01/2026"
+
+// Is weekend?
+const isWeekend = (date = new Date()) =&gt; {
+  const day = date.getDay();
+  return day === 0 || day === 6;
+};
+
+// Add business days
+const addBusinessDays = (date, n) =&gt; {
+  const d = new Date(date);
+  let added = 0;
+  while (added &lt; n) {
+    d.setDate(d.getDate() + 1);
+    const day = d.getDay();
+    if (day !== 0 &amp;&amp; day !== 6) added++;
+  }
+  return d;
+};
+
+// Countdown to a future date
+function countdown(target) {
+  const total = new Date(target) - Date.now();
+  if (total &lt;= 0) return { days: 0, hours: 0, minutes: 0, seconds: 0 };
+
+  const s = Math.floor(total / 1000);
+  return {
+    days: Math.floor(s / 86400),
+    hours: Math.floor((s % 86400) / 3600),
+    minutes: Math.floor((s % 3600) / 60),
+    seconds: s % 60
+  };
+}
+
+// Month name
+const monthName = (date, locale = 'en-US') =&gt;
+  new Intl.DateTimeFormat(locale, { month: 'long' }).format(date);
+monthName(new Date());   // "January"
+
+// Day name
+const dayName = (date, locale = 'en-US') =&gt;
+  new Intl.DateTimeFormat(locale, { weekday: 'long' }).format(date);
+dayName(new Date());     // "Thursday"
+
+// Days in month
+const daysInMonth = (year, month) =&gt;
+  new Date(year, month + 1, 0).getDate();
+daysInMonth(2026, 0);    // 31 (January)
+daysInMonth(2026, 1);    // 28 (February)
+daysInMonth(2024, 1);    // 29 (leap year)
+
+// Is leap year?
+const isLeapYear = (year) =&gt;
+  (year % 4 === 0 &amp;&amp; year % 100 !== 0) || year % 400 === 0;
+isLeapYear(2024);        // true
+isLeapYear(2026);        // false</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>15. Quick lookup by task</h3>
+      <table>
+        <thead>
+          <tr><th>I want to…</th><th>Use</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Current date/time</td><td><code>new Date()</code></td></tr>
+          <tr><td>Current timestamp</td><td><code>Date.now()</code></td></tr>
+          <tr><td>From a string</td><td><code>new Date('2026-01-15T10:00:00Z')</code></td></tr>
+          <tr><td>From components</td><td><code>new Date(2026, 0, 15)</code> (month 0-indexed)</td></tr>
+          <tr><td>Copy a date</td><td><code>new Date(date)</code></td></tr>
+          <tr><td>Get milliseconds</td><td><code>date.getTime()</code> / <code>+date</code></td></tr>
+          <tr><td>Get year</td><td><code>date.getFullYear()</code></td></tr>
+          <tr><td>Get month</td><td><code>date.getMonth()</code> (0–11) + 1</td></tr>
+          <tr><td>Get day</td><td><code>date.getDate()</code></td></tr>
+          <tr><td>Get weekday</td><td><code>date.getDay()</code> (0–6)</td></tr>
+          <tr><td>Add days</td><td><code>d.setDate(d.getDate() + n)</code></td></tr>
+          <tr><td>Add hours</td><td><code>new Date(d.getTime() + n * 3600000)</code></td></tr>
+          <tr><td>Difference in days</td><td><code>Math.floor((b - a) / 86400000)</code></td></tr>
+          <tr><td>Compare dates</td><td><code>a.getTime() &lt; b.getTime()</code></td></tr>
+          <tr><td>Format for display</td><td><code>Intl.DateTimeFormat</code></td></tr>
+          <tr><td>Format relative</td><td><code>Intl.RelativeTimeFormat</code></td></tr>
+          <tr><td>ISO string</td><td><code>date.toISOString()</code></td></tr>
+          <tr><td>Local date string</td><td><code>date.toLocaleDateString()</code></td></tr>
+          <tr><td>Days in month</td><td><code>new Date(y, m + 1, 0).getDate()</code></td></tr>
+          <tr><td>Is leap year</td><td><code>(y % 4 === 0 &amp;&amp; y % 100 !== 0) || y % 400 === 0</code></td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>16. Full method list (alphabetical)</h3>
+      <table>
+        <thead>
+          <tr><th>Method</th><th>Purpose</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>Date.now()</code></td><td>Static — current timestamp</td></tr>
+          <tr><td><code>Date.parse(str)</code></td><td>Static — string to ms</td></tr>
+          <tr><td><code>Date.UTC(...)</code></td><td>Static — components in UTC → ms</td></tr>
+          <tr><td><code>.getDate()</code></td><td>Day of month (1–31)</td></tr>
+          <tr><td><code>.getDay()</code></td><td>Weekday (0–6)</td></tr>
+          <tr><td><code>.getFullYear()</code></td><td>Four-digit year</td></tr>
+          <tr><td><code>.getHours()</code></td><td>Hour (0–23)</td></tr>
+          <tr><td><code>.getMilliseconds()</code></td><td>Milliseconds (0–999)</td></tr>
+          <tr><td><code>.getMinutes()</code></td><td>Minutes (0–59)</td></tr>
+          <tr><td><code>.getMonth()</code></td><td>Month (0–11)</td></tr>
+          <tr><td><code>.getSeconds()</code></td><td>Seconds (0–59)</td></tr>
+          <tr><td><code>.getTime()</code></td><td>Timestamp in ms</td></tr>
+          <tr><td><code>.getTimezoneOffset()</code></td><td>Minutes from UTC (inverted)</td></tr>
+          <tr><td><code>.getUTCDate()</code> and other UTC getters</td><td>Same as above in UTC</td></tr>
+          <tr><td><code>.setDate(n)</code></td><td>Set day of month (mutates)</td></tr>
+          <tr><td><code>.setFullYear(n)</code></td><td>Set year (mutates)</td></tr>
+          <tr><td><code>.setHours(...)</code></td><td>Set hours/min/sec/ms (mutates)</td></tr>
+          <tr><td><code>.setMilliseconds(n)</code></td><td>Set ms (mutates)</td></tr>
+          <tr><td><code>.setMinutes(...)</code></td><td>Set min/sec/ms (mutates)</td></tr>
+          <tr><td><code>.setMonth(n)</code></td><td>Set month (mutates)</td></tr>
+          <tr><td><code>.setSeconds(...)</code></td><td>Set sec/ms (mutates)</td></tr>
+          <tr><td><code>.setTime(ms)</code></td><td>Set from timestamp (mutates)</td></tr>
+          <tr><td><code>.toDateString()</code></td><td>Readable date only</td></tr>
+          <tr><td><code>.toISOString()</code></td><td>ISO 8601 in UTC</td></tr>
+          <tr><td><code>.toJSON()</code></td><td>Same as <code>toISOString</code></td></tr>
+          <tr><td><code>.toLocaleDateString()</code></td><td>Locale-aware date</td></tr>
+          <tr><td><code>.toLocaleString()</code></td><td>Locale-aware date + time</td></tr>
+          <tr><td><code>.toLocaleTimeString()</code></td><td>Locale-aware time</td></tr>
+          <tr><td><code>.toString()</code></td><td>Full local string</td></tr>
+          <tr><td><code>.toTimeString()</code></td><td>Time portion only</td></tr>
+          <tr><td><code>.toUTCString()</code></td><td>HTTP-date string</td></tr>
+          <tr><td><code>.valueOf()</code></td><td>Timestamp in ms</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>17. Quick reference — code snippets</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// The 12 most useful date snippets
+
+// 1. Current date and time
+const now = new Date();
+
+// 2. Timestamp
+const ms = Date.now();
+
+// 3. From ISO string
+const d = new Date('2026-01-15T10:30:00Z');
+
+// 4. From components (month is 0-indexed!)
+const specific = new Date(2026, 0, 15, 10, 30);
+
+// 5. Copy a date
+const copy = new Date(d);
+
+// 6. Add days
+const plus7 = new Date(d);
+plus7.setDate(plus7.getDate() + 7);
+
+// 7. Days between two dates
+const diff = Math.floor((new Date() - d) / 86_400_000);
+
+// 8. Format locally (locale-aware)
+const formatted = new Intl.DateTimeFormat('en-US', {
+  dateStyle: 'medium',
+  timeStyle: 'short'
+}).format(d);
+
+// 9. Format as YYYY-MM-DD (local)
+const ymd = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+// 10. Time ago
+const rtf = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
+const ago = rtf.format(Math.round((d - Date.now()) / 86400000), 'day');
+
+// 11. ISO string for the server
+const iso = d.toISOString();
+
+// 12. Parse without time zone surprises
+const safe = new Date(Date.UTC(2026, 0, 15));   // midnight UTC</code></pre>
+      </div>
+    </li>
+
+  </ol>
+
+  <div class="note">
+    <p><strong>Tip:</strong> bookmark this page. Whenever you need to remember a Date method, time zone conversion، or formatting option — search (<kbd>Ctrl</kbd>+<kbd>F</kbd>) here.</p>
+  </div>
+
+  <div class="related">
+    <h2>Related guides</h2>
+    <ul>
+      <li><a href="js-array-methods-reference.html">Array Methods Reference</a></li>
+      <li><a href="js-string-methods-reference.html">String Methods Reference</a></li>
+      <li><a href="js-number-math-methods-reference.html">Number &amp; Math Methods Reference</a></li>
+      <li><a href="js-cheatsheet.html">JavaScript Cheatsheet</a></li>
+      <li>Lesson 12: Dates &amp; Time</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

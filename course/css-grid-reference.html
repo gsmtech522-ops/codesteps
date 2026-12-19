@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSS Grid Reference — Complete Guide – CodeSteps</title>
+<meta name="description" content="Complete CSS Grid reference: tracks, fr unit, repeat, minmax, auto-fit, grid areas, item placement and real-world layout patterns.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#css">CSS</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>CSS Grid Reference</h1>
+
+  <dl class="guide-meta">
+    <dt>Type</dt>
+    <dd>Quick Reference</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">All Levels</span></dd>
+    <dt>Use</dt>
+    <dd>Bookmark — search (Ctrl+F) to find any property fast</dd>
+    <dt>Last updated</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>Every CSS Grid property، with examples and real-world patterns. Grid is the first true two-dimensional layout system in CSS — it handles rows and columns at the same time.</p>
+
+  <h2>Reference</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. The mental model</h3>
+      <p>Grid has two kinds of elements:</p>
+      <ul>
+        <li><strong>Grid container</strong> — the parent with <code>display: grid</code>.</li>
+        <li><strong>Grid items</strong> — the direct children of the container.</li>
+      </ul>
+      <p>Key differences from Flexbox:</p>
+      <ul>
+        <li><strong>Two-dimensional</strong> — rows and columns at the same time.</li>
+        <li><strong>Layout-driven</strong> — you define the structure first.</li>
+        <li><strong>Track lines</strong> — numbered lines between cells (starting at 1).</li>
+        <li><strong>Grid areas</strong> — named cells for readable layouts.</li>
+      </ul>
+      <div class="note">
+        <p><strong>Rule of thumb:</strong> Grid for macro layout (the whole page), Flexbox for micro layout (inside components). They combine beautifully.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. Container — display</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.container {
+  display: grid;         /* block-level grid */
+}
+
+.inline {
+  display: inline-grid;  /* flows inline */
+}</code></pre>
+      </div>
+      <p>The moment you add <code>display: grid</code>:</p>
+      <ul>
+        <li>Children become grid items.</li>
+        <li>By default, items stack in a single column (until you define tracks).</li>
+        <li>Margins no longer collapse.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>3. grid-template-columns</h3>
+      <p>Defines the column tracks.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Three equal columns */
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+}
+
+/* Fixed + fluid */
+.layout {
+  grid-template-columns: 240px 1fr;
+}
+
+/* Mixed units */
+.mixed {
+  grid-template-columns: 100px 1fr 20%;
+}
+
+/* Auto-sized columns (content-based) */
+.auto {
+  grid-template-columns: auto auto auto;
+}</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>fr unit:</strong> fraction of the <em>free</em> space. <code>1fr 1fr 1fr</code> = three equal columns.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. grid-template-rows</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Fixed page skeleton */
+.page {
+  display: grid;
+  grid-template-rows: 60px 1fr 80px;   /* header | content | footer */
+  min-height: 100dvh;
+}
+
+/* Auto rows for content that should not stretch */
+.rows {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+}
+
+/* Implicit rows — items beyond the defined rows */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: 200px;                /* every new row is 200px */
+  grid-auto-rows: minmax(120px, auto);  /* at least 120px */
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>5. repeat() — shortcut for many tracks</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Instead of */
+.manual { grid-template-columns: 1fr 1fr 1fr 1fr; }
+
+/* Use repeat */
+.grid { grid-template-columns: repeat(4, 1fr); }
+
+/* Mixed */
+.mixed { grid-template-columns: 200px repeat(3, 1fr) 100px; }
+
+/* Different sizes in one repeat */
+.custom {
+  grid-template-columns: repeat(2, 1fr) repeat(3, 2fr);
+}
+
+/* auto-fill vs auto-fit */
+.auto-fill {
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+}
+.auto-fit {
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}</code></pre>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Value</th><th>Behavior</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>auto-fill</code></td><td>Keeps empty tracks — items do not stretch</td></tr>
+          <tr><td><code>auto-fit</code></td><td>Collapses empty tracks — items stretch to fill</td></tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <p><strong>The most useful line in modern CSS:</strong> <code>repeat(auto-fit, minmax(220px, 1fr))</code> — a responsive card grid without any media queries.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>6. minmax() and fit-content()</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Column is at least 200px، can grow up to fill */
+.grid {
+  grid-template-columns: repeat(3, minmax(200px, 1fr));
+}
+
+/* Rows at least 100px tall، grow with content */
+.rows {
+  grid-auto-rows: minmax(100px, auto);
+}
+
+/* Sidebar that never shrinks below 200px، never grows past 300px */
+.layout {
+  grid-template-columns: minmax(200px, 300px) 1fr;
+}
+
+/* fit-content — as wide as content، but with a max */
+.fit {
+  grid-template-columns: fit-content(200px) 1fr;
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>7. gap / row-gap / column-gap</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+
+  gap: 20px;              /* both directions */
+  row-gap: 20px;          /* only between rows */
+  column-gap: 40px;       /* only between columns */
+
+  /* Shorthand: row | column */
+  gap: 20px 40px;
+}</code></pre>
+      </div>
+      <div class="note">
+        <p>Unlike margin، <code>gap</code> never collapses and never touches the outer edges — only the space between tracks.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. Placing items — line numbers</h3>
+      <p>Grid lines are numbered starting at 1. Negative numbers count from the end (-1 = last line).</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(3, 100px);
+  gap: 12px;
+}
+
+/* Span 2 columns */
+.span-2 { grid-column: span 2; }
+
+/* From line 1 to line 3 (spans 2 columns) */
+.col-1-3 { grid-column: 1 / 3; }
+
+/* Same using span keyword */
+.col-span { grid-column: 1 / span 2; }
+
+/* Full-width item — from first line to last line */
+.full { grid-column: 1 / -1; }
+
+/* Place with both row and column */
+.feature {
+  grid-row: 1 / 3;
+  grid-column: 2 / 4;
+}
+
+/* Short form: grid-area: row-start / column-start / row-end / column-end */
+.item {
+  grid-area: 1 / 2 / 3 / 4;
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>9. Named lines</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.layout {
+  display: grid;
+  grid-template-columns:
+    [sidebar-start] 240px
+    [sidebar-end main-start] 1fr
+    [main-end];
+}
+
+.sidebar { grid-column: sidebar-start / sidebar-end; }
+.main    { grid-column: main-start / main-end; }</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Tip:</strong> Named lines make layout changes easier. When you resize columns، the names still point to the correct lines.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>10. grid-template-areas — visual layouts</h3>
+      <p>The most readable way to build page layouts. Draw your layout as ASCII art:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.page {
+  display: grid;
+  grid-template-areas:
+    "header  header"
+    "sidebar main"
+    "footer  footer";
+  grid-template-columns: 240px 1fr;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100dvh;
+}
+
+.site-header { grid-area: header; }
+.sidebar     { grid-area: sidebar; }
+.main        { grid-area: main; }
+.site-footer { grid-area: footer; }</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;div class="page"&gt;
+  &lt;header class="site-header"&gt;Header&lt;/header&gt;
+  &lt;aside class="sidebar"&gt;Sidebar&lt;/aside&gt;
+  &lt;main class="main"&gt;Main&lt;/main&gt;
+  &lt;footer class="site-footer"&gt;Footer&lt;/footer&gt;
+&lt;/div&gt;</code></pre>
+      </div>
+      <ul>
+        <li>Each <strong>row</strong> of areas is a quoted string.</li>
+        <li>Each <strong>word</strong> in a row is a cell.</li>
+        <li>Repeating a name makes it span multiple cells.</li>
+        <li><code>.</code> means an empty cell.</li>
+      </ul>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Empty cell */
+.layout {
+  grid-template-areas:
+    "header . "
+    "main   aside";
+}</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>This is the killer feature of Grid.</strong> The CSS visually matches the layout — you can read it at a glance and change it in seconds.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>11. Auto placement and grid-auto-flow</h3>
+      <p>Items without explicit placement fill in automatically.</p>
+      <table>
+        <thead>
+          <tr><th>Value</th><th>Behavior</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>row</code> (default)</td><td>Left to right, new rows below</td></tr>
+          <tr><td><code>column</code></td><td>Top to bottom, new columns to the right</td></tr>
+          <tr><td><code>row dense</code></td><td>Backfills gaps left by larger items</td></tr>
+          <tr><td><code>column dense</code></td><td>Same, in column direction</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Default — row-major */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+/* Backfill gaps */
+.dense {
+  grid-auto-flow: row dense;
+}
+
+/* Column-major */
+.by-col {
+  grid-auto-flow: column;
+}</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Dense packing changes visual order</strong>، which can confuse screen readers and keyboard users. Use it only for decorative grids like a photo gallery.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>12. Alignment — justify / align / place</h3>
+      <table>
+        <thead>
+          <tr><th>Property</th><th>Aligns</th><th>Axis</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>justify-items</code></td><td>Items inside their cells</td><td>Inline (horizontal)</td></tr>
+          <tr><td><code>align-items</code></td><td>Items inside their cells</td><td>Block (vertical)</td></tr>
+          <tr><td><code>place-items</code></td><td>Shorthand for both</td><td>Both</td></tr>
+          <tr><td><code>justify-content</code></td><td>Grid tracks inside the container</td><td>Inline</td></tr>
+          <tr><td><code>align-content</code></td><td>Grid tracks inside the container</td><td>Block</td></tr>
+          <tr><td><code>place-content</code></td><td>Shorthand for both</td><td>Both</td></tr>
+          <tr><td><code>justify-self</code> / <code>align-self</code></td><td>Per-item override</td><td>Single item</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Center every item in its cell */
+.grid {
+  display: grid;
+  place-items: center;
+}
+
+/* Center the grid inside the container */
+.wrapper {
+  display: grid;
+  place-content: center;
+  min-height: 100dvh;
+}
+
+/* One item overrides alignment */
+.special {
+  justify-self: end;
+  align-self: start;
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>13. grid-auto-rows / grid-auto-columns</h3>
+      <p>Size for implicit rows / columns created automatically.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: 200px;                /* every new row is 200px */
+  grid-auto-rows: minmax(120px, auto);  /* never smaller than 120px */
+}
+
+/* Wide cards that overflow to new columns */
+.overflow {
+  grid-auto-columns: minmax(240px, 1fr);
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>14. Subgrid — nested grids that align</h3>
+      <p>A nested grid creates its own tracks by default. <code>subgrid</code> lets it inherit the parent's tracks, so headings and buttons line up across cards.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.card-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: auto auto auto;
+  gap: 20px;
+}
+
+.card {
+  display: grid;
+  grid-row: span 3;              /* spans all 3 rows */
+  grid-template-rows: subgrid;   /* inherits parent rows */
+  gap: 8px;
+}
+
+.card h3 { grid-row: 1; }
+.card p  { grid-row: 2; }
+.card button { grid-row: 3; align-self: end; }</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Why subgrid matters:</strong> every card's title aligns, every body aligns، every button sits at the same height — regardless of content length.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>15. Real-world patterns</h3>
+
+      <p><strong>Responsive card grid — one line:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}</code></pre>
+      </div>
+
+      <p><strong>Holy grail layout (header, footer, sidebar, main, aside):</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.page {
+  display: grid;
+  grid-template-areas:
+    "header header header"
+    "sidebar main aside"
+    "footer footer footer";
+  grid-template-columns: 220px 1fr 260px;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100dvh;
+}
+
+/* Stack on mobile */
+@media (max-width: 800px) {
+  .page {
+    grid-template-areas:
+      "header"
+      "sidebar"
+      "main"
+      "aside"
+      "footer";
+    grid-template-columns: 1fr;
+  }
+}</code></pre>
+      </div>
+
+      <p><strong>Dashboard with stat tiles + chart:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.dashboard {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px;
+}
+
+/* Full-width items */
+.chart,
+.activity {
+  grid-column: 1 / -1;
+}</code></pre>
+      </div>
+
+      <p><strong>Article with a featured card:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.main {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: minmax(140px, auto);
+  gap: 20px;
+}
+
+/* Feature spans 2 columns and 2 rows */
+.feature {
+  grid-column: span 2;
+  grid-row: span 2;
+}</code></pre>
+      </div>
+
+      <p><strong>Centered content block:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.center {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>16. Grid vs Flexbox — when to use which</h3>
+      <table>
+        <thead>
+          <tr><th></th><th>Flexbox</th><th>Grid</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Dimensions</td><td>One (row or column)</td><td>Two (rows + columns)</td></tr>
+          <tr><td>Sizing</td><td>Content-driven</td><td>Layout-driven</td></tr>
+          <tr><td>Best for</td><td>Navbars، toolbars، cards in a row</td><td>Page layouts، galleries، dashboards</td></tr>
+          <tr><td>Mental model</td><td>Items push each other</td><td>Items placed on a grid</td></tr>
+          <tr><td>Wrapping</td><td>flex-wrap</td><td>Implicit rows / auto-fit</td></tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <p><strong>Use both.</strong> Grid for the outer skeleton، Flexbox inside each component.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>17. Quick lookup by task</h3>
+      <table>
+        <thead>
+          <tr><th>I want to…</th><th>Use</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Make a grid</td><td><code>display: grid</code></td></tr>
+          <tr><td>Three equal columns</td><td><code>grid-template-columns: repeat(3, 1fr)</code></td></tr>
+          <tr><td>Sidebar + main</td><td><code>grid-template-columns: 260px 1fr</code></td></tr>
+          <tr><td>Responsive card grid</td><td><code>repeat(auto-fit, minmax(220px, 1fr))</code></td></tr>
+          <tr><td>Full-width item</td><td><code>grid-column: 1 / -1</code></td></tr>
+          <tr><td>Span 2 columns</td><td><code>grid-column: span 2</code></td></tr>
+          <tr><td>Span 2 rows</td><td><code>grid-row: span 2</code></td></tr>
+          <tr><td>Named areas</td><td><code>grid-template-areas</code> + <code>grid-area</code></td></tr>
+          <tr><td>Space between items</td><td><code>gap: 20px</code></td></tr>
+          <tr><td>Center everything</td><td><code>place-items: center</code></td></tr>
+          <tr><td>Center the whole grid</td><td><code>place-content: center</code></td></tr>
+          <tr><td>Even-height rows</td><td><code>grid-auto-rows: minmax(100px, auto)</code></td></tr>
+          <tr><td>Backfill gaps</td><td><code>grid-auto-flow: row dense</code></td></tr>
+          <tr><td>Align nested cards</td><td><code>grid-template-rows: subgrid</code></td></tr>
+          <tr><td>Change layout on mobile</td><td>Media query + new <code>grid-template-areas</code></td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>18. Full property list</h3>
+      <table>
+        <thead>
+          <tr><th>Property</th><th>On</th><th>Purpose</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>display</code></td><td>Container</td><td><code>grid</code> or <code>inline-grid</code></td></tr>
+          <tr><td><code>grid-template-columns</code></td><td>Container</td><td>Column tracks</td></tr>
+          <tr><td><code>grid-template-rows</code></td><td>Container</td><td>Row tracks</td></tr>
+          <tr><td><code>grid-template-areas</code></td><td>Container</td><td>Named areas</td></tr>
+          <tr><td><code>grid-template</code></td><td>Container</td><td>Shorthand for all three</td></tr>
+          <tr><td><code>grid-auto-columns</code></td><td>Container</td><td>Size of implicit columns</td></tr>
+          <tr><td><code>grid-auto-rows</code></td><td>Container</td><td>Size of implicit rows</td></tr>
+          <tr><td><code>grid-auto-flow</code></td><td>Container</td><td>Auto placement direction</td></tr>
+          <tr><td><code>gap</code> / <code>row-gap</code> / <code>column-gap</code></td><td>Container</td><td>Space between tracks</td></tr>
+          <tr><td><code>justify-content</code></td><td>Container</td><td>Tracks along inline axis</td></tr>
+          <tr><td><code>align-content</code></td><td>Container</td><td>Tracks along block axis</td></tr>
+          <tr><td><code>place-content</code></td><td>Container</td><td>Shorthand for both</td></tr>
+          <tr><td><code>justify-items</code></td><td>Container</td><td>Items inside their cells</td></tr>
+          <tr><td><code>align-items</code></td><td>Container</td><td>Items inside their cells</td></tr>
+          <tr><td><code>place-items</code></td><td>Container</td><td>Shorthand for both</td></tr>
+          <tr><td><code>grid-column</code> / <code>grid-row</code></td><td>Item</td><td>Position and span</td></tr>
+          <tr><td><code>grid-area</code></td><td>Item</td><td>Position + name</td></tr>
+          <tr><td><code>justify-self</code> / <code>align-self</code></td><td>Item</td><td>Per-item override</td></tr>
+          <tr><td><code>order</code></td><td>Item</td><td>Visual order for auto-placed items</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>19. Common gotchas</h3>
+      <ul>
+        <li><strong>Grid only affects direct children.</strong> Grandchildren are not grid items.</li>
+        <li><strong>By default, everything stacks in one column.</strong> You must define <code>grid-template-columns</code>.</li>
+        <li><strong><code>fr</code> only works in Grid</strong>، not Flexbox.</li>
+        <li><strong>Negative line numbers count from the end.</strong> <code>-1</code> is the last line.</li>
+        <li><strong><code>grid-column: 1 / 3</code> spans two columns</strong> because lines are <em>between</em> tracks.</li>
+        <li><strong>Dense packing reorders visually.</strong> Avoid on content that needs a logical order.</li>
+        <li><strong>Content can overflow a fixed track size.</strong> Use <code>minmax(0, 1fr)</code> or <code>min-width: 0</code>.</li>
+        <li><strong><code>auto-fit</code> vs <code>auto-fill</code> differ only when there are fewer items than tracks.</strong></li>
+        <li><strong>Subgrid needs matching parent tracks.</strong> Otherwise it collapses.</li>
+        <li><strong>Named areas require every row to have the same number of columns.</strong></li>
+      </ul>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* ❌ Content overflows a 1fr track */
+.grid {
+  grid-template-columns: 1fr 1fr;
+}
+
+/* ✅ Fix — allow the track to shrink below content size */
+.grid {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>20. Interactive quick reference</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* The 8 grid snippets you will use most */
+
+/* 1. Responsive card grid — one line */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+/* 2. Page layout with named areas */
+.page {
+  display: grid;
+  grid-template-areas:
+    "header header"
+    "sidebar main"
+    "footer footer";
+  grid-template-columns: 240px 1fr;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100dvh;
+}
+
+/* 3. Full-width item inside a grid */
+.full {
+  grid-column: 1 / -1;
+}
+
+/* 4. Feature card spanning 2 × 2 */
+.feature {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+
+/* 5. Center everything */
+.center {
+  display: grid;
+  place-items: center;
+}
+
+/* 6. Auto-sized rows */
+.grid {
+  grid-auto-rows: minmax(120px, auto);
+}
+
+/* 7. Equal-height nested cards */
+.card {
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: span 3;
+}
+
+/* 8. Responsive layout switch */
+@media (max-width: 800px) {
+  .page {
+    grid-template-areas:
+      "header"
+      "sidebar"
+      "main"
+      "footer";
+    grid-template-columns: 1fr;
+  }
+}</code></pre>
+      </div>
+    </li>
+
+  </ol>
+
+  <div class="note">
+    <p><strong>Tip:</strong> bookmark this page and use <kbd>Ctrl</kbd>+<kbd>F</kbd> to search any property or pattern in seconds. When in doubt, start with <code>display: grid; gap: 20px;</code> and add tracks as needed.</p>
+  </div>
+
+  <div class="related">
+    <h2>Related guides</h2>
+    <ul>
+      <li><a href="css-cheatsheet.html">CSS Cheatsheet</a></li>
+      <li><a href="css-properties-reference.html">CSS Properties Reference</a></li>
+      <li><a href="css-flexbox-reference.html">CSS Flexbox Reference</a></li>
+      <li><a href="css-units-reference.html">CSS Units Reference</a></li>
+      <li><a href="css-colors-reference.html">CSS Colors Reference</a></li>
+      <li>Lesson 13: CSS Grid Basics</li>
+      <li>Lesson 14: CSS Grid Advanced</li>
+      <li>Lesson 15: Responsive Design &amp; Media Queries</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/css.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/xml.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

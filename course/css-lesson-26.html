@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 26: Dark Mode &amp; Color Schemes – CodeSteps</title>
+<meta name="description" content="Learn CSS dark mode: prefers-color-scheme, color-scheme property, CSS variables theming, toggle switch, localStorage and common dark mode mistakes.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#css">CSS</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 26: Dark Mode &amp; Color Schemes</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>Color Schemes &amp; Theming</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Intermediate</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor, any modern browser</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>Dark mode is no longer optional. Users expect your site to respect their system preference, and to remember their choice. CSS makes this trivial with <code>prefers-color-scheme</code>، <code>color-scheme</code>، and CSS variables.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. The three color scheme preferences</h3>
+      <table>
+        <thead>
+          <tr><th>Value</th><th>Meaning</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>light</code></td><td>User prefers light UI</td></tr>
+          <tr><td><code>dark</code></td><td>User prefers dark UI</td></tr>
+          <tr><td><code>no-preference</code></td><td>No preference (rare — usually one of the above)</td></tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <p>Users set this in their OS: Windows → Settings → Personalization → Colors، macOS → System Settings → Appearance، iOS/Android → Display.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. prefers-color-scheme — the media query</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Light mode — default */
+:root {
+  --bg: #ffffff;
+  --text: #111827;
+  --surface: #f9fafb;
+  --border: #e5e7eb;
+}
+
+/* Dark mode — when user's OS prefers dark */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f172a;
+    --text: #e5e7eb;
+    --surface: #1e293b;
+    --border: #334155;
+  }
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  transition: background 0.3s, color 0.3s;
+}</code></pre>
+      </div>
+      <p>That is the entire minimum viable dark mode — one media query، one set of variables.</p>
+    </li>
+
+    <li>
+      <h3>3. color-scheme property — restore native form controls</h3>
+      <p>Without <code>color-scheme</code>، scrollbars, checkboxes, and form inputs stay light even in dark mode — breaking the illusion.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Tells the browser which native UI colors to use */
+:root {
+  color-scheme: light dark;    /* both supported — respects user preference */
+}
+
+/* Or force a specific scheme */
+.force-dark {
+  color-scheme: dark;
+}
+
+.force-light {
+  color-scheme: light;
+}</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!-- Or via HTML meta tag --&gt;
+&lt;meta name="color-scheme" content="light dark"&gt;</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>What <code>color-scheme</code> does:</strong> scrollbars, form inputs, text selection، date pickers, and the browser UI all follow the chosen scheme. Without it, they stay light.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. A proper theme token system</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">:root {
+  color-scheme: light dark;
+
+  /* Light theme — default */
+  --bg:            #ffffff;
+  --bg-subtle:     #f9fafb;
+  --surface:       #ffffff;
+  --surface-hover: #f3f4f6;
+  --text:          #111827;
+  --text-muted:    #6b7280;
+  --text-subtle:   #9ca3af;
+  --border:        #e5e7eb;
+  --border-strong: #d1d5db;
+
+  --brand:         #1e40af;
+  --brand-hover:   #1d4ed8;
+  --brand-soft:    #eff6ff;
+
+  --success:       #16a34a;
+  --danger:        #dc2626;
+  --warning:       #f59e0b;
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg:            #0f172a;
+    --bg-subtle:     #020617;
+    --surface:       #1e293b;
+    --surface-hover: #334155;
+    --text:          #f1f5f9;
+    --text-muted:    #94a3b8;
+    --text-subtle:   #64748b;
+    --border:        #334155;
+    --border-strong: #475569;
+
+    --brand:         #3b82f6;
+    --brand-hover:   #60a5fa;
+    --brand-soft:    #1e3a8a;
+
+    --success:       #22c55e;
+    --danger:        #ef4444;
+    --warning:       #fbbf24;
+
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.6);
+  }
+}</code></pre>
+      </div>
+      <ul>
+        <li>Two full token sets — light and dark.</li>
+        <li>Components only reference tokens, never hard-coded colors.</li>
+        <li>Dark mode is a single change — no component edits.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>5. Manual theme toggle — three states</h3>
+      <p>Most apps let users choose <strong>auto</strong> (follow system)، <strong>light</strong>، or <strong>dark</strong>.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Default: follow system (already in prefers-color-scheme block) */
+
+/* Explicit light override */
+:root[data-theme="light"] {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --text: #111827;
+  --border: #e5e7eb;
+  /* ...all light tokens */
+  color-scheme: light;
+}
+
+/* Explicit dark override */
+:root[data-theme="dark"] {
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --text: #f1f5f9;
+  --border: #334155;
+  /* ...all dark tokens */
+  color-scheme: dark;
+}
+
+/* Remove the media query fallback when JS is available */
+/* Keep it as the no-JS default. */</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;button id="themeToggle"&gt;
+  Theme: &lt;span id="themeName"&gt;Auto&lt;/span&gt;
+&lt;/button&gt;</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const root = document.documentElement;
+const btn = document.getElementById('themeToggle');
+const label = document.getElementById('themeName');
+
+const MODES = ['auto', 'light', 'dark'];
+let current = localStorage.getItem('theme') || 'auto';
+
+function apply(mode) {
+  if (mode === 'auto') {
+    root.removeAttribute('data-theme');
+  } else {
+    root.setAttribute('data-theme', mode);
+  }
+  label.textContent = mode.charAt(0).toUpperCase() + mode.slice(1);
+  localStorage.setItem('theme', mode);
+}
+
+apply(current);
+
+btn.addEventListener('click', () => {
+  current = MODES[(MODES.indexOf(current) + 1) % MODES.length];
+  apply(current);
+});</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>6. Avoid FOUC (flash of unstyled content)</h3>
+      <p>If you apply the theme after the page loads, the user sees a flash of light mode. Fix it by running a tiny script inline in <code>&lt;head&gt;</code> — before any CSS paints.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;head&gt;
+  &lt;script&gt;
+    // Runs before rendering — prevents the flash
+    (function () {
+      const saved = localStorage.getItem('theme');
+      if (saved === 'light' || saved === 'dark') {
+        document.documentElement.setAttribute('data-theme', saved);
+      }
+    })();
+  &lt;/script&gt;
+
+  &lt;!-- rest of head --&gt;
+&lt;/head&gt;</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Never put this script at the end of <code>&lt;body&gt;</code></strong>. It must run before the first paint, or the user sees a flash.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>7. Dark mode images and illustrations</h3>
+      <p>Bright images look harsh in dark mode. Options:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* 1. Dim the image slightly in dark mode */
+@media (prefers-color-scheme: dark) {
+  .content-image {
+    filter: brightness(0.85) contrast(1.05);
+  }
+}
+
+/* 2. Provide alternative image with <picture> */
+</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;picture&gt;
+  &lt;source srcset="hero-dark.png"
+          media="(prefers-color-scheme: dark)"&gt;
+  &lt;img src="hero-light.png" alt="Hero"&gt;
+&lt;/picture&gt;</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* 3. Invert icons that use currentColor */
+.logo {
+  color: var(--text);
+  /* SVG uses fill="currentColor" — flips with text color */
+}
+
+/* 4. Invert mono-color icons entirely */
+.icon-mono {
+  filter: invert(1);
+}
+
+@media (prefers-color-scheme: light) {
+  .icon-mono { filter: none; }
+}</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Best practice:</strong> use <code>currentColor</code> in SVGs so icons follow the theme automatically — no dark-mode-specific assets needed.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. prefers-contrast — high contrast mode</h3>
+      <p>Some users need stronger contrast than default. Respect it.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">@media (prefers-contrast: more) {
+  :root {
+    --text: #000000;
+    --bg: #ffffff;
+    --border: #000000;
+  }
+
+  a {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  button {
+    border: 2px solid #000;
+  }
+}
+
+@media (prefers-contrast: less) {
+  :root {
+    --text: #333333;
+    --bg: #fafafa;
+  }
+}</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Contrast ratio targets:</strong> at least 4.5:1 for normal text, 3:1 for large text (WCAG AA). Aim for 7:1 in high-contrast mode.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>9. forced-colors mode — Windows high contrast</h3>
+      <p>Windows high contrast mode overrides your colors. Design for it by using system colors and respecting the media query.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">@media (forced-colors: active) {
+  /* Windows overrides colors — do not fight it */
+  /* Instead, use system colors to blend in */
+  .button {
+    border: 1px solid ButtonText;
+    background: ButtonFace;
+    color: ButtonText;
+  }
+
+  /* Remove decorative borders that break in high contrast */
+  .card {
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
+
+  /* Make sure focus is visible */
+  *:focus-visible {
+    outline: 2px solid Highlight;
+  }
+}</code></pre>
+      </div>
+      <table>
+        <thead>
+          <tr><th>System color</th><th>Use for</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>Canvas</code> / <code>CanvasText</code></td><td>Page background / text</td></tr>
+          <tr><td><code>ButtonFace</code> / <code>ButtonText</code></td><td>Buttons</td></tr>
+          <tr><td><code>LinkText</code></td><td>Links</td></tr>
+          <tr><td><code>Highlight</code> / <code>HighlightText</code></td><td>Selection</td></tr>
+          <tr><td><code>GrayText</code></td><td>Disabled / muted text</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>10. Common dark mode mistakes</h3>
+      <ul>
+        <li><strong>Pure black (#000) and pure white (#fff).</strong> They are too harsh. Use near-black like <code>#0f172a</code> and off-white like <code>#e5e7eb</code>.</li>
+        <li><strong>Same brand color in both modes.</strong> A bright blue on white looks fine, but the same blue on dark needs to be lighter. Adjust with <code>oklch()</code> or a lighter shade.</li>
+        <li><strong>Heavy shadows in dark mode.</strong> Black shadows do not show on dark backgrounds. Use a subtle light glow or reduce shadows entirely.</li>
+        <li><strong>Not adjusting images.</strong> Bright photos burn the eyes. Dim slightly or provide alternates.</li>
+        <li><strong>Ignoring form controls.</strong> Scrollbars and inputs stay light without <code>color-scheme</code>.</li>
+        <li><strong>Flash of light mode on load.</strong> Fix with an inline script in <code>&lt;head&gt;</code>.</li>
+        <li><strong>Contrast below WCAG AA.</strong> Dark backgrounds make low-contrast text worse. Test with a contrast checker.</li>
+        <li><strong>Overriding a user's choice.</strong> If they set "light" in your app, do not ignore it on the next visit. Store it.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>11. Complete example — themeable app</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+  &lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport"
+          content="width=device-width, initial-scale=1.0"&gt;
+    &lt;meta name="color-scheme" content="light dark"&gt;
+    &lt;title&gt;Dark Mode&lt;/title&gt;
+
+    &lt;!-- Prevent flash of light mode --&gt;
+    &lt;script&gt;
+      (function () {
+        const saved = localStorage.getItem('theme');
+        if (saved === 'light' || saved === 'dark') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      })();
+    &lt;/script&gt;
+
+    &lt;link rel="stylesheet" href="style.css"&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+
+    &lt;header class="site-header"&gt;
+      &lt;div class="logo"&gt;TechLearn&lt;/div&gt;
+
+      &lt;button id="themeToggle" class="theme-btn"&gt;
+        &lt;span aria-hidden="true"&gt;🌓&lt;/span&gt;
+        &lt;span id="themeName"&gt;Auto&lt;/span&gt;
+      &lt;/button&gt;
+    &lt;/header&gt;
+
+    &lt;main class="content"&gt;
+      &lt;h1&gt;Dark Mode Demo&lt;/h1&gt;
+      &lt;p&gt;
+        Click the button in the top-right corner to cycle between
+        Auto، Light، and Dark. Your choice is remembered.
+      &lt;/p&gt;
+
+      &lt;div class="card-grid"&gt;
+        &lt;article class="card"&gt;
+          &lt;h2&gt;Card one&lt;/h2&gt;
+          &lt;p&gt;Content styled with CSS variables.&lt;/p&gt;
+          &lt;button class="btn"&gt;Action&lt;/button&gt;
+        &lt;/article&gt;
+
+        &lt;article class="card"&gt;
+          &lt;h2&gt;Card two&lt;/h2&gt;
+          &lt;p&gt;Everything flips with the theme.&lt;/p&gt;
+          &lt;button class="btn"&gt;Action&lt;/button&gt;
+        &lt;/article&gt;
+      &lt;/div&gt;
+
+      &lt;form class="form"&gt;
+        &lt;label for="email"&gt;Email&lt;/label&gt;
+        &lt;input type="email" id="email" placeholder="you@example.com"&gt;
+
+        &lt;label class="check"&gt;
+          &lt;input type="checkbox"&gt;
+          Send me updates
+        &lt;/label&gt;
+      &lt;/form&gt;
+    &lt;/main&gt;
+
+    &lt;script&gt;
+      const root = document.documentElement;
+      const btn = document.getElementById('themeToggle');
+      const label = document.getElementById('themeName');
+
+      const MODES = ['auto', 'light', 'dark'];
+
+      let current = localStorage.getItem('theme') || 'auto';
+
+      function apply(mode) {
+        if (mode === 'auto') {
+          root.removeAttribute('data-theme');
+        } else {
+          root.setAttribute('data-theme', mode);
+        }
+        label.textContent = mode.charAt(0).toUpperCase() + mode.slice(1);
+        localStorage.setItem('theme', mode);
+      }
+
+      apply(current);
+
+      btn.addEventListener('click', () =&gt; {
+        current = MODES[(MODES.indexOf(current) + 1) % MODES.length];
+        apply(current);
+      });
+    &lt;/script&gt;
+
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* ===== Tokens — light (default) ===== */
+:root {
+  color-scheme: light dark;
+
+  --bg:            #ffffff;
+  --bg-subtle:     #f9fafb;
+  --surface:       #ffffff;
+  --surface-hover: #f3f4f6;
+  --text:          #111827;
+  --text-muted:    #6b7280;
+  --border:        #e5e7eb;
+
+  --brand:         #1e40af;
+  --brand-hover:   #1d4ed8;
+  --brand-soft:    #eff6ff;
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+
+  --radius: 12px;
+}
+
+/* ===== Auto dark mode (system) ===== */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg:            #0f172a;
+    --bg-subtle:     #020617;
+    --surface:       #1e293b;
+    --surface-hover: #334155;
+    --text:          #f1f5f9;
+    --text-muted:    #94a3b8;
+    --border:        #334155;
+
+    --brand:         #3b82f6;
+    --brand-hover:   #60a5fa;
+    --brand-soft:    #1e3a8a;
+
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.6);
+  }
+}
+
+/* ===== Manual override: light ===== */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg:            #ffffff;
+  --bg-subtle:     #f9fafb;
+  --surface:       #ffffff;
+  --surface-hover: #f3f4f6;
+  --text:          #111827;
+  --text-muted:    #6b7280;
+  --border:        #e5e7eb;
+  --brand:         #1e40af;
+  --brand-hover:   #1d4ed8;
+  --brand-soft:    #eff6ff;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* ===== Manual override: dark ===== */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg:            #0f172a;
+  --bg-subtle:     #020617;
+  --surface:       #1e293b;
+  --surface-hover: #334155;
+  --text:          #f1f5f9;
+  --text-muted:    #94a3b8;
+  --border:        #334155;
+  --brand:         #3b82f6;
+  --brand-hover:   #60a5fa;
+  --brand-soft:    #1e3a8a;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.6);
+}
+
+/* ===== Base ===== */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: var(--bg-subtle);
+  color: var(--text);
+  line-height: 1.6;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+/* ===== Header ===== */
+.site-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 32px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.logo {
+  font-weight: bold;
+  font-size: 20px;
+  color: var(--brand);
+}
+
+.theme-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.theme-btn:hover {
+  background: var(--surface-hover);
+}
+
+/* ===== Content ===== */
+.content {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 40px 20px;
+}
+
+.content h1 {
+  font-size: clamp(1.75rem, 4vw, 2.25rem);
+  margin: 0 0 12px;
+}
+
+.content &gt; p {
+  color: var(--text-muted);
+  margin: 0 0 32px;
+}
+
+/* ===== Card grid ===== */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+  margin-bottom: 32px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+}
+
+.card h2 {
+  font-size: 18px;
+  color: var(--brand);
+  margin: 0 0 8px;
+}
+
+.card p {
+  color: var(--text-muted);
+  font-size: 14px;
+  margin: 0 0 16px;
+}
+
+/* ===== Button ===== */
+.btn {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  background: var(--brand);
+  color: white;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.btn:hover { background: var(--brand-hover); }
+
+/* ===== Form ===== */
+.form {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.form label {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.form input[type="email"] {
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 15px;
+  font-family: inherit;
+}
+
+.form input[type="email"]:focus {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  color: var(--text);
+  font-size: 14px;
+}
+
+/* ===== High contrast preference ===== */
+@media (prefers-contrast: more) {
+  :root {
+    --text: #000;
+    --bg: #fff;
+    --border: #000;
+  }
+
+  .btn {
+    border: 2px solid currentColor;
+  }
+}
+
+/* ===== Windows forced colors ===== */
+@media (forced-colors: active) {
+  .card,
+  .form,
+  .theme-btn {
+    border: 1px solid CanvasText;
+  }
+
+  .btn {
+    border: 1px solid ButtonText;
+    background: ButtonFace;
+    color: ButtonText;
+  }
+
+  *:focus-visible {
+    outline: 2px solid Highlight;
+  }
+}</code></pre>
+      </div>
+      <p>Click the theme button — the page cycles through Auto، Light، and Dark. Your choice is stored and applied on the next visit — no flash.</p>
+    </li>
+
+    <li>
+      <h3>12. Testing dark mode</h3>
+      <ol>
+        <li><strong>Change your OS theme</strong> — the fastest test for auto mode.</li>
+        <li><strong>Chrome DevTools → Rendering tab → Emulate CSS media feature prefers-color-scheme</strong> — switch between light and dark without changing your OS.</li>
+        <li><strong>Test every state</strong> — hover, focus, active, disabled, selected, error.</li>
+        <li><strong>Check form inputs and scrollbars</strong> — with <code>color-scheme</code> set, they follow the theme.</li>
+        <li><strong>Verify contrast</strong> — use a contrast checker for both themes.</li>
+        <li><strong>Test images and icons</strong> — some may look wrong in dark mode.</li>
+        <li><strong>Test the flash</strong> — reload the page with the theme set. If you see a flash, the inline script is missing or misplaced.</li>
+      </ol>
+    </li>
+
+    <li>
+      <h3>13. Best practices</h3>
+      <ul>
+        <li>✅ Always set <code>color-scheme: light dark;</code> so native UI follows the theme.</li>
+        <li>✅ Provide both a media query (auto) and a manual override (data-theme).</li>
+        <li>✅ Store the user's choice in <code>localStorage</code>.</li>
+        <li>✅ Use an inline script in <code>&lt;head&gt;</code> to prevent FOUC.</li>
+        <li>✅ Do not use pure black (#000) or pure white (#fff).</li>
+        <li>✅ Adjust brand colors — darker shades in light mode, lighter in dark mode.</li>
+        <li>✅ Reduce shadows in dark mode, or use colored glows.</li>
+        <li>✅ Use <code>currentColor</code> in SVGs to inherit the theme.</li>
+        <li>✅ Respect <code>prefers-contrast</code> and <code>forced-colors</code>.</li>
+        <li>✅ Test every state and every page in both modes.</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>Form controls stay light</strong> — Add <code>color-scheme: light dark;</code> to <code>:root</code>.</li>
+    <li><strong>Flash of light mode</strong> — The inline script must run before the CSS. Move it into <code>&lt;head&gt;</code> above the stylesheet.</li>
+    <li><strong>Theme is not remembered</strong> — You are not saving to <code>localStorage</code>، or you are not applying it on load.</li>
+    <li><strong>Dark mode looks too dark</strong> — Use near-black like <code>#0f172a</code>، <code>#111827</code> instead of <code>#000</code>.</li>
+    <li><strong>Brand color invisible in dark mode</strong> — Swap to a lighter shade (<code>#3b82f6</code> instead of <code>#1e40af</code>).</li>
+    <li><strong>Shadows disappear</strong> — Black shadows are invisible on dark backgrounds. Reduce or replace with a subtle light glow.</li>
+    <li><strong>Media query does not fire</strong> — Check that your OS actually supports it (Windows 10+، macOS، iOS 13+، Android 10+).</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now know how to implement dark mode properly: <code>prefers-color-scheme</code> for automatic support، <code>color-scheme</code> for native form controls، CSS variables for the theme tokens، a manual three-state toggle، <code>localStorage</code> for persistence، and an inline script to prevent FOUC. You also know how to respect <code>prefers-contrast</code> and Windows <code>forced-colors</code>. In the next lesson, you will learn about accessibility in CSS — focus management, reduced motion, and readable interfaces.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="css-lesson-25.html">← Lesson 25: CSS Performance &amp;amp; Optimization</a><a href="css-lesson-27.html">Lesson 27: Accessibility in CSS →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/css.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

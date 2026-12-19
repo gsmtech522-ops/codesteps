@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 28: HTTP Basics for Front-End Developers – CodeSteps</title>
+<meta name="description" content="Learn HTTP basics: requests, methods, status codes, headers, cookies, HTTPS and how browsers talk to servers. Essential for every web developer.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#html">HTML</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 28: HTTP Basics for Front-End Developers</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>HTTP &amp; the Web</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Beginner</span></dd>
+    <dt>Requires</dt>
+    <dd>A modern browser, optional: browser DevTools</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>Every time you visit a page or submit a form, your browser sends an <strong>HTTP request</strong> and the server sends back an <strong>HTTP response</strong>. Understanding HTTP is essential for debugging forms, APIs, images, and performance. This lesson explains everything you need to know as a front-end developer.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. What is HTTP?</h3>
+      <ul>
+        <li><strong>HTTP</strong> = HyperText Transfer Protocol — a set of rules for sending messages over the internet.</li>
+        <li>It is <strong>request/response</strong>: client asks, server answers.</li>
+        <li><strong>Stateless</strong>: each request is independent — the server does not remember previous ones.</li>
+        <li><strong>HTTPS</strong> = HTTP over TLS (encrypted). Modern browsers require HTTPS for most features.</li>
+      </ul>
+      <div class="note">
+        <p><strong>Client</strong> = your browser, app or script. <strong>Server</strong> = a computer that hosts the website and answers requests.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. The anatomy of a URL</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-plaintext">https://example.com:443/blog/post-1?lang=en&sort=new#comments
+│       │           │   │          │                │
+│       │           │   │          │                └── fragment (in-page anchor)
+│       │           │   │          └── query string (key=value pairs)
+│       │           │   └── path
+│       │           └── port (443 default for HTTPS, 80 for HTTP)
+│       └── hostname (domain)
+└── scheme / protocol</code></pre>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Part</th><th>Meaning</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Scheme</td><td><code>http</code> or <code>https</code></td></tr>
+          <tr><td>Host</td><td>Domain name</td></tr>
+          <tr><td>Port</td><td>Usually omitted (<code>80</code> for HTTP، <code>443</code> for HTTPS)</td></tr>
+          <tr><td>Path</td><td>Resource location on the server</td></tr>
+          <tr><td>Query</td><td>Extra data (URL-encoded)</td></tr>
+          <tr><td>Fragment</td><td>Anchor inside the page — not sent to the server</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>3. HTTP methods (verbs)</h3>
+      <p>Methods tell the server what you want to do:</p>
+      <table>
+        <thead>
+          <tr><th>Method</th><th>Purpose</th><th>Idempotent?</th><th>Has body?</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>GET</code></td><td>Retrieve data</td><td>Yes</td><td>No</td></tr>
+          <tr><td><code>POST</code></td><td>Create new data</td><td>No</td><td>Yes</td></tr>
+          <tr><td><code>PUT</code></td><td>Replace existing data</td><td>Yes</td><td>Yes</td></tr>
+          <tr><td><code>PATCH</code></td><td>Partially update</td><td>No</td><td>Yes</td></tr>
+          <tr><td><code>DELETE</code></td><td>Remove data</td><td>Yes</td><td>No</td></tr>
+          <tr><td><code>HEAD</code></td><td>Like GET but no body (headers only)</td><td>Yes</td><td>No</td></tr>
+          <tr><td><code>OPTIONS</code></td><td>Ask which methods are allowed (CORS preflight)</td><td>Yes</td><td>No</td></tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <p><strong>Idempotent</strong> = running the request twice has the same effect as once. This matters for retries and caching.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. Status codes</h3>
+      <p>The server's response starts with a three-digit status code that tells the client what happened:</p>
+      <table>
+        <thead>
+          <tr><th>Range</th><th>Meaning</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>1xx</code></td><td>Informational</td></tr>
+          <tr><td><code>2xx</code></td><td>Success</td></tr>
+          <tr><td><code>3xx</code></td><td>Redirection</td></tr>
+          <tr><td><code>4xx</code></td><td>Client error</td></tr>
+          <tr><td><code>5xx</code></td><td>Server error</td></tr>
+        </tbody>
+      </table>
+      <p><strong>The ones you will see most:</strong></p>
+      <table>
+        <thead>
+          <tr><th>Code</th><th>Name</th><th>When</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>200</code></td><td>OK</td><td>Everything worked</td></tr>
+          <tr><td><code>201</code></td><td>Created</td><td>POST succeeded</td></tr>
+          <tr><td><code>204</code></td><td>No Content</td><td>Success with empty body</td></tr>
+          <tr><td><code>301</code></td><td>Moved Permanently</td><td>Permanent redirect — cached</td></tr>
+          <tr><td><code>302</code></td><td>Found</td><td>Temporary redirect</td></tr>
+          <tr><td><code>304</code></td><td>Not Modified</td><td>Cached version is fine</td></tr>
+          <tr><td><code>400</code></td><td>Bad Request</td><td>Malformed request</td></tr>
+          <tr><td><code>401</code></td><td>Unauthorized</td><td>Needs login</td></tr>
+          <tr><td><code>403</code></td><td>Forbidden</td><td>Logged in but not allowed</td></tr>
+          <tr><td><code>404</code></td><td>Not Found</td><td>URL does not exist</td></tr>
+          <tr><td><code>405</code></td><td>Method Not Allowed</td><td>POST on a GET-only URL</td></tr>
+          <tr><td><code>429</code></td><td>Too Many Requests</td><td>Rate limited</td></tr>
+          <tr><td><code>500</code></td><td>Internal Server Error</td><td>Server crashed</td></tr>
+          <tr><td><code>502</code></td><td>Bad Gateway</td><td>Proxy got bad answer</td></tr>
+          <tr><td><code>503</code></td><td>Service Unavailable</td><td>Server overloaded or in maintenance</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>5. HTTP request — what the browser sends</h3>
+      <p>A typical <code>GET</code> request looks like this:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-plaintext">GET /blog/post-1?lang=en HTTP/1.1
+Host: example.com
+User-Agent: Mozilla/5.0 (...)
+Accept: text/html,application/xhtml+xml
+Accept-Language: en-US,en;q=0.9
+Accept-Encoding: gzip, deflate, br
+Cookie: session=abc123; theme=dark
+Referer: https://google.com/
+
+&lt;empty body&gt;</code></pre>
+      </div>
+      <p>A <code>POST</code> with form data:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-plaintext">POST /login HTTP/1.1
+Host: example.com
+Content-Type: application/x-www-form-urlencoded
+Content-Length: 34
+
+username=ali&amp;password=secret123</code></pre>
+      </div>
+      <ul>
+        <li><strong>Request line</strong> — method، path، HTTP version.</li>
+        <li><strong>Headers</strong> — metadata: host، cookies، user-agent، etc.</li>
+        <li><strong>Blank line</strong> — separates headers from body.</li>
+        <li><strong>Body</strong> — optional, used with POST/PUT/PATCH.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>6. HTTP response — what the server returns</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-plaintext">HTTP/1.1 200 OK
+Date: Thu, 15 Jan 2026 10:00:00 GMT
+Content-Type: text/html; charset=UTF-8
+Content-Length: 5124
+Cache-Control: max-age=3600
+Set-Cookie: session=abc123; HttpOnly; Secure; SameSite=Lax
+Server: nginx
+
+&lt;!DOCTYPE html&gt;
+&lt;html&gt;...&lt;/html&gt;</code></pre>
+      </div>
+      <ul>
+        <li><strong>Status line</strong> — version، code، reason.</li>
+        <li><strong>Headers</strong> — content type، caching، cookies، security.</li>
+        <li><strong>Body</strong> — the actual content (HTML، JSON، image، etc.).</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>7. Important request headers</h3>
+      <table>
+        <thead>
+          <tr><th>Header</th><th>Purpose</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>Host</code></td><td>Domain being requested (required in HTTP/1.1)</td></tr>
+          <tr><td><code>User-Agent</code></td><td>Browser / OS identification</td></tr>
+          <tr><td><code>Accept</code></td><td>What content types the client accepts</td></tr>
+          <tr><td><code>Accept-Language</code></td><td>Preferred languages</td></tr>
+          <tr><td><code>Accept-Encoding</code></td><td>Compression methods (gzip، br)</td></tr>
+          <tr><td><code>Cookie</code></td><td>Cookies sent with the request</td></tr>
+          <tr><td><code>Referer</code></td><td>Page that linked here</td></tr>
+          <tr><td><code>Authorization</code></td><td>Credentials (Bearer token، Basic auth)</td></tr>
+          <tr><td><code>Content-Type</code></td><td>Type of the request body</td></tr>
+          <tr><td><code>Content-Length</code></td><td>Size of the request body in bytes</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>8. Important response headers</h3>
+      <table>
+        <thead>
+          <tr><th>Header</th><th>Purpose</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>Content-Type</code></td><td><code>text/html</code>، <code>application/json</code>، <code>image/png</code>، etc.</td></tr>
+          <tr><td><code>Content-Length</code></td><td>Size of the response body</td></tr>
+          <tr><td><code>Cache-Control</code></td><td>How long to cache (<code>max-age</code>، <code>no-cache</code>، <code>no-store</code>)</td></tr>
+          <tr><td><code>ETag</code></td><td>Version identifier for caching</td></tr>
+          <tr><td><code>Last-Modified</code></td><td>When the resource last changed</td></tr>
+          <tr><td><code>Location</code></td><td>Redirect target (with 3xx codes)</td></tr>
+          <tr><td><code>Set-Cookie</code></td><td>Give the client a cookie</td></tr>
+          <tr><td><code>Access-Control-Allow-Origin</code></td><td>CORS — which origins can read the response</td></tr>
+          <tr><td><code>Content-Security-Policy</code></td><td>Security policy for the browser</td></tr>
+          <tr><td><code>Strict-Transport-Security</code></td><td>Force HTTPS (HSTS)</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>9. Content-Type / MIME types</h3>
+      <p>Every response declares its type. Common ones you will see:</p>
+      <table>
+        <thead>
+          <tr><th>MIME type</th><th>Used for</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>text/html</code></td><td>HTML pages</td></tr>
+          <tr><td><code>text/css</code></td><td>Stylesheets</td></tr>
+          <tr><td><code>text/javascript</code></td><td>JavaScript</td></tr>
+          <tr><td><code>application/json</code></td><td>API data</td></tr>
+          <tr><td><code>application/xml</code></td><td>XML (RSS، sitemaps)</td></tr>
+          <tr><td><code>image/png</code>، <code>image/jpeg</code>، <code>image/webp</code></td><td>Images</td></tr>
+          <tr><td><code>video/mp4</code>، <code>audio/mpeg</code></td><td>Media</td></tr>
+          <tr><td><code>application/pdf</code></td><td>PDF files</td></tr>
+          <tr><td><code>application/octet-stream</code></td><td>Generic binary</td></tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <p>The <code>charset</code> parameter (e.g. <code>text/html; charset=UTF-8</code>) tells the browser how to decode text.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>10. Cookies vs LocalStorage vs SessionStorage</h3>
+      <table>
+        <thead>
+          <tr><th></th><th>Cookies</th><th>LocalStorage</th><th>SessionStorage</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Sent to server</td><td>Yes (every request)</td><td>No</td><td>No</td></tr>
+          <tr><td>Size limit</td><td>~4 KB</td><td>~5–10 MB</td><td>~5–10 MB</td></tr>
+          <tr><td>Expiry</td><td>Configurable</td><td>Forever</td><td>Tab close</td></tr>
+          <tr><td>JS access</td><td>Yes (unless HttpOnly)</td><td>Yes</td><td>Yes</td></tr>
+          <tr><td>Best for</td><td>Session tokens، CSRF، preferences</td><td>App data</td><td>Per-tab data</td></tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <p><strong>Cookie flags:</strong> <code>HttpOnly</code> (JS cannot read it)، <code>Secure</code> (HTTPS only)، <code>SameSite</code> (CSRF protection).</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>11. Query strings vs request body</h3>
+      <ul>
+        <li><strong>Query string</strong> — appended to the URL، visible in logs and browser history. Best for GET: search، filters، pagination.</li>
+        <li><strong>Request body</strong> — sent with POST، PUT، PATCH. Hidden from the URL. Use for forms، uploads، JSON APIs.</li>
+      </ul>
+      <div class="warning">
+        <p><strong>Never send passwords or tokens in the URL</strong> — they appear in server logs، browser history، and Referer headers.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>12. Caching basics</h3>
+      <p>Caching makes the second visit much faster. The two main strategies:</p>
+      <ul>
+        <li><strong>Cache-Control: max-age=N</strong> — client caches for N seconds.</li>
+        <li><strong>ETag / If-None-Match</strong> — client asks "is my cached version still good?" and server answers <code>304 Not Modified</code> if yes.</li>
+        <li><strong>Last-Modified / If-Modified-Since</strong> — a simpler version of the same idea.</li>
+      </ul>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-plaintext"># Response
+Cache-Control: max-age=86400
+ETag: "abc123"
+
+# Next request from client
+If-None-Match: "abc123"
+
+# Server response if unchanged
+HTTP/1.1 304 Not Modified</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>13. HTTPS — why it matters</h3>
+      <ul>
+        <li><strong>Encryption</strong> — data cannot be read in transit.</li>
+        <li><strong>Integrity</strong> — data cannot be modified in transit.</li>
+        <li><strong>Authentication</strong> — the server is who it claims to be (certificate).</li>
+        <li>Modern browsers require HTTPS for: Geolocation، Clipboard، Notifications، Service Workers، Camera، Microphone.</li>
+        <li>HTTP/2 and HTTP/3 mostly require HTTPS.</li>
+        <li>Google ranks HTTPS pages slightly higher.</li>
+      </ul>
+      <div class="note">
+        <p><strong>Free certificates</strong> are available from <a href="https://letsencrypt.org/" target="_blank">Let's Encrypt</a>. Most hosting providers install them automatically.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>14. Seeing HTTP in action — DevTools Network tab</h3>
+      <p>Open Chrome DevTools with <kbd>F12</kbd> and click the <strong>Network</strong> tab. Then reload the page.</p>
+      <ul>
+        <li><strong>Request list</strong> — every file (HTML، CSS، JS، images).</li>
+        <li><strong>Status</strong> — the HTTP code (200، 304، 404).</li>
+        <li><strong>Type</strong> — MIME type of the response.</li>
+        <li><strong>Size</strong> — bytes transferred (compressed).</li>
+        <li><strong>Time</strong> — how long the request took.</li>
+        <li><strong>Click any row → Headers tab</strong> — request and response headers.</li>
+        <li><strong>Click → Response tab</strong> — the raw response body.</li>
+      </ul>
+      <div class="note">
+        <p><strong>Try this:</strong> open DevTools → Network → click a CSS file — you will see all the headers we talked about.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>15. Complete example — fetch and inspect a response</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+  &lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;title&gt;HTTP Demo&lt;/title&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;h1&gt;HTTP Response Inspector&lt;/h1&gt;
+    &lt;button id="load"&gt;Load post&lt;/button&gt;
+    &lt;pre id="out"&gt;&lt;/pre&gt;
+
+    &lt;script&gt;
+      document.getElementById('load').addEventListener('click', async () =&gt; {
+        const out = document.getElementById('out');
+        out.textContent = 'Loading...';
+
+        try {
+          const res = await fetch(
+            'https://jsonplaceholder.typicode.com/posts/1'
+          );
+
+          // Status and headers
+          let text =
+            'Status: ' + res.status + ' ' + res.statusText + '\n' +
+            'Content-Type: ' + res.headers.get('content-type') + '\n\n';
+
+          // Body
+          const data = await res.json();
+          text += 'Body:\n' + JSON.stringify(data, null, 2);
+
+          out.textContent = text;
+        } catch (err) {
+          out.textContent = 'Error: ' + err.message;
+        }
+      });
+    &lt;/script&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+      <p>Save this, open it, and click the button. Now open DevTools → Network tab and click again — you will see the actual HTTP request and response.</p>
+    </li>
+
+    <li>
+      <h3>16. HTTP versions — quick history</h3>
+      <table>
+        <thead>
+          <tr><th>Version</th><th>Year</th><th>Key improvement</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>HTTP/1.0</td><td>1996</td><td>One request per connection</td></tr>
+          <tr><td>HTTP/1.1</td><td>1997</td><td>Keep-alive، pipelining، Host header</td></tr>
+          <tr><td>HTTP/2</td><td>2015</td><td>Multiplexing، header compression، server push</td></tr>
+          <tr><td>HTTP/3</td><td>2022</td><td>UDP-based (QUIC)، faster on poor networks</td></tr>
+        </tbody>
+      </table>
+      <p>You do not need to do anything special — the browser and server negotiate the version automatically.</p>
+    </li>
+
+    <li>
+      <h3>17. Best practices for front-end developers</h3>
+      <ul>
+        <li>✅ Use <code>GET</code> for reading، <code>POST</code> for creating، <code>PUT</code>/<code>PATCH</code> for updating، <code>DELETE</code> for removing.</li>
+        <li>✅ Never send sensitive data in the URL.</li>
+        <li>✅ Use <code>HTTPS</code> for everything.</li>
+        <li>✅ Set <code>Cache-Control</code> for static assets and long fingerprints for cached files.</li>
+        <li>✅ Handle <code>4xx</code> and <code>5xx</code> gracefully in your UI.</li>
+        <li>✅ Inspect the Network tab when debugging APIs.</li>
+        <li>✅ Understand CORS — it is a browser security feature، not a server bug.</li>
+        <li>✅ Use <code>Content-Type</code> correctly، especially for JSON APIs.</li>
+        <li>✅ Understand that HTTP is stateless — sessions are faked with cookies or tokens.</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>404 Not Found</strong> — The URL path is wrong, or the file does not exist on the server.</li>
+    <li><strong>403 Forbidden</strong> — Server refuses — usually a permission issue or blocked by a security rule.</li>
+    <li><strong>CORS error in the console</strong> — The server did not send <code>Access-Control-Allow-Origin</code> for your domain. Fix on the server، or use a proxy.</li>
+    <li><strong>Form submits but nothing happens</strong> — Check the <code>action</code> URL، method، and inspect the request in DevTools.</li>
+    <li><strong>Stale content after update</strong> — Browser cache. Hard-refresh (<kbd>Ctrl</kbd>+<kbd>F5</kbd>)، or use fingerprinting.</li>
+    <li><strong>Mixed content warning</strong> — An HTTPS page loads an HTTP resource. Change the URL to HTTPS.</li>
+    <li><strong>Cookies not sent</strong> — Check <code>SameSite</code>، <code>Secure</code>، and that the domain and path match.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now understand the foundation of every web interaction — HTTP. You know how URLs are structured، what methods mean، what status codes signal، how headers work، how cookies differ from storage، and how to inspect everything in DevTools. Combined with your HTML، CSS، and JavaScript knowledge، you can now debug any request your page makes.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="html-lesson-27.html">← Lesson 27: HTML Email — Bulletproof Templates</a><a href="html-lesson-29.html">Lesson 29: Internationalization (i18n) — RTL, Urdu &amp;amp; Arabic →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/plaintext.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

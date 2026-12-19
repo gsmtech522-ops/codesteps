@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 18: HTML + JavaScript Basics – CodeSteps</title>
+<meta name="description" content="Learn how to add JavaScript to HTML: script tag placement, defer and async, document.querySelector, events, DOM manipulation, and noscript tag.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#html">HTML</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 18: HTML + JavaScript Basics</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>JavaScript in HTML</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Beginner</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor, any modern browser</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>HTML is the structure, CSS is the style, and <strong>JavaScript</strong> is the behavior — buttons that react, forms that validate, content that changes on the fly. This lesson shows you how to connect JavaScript to your HTML pages.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>Ways to add JavaScript to HTML</h3>
+      <p>There are three ways, just like CSS:</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Method</th>
+            <th>Where</th>
+            <th>Best for</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Inline</strong></td>
+            <td>In an attribute like <code class="attr-name">onclick</code></td>
+            <td>Very quick tests only</td>
+          </tr>
+          <tr>
+            <td><strong>Internal</strong></td>
+            <td>Inside <code class="tag-name">&lt;script&gt;</code> in the page</td>
+            <td>Small page-specific scripts</td>
+          </tr>
+          <tr>
+            <td><strong>External</strong></td>
+            <td>A separate <code>.js</code> file</td>
+            <td>Real projects (recommended)</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <p>External files are best — they cache, they keep HTML clean, and one file can be used by many pages.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>The &lt;script&gt; tag</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!-- Internal script --&gt;
+&lt;script&gt;
+  console.log("Hello from JavaScript!");
+&lt;/script&gt;
+
+&lt;!-- External script --&gt;
+&lt;script src="app.js"&gt;&lt;/script&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>Where to put the script tag</h3>
+      <p>Placement matters. If you place the script in the <code class="tag-name">&lt;head&gt;</code>, it runs before the page is fully parsed — and any <code>querySelector</code> will return <code>null</code>. There are three solutions:</p>
+
+      <p><strong>Option 1 — at the end of &lt;body&gt; (classic):</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+  &lt;head&gt;
+    &lt;title&gt;End of body&lt;/title&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;h1 id="title"&gt;Hello&lt;/h1&gt;
+
+    &lt;!-- Script at the end — the DOM is ready --&gt;
+    &lt;script src="app.js"&gt;&lt;/script&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+
+      <p><strong>Option 2 — in &lt;head&gt; with defer (modern):</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;head&gt;
+  &lt;title&gt;Deferred script&lt;/title&gt;
+
+  &lt;!-- defer = run AFTER the page is parsed --&gt;
+  &lt;script src="app.js" defer&gt;&lt;/script&gt;
+&lt;/head&gt;</code></pre>
+      </div>
+
+      <p><strong>Option 3 — async (for independent scripts):</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;head&gt;
+  &lt;!-- async = download in parallel, run as soon as ready --&gt;
+  &lt;script src="analytics.js" async&gt;&lt;/script&gt;
+&lt;/head&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>defer vs async</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Attribute</th>
+            <th>Download</th>
+            <th>Execution order</th>
+            <th>Best for</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><em>none</em></td>
+            <td>Blocks HTML parsing</td>
+            <td>Immediately</td>
+            <td>Rarely — only for critical small scripts</td>
+          </tr>
+          <tr>
+            <td><code class="attr-name">defer</code></td>
+            <td>Parallel</td>
+            <td>After parsing, in order</td>
+            <td>Scripts that use the DOM</td>
+          </tr>
+          <tr>
+            <td><code class="attr-name">async</code></td>
+            <td>Parallel</td>
+            <td>As soon as ready (no order)</td>
+            <td>Independent scripts (analytics, ads)</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <p><strong>Rule of thumb:</strong> use <code class="attr-name">defer</code> for your app code, <code class="attr-name">async</code> for third-party tools.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>Selecting elements with querySelector</h3>
+      <p>JavaScript needs to find HTML elements before it can change them. Use CSS-style selectors:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;h1 id="title"&gt;Hello&lt;/h1&gt;
+&lt;p class="intro"&gt;Welcome&lt;/p&gt;
+&lt;button id="btn"&gt;Click me&lt;/button&gt;
+
+&lt;script&gt;
+  // By id
+  const title = document.getElementById('title');
+
+  // By class (first match)
+  const intro = document.querySelector('.intro');
+
+  // By tag (first match)
+  const firstP = document.querySelector('p');
+
+  // Any CSS selector
+  const btn = document.querySelector('#btn');
+
+  console.log(title.textContent);  // "Hello"
+&lt;/script&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>Changing content and styles</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;p id="message"&gt;Original text&lt;/p&gt;
+
+&lt;script&gt;
+  const msg = document.getElementById('message');
+
+  // Change text
+  msg.textContent = 'Updated text!';
+
+  // Change HTML
+  msg.innerHTML = '&lt;strong&gt;Bold&lt;/strong&gt; text';
+
+  // Change style
+  msg.style.color = 'red';
+  msg.style.fontSize = '20px';
+
+  // Add/remove classes
+  msg.classList.add('highlight');
+  msg.classList.remove('highlight');
+  msg.classList.toggle('active');    // add if missing, remove if present
+&lt;/script&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>Handling events</h3>
+      <p>Events are user actions — clicks, keypresses, submits, mouse moves:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;button id="clickBtn"&gt;Click me&lt;/button&gt;
+&lt;input id="nameInput" placeholder="Type your name"&gt;
+&lt;p id="output"&gt;&lt;/p&gt;
+
+&lt;script&gt;
+  const btn = document.getElementById('clickBtn');
+  const input = document.getElementById('nameInput');
+  const output = document.getElementById('output');
+
+  // Click event
+  btn.addEventListener('click', () =&gt; {
+    output.textContent = 'Button was clicked!';
+  });
+
+  // Input event — fires on every keystroke
+  input.addEventListener('input', (event) =&gt; {
+    output.textContent = 'Hello, ' + event.target.value;
+  });
+
+  // Form submit event
+  const form = document.querySelector('form');
+  form.addEventListener('submit', (event) =&gt; {
+    event.preventDefault();  // stop page reload
+    console.log('Form submitted');
+  });
+&lt;/script&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>Common events reference</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Event</th>
+            <th>Fires when...</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code class="attr-name">click</code></td><td>Element is clicked</td></tr>
+          <tr><td><code class="attr-name">dblclick</code></td><td>Element is double-clicked</td></tr>
+          <tr><td><code class="attr-name">input</code></td><td>User types in an input</td></tr>
+          <tr><td><code class="attr-name">change</code></td><td>Value changes and loses focus</td></tr>
+          <tr><td><code class="attr-name">submit</code></td><td>Form is submitted</td></tr>
+          <tr><td><code class="attr-name">keydown</code> / <code class="attr-name">keyup</code></td><td>Key pressed / released</td></tr>
+          <tr><td><code class="attr-name">mouseover</code> / <code class="attr-name">mouseout</code></td><td>Mouse enters / leaves</td></tr>
+          <tr><td><code class="attr-name">focus</code> / <code class="attr-name">blur</code></td><td>Element gains / loses focus</td></tr>
+          <tr><td><code class="attr-name">load</code></td><td>Page or image finished loading</td></tr>
+          <tr><td><code class="attr-name">scroll</code></td><td>Page is scrolled</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>Creating and removing elements</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;ul id="list"&gt;&lt;/ul&gt;
+&lt;button id="addBtn"&gt;Add item&lt;/button&gt;
+
+&lt;script&gt;
+  const list = document.getElementById('list');
+  const addBtn = document.getElementById('addBtn');
+
+  addBtn.addEventListener('click', () =&gt; {
+    // Create a new li
+    const li = document.createElement('li');
+    li.textContent = 'New item';
+    li.classList.add('list-item');
+
+    // Append to the list
+    list.appendChild(li);
+  });
+&lt;/script&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>The &lt;noscript&gt; tag</h3>
+      <p>Content inside <code class="tag-name">&lt;noscript&gt;</code> is shown only when JavaScript is disabled:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;noscript&gt;
+  &lt;p&gt;
+    This site works best with JavaScript enabled.
+    Please enable it in your browser settings.
+  &lt;/p&gt;
+&lt;/noscript&gt;</code></pre>
+      </div>
+      <div class="note">
+        <p>Do not rely on JavaScript for essential content — some users disable it, and search engines read the raw HTML.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>Complete example — a simple counter</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+  &lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;title&gt;Counter&lt;/title&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;h1&gt;Simple Counter&lt;/h1&gt;
+
+    &lt;p&gt;
+      Count: &lt;span id="count"&gt;0&lt;/span&gt;
+    &lt;/p&gt;
+
+    &lt;button id="incBtn"&gt;+1&lt;/button&gt;
+    &lt;button id="decBtn"&gt;-1&lt;/button&gt;
+    &lt;button id="resetBtn"&gt;Reset&lt;/button&gt;
+
+    &lt;noscript&gt;
+      &lt;p&gt;Please enable JavaScript to use the counter.&lt;/p&gt;
+    &lt;/noscript&gt;
+
+    &lt;script&gt;
+      let count = 0;
+      const display = document.getElementById('count');
+
+      document.getElementById('incBtn').addEventListener('click', () =&gt; {
+        count++;
+        display.textContent = count;
+      });
+
+      document.getElementById('decBtn').addEventListener('click', () =&gt; {
+        count--;
+        display.textContent = count;
+      });
+
+      document.getElementById('resetBtn').addEventListener('click', () =&gt; {
+        count = 0;
+        display.textContent = count;
+      });
+    &lt;/script&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+      <p>Open it and click the buttons — the counter updates instantly without reloading the page.</p>
+    </li>
+
+    <li>
+      <h3>Best practices</h3>
+      <ul>
+        <li>✅ Use <code class="attr-name">defer</code> on scripts in <code class="tag-name">&lt;head&gt;</code>, or place scripts at the end of <code class="tag-name">&lt;body&gt;</code>.</li>
+        <li>✅ Prefer external <code>.js</code> files over inline scripts.</li>
+        <li>✅ Use <code>addEventListener</code> instead of inline <code>onclick</code>.</li>
+        <li>✅ Use <code>const</code> by default, <code>let</code> when the value changes; avoid <code>var</code>.</li>
+        <li>✅ Always include a <code class="tag-name">&lt;noscript&gt;</code> fallback for essential features.</li>
+        <li>✅ Do not use JavaScript for content that must be visible to search engines.</li>
+        <li>✅ Keep scripts small and separated by concern.</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>querySelector returns null</strong> — The script runs before the element exists. Move it to the end of body, or use <code class="attr-name">defer</code>.</li>
+    <li><strong>Uncaught ReferenceError</strong> — Check for typos in the element's id/class or the variable name.</li>
+    <li><strong>Form reloads the page</strong> — Add <code>event.preventDefault()</code> in the submit handler.</li>
+    <li><strong>Only the first element is changed</strong> — <code>querySelector</code> returns only the first match. Use <code>querySelectorAll</code> to get all.</li>
+    <li><strong>Script does not run in file:// mode</strong> — Some features (like fetch) need a server. Run <code>python -m http.server</code> in the folder.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now know how to add JavaScript to your HTML pages, control when it runs with <code class="attr-name">defer</code> and <code class="attr-name">async</code>, select and modify elements, handle events, and provide a <code class="tag-name">&lt;noscript&gt;</code> fallback. This is the foundation for making your pages interactive. In the next lesson, you will learn about responsive and modern HTML.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="html-lesson-17.html">← Lesson 17: Advanced Forms &amp;amp; Validation</a><a href="html-lesson-19.html">Lesson 19: Responsive &amp;amp; Modern HTML →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<!-- JavaScript language support (already included in core, but ensures) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

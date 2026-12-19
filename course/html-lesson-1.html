@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 1: Introduction to HTML and Basic Concepts – CodeSteps</title>
+<meta name="description" content="Learn the basics of HTML: what it is, why it is essential, basic HTML structure, tags, and empty tags. Beginner-friendly tutorial.">
+
+<!-- highlight.js theme (optional — color theme) -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#html">HTML</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 1: Introduction to HTML and Basic Concepts</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>HTML Basics</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Beginner</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor (Notepad, VS Code), any web browser</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time> (update this when you test the steps)</dd>
+  </dl>
+
+  <p><strong>HTML</strong> (HyperText Markup Language) is the fundamental language for creating websites. It builds the core structure of every web page on the internet.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>Why is HTML essential?</h3>
+      <ul>
+        <li><strong>Foundation of the web:</strong> All web browsers (Chrome, Edge, Firefox) understand HTML to render pages.</li>
+        <li><strong>Content organization:</strong> It specifies where headings, paragraphs, and images should appear.</li>
+        <li><strong>Easy to learn:</strong> It requires no programming logic — it is simply a collection of straightforward tags.</li>
+        <li><strong>Markup, not programming:</strong> HTML is a markup language, not a programming language.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>Basic HTML code structure</h3>
+      <p>Every HTML page follows the same basic skeleton. Save the following code in a file called <code>index.html</code>:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">
+          &lt;!DOCTYPE html&gt;
+    &lt;html&gt;
+    &lt;head&gt;
+    &lt;title&gt;My Page Title&lt;/title&gt;
+    &lt;/head&gt;
+    &lt;body&gt;
+    &lt;h1&gt;My Page Heading&lt;/h1&gt;
+    &lt;p&gt;My Page Paragraph&lt;/p&gt;
+    &lt;/body&gt;
+          &lt;/html&gt;
+        </code></pre>
+      </div>
+      <p>Open the file in your browser (double-click it) and you will see the heading and the paragraph.</p>
+    </li>
+
+    <li>
+      <h3>Understanding each part</h3>
+      <ul>
+        <li><code>&lt;!DOCTYPE html&gt;</code> — tells the browser this is an HTML5 document.</li>
+        <li><code>&lt;html&gt;</code> — the root element that wraps the whole page.</li>
+        <li><code>&lt;head&gt;</code> — contains meta information like the page title (not shown on the page).</li>
+        <li><code>&lt;title&gt;</code> — the name shown in the browser tab.</li>
+        <li><code>&lt;body&gt;</code> — everything the visitor actually sees on the page.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>Key concepts: tags and elements</h3>
+      <ul>
+        <li><strong>Tags:</strong> HTML uses opening tags <code>&lt;tagname&gt;</code> and closing tags <code>&lt;/tagname&gt;</code>.</li>
+        <li><strong>Elements:</strong> An opening tag, content, and closing tag together form an element. Example: <code>&lt;p&gt;Hello&lt;/p&gt;</code>.</li>
+        <li><strong>Browser support:</strong> No internet connection is required. Just save the file with a <code>.html</code> extension and open it in any browser.</li>
+        <li><strong>Case-insensitive:</strong> HTML tags work in upper or lower case, but lowercase is the standard convention.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>Empty (self-closing) tags</h3>
+      <p>Some tags do not have closing tags. These are called <strong>empty tags</strong> or <strong>self-closing tags</strong>. Common examples:</p>
+      <ul>
+        <li><code>&lt;br&gt;</code> — line break</li>
+        <li><code>&lt;img&gt;</code> — image</li>
+        <li><code>&lt;hr&gt;</code> — horizontal rule</li>
+        <li><code>&lt;input&gt;</code> — form input</li>
+        <li><code>&lt;meta&gt;</code> — metadata</li>
+        <li><code>&lt;link&gt;</code> — external resource link</li>
+      </ul>
+      <div class="note">
+        <p><strong>Note:</strong> <code>&lt;p&gt;</code> is an opening tag and <code>&lt;/p&gt;</code> is a closing tag. But <code>&lt;br&gt;</code> and <code>&lt;img&gt;</code> have no closing tag — they are empty tags.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>Try it yourself</h3>
+      <p>Create a file called <code>about.html</code> and add the following, then open it in your browser:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+  &lt;head&gt;
+    &lt;title&gt;About Me&lt;/title&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;h1&gt;Hello, I am learning HTML&lt;/h1&gt;
+    &lt;p&gt;This is my first web page.&lt;/p&gt;
+    &lt;p&gt;Line one.&lt;br&gt;Line two after a break.&lt;/p&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+      <p>You should see a heading, a paragraph, and a two-line paragraph with a break.</p>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>Tags appear as text on the page</strong> — You are missing the closing <code>&gt;</code> or you wrote the tags inside a <code>&lt;pre&gt;</code> block.</li>
+    <li><strong>Page is blank</strong> — Make sure the content is inside the <code>&lt;body&gt;</code> tag.</li>
+    <li><strong>Browser shows raw code</strong> — The file was saved with a <code>.txt</code> extension. Rename it to <code>.html</code>.</li>
+    <li><strong>Title not showing in tab</strong> — Check that <code>&lt;title&gt;</code> is inside <code>&lt;head&gt;</code>, not <code>&lt;body&gt;</code>.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now understand what HTML is, why it matters, and how the basic structure of a page works. In the next lesson, you will learn about headings, paragraphs, and text formatting in more detail.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><span></span><a href="html-lesson-2.html">Lesson 2: Basic Tags &amp;amp; Structure →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<!-- Languages you use (optional — html is included in the core) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
+
+<script>
+// Copy button
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => {
+    console.error("Failed to copy code: ", err);
+  });
+}
+
+// Start highlight.js
+document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll("pre code").forEach((block) => {
+    hljs.highlightElement(block);
+  });
+});
+</script>
+
+</body>
+</html>

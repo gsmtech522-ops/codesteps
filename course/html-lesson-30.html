@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 30: Progressive Web Apps (PWA) — Manifest &amp; Service Worker – CodeSteps</title>
+<meta name="description" content="Learn Progressive Web Apps: manifest.json, Service Worker, offline caching, install prompt and complete PWA example for HTML developers.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#html">HTML</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 30: Progressive Web Apps (PWA)</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>Progressive Web Apps</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Advanced</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor, HTTPS or localhost, modern browser (Chrome/Edge)</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>A <strong>Progressive Web App (PWA)</strong> is a website that behaves like a native app — it can be installed, work offline, send notifications, and appear in the app drawer. All of this is achieved with plain HTML، CSS، JavaScript, plus two ingredients: a <strong>manifest.json</strong> and a <strong>Service Worker</strong>.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. What makes a PWA?</h3>
+      <p>A website becomes a PWA when it has all of these:</p>
+      <ul>
+        <li><strong>HTTPS</strong> — required for Service Workers and installation.</li>
+        <li><strong>Web App Manifest</strong> — a JSON file describing the app (name، icons، colors).</li>
+        <li><strong>Service Worker</strong> — a background script that enables offline mode and caching.</li>
+        <li><strong>Responsive design</strong> — works on every screen size.</li>
+        <li><strong>Fast loading</strong> — good Core Web Vitals.</li>
+      </ul>
+      <div class="note">
+        <p><strong>PWA vs native app:</strong> PWAs install instantly, need no app store, update themselves, and use one codebase. Native apps have deeper hardware access.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. The manifest.json file</h3>
+      <p>The manifest tells the browser how to display your app when installed. Place it at the root and link it from <code class="tag-name">&lt;head&gt;</code>:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;link rel="manifest" href="/manifest.json"&gt;</code></pre>
+      </div>
+      <p>A complete manifest:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-json">{
+  "name": "Tech Learn",
+  "short_name": "TechLearn",
+  "description": "Learn HTML, CSS and JavaScript.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#ffffff",
+  "theme_color": "#1e40af",
+  "lang": "en",
+  "dir": "ltr",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Latest lesson",
+      "url": "/latest"
+    }
+  ]
+}</code></pre>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Field</th><th>Purpose</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>name</code></td><td>Full app name (install prompt)</td></tr>
+          <tr><td><code>short_name</code></td><td>Name under the icon (12 chars max)</td></tr>
+          <tr><td><code>start_url</code></td><td>Page opened when app launches</td></tr>
+          <tr><td><code>scope</code></td><td>URLs the app controls</td></tr>
+          <tr><td><code>display</code></td><td><code>fullscreen</code>، <code>standalone</code>، <code>minimal-ui</code>، <code>browser</code></td></tr>
+          <tr><td><code>theme_color</code></td><td>Color of the status bar / theme</td></tr>
+          <tr><td><code>background_color</code></td><td>Splash screen background</td></tr>
+          <tr><td><code>icons</code></td><td>App icons — always include 192 and 512 px</td></tr>
+          <tr><td><code>purpose: maskable</code></td><td>Adapts to circular icons on Android</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>3. Adding meta tags for mobile</h3>
+      <p>Along with the manifest, add these to <code class="tag-name">&lt;head&gt;</code>:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!-- Sets color of browser UI on mobile --&gt;
+&lt;meta name="theme-color" content="#1e40af"&gt;
+
+&lt;!-- iOS specific --&gt;
+&lt;meta name="apple-mobile-web-app-capable"
+      content="yes"&gt;
+&lt;meta name="apple-mobile-web-app-status-bar-style"
+      content="default"&gt;
+&lt;meta name="apple-mobile-web-app-title"
+      content="TechLearn"&gt;
+&lt;link rel="apple-touch-icon"
+      href="/icons/icon-180.png"&gt;</code></pre>
+      </div>
+      <div class="note">
+        <p>iOS supports PWA features only partially — installation goes through Safari → Share → Add to Home Screen, and there is no install prompt event.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. What is a Service Worker?</h3>
+      <ul>
+        <li>A JavaScript file that runs <strong>in the background</strong>, separate from your page.</li>
+        <li>It can intercept network requests, cache responses, and enable offline mode.</li>
+        <li>It does not have direct DOM access — it communicates with pages via <code>postMessage</code>.</li>
+        <li>Registered only on HTTPS or localhost.</li>
+      </ul>
+      <div class="note">
+        <p><strong>Service Worker</strong> = offline + caching + push notifications + background sync. It is the engine behind every PWA.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>5. Registering a Service Worker</h3>
+      <p>Add this in <code>app.js</code> (or at the end of <code>&lt;body&gt;</code>):</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () =&gt; {
+    navigator.serviceWorker.register('/sw.js')
+      .then((reg) =&gt; console.log('SW registered:', reg.scope))
+      .catch((err) =&gt; console.error('SW registration failed:', err));
+  });
+}</code></pre>
+      </div>
+      <ul>
+        <li>The file must be at the <strong>root</strong> or in a scope that covers the pages you want controlled.</li>
+        <li>Registration is idempotent — safe to call every page load.</li>
+        <li>Updates are checked automatically every 24 hours, or on navigation.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>6. A basic Service Worker</h3>
+      <p>Create <code>sw.js</code> at the root:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const CACHE_NAME = 'techlearn-v1';
+const ASSETS = [
+  '/',
+  '/index.html',
+  '/styles/style.css',
+  '/scripts/app.js',
+  '/icons/icon-192.png'
+];
+
+// Install — cache the assets
+self.addEventListener('install', (event) =&gt; {
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then((cache) =&gt; cache.addAll(ASSETS))
+      .then(() =&gt; self.skipWaiting())
+  );
+});
+
+// Activate — clean old caches
+self.addEventListener('activate', (event) =&gt; {
+  event.waitUntil(
+    caches.keys().then((keys) =&gt;
+      Promise.all(
+        keys
+          .filter((k) =&gt; k !== CACHE_NAME)
+          .map((k) =&gt; caches.delete(k))
+      )
+    ).then(() =&gt; self.clients.claim())
+  );
+});
+
+// Fetch — cache-first strategy
+self.addEventListener('fetch', (event) =&gt; {
+  event.respondWith(
+    caches.match(event.request).then((cached) =&gt; {
+      return cached || fetch(event.request);
+    })
+  );
+});</code></pre>
+      </div>
+      <p>Now if the user goes offline, the cached files still load.</p>
+    </li>
+
+    <li>
+      <h3>7. Caching strategies</h3>
+      <table>
+        <thead>
+          <tr><th>Strategy</th><th>How it works</th><th>Best for</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Cache First</strong></td><td>Serve from cache، fall back to network</td><td>Static assets (CSS، images، fonts)</td></tr>
+          <tr><td><strong>Network First</strong></td><td>Try network، fall back to cache</td><td>API responses، HTML pages</td></tr>
+          <tr><td><strong>Stale-While-Revalidate</strong></td><td>Serve cached instantly، update in background</td><td>Content that updates slowly</td></tr>
+          <tr><td><strong>Network Only</strong></td><td>Always fetch (never cache)</td><td>Auth endpoints، live data</td></tr>
+          <tr><td><strong>Cache Only</strong></td><td>Always from cache</td><td>Offline pages</td></tr>
+        </tbody>
+      </table>
+      <p>Network-first example:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">self.addEventListener('fetch', (event) =&gt; {
+  event.respondWith(
+    fetch(event.request)
+      .then((res) =&gt; {
+        const copy = res.clone();
+        caches.open(CACHE_NAME).then((c) =&gt;
+          c.put(event.request, copy)
+        );
+        return res;
+      })
+      .catch(() =&gt; caches.match(event.request))
+  );
+});</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. The install prompt (Add to Home Screen)</h3>
+      <p>Browsers fire a <code>beforeinstallprompt</code> event that you can capture and show at the right moment:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;button id="installBtn" hidden&gt;Install App&lt;/button&gt;
+
+&lt;script&gt;
+  let deferredPrompt;
+
+  window.addEventListener('beforeinstallprompt', (e) =&gt; {
+    e.preventDefault();               // stop auto prompt
+    deferredPrompt = e;
+    document.getElementById('installBtn').hidden = false;
+  });
+
+  document.getElementById('installBtn')
+    .addEventListener('click', async () =&gt; {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      console.log('User chose:', outcome);   // "accepted" or "dismissed"
+      deferredPrompt = null;
+    });
+
+  window.addEventListener('appinstalled', () =&gt; {
+    console.log('App installed!');
+  });
+&lt;/script&gt;</code></pre>
+      </div>
+      <div class="note">
+        <p>Do not show the install prompt immediately — wait until the user has engaged (e.g. after 30 seconds or a specific action).</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>9. Icons and splash screens</h3>
+      <ul>
+        <li><strong>192×192</strong> — required by Android for install prompt.</li>
+        <li><strong>512×512</strong> — required for high-res and splash screen.</li>
+        <li><strong>maskable</strong> icons — designed with safe padding so they look good in circular masks.</li>
+        <li><strong>iOS</strong> uses <code>apple-touch-icon</code> at 180×180.</li>
+        <li><strong>Favicon</strong> at 32×32 — always include <code>favicon.ico</code>.</li>
+      </ul>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;link rel="icon" href="/favicon.ico"&gt;
+&lt;link rel="icon" type="image/png" sizes="32x32"
+      href="/icons/icon-32.png"&gt;
+&lt;link rel="apple-touch-icon" sizes="180x180"
+      href="/icons/icon-180.png"&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>10. Testing your PWA</h3>
+      <ol>
+        <li>Serve the site over <strong>HTTPS</strong> or <strong>localhost</strong>. Use <code>python -m http.server 8000</code> for a quick local test.</li>
+        <li>Open Chrome DevTools → <strong>Application</strong> tab.</li>
+        <li>Check <strong>Manifest</strong> — make sure the manifest loads and icons are found.</li>
+        <li>Check <strong>Service Workers</strong> — verify registration and scope.</li>
+        <li>Check <strong>Storage → Cache Storage</strong> — see what has been cached.</li>
+        <li>Toggle <strong>Offline</strong> in the Network tab and reload — the app should still work.</li>
+        <li>Run <strong>Lighthouse → PWA</strong> audit — aim for a passing score.</li>
+      </ol>
+      <div class="note">
+        <p>Lighthouse checks: manifest, service worker, HTTPS, theme color, installability, and offline support.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>11. Updating your PWA</h3>
+      <p>When you change <code>sw.js</code>، the browser installs the new version next time the user visits. Handle updates cleanly:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">self.addEventListener('install', (event) =&gt; {
+  self.skipWaiting();   // activate the new version right away
+});
+
+self.addEventListener('activate', (event) =&gt;
+  event.waitUntil(clients.claim())
+);
+
+// Tell the page a new version is ready
+self.addEventListener('message', (event) =&gt; {
+  if (event.data === 'SKIP_WAITING') self.skipWaiting();
+});</code></pre>
+      </div>
+      <p>In your page:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">navigator.serviceWorker.register('/sw.js').then((reg) =&gt; {
+  reg.addEventListener('updatefound', () =&gt; {
+    const newWorker = reg.installing;
+    newWorker.addEventListener('statechange', () =&gt; {
+      if (newWorker.state === 'installed'
+          &amp;&amp; navigator.serviceWorker.controller) {
+        // Prompt the user to refresh
+        if (confirm('New version available. Reload?')) {
+          newWorker.postMessage('SKIP_WAITING');
+          location.reload();
+        }
+      }
+    });
+  });
+});</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>12. Complete PWA example</h3>
+      <p>Folder structure:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-plaintext">my-pwa/
+├── index.html
+├── manifest.json
+├── sw.js
+├── icons/
+│   ├── icon-192.png
+│   ├── icon-512.png
+│   └── maskable-512.png
+├── styles/
+│   └── style.css
+└── scripts/
+    └── app.js</code></pre>
+      </div>
+
+      <p><strong>index.html:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+  &lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport"
+          content="width=device-width, initial-scale=1.0"&gt;
+
+    &lt;title&gt;My PWA&lt;/title&gt;
+    &lt;meta name="description"
+          content="A simple Progressive Web App."&gt;
+    &lt;meta name="theme-color" content="#1e40af"&gt;
+
+    &lt;link rel="manifest" href="/manifest.json"&gt;
+    &lt;link rel="icon" href="/icons/icon-192.png"&gt;
+    &lt;link rel="apple-touch-icon"
+          href="/icons/icon-192.png"&gt;
+    &lt;link rel="stylesheet" href="/styles/style.css"&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;h1&gt;My PWA&lt;/h1&gt;
+    &lt;p&gt;Install me or use me offline.&lt;/p&gt;
+
+    &lt;button id="installBtn" hidden&gt;
+      Install App
+    &lt;/button&gt;
+
+    &lt;script src="/scripts/app.js"&gt;&lt;/script&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+
+      <p><strong>scripts/app.js:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Register SW
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () =&gt; {
+    navigator.serviceWorker.register('/sw.js')
+      .then((reg) =&gt; console.log('SW ready:', reg.scope))
+      .catch((err) =&gt; console.error(err));
+  });
+}
+
+// Install prompt
+let deferredPrompt;
+const btn = document.getElementById('installBtn');
+
+window.addEventListener('beforeinstallprompt', (e) =&gt; {
+  e.preventDefault();
+  deferredPrompt = e;
+  btn.hidden = false;
+});
+
+btn.addEventListener('click', async () =&gt; {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  btn.hidden = true;
+});</code></pre>
+      </div>
+
+      <p><strong>sw.js</strong> — use the Service Worker from step 6.</p>
+      <p><strong>manifest.json</strong> — use the manifest from step 2.</p>
+
+      <p>Serve with:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-plaintext">python -m http.server 8000</code></pre>
+      </div>
+      <p>Open <code>http://localhost:8000</code>، check DevTools → Application، and try toggling offline mode.</p>
+    </li>
+
+    <li>
+      <h3>13. PWA limitations</h3>
+      <ul>
+        <li><strong>iOS</strong> supports PWA installation but not the install prompt event — users must use the Share menu.</li>
+        <li><strong>Push notifications</strong> on iOS require iOS 16.4+ and the app to be installed.</li>
+        <li><strong>Bluetooth، NFC، USB، Serial</strong> — limited browser support.</li>
+        <li><strong>File system access</strong> — partial (File System Access API is Chrome/Edge-only).</li>
+        <li><strong>App stores</strong> — some support PWAs (Play Store), most do not.</li>
+        <li><strong>Background work</strong> — mostly limited to what the Service Worker allows.</li>
+      </ul>
+      <div class="note">
+        <p>For most content sites, dashboards, e-learning apps and news sites, a PWA is more than enough. For games and hardware-heavy apps, native apps still win.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>14. Best practices checklist</h3>
+      <ul>
+        <li>✅ Serve over HTTPS.</li>
+        <li>✅ Include a valid <code>manifest.json</code> with 192 px and 512 px icons.</li>
+        <li>✅ Add maskable icons for Android.</li>
+        <li>✅ Include <code>apple-touch-icon</code> for iOS.</li>
+        <li>✅ Add a <code>theme-color</code> meta tag.</li>
+        <li>✅ Register a Service Worker at the root scope.</li>
+        <li>✅ Cache static assets on install.</li>
+        <li>✅ Use versioned cache names (<code>-v1</code>, <code>-v2</code>) and clean old ones on activate.</li>
+        <li>✅ Provide a clear offline fallback page.</li>
+        <li>✅ Show the install prompt only after user engagement.</li>
+        <li>✅ Handle Service Worker updates gracefully.</li>
+        <li>✅ Test with Chrome DevTools → Application and Lighthouse.</li>
+        <li>✅ Test offline mode.</li>
+        <li>✅ Do not cache API responses that contain personal data without a strategy.</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>Service Worker not registering</strong> — Must be on HTTPS or localhost. Check the path is correct (<code>/sw.js</code>).</li>
+    <li><strong>Install prompt never appears</strong> — The manifest is invalid، icons are missing، or the browser requires a user interaction first. Check DevTools → Application → Manifest.</li>
+    <li><strong>Old version still showing</strong> — Bump the <code>CACHE_NAME</code> version number and reload.</li>
+    <li><strong>Offline mode shows blank page</strong> — The offline fallback is not cached. Add it to your <code>ASSETS</code> list.</li>
+    <li><strong>Service Worker caches too much</strong> — Use more selective strategies; do not cache API endpoints blindly.</li>
+    <li><strong>SW does not update</strong> — Chrome checks for updates every 24h. Add <code>updateViaCache: 'none'</code> in registration for immediate checks.</li>
+    <li><strong>iOS does not prompt to install</strong> — Expected. iOS users must use Safari → Share → Add to Home Screen.</li>
+    <li><strong>DevTools shows SW as "redundant"</strong> — A new version replaced it. This is normal after updates.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now know how to turn a plain HTML site into a Progressive Web App: manifest.json، theme-color، Service Worker registration، caching strategies، install prompt، offline mode, and update handling. PWAs let you build installable, offline-capable, fast web apps with one codebase. In the next lesson, you will learn about the HTML parsing and rendering pipeline — how the browser turns your HTML into pixels.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="html-lesson-29.html">← Lesson 29: Internationalization (i18n) — RTL, Urdu &amp;amp; Arabic</a><a href="html-lesson-31.html">Lesson 31: HTML Parsing &amp;amp; Rendering Pipeline →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/json.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/plaintext.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

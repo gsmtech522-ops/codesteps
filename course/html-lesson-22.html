@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 22: HTML5 Canvas Basics – CodeSteps</title>
+<meta name="description" content="Learn HTML5 Canvas: draw shapes, lines, text, images and animations with the 2D context. Beginner-friendly tutorial with complete examples.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#html">HTML</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 22: HTML5 Canvas Basics</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>HTML5 Canvas</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Intermediate</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor, any modern browser</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>The <code class="tag-name">&lt;canvas&gt;</code> element provides a blank drawing surface on which JavaScript can draw shapes, text, images, and animations. It is used for charts, games, image editors, and live data visualizations.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. What is Canvas?</h3>
+      <ul>
+        <li>A <strong>bitmap</strong> drawing surface — pixels, not vectors.</li>
+        <li>You draw with <strong>JavaScript</strong>, not HTML or CSS.</li>
+        <li>Two contexts: <code>2d</code> (most common) and <code>webgl</code> (3D).</li>
+        <li>When the canvas is cleared or resized, its content is lost — you redraw it.</li>
+      </ul>
+      <div class="note">
+        <p><strong>Canvas vs SVG:</strong> Canvas is pixel-based and fast for many objects. SVG is vector-based and easier for interactive UI. We will cover SVG in the next lesson.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. The &lt;canvas&gt; element</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;canvas id="myCanvas" width="400" height="300"&gt;
+  Your browser does not support the canvas element.
+&lt;/canvas&gt;</code></pre>
+      </div>
+      <ul>
+        <li><code class="attr-name">width</code> and <code class="attr-name">height</code> set the drawing surface size (in CSS pixels).</li>
+        <li>Without these, the canvas defaults to 300×150.</li>
+        <li>Anything between the tags is shown only if the browser does not support canvas.</li>
+      </ul>
+      <div class="warning">
+        <p><strong>Careful:</strong> <code>width</code> and <code>height</code> attributes are different from CSS <code>width</code> / <code>height</code>. If you scale a canvas with CSS, the drawing is stretched, not redrawn.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>3. Getting the 2D context</h3>
+      <p>JavaScript needs a "context" object to draw on:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;canvas id="c" width="400" height="300"&gt;&lt;/canvas&gt;
+
+&lt;script&gt;
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+
+  // Now use ctx to draw
+  ctx.fillStyle = 'blue';
+  ctx.fillRect(50, 50, 100, 60);
+&lt;/script&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. Drawing rectangles</h3>
+      <p>Three methods for rectangles:</p>
+      <table>
+        <thead>
+          <tr><th>Method</th><th>What it does</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>fillRect(x, y, w, h)</code></td><td>Filled rectangle</td></tr>
+          <tr><td><code>strokeRect(x, y, w, h)</code></td><td>Outlined rectangle</td></tr>
+          <tr><td><code>clearRect(x, y, w, h)</code></td><td>Erases a rectangle (transparent)</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;canvas id="c" width="400" height="200"&gt;&lt;/canvas&gt;
+
+&lt;script&gt;
+  const ctx = document.getElementById('c').getContext('2d');
+
+  // Filled red rectangle
+  ctx.fillStyle = '#e11d48';
+  ctx.fillRect(20, 20, 100, 80);
+
+  // Outlined blue rectangle
+  ctx.strokeStyle = '#1e40af';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(160, 20, 100, 80);
+
+  // Erase part of the first rectangle
+  ctx.clearRect(50, 40, 30, 30);
+&lt;/script&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>5. Drawing lines and paths</h3>
+      <p>Use <strong>paths</strong> to draw any shape:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;canvas id="c" width="400" height="200"&gt;&lt;/canvas&gt;
+
+&lt;script&gt;
+  const ctx = document.getElementById('c').getContext('2d');
+
+  ctx.beginPath();
+  ctx.moveTo(20, 20);        // move pen (no line)
+  ctx.lineTo(200, 100);      // draw line to
+  ctx.lineTo(20, 180);       // another line
+  ctx.closePath();           // close back to start
+  ctx.strokeStyle = '#0ea5e9';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+&lt;/script&gt;</code></pre>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Method</th><th>Purpose</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>beginPath()</code></td><td>Start a new path</td></tr>
+          <tr><td><code>moveTo(x, y)</code></td><td>Move the pen without drawing</td></tr>
+          <tr><td><code>lineTo(x, y)</code></td><td>Draw a line to a point</td></tr>
+          <tr><td><code>closePath()</code></td><td>Close the shape back to start</td></tr>
+          <tr><td><code>stroke()</code></td><td>Draw the outline</td></tr>
+          <tr><td><code>fill()</code></td><td>Fill the shape</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>6. Drawing circles and arcs</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;canvas id="c" width="300" height="300"&gt;&lt;/canvas&gt;
+
+&lt;script&gt;
+  const ctx = document.getElementById('c').getContext('2d');
+
+  // Full circle
+  ctx.beginPath();
+  ctx.arc(150, 150, 80, 0, Math.PI * 2);
+  ctx.fillStyle = '#fbbf24';
+  ctx.fill();
+
+  // Half circle (arc)
+  ctx.beginPath();
+  ctx.arc(150, 150, 50, 0, Math.PI);
+  ctx.strokeStyle = '#dc2626';
+  ctx.lineWidth = 4;
+  ctx.stroke();
+&lt;/script&gt;</code></pre>
+      </div>
+      <p><strong>arc(x, y, radius, startAngle, endAngle, anticlockwise)</strong> — angles are in radians. Full circle = 0 to <code>Math.PI * 2</code>.</p>
+    </li>
+
+    <li>
+      <h3>7. Colors, gradients, and shadows</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;canvas id="c" width="400" height="200"&gt;&lt;/canvas&gt;
+
+&lt;script&gt;
+  const ctx = document.getElementById('c').getContext('2d');
+
+  // Solid color
+  ctx.fillStyle = '#3b82f6';
+  ctx.fillRect(20, 20, 80, 80);
+
+  // Linear gradient
+  const grad = ctx.createLinearGradient(120, 20, 200, 100);
+  grad.addColorStop(0, '#f97316');
+  grad.addColorStop(1, '#e11d48');
+  ctx.fillStyle = grad;
+  ctx.fillRect(120, 20, 80, 80);
+
+  // Radial gradient
+  const rad = ctx.createRadialGradient(280, 60, 10, 280, 60, 50);
+  rad.addColorStop(0, '#fef08a');
+  rad.addColorStop(1, '#f59e0b');
+  ctx.fillStyle = rad;
+  ctx.beginPath();
+  ctx.arc(280, 60, 50, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Shadow
+  ctx.shadowColor = 'rgba(0,0,0,0.3)';
+  ctx.shadowBlur = 10;
+  ctx.shadowOffsetX = 4;
+  ctx.shadowOffsetY = 4;
+  ctx.fillStyle = '#10b981';
+  ctx.fillRect(20, 130, 100, 50);
+&lt;/script&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. Drawing text</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;canvas id="c" width="400" height="150"&gt;&lt;/canvas&gt;
+
+&lt;script&gt;
+  const ctx = document.getElementById('c').getContext('2d');
+
+  // Filled text
+  ctx.font = 'bold 32px Georgia';
+  ctx.fillStyle = '#1e40af';
+  ctx.fillText('Hello Canvas!', 20, 50);
+
+  // Outlined text
+  ctx.font = '24px Arial';
+  ctx.strokeStyle = '#e11d48';
+  ctx.lineWidth = 2;
+  ctx.strokeText('Outlined text', 20, 100);
+
+  // Alignment
+  ctx.textAlign = 'center';   // left | center | right
+  ctx.fillText('Centered', 200, 140);
+&lt;/script&gt;</code></pre>
+      </div>
+      <ul>
+        <li><code>fillText(text, x, y)</code> — filled text</li>
+        <li><code>strokeText(text, x, y)</code> — outlined text</li>
+        <li><code>textAlign</code>, <code>textBaseline</code> — alignment options</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>9. Drawing images</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;canvas id="c" width="400" height="300"&gt;&lt;/canvas&gt;
+
+&lt;script&gt;
+  const ctx = document.getElementById('c').getContext('2d');
+  const img = new Image();
+  img.src = 'photo.jpg';
+
+  img.onload = () =&gt; {
+    // drawImage(image, x, y)
+    ctx.drawImage(img, 20, 20);
+
+    // Scale: drawImage(image, x, y, width, height)
+    ctx.drawImage(img, 220, 20, 150, 100);
+  };
+&lt;/script&gt;</code></pre>
+      </div>
+      <div class="note">
+        <p>Always draw inside <code>img.onload</code> — otherwise the image may not be ready when <code>drawImage</code> runs.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>10. Transformations — move, rotate, scale</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;canvas id="c" width="400" height="300"&gt;&lt;/canvas&gt;
+
+&lt;script&gt;
+  const ctx = document.getElementById('c').getContext('2d');
+
+  ctx.save();                    // save current state
+
+  ctx.translate(200, 150);       // move origin to center
+  ctx.rotate(Math.PI / 4);       // rotate 45°
+  ctx.scale(1.5, 1.5);           // scale up
+
+  ctx.fillStyle = '#7c3aed';
+  ctx.fillRect(-40, -40, 80, 80);  // drawn around the new origin
+
+  ctx.restore();                 // restore original state
+
+  ctx.fillStyle = '#f97316';
+  ctx.fillRect(20, 20, 60, 60);  // back to normal coordinates
+&lt;/script&gt;</code></pre>
+      </div>
+      <div class="note">
+        <p>Use <code>save()</code> before a transform and <code>restore()</code> after — otherwise transforms stack up and mess up later drawings.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>11. Animation with requestAnimationFrame</h3>
+      <p>To animate, clear the canvas and redraw every frame:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;canvas id="c" width="400" height="200"
+        style="border:1px solid #ddd"&gt;&lt;/canvas&gt;
+
+&lt;script&gt;
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+
+  let x = 0;
+  const y = 100;
+
+  function loop() {
+    // Clear previous frame
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Draw ball
+    ctx.beginPath();
+    ctx.arc(x, y, 20, 0, Math.PI * 2);
+    ctx.fillStyle = '#2563eb';
+    ctx.fill();
+
+    // Move
+    x += 2;
+    if (x &gt; canvas.width + 20) x = -20;
+
+    // Next frame
+    requestAnimationFrame(loop);
+  }
+
+  loop();
+&lt;/script&gt;</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Do not</strong> use <code>setInterval</code> for animation — it is not synchronized with the browser's refresh rate. Use <code>requestAnimationFrame</code>.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>12. High-DPI (retina) canvas</h3>
+      <p>On retina screens, the canvas looks blurry unless you scale it by the device pixel ratio:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;canvas id="c" width="400" height="200"
+        style="width: 400px; height: 200px"&gt;&lt;/canvas&gt;
+
+&lt;script&gt;
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+
+  // Scale internal resolution
+  canvas.width = 400 * dpr;
+  canvas.height = 200 * dpr;
+
+  // Scale drawing operations too
+  ctx.scale(dpr, dpr);
+
+  // Now draw with logical coordinates (400 × 200)
+  ctx.fillStyle = '#ef4444';
+  ctx.fillRect(50, 50, 100, 100);
+&lt;/script&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>13. Complete example — bar chart</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+  &lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;title&gt;Canvas Bar Chart&lt;/title&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;h1&gt;Monthly Sales&lt;/h1&gt;
+
+    &lt;canvas id="chart" width="500" height="300"
+            style="border:1px solid #ccc"&gt;&lt;/canvas&gt;
+
+    &lt;script&gt;
+      const canvas = document.getElementById('chart');
+      const ctx = canvas.getContext('2d');
+
+      const data = [120, 200, 80, 250, 180, 90];
+      const labels = ['Jan','Feb','Mar','Apr','May','Jun'];
+      const barWidth = 50;
+      const gap = 20;
+      const baseY = 250;
+
+      data.forEach((value, i) =&gt; {
+        const x = 40 + i * (barWidth + gap);
+        const height = value;
+
+        // Bar
+        ctx.fillStyle = '#3b82f6';
+        ctx.fillRect(x, baseY - height, barWidth, height);
+
+        // Label
+        ctx.fillStyle = '#111827';
+        ctx.font = '14px Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText(labels[i], x + barWidth / 2, baseY + 20);
+
+        // Value on top
+        ctx.fillStyle = '#1e40af';
+        ctx.fillText(value, x + barWidth / 2, baseY - height - 8);
+      });
+
+      // Axis
+      ctx.strokeStyle = '#9ca3af';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(30, baseY);
+      ctx.lineTo(480, baseY);
+      ctx.stroke();
+    &lt;/script&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+      <p>Save this as <code>canvas-chart.html</code> and open it — you will see a bar chart drawn entirely in JavaScript.</p>
+    </li>
+
+    <li>
+      <h3>14. Common canvas methods reference</h3>
+      <table>
+        <thead>
+          <tr><th>Property / Method</th><th>Purpose</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>fillStyle</code></td><td>Fill color, gradient, or pattern</td></tr>
+          <tr><td><code>strokeStyle</code></td><td>Outline color</td></tr>
+          <tr><td><code>lineWidth</code></td><td>Line thickness in pixels</td></tr>
+          <tr><td><code>font</code></td><td>Text style (e.g. <code>bold 20px Arial</code>)</td></tr>
+          <tr><td><code>textAlign</code></td><td>left / center / right</td></tr>
+          <tr><td><code>globalAlpha</code></td><td>Transparency (0–1)</td></tr>
+          <tr><td><code>fillRect()</code>, <code>strokeRect()</code>, <code>clearRect()</code></td><td>Rectangle operations</td></tr>
+          <tr><td><code>beginPath()</code>, <code>moveTo()</code>, <code>lineTo()</code></td><td>Path drawing</td></tr>
+          <tr><td><code>arc()</code></td><td>Circles and arcs</td></tr>
+          <tr><td><code>fill()</code>, <code>stroke()</code></td><td>Fill and outline the current path</td></tr>
+          <tr><td><code>fillText()</code>, <code>strokeText()</code></td><td>Draw text</td></tr>
+          <tr><td><code>drawImage()</code></td><td>Draw an image</td></tr>
+          <tr><td><code>save()</code>, <code>restore()</code></td><td>Save / restore canvas state</td></tr>
+          <tr><td><code>translate()</code>, <code>rotate()</code>, <code>scale()</code></td><td>Transformations</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>15. Best practices</h3>
+      <ul>
+        <li>✅ Set <code class="attr-name">width</code> and <code class="attr-name">height</code> attributes, not just CSS.</li>
+        <li>✅ Use <code>requestAnimationFrame</code> for animation.</li>
+        <li>✅ Use <code>save()</code> / <code>restore()</code> around transforms.</li>
+        <li>✅ Scale by <code>devicePixelRatio</code> for sharp rendering on retina displays.</li>
+        <li>✅ Provide a fallback message between the canvas tags.</li>
+        <li>✅ For charts, consider Chart.js or similar library — canvas gives full control but requires more code.</li>
+        <li>✅ Reuse the path with <code>beginPath()</code> — otherwise old paths stay and slow things down.</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>Nothing draws</strong> — Check that the script runs after the canvas element (place script at end of body or use <code>defer</code>).</li>
+    <li><strong>Drawing looks blurry on mobile</strong> — Scale by <code>devicePixelRatio</code> as shown in step 12.</li>
+    <li><strong>Shapes get drawn on top of each other unexpectedly</strong> — You forgot <code>beginPath()</code>. Each new shape needs its own path.</li>
+    <li><strong>Transformations affect later drawings</strong> — Wrap them in <code>save()</code> / <code>restore()</code>.</li>
+    <li><strong>Image does not appear</strong> — Draw inside <code>img.onload</code>.</li>
+    <li><strong>Canvas clears itself when resized</strong> — Setting <code>width</code> or <code>height</code> clears the canvas. Redraw after resizing.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now know how to draw on the HTML5 canvas: rectangles, lines, circles, text, images, gradients, transformations, and animations. This is enough to build charts, simple games, drawing tools, and data visualizations. In the next lesson, you will learn about SVG — the vector alternative to canvas.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="html-lesson-21.html">← Lesson 21: HTML Best Practices &amp;amp; Performance</a><a href="html-lesson-23.html">Lesson 23: HTML5 SVG (Scalable Vector Graphics) →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

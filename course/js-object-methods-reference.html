@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JavaScript Object Methods Reference — Complete List – CodeSteps</title>
+<meta name="description" content="Complete JavaScript Object methods reference: create, keys, values, entries, assign, freeze, seal, defineProperty, prototypes and descriptors.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#javascript">JavaScript</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>JavaScript Object Methods Reference</h1>
+
+  <dl class="guide-meta">
+    <dt>Type</dt>
+    <dd>Quick Reference</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">All Levels</span></dd>
+    <dt>Use</dt>
+    <dd>Bookmark — search (Ctrl+F) to find any method fast</dd>
+    <dt>Last updated</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>Every standard <code>Object</code> static method, plus instance methods, property descriptors, cloning techniques, and the classic gotchas. Objects are JavaScript's most-used data structure — this reference keeps everything in one place.</p>
+
+  <h2>Reference</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. Creating objects</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Object literal — preferred
+const user = { name: 'Ali', age: 25 };
+
+// Empty object
+const empty = {};
+
+// new Object() — avoid
+const bad = new Object();
+
+// Object.create — with a specific prototype
+const proto = { greet() { return 'hi'; } };
+const obj = Object.create(proto);
+obj.greet();                    // "hi"
+
+// Object.create(null) — no prototype
+const bare = Object.create(null);
+bare.toString;                  // undefined (no Object.prototype)
+
+// From entries
+Object.fromEntries([
+  ['name', 'Ali'],
+  ['age', 25]
+]);
+// { name: 'Ali', age: 25 }
+
+// From another object (spread)
+const copy = { ...user };</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. Object.keys / values / entries</h3>
+      <table>
+        <thead>
+          <tr><th>Method</th><th>Returns</th><th>Order</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>Object.keys(obj)</code></td><td>Array of keys</td><td>Insertion order (integer keys first)</td></tr>
+          <tr><td><code>Object.values(obj)</code></td><td>Array of values</td><td>Same order as keys</td></tr>
+          <tr><td><code>Object.entries(obj)</code></td><td>Array of <code>[key, value]</code> pairs</td><td>Same order as keys</td></tr>
+          <tr><td><code>Object.fromEntries(pairs)</code></td><td>Object</td><td>From iterable of pairs</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const user = { name: 'Ali', age: 25, city: 'Karachi' };
+
+Object.keys(user);              // ['name', 'age', 'city']
+Object.values(user);            // ['Ali', 25, 'Karachi']
+Object.entries(user);
+// [['name', 'Ali'], ['age', 25], ['city', 'Karachi']]
+
+// Iterate
+for (const key of Object.keys(user)) { }
+for (const value of Object.values(user)) { }
+for (const [key, value] of Object.entries(user)) {
+  console.log(`${key}: ${value}`);
+}
+
+// Sum values
+const scores = { ali: 90, sara: 85, bilal: 78 };
+const total = Object.values(scores).reduce((a, b) =&gt; a + b, 0);
+// 253
+
+// Filter entries
+const passed = Object.fromEntries(
+  Object.entries(scores).filter(([, v]) =&gt; v &gt;= 80)
+);
+// { ali: 90, sara: 85 }
+
+// Map entries
+const doubled = Object.fromEntries(
+  Object.entries(scores).map(([k, v]) =&gt; [k, v * 2])
+);
+// { ali: 180, sara: 170, bilal: 156 }
+
+// Merge from entries
+const merged = Object.fromEntries([
+  ...Object.entries({ a: 1 }),
+  ...Object.entries({ b: 2 })
+]);
+// { a: 1, b: 2 }</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>3. Property checks</h3>
+      <table>
+        <thead>
+          <tr><th>Method</th><th>Checks</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>Object.hasOwn(obj, key)</code></td><td>Own property (not inherited) — modern ✅</td></tr>
+          <tr><td><code>obj.hasOwnProperty(key)</code></td><td>Own property — legacy</td></tr>
+          <tr><td><code>'key' in obj</code></td><td>Own OR inherited</td></tr>
+          <tr><td><code>Object.hasOwn(obj, key)</code></td><td>Recommended in modern code</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const user = { name: 'Ali' };
+
+// Own property — the modern way
+Object.hasOwn(user, 'name');         // true
+Object.hasOwn(user, 'toString');     // false (inherited)
+Object.hasOwn(user, 'age');          // false
+
+// Own property — legacy
+user.hasOwnProperty('name');         // true
+
+// Property or inherited
+'name' in user;                      // true
+'toString' in user;                  // true (inherited)
+'age' in user;                       // false
+
+// Detecting properties
+Object.hasOwn(user, 'name');         // ✅ recommended
+'name' in user;                      // ✅ for any property
+
+// ⚠️ Never trust hasOwnProperty on untrusted objects
+// (could be shadowed by a property with the same name)
+// Object.hasOwn(obj, key) is safe — it never reads the object.</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. Copying and merging</h3>
+      <table>
+        <thead>
+          <tr><th>Method</th><th>Type</th><th>Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>{ ...obj }</code></td><td>Shallow copy</td><td>Preferred — concise</td></tr>
+          <tr><td><code>Object.assign({}, obj)</code></td><td>Shallow copy</td><td>Legacy, still works</td></tr>
+          <tr><td><code>structuredClone(obj)</code></td><td>Deep copy</td><td>Handles Date، Map, Set, ArrayBuffer</td></tr>
+          <tr><td><code>JSON.parse(JSON.stringify(obj))</code></td><td>Deep copy</td><td>Loses functions، symbols, undefined</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const original = {
+  name: 'Ali',
+  address: { city: 'Karachi' }
+};
+
+// Shallow copy — top-level values copied, nested shared
+const shallow = { ...original };
+shallow.name = 'Sara';
+shallow.address.city = 'Lahore';
+console.log(original.name);            // "Ali"
+console.log(original.address.city);    // "Lahore" (shared!)
+
+// Shallow copy — Object.assign
+const shallow2 = Object.assign({}, original);
+
+// Deep copy — everything independent
+const deep = structuredClone(original);
+deep.address.city = 'Islamabad';
+console.log(original.address.city);    // "Lahore" (unchanged)
+
+// Merge — later wins
+const defaults = { theme: 'light', lang: 'en' };
+const userPrefs = { theme: 'dark' };
+const config = { ...defaults, ...userPrefs };
+// { theme: 'dark', lang: 'en' }
+
+// Merge with Object.assign
+const config2 = Object.assign({}, defaults, userPrefs);</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Shallow copies share nested objects.</strong> Use <code>structuredClone()</code> whenever nested data must be independent.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>5. Immutability — freeze and seal</h3>
+      <table>
+        <thead>
+          <tr><th>Method</th><th>Effect</th><th>Freezes nested?</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>Object.freeze(obj)</code></td><td>No add، update, delete, or reconfigure</td><td>❌ No — shallow</td></tr>
+          <tr><td><code>Object.seal(obj)</code></td><td>No add or delete، but can update</td><td>❌ No — shallow</td></tr>
+          <tr><td><code>Object.isFrozen(obj)</code></td><td>true / false</td><td>—</td></tr>
+          <tr><td><code>Object.isSealed(obj)</code></td><td>true / false</td><td>—</td></tr>
+          <tr><td><code>Object.preventExtensions(obj)</code></td><td>No add (update and delete ok)</td><td>—</td></tr>
+          <tr><td><code>Object.isExtensible(obj)</code></td><td>true / false</td><td>—</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Freeze — completely locked (shallow)
+const config = Object.freeze({ theme: 'dark', version: '1.0' });
+config.version = '2.0';          // silently fails (or throws in strict)
+config.newProp = 'x';            // ignored
+delete config.theme;             // ignored
+console.log(config.version);     // "1.0"
+
+// Seal — read + update, no add/delete
+const user = Object.seal({ name: 'Ali' });
+user.name = 'Sara';              // ✅
+user.age = 25;                   // ❌ ignored
+delete user.name;                // ❌ ignored
+
+// Prevent extensions — no new props
+const o = { x: 1 };
+Object.preventExtensions(o);
+o.y = 2;                         // ignored
+o.x = 10;                        // ✅ ok
+
+// Checks
+Object.isFrozen(config);         // true
+Object.isSealed(user);           // true
+Object.isExtensible(o);          // false
+
+// Deep freeze — recursive
+function deepFreeze(obj) {
+  Object.freeze(obj);
+  Object.values(obj).forEach(value =&gt; {
+    if (typeof value === 'object' &amp;&amp; value !== null) {
+      deepFreeze(value);
+    }
+  });
+  return obj;
+}
+
+const deep = deepFreeze({ a: { b: { c: 1 } } });
+deep.a.b.c = 2;                  // ignored
+console.log(deep.a.b.c);         // 1</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>6. Property descriptors — defineProperty</h3>
+      <table>
+        <thead>
+          <tr><th>Method</th><th>Purpose</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>Object.defineProperty(obj, key, descriptor)</code></td><td>Define one property with full control</td></tr>
+          <tr><td><code>Object.defineProperties(obj, descriptors)</code></td><td>Define multiple</td></tr>
+          <tr><td><code>Object.getOwnPropertyDescriptor(obj, key)</code></td><td>Read descriptor</td></tr>
+          <tr><td><code>Object.getOwnPropertyDescriptors(obj)</code></td><td>Read all descriptors</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const user = {};
+
+Object.defineProperty(user, 'name', {
+  value: 'Ali',
+  writable: false,             // cannot change the value
+  enumerable: true,            // shows up in for...in / keys
+  configurable: false          // cannot delete or redefine
+});
+
+console.log(user.name);        // "Ali"
+user.name = 'Sara';            // silently fails
+console.log(user.name);        // "Ali"
+
+// Getter / setter via descriptor
+const temp = {};
+Object.defineProperty(temp, 'celsius', {
+  get() { return this._c; },
+  set(v) { this._c = v; },
+  enumerable: true,
+  configurable: true
+});
+
+temp.celsius = 25;
+console.log(temp.celsius);     // 25
+
+// Read descriptor
+Object.getOwnPropertyDescriptor(user, 'name');
+// { value: 'Ali', writable: false, enumerable: true, configurable: false }
+
+// Copy with full descriptors preserved
+const copy = Object.create(
+  Object.getPrototypeOf(user),
+  Object.getOwnPropertyDescriptors(user)
+);</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Default descriptor values are all <code>false</code>.</strong> When you use <code>Object.defineProperty()</code>، properties are non-writable, non-enumerable, non-configurable unless you set them.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>7. Prototype methods</h3>
+      <table>
+        <thead>
+          <tr><th>Method</th><th>Purpose</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>Object.getPrototypeOf(obj)</code></td><td>Read the prototype</td></tr>
+          <tr><td><code>Object.setPrototypeOf(obj, proto)</code></td><td>Change the prototype (slow!)</td></tr>
+          <tr><td><code>Object.create(proto, descriptors?)</code></td><td>Create with a prototype</td></tr>
+          <tr><td><code>obj.isPrototypeOf(other)</code></td><td>Is it in other's chain?</td></tr>
+          <tr><td><code>obj.__proto__</code></td><td>Legacy access — avoid</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const animal = {
+  speak() { return `${this.name} makes a sound`; }
+};
+
+const dog = Object.create(animal);
+dog.name = 'Rex';
+
+dog.speak();                       // "Rex makes a sound"
+Object.getPrototypeOf(dog) === animal;   // true
+animal.isPrototypeOf(dog);         // true
+
+// Set a new prototype (avoid if you can)
+Object.setPrototypeOf(dog, {});
+dog.speak;                         // undefined
+
+// Object.create(null) — no prototype at all
+const bare = Object.create(null);
+bare.toString;                     // undefined
+
+// ❌ Do NOT use obj.__proto__
+// ✅ Use Object.getPrototypeOf / Object.setPrototypeOf</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Avoid <code>Object.setPrototypeOf</code> and <code>obj.__proto__</code> in hot code.</strong> Changing the prototype deoptimizes the object's shape and hurts performance. Set it once at creation time with <code>Object.create()</code>.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. Instance methods</h3>
+      <table>
+        <thead>
+          <tr><th>Method</th><th>Purpose</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>obj.hasOwnProperty(key)</code></td><td>Own property check (legacy)</td></tr>
+          <tr><td><code>obj.isPrototypeOf(other)</code></td><td>Prototype check</td></tr>
+          <tr><td><code>obj.propertyIsEnumerable(key)</code></td><td>Is a property enumerable?</td></tr>
+          <tr><td><code>obj.toString()</code></td><td>String representation</td></tr>
+          <tr><td><code>obj.valueOf()</code></td><td>Primitive value</td></tr>
+          <tr><td><code>obj.toLocaleString()</code></td><td>Locale-aware string</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const user = { name: 'Ali', age: 25 };
+
+user.toString();                        // "[object Object]"
+user.valueOf();                         // the object itself
+
+// Custom toString — helpful for debugging
+const point = {
+  x: 1,
+  y: 2,
+  toString() { return `(${this.x}, ${this.y})`; }
+};
+String(point);                          // "(1, 2)"
+`Location: ${point}`;                   // "Location: (1, 2)"
+
+// Custom Symbol.toPrimitive — the ultimate override
+const money = {
+  amount: 100,
+  [Symbol.toPrimitive](hint) {
+    if (hint === 'string') return `$${this.amount}`;
+    return this.amount;
+  }
+};
+`${money}`;                             // "$100"
+money + 50;                             // 150</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>9. Enumerability and iterating</h3>
+      <table>
+        <thead>
+          <tr><th>Method</th><th>Returns</th><th>Includes</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>Object.keys(obj)</code></td><td>Own enumerable string keys</td><td>Own</td></tr>
+          <tr><td><code>Object.getOwnPropertyNames(obj)</code></td><td>Own keys (incl. non-enumerable)</td><td>Own</td></tr>
+          <tr><td><code>Object.getOwnPropertySymbols(obj)</code></td><td>Own symbol keys</td><td>Own</td></tr>
+          <tr><td><code>for...in</code></td><td>Enumerable keys</td><td>Own + inherited</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const user = { name: 'Ali', age: 25 };
+
+// All keys (including non-enumerable, e.g. custom ones)
+Object.getOwnPropertyNames(user);       // ["name", "age"]
+
+// Symbols
+const id = Symbol('id');
+const withSymbol = { [id]: 42, name: 'Ali' };
+Object.getOwnPropertySymbols(withSymbol);   // [Symbol(id)]
+
+// Reflect.ownKeys — every own key (strings + symbols)
+Reflect.ownKeys(withSymbol);            // [Symbol(id), "name"]
+
+// for...in — includes inherited enumerable keys
+Object.prototype.extra = 'inherited';
+for (const key in user) {
+  console.log(key);                     // name، age, extra
+}
+delete Object.prototype.extra;
+
+// Best practice — use Object.keys / entries
+for (const [k, v] of Object.entries(user)) { }</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>10. Comparison — Object.is</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// === differences
+NaN === NaN;                    // false
+0 === -0;                       // true
+
+// Object.is — SameValue algorithm
+Object.is(NaN, NaN);            // true
+Object.is(0, -0);               // false
+
+// Other cases — same as ===
+Object.is('a', 'a');            // true
+Object.is(1, 1);                // true
+Object.is({}, {});              // false (different references)
+
+// When to use it
+// — comparing against NaN
+// — distinguishing 0 from -0
+// — anywhere you need exact value equality
+
+// Deep equality check (manual)
+function deepEqual(a, b) {
+  if (Object.is(a, b)) return true;
+  if (typeof a !== 'object' || typeof b !== 'object') return false;
+  if (a === null || b === null) return false;
+
+  const keysA = Object.keys(a);
+  const keysB = Object.keys(b);
+  if (keysA.length !== keysB.length) return false;
+
+  return keysA.every(key =&gt; deepEqual(a[key], b[key]));
+}
+
+deepEqual({ a: 1, b: [2] }, { a: 1, b: [2] });   // true</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>11. Grouping with Object.groupBy (ES2024)</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const people = [
+  { name: 'Ali', city: 'Karachi' },
+  { name: 'Sara', city: 'Lahore' },
+  { name: 'Bilal', city: 'Karachi' }
+];
+
+// Modern — Object.groupBy (ES2024, widely available 2024+)
+const byCity = Object.groupBy(people, p =&gt; p.city);
+// {
+//   Karachi: [{ name: 'Ali', city: 'Karachi' }, { name: 'Bilal', city: 'Karachi' }],
+//   Lahore:  [{ name: 'Sara', city: 'Lahore' }]
+// }
+
+// Polyfill / classic version with reduce
+const byCity2 = people.reduce((acc, p) =&gt; {
+  (acc[p.city] ||= []).push(p);
+  return acc;
+}, {});
+
+// Map.groupBy — same thing but returns a Map
+const byCityMap = Map.groupBy(people, p =&gt; p.city);</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Browser support:</strong> check <a href="https://caniuse.com" target="_blank">caniuse.com</a>. For maximum compatibility, use the <code>reduce</code> pattern — it works everywhere.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>12. Common utilities</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Empty object?
+const isEmpty = obj =&gt; Object.keys(obj).length === 0;
+
+// Invert keys and values
+const invert = obj =&gt;
+  Object.fromEntries(
+    Object.entries(obj).map(([k, v]) =&gt; [v, k])
+  );
+invert({ a: 1, b: 2 });          // { 1: 'a', 2: 'b' }
+
+// Pick specific keys
+const pick = (obj, keys) =&gt;
+  Object.fromEntries(
+    Object.entries(obj).filter(([k]) =&gt; keys.includes(k))
+  );
+pick({ a: 1, b: 2, c: 3 }, ['a', 'c']);   // { a: 1, c: 3 }
+
+// Omit specific keys
+const omit = (obj, keys) =&gt;
+  Object.fromEntries(
+    Object.entries(obj).filter(([k]) =&gt; !keys.includes(k))
+  );
+omit({ a: 1, b: 2, c: 3 }, ['b']);         // { a: 1, c: 3 }
+
+// Merge deeply
+function deepMerge(target, source) {
+  const out = { ...target };
+  for (const [k, v] of Object.entries(source)) {
+    if (v &amp;&amp; typeof v === 'object' &amp;&amp; !Array.isArray(v)) {
+      out[k] = deepMerge(target[k] ?? {}, v);
+    } else {
+      out[k] = v;
+    }
+  }
+  return out;
+}
+
+// Count occurrences
+const count = arr =&gt;
+  arr.reduce((acc, x) =&gt; {
+    acc[x] = (acc[x] || 0) + 1;
+    return acc;
+  }, {});
+
+// Sum by key
+const sumBy = (arr, key) =&gt;
+  arr.reduce((sum, item) =&gt; sum + (item[key] || 0), 0);
+
+// Group by (polyfill)
+const groupBy = (arr, keyFn) =&gt;
+  arr.reduce((acc, item) =&gt; {
+    const key = keyFn(item);
+    (acc[key] ||= []).push(item);
+    return acc;
+  }, {});
+
+// Sort object keys (returns new object)
+const sortKeys = obj =&gt;
+  Object.fromEntries(
+    Object.entries(obj).sort(([a], [b]) =&gt; a.localeCompare(b))
+  );
+
+// Freeze a config, warn on mutation
+const freezeDev = obj =&gt; {
+  if (process.env.NODE_ENV !== 'production') {
+    return new Proxy(obj, {
+      set() {
+        throw new Error('Config is frozen');
+      }
+    });
+  }
+  return Object.freeze(obj);
+};</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>13. Real-world patterns</h3>
+
+      <p><strong>Config merging with defaults:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const DEFAULTS = Object.freeze({
+  theme: 'light',
+  lang: 'en',
+  pageSize: 20,
+  api: { timeout: 5000, retries: 3 }
+});
+
+function createConfig(user = {}) {
+  return {
+    ...DEFAULTS,
+    ...user,
+    api: { ...DEFAULTS.api, ...(user.api ?? {}) }
+  };
+}
+
+const cfg = createConfig({ theme: 'dark', api: { retries: 5 } });
+// {
+//   theme: 'dark', lang: 'en', pageSize: 20,
+//   api: { timeout: 5000, retries: 5 }
+// }</code></pre>
+      </div>
+
+      <p><strong>Omit sensitive fields before sending:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const user = {
+  id: 1,
+  name: 'Ali',
+  email: 'ali@x.com',
+  password: 'secret',
+  token: 'abc123'
+};
+
+const { password, token, ...safeUser } = user;
+// safeUser = { id: 1, name: 'Ali', email: 'ali@x.com' }</code></pre>
+      </div>
+
+      <p><strong>Frozen constants for a design system:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const COLORS = deepFreeze({
+  primary: '#1e40af',
+  danger:  '#dc2626',
+  success: '#16a34a'
+});
+
+// Any attempt to change these silently fails (or throws in strict)</code></pre>
+      </div>
+
+      <p><strong>Simple store with observers:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">function createStore(initial) {
+  let state = { ...initial };
+  const listeners = new Set();
+
+  return {
+    get: () =&gt; ({ ...state }),
+    set(patch) {
+      state = { ...state, ...patch };
+      listeners.forEach(fn =&gt; fn(state));
+    },
+    subscribe(fn) {
+      listeners.add(fn);
+      return () =&gt; listeners.delete(fn);
+    }
+  };
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>14. Quick lookup by task</h3>
+      <table>
+        <thead>
+          <tr><th>I want to…</th><th>Use</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Create an object</td><td><code>{}</code></td></tr>
+          <tr><td>Read a property</td><td><code>obj.key</code> / <code>obj['key']</code></td></tr>
+          <tr><td>Safe property access</td><td><code>obj?.a?.b</code></td></tr>
+          <tr><td>Default value</td><td><code>obj.key ?? fallback</code></td></tr>
+          <tr><td>Add/update a property</td><td><code>obj.key = value</code></td></tr>
+          <tr><td>Delete a property</td><td><code>delete obj.key</code></td></tr>
+          <tr><td>Own property check</td><td><code>Object.hasOwn(obj, 'key')</code></td></tr>
+          <tr><td>Any property check</td><td><code>'key' in obj</code></td></tr>
+          <tr><td>Get all keys</td><td><code>Object.keys(obj)</code></td></tr>
+          <tr><td>Get all values</td><td><code>Object.values(obj)</code></td></tr>
+          <tr><td>Get pairs</td><td><code>Object.entries(obj)</code></td></tr>
+          <tr><td>From pairs</td><td><code>Object.fromEntries(arr)</code></td></tr>
+          <tr><td>Loop over keys</td><td><code>for (const k of Object.keys(obj))</code></td></tr>
+          <tr><td>Loop over pairs</td><td><code>for (const [k, v] of Object.entries(obj))</code></td></tr>
+          <tr><td>Shallow copy</td><td><code>{ ...obj }</code></td></tr>
+          <tr><td>Deep copy</td><td><code>structuredClone(obj)</code></td></tr>
+          <tr><td>Merge</td><td><code>{ ...a, ...b }</code></td></tr>
+          <tr><td>Deep merge</td><td>Custom function</td></tr>
+          <tr><td>Prevent all changes</td><td><code>Object.freeze(obj)</code></td></tr>
+          <tr><td>Prevent add/delete</td><td><code>Object.seal(obj)</code></td></tr>
+          <tr><td>Deep freeze</td><td>Recursive function</td></tr>
+          <tr><td>Read descriptors</td><td><code>Object.getOwnPropertyDescriptor</code></td></tr>
+          <tr><td>Non-writable property</td><td><code>Object.defineProperty</code></td></tr>
+          <tr><td>Getter/setter</td><td><code>Object.defineProperty</code> / object literal</td></tr>
+          <tr><td>Prototype</td><td><code>Object.getPrototypeOf</code> / <code>Object.create</code></td></tr>
+          <tr><td>Compare NaN</td><td><code>Object.is(a, b)</code></td></tr>
+          <tr><td>Empty check</td><td><code>Object.keys(obj).length === 0</code></td></tr>
+          <tr><td>Group by key</td><td><code>Object.groupBy</code> / reduce</td></tr>
+          <tr><td>Pick keys</td><td>Custom function</td></tr>
+          <tr><td>Omit keys</td><td>Destructuring: <code>const { a, ...rest } = obj</code></td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>15. Full method list (alphabetical)</h3>
+      <table>
+        <thead>
+          <tr><th>Method</th><th>Purpose</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>Object.assign()</code></td><td>Shallow merge / copy</td></tr>
+          <tr><td><code>Object.create()</code></td><td>Create with a prototype</td></tr>
+          <tr><td><code>Object.defineProperties()</code></td><td>Define multiple properties</td></tr>
+          <tr><td><code>Object.defineProperty()</code></td><td>Define one property</td></tr>
+          <tr><td><code>Object.entries()</code></td><td>Array of [key, value] pairs</td></tr>
+          <tr><td><code>Object.freeze()</code></td><td>Make immutable (shallow)</td></tr>
+          <tr><td><code>Object.fromEntries()</code></td><td>Object from entries</td></tr>
+          <tr><td><code>Object.getOwnPropertyDescriptor()</code></td><td>Read property descriptor</td></tr>
+          <tr><td><code>Object.getOwnPropertyDescriptors()</code></td><td>All descriptors</td></tr>
+          <tr><td><code>Object.getOwnPropertyNames()</code></td><td>Own string keys (all)</td></tr>
+          <tr><td><code>Object.getOwnPropertySymbols()</code></td><td>Own symbol keys</td></tr>
+          <tr><td><code>Object.getPrototypeOf()</code></td><td>Read prototype</td></tr>
+          <tr><td><code>Object.groupBy()</code></td><td>Group by key (ES2024)</td></tr>
+          <tr><td><code>Object.hasOwn()</code></td><td>Own property check</td></tr>
+          <tr><td><code>Object.is()</code></td><td>SameValue equality</td></tr>
+          <tr><td><code>Object.isExtensible()</code></td><td>Can add properties?</td></tr>
+          <tr><td><code>Object.isFrozen()</code></td><td>Is frozen?</td></tr>
+          <tr><td><code>Object.isSealed()</code></td><td>Is sealed?</td></tr>
+          <tr><td><code>Object.keys()</code></td><td>Own enumerable string keys</td></tr>
+          <tr><td><code>Object.preventExtensions()</code></td><td>Disallow new properties</td></tr>
+          <tr><td><code>Object.seal()</code></td><td>Disallow add / delete</td></tr>
+          <tr><td><code>Object.setPrototypeOf()</code></td><td>Change prototype</td></tr>
+          <tr><td><code>Object.values()</code></td><td>Array of values</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>16. Common gotchas</h3>
+      <ul>
+        <li><strong>Objects compare by reference.</strong> <code>{} === {}</code> is <code>false</code>.</li>
+        <li><strong>Copying with <code>=</code> does not clone.</strong> Use <code>{ ...obj }</code> or <code>structuredClone()</code>.</li>
+        <li><strong>Spread and <code>Object.assign</code> are shallow.</strong> Nested objects are shared.</li>
+        <li><strong><code>Object.freeze</code> is shallow.</strong> Use a recursive freeze for deep immutability.</li>
+        <li><strong><code>for...in</code> walks the prototype chain.</strong> Use <code>Object.keys</code> / <code>entries</code> instead.</li>
+        <li><strong><code>hasOwnProperty</code> can be shadowed.</strong> Use <code>Object.hasOwn()</code>.</li>
+        <li><strong>Integer keys come first in iteration order.</strong> Then strings in insertion order, then symbols.</li>
+        <li><strong>Never use <code>__proto__</code> or <code>setPrototypeOf</code> in hot code.</strong> It deoptimizes the object.</li>
+        <li><strong>Key order is not guaranteed across all operations.</strong> Do not rely on it unless you sort.</li>
+        <li><strong>Deleting a property is slow.</strong> Set it to <code>null</code> or restructure if performance matters.</li>
+      </ul>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Integer keys appear first
+const o = { b: 2, a: 1, 3: 'c', 1: 'a' };
+Object.keys(o);              // ['1', '3', 'b', 'a']
+
+// Equality by reference
+const a = { x: 1 };
+const b = { x: 1 };
+a === b;                     // false
+a === a;                     // true
+
+// Compare by value — serialize or deep-equal
+JSON.stringify(a) === JSON.stringify(b);   // true</code></pre>
+      </div>
+    </li>
+
+  </ol>
+
+  <div class="note">
+    <p><strong>Tip:</strong> bookmark this page and use <kbd>Ctrl</kbd>+<kbd>F</kbd> to search any method in seconds. When in doubt, prefer <code>Object.hasOwn()</code>، <code>Object.entries()</code>، and <code>structuredClone()</code> for modern code.</p>
+  </div>
+
+  <div class="related">
+    <h2>Related guides</h2>
+    <ul>
+      <li><a href="js-array-methods-reference.html">Array Methods Reference</a></li>
+      <li><a href="js-string-methods-reference.html">String Methods Reference</a></li>
+      <li><a href="js-number-math-methods-reference.html">Number &amp; Math Methods Reference</a></li>
+      <li><a href="js-date-time-reference.html">Date &amp; Time Reference</a></li>
+      <li><a href="js-dom-methods-reference.html">DOM Methods Reference</a></li>
+      <li><a href="js-regexp-cheatsheet.html">RegExp Cheatsheet</a></li>
+      <li><a href="js-cheatsheet.html">JavaScript Cheatsheet</a></li>
+      <li>Lesson 9: Objects</li>
+      <li>Lesson 13: Destructuring &amp; Spread</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

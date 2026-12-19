@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 6: Tables in HTML – CodeSteps</title>
+<meta name="description" content="Learn HTML tables: table, tr, th, td, thead, tbody, colspan and rowspan. Beginner-friendly tutorial with examples.">
+<!-- highlight.js theme -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#html">HTML</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 6: Tables in HTML</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>HTML Tables</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Beginner</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor (Notepad, VS Code), any web browser</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time> (update this when you test the steps)</dd>
+  </dl>
+
+  <p>When data needs to be organized and displayed in rows and columns — such as rate lists, timetables, or feature comparisons — <strong>tables</strong> are used in HTML.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>Important table tags</h3>
+      <ul>
+        <li><strong><code>&lt;table&gt;</code>:</strong> The main container for a table.</li>
+        <li><strong><code>&lt;tr&gt;</code>:</strong> Creates a new table row (horizontal line).</li>
+        <li><strong><code>&lt;th&gt;</code>:</strong> Table header — makes column headings bold and centered.</li>
+        <li><strong><code>&lt;td&gt;</code>:</strong> Table data — used for standard text inside a cell.</li>
+        <li><strong><code>&lt;thead&gt;</code> and <code>&lt;tbody&gt;</code>:</strong> Group the header and body parts of a table.</li>
+        <li><strong><code>&lt;tfoot&gt;</code>:</strong> Groups the footer part of a table (e.g. totals).</li>
+      </ul>
+      <div class="note">
+        <p><strong>Structure rule:</strong> rows are created with <code>&lt;tr&gt;</code>, and each row contains <code>&lt;th&gt;</code> or <code>&lt;td&gt;</code> cells.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>Code example — basic table</h3>
+      <p>Save this as <code>tables.html</code> and open it in your browser:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+  &lt;head&gt;
+    &lt;title&gt;Table Example&lt;/title&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;h1&gt;Programming Languages Comparison&lt;/h1&gt;
+    &lt;p&gt;Review the comparison below:&lt;/p&gt;
+
+    &lt;table border="1"&gt;
+      &lt;thead&gt;
+        &lt;tr&gt;
+          &lt;th&gt;Language Name&lt;/th&gt;
+          &lt;th&gt;Type&lt;/th&gt;
+          &lt;th&gt;Usage&lt;/th&gt;
+        &lt;/tr&gt;
+      &lt;/thead&gt;
+      &lt;tbody&gt;
+        &lt;tr&gt;
+          &lt;td&gt;HTML&lt;/td&gt;
+          &lt;td&gt;Markup&lt;/td&gt;
+          &lt;td&gt;Web Page Structure&lt;/td&gt;
+        &lt;/tr&gt;
+        &lt;tr&gt;
+          &lt;td&gt;CSS&lt;/td&gt;
+          &lt;td&gt;Style Sheet&lt;/td&gt;
+          &lt;td&gt;Design and Layout&lt;/td&gt;
+        &lt;/tr&gt;
+        &lt;tr&gt;
+          &lt;td&gt;JavaScript&lt;/td&gt;
+          &lt;td&gt;Scripting&lt;/td&gt;
+          &lt;td&gt;Interactive Functionality&lt;/td&gt;
+        &lt;/tr&gt;
+      &lt;/tbody&gt;
+    &lt;/table&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+      <p>You should see a 3-column table with a bold header row and three data rows.</p>
+    </li>
+
+    <li>
+      <h3>Why we use thead, tbody and tfoot</h3>
+      <p>Splitting a table into sections helps with styling, accessibility, and printing. Browsers can repeat the header when a table spans multiple pages, and screen readers use these sections to understand the structure.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;table&gt;
+  &lt;thead&gt; ... header row ... &lt;/thead&gt;
+  &lt;tbody&gt; ... data rows ... &lt;/tbody&gt;
+  &lt;tfoot&gt; ... totals / summary ... &lt;/tfoot&gt;
+&lt;/table&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>Merging cells with colspan and rowspan</h3>
+      <p>Use <code>colspan</code> to make a cell span multiple columns, and <code>rowspan</code> to span multiple rows:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;table border="1"&gt;
+  &lt;tr&gt;
+    &lt;th colspan="2"&gt;Contact Info&lt;/th&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+    &lt;td&gt;Name&lt;/td&gt;
+    &lt;td&gt;Ali&lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+    &lt;td rowspan="2"&gt;Phone&lt;/td&gt;
+    &lt;td&gt;0300-1111111&lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+    &lt;td&gt;0321-2222222&lt;/td&gt;
+  &lt;/tr&gt;
+&lt;/table&gt;</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Reminder:</strong> when you use <code>colspan="2"</code> in a row, that row should have one fewer cell so the table stays aligned.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>Adding a caption</h3>
+      <p>The <code>&lt;caption&gt;</code> tag adds a title to the table, shown above it by default:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;table border="1"&gt;
+  &lt;caption&gt;Monthly Sales Report&lt;/caption&gt;
+  &lt;tr&gt;
+    &lt;th&gt;Month&lt;/th&gt;
+    &lt;th&gt;Sales&lt;/th&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+    &lt;td&gt;January&lt;/td&gt;
+    &lt;td&gt;Rs. 50,000&lt;/td&gt;
+  &lt;/tr&gt;
+&lt;/table&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>Try it yourself</h3>
+      <p>Create a file called <code>timetable.html</code> and build a small weekly timetable using a table:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+  &lt;head&gt;
+    &lt;title&gt;My Timetable&lt;/title&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;h1&gt;Weekly Timetable&lt;/h1&gt;
+
+    &lt;table border="1"&gt;
+      &lt;thead&gt;
+        &lt;tr&gt;
+          &lt;th&gt;Day&lt;/th&gt;
+          &lt;th&gt;Morning&lt;/th&gt;
+          &lt;th&gt;Evening&lt;/th&gt;
+        &lt;/tr&gt;
+      &lt;/thead&gt;
+      &lt;tbody&gt;
+        &lt;tr&gt;
+          &lt;td&gt;Monday&lt;/td&gt;
+          &lt;td&gt;Study HTML&lt;/td&gt;
+          &lt;td&gt;Practice coding&lt;/td&gt;
+        &lt;/tr&gt;
+        &lt;tr&gt;
+          &lt;td&gt;Tuesday&lt;/td&gt;
+          &lt;td&gt;Study CSS&lt;/td&gt;
+          &lt;td&gt;Build a page&lt;/td&gt;
+        &lt;/tr&gt;
+      &lt;/tbody&gt;
+    &lt;/table&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+      <p>Add more days and subjects. Try using <code>colspan</code> to merge the weekend rows into one.</p>
+    </li>
+
+    <li>
+      <h3>Common mistakes to avoid</h3>
+      <ul>
+        <li>Putting text directly inside <code>&lt;table&gt;</code> or <code>&lt;tr&gt;</code> — every cell must be inside <code>&lt;th&gt;</code> or <code>&lt;td&gt;</code>.</li>
+        <li>Mismatched number of cells per row — every row should have the same total (unless using <code>colspan</code> or <code>rowspan</code>).</li>
+        <li>Forgetting the closing <code>&lt;/td&gt;</code> or <code>&lt;/th&gt;</code> tags.</li>
+        <li>Using tables for page layout — that is what CSS (Grid and Flexbox) is for. Use tables only for tabular data.</li>
+        <li>Using <code>&lt;th&gt;</code> for regular data — it is meant only for headings.</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>Table has no borders</strong> — Add <code>border="1"</code> to the <code>&lt;table&gt;</code> tag, or style it with CSS later.</li>
+    <li><strong>Columns are uneven</strong> — Each row should have the same number of cells (unless merging).</li>
+    <li><strong>Text is misaligned</strong> — Check that <code>colspan</code> or <code>rowspan</code> values are correct.</li>
+    <li><strong>Header not bold</strong> — Make sure you used <code>&lt;th&gt;</code>, not <code>&lt;td&gt;</code>.</li>
+    <li><strong>Table looks weird on small screens</strong> — Tables don't shrink well. In a later lesson you will learn responsive table tricks with CSS.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now know how to build tables in HTML using <code>&lt;table&gt;</code>, <code>&lt;tr&gt;</code>, <code>&lt;th&gt;</code>, <code>&lt;td&gt;</code>, plus the sections <code>&lt;thead&gt;</code>, <code>&lt;tbody&gt;</code>, and <code>&lt;tfoot&gt;</code>. You also learned how to merge cells with <code>colspan</code> and <code>rowspan</code>, and how to add a caption. In the next lesson, you will learn about HTML forms.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="html-lesson-5.html">← Lesson 5: Lists in HTML</a><a href="html-lesson-7.html">Lesson 7: Forms &amp;amp; Inputs (Complete) →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+<script>
+// Copy button
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => {
+    console.error("Failed to copy code: ", err);
+  });
+}
+
+// Start highlight.js
+document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll("pre code").forEach((block) => {
+    hljs.highlightElement(block);
+  });
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 24: Web Components — Custom HTML Elements – CodeSteps</title>
+<meta name="description" content="Learn HTML Web Components: custom elements, Shadow DOM, templates, slots, lifecycle callbacks, observed attributes and complete working examples.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#html">HTML</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 24: Web Components — Custom HTML Elements</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>Web Components</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Advanced</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor, any modern browser, JavaScript basics</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p><strong>Web Components</strong> let you create your own reusable HTML elements — like <code>&lt;my-button&gt;</code> or <code>&lt;user-card&gt;</code> — that work in any page, in any framework (or none). They combine four technologies: <strong>Custom Elements</strong>, <strong>Shadow DOM</strong>, <strong>HTML Templates</strong>, and <strong>ES Modules</strong>.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. What are Web Components?</h3>
+      <ul>
+        <li><strong>Custom Elements</strong> — define new HTML tags with JavaScript.</li>
+        <li><strong>Shadow DOM</strong> — encapsulate styles and markup inside the element.</li>
+        <li><strong>Templates</strong> — reusable markup with <code class="tag-name">&lt;template&gt;</code> and <code class="tag-name">&lt;slot&gt;</code>.</li>
+        <li><strong>ES Modules</strong> — import and export components across files.</li>
+      </ul>
+      <div class="note">
+        <p><strong>Why?</strong> Reusable UI in plain HTML — no framework needed. Use them for buttons, cards, modals, tabs, or entire widgets.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. Naming rules for custom elements</h3>
+      <p>Custom element names must:</p>
+      <ul>
+        <li>Contain at least one hyphen: <code>&lt;my-button&gt;</code>, <code>&lt;user-card&gt;</code>.</li>
+        <li>Be all lowercase (HTML is case-insensitive).</li>
+        <li>Not start with a reserved name.</li>
+      </ul>
+      <div class="warning">
+        <p><strong>Invalid:</strong> <code>&lt;mybutton&gt;</code>, <code>&lt;MyButton&gt;</code>, <code>&lt;button&gt;</code> (already exists).</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>3. Your first custom element</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;my-hello&gt;&lt;/my-hello&gt;
+
+&lt;script&gt;
+  class MyHello extends HTMLElement {
+    connectedCallback() {
+      this.textContent = 'Hello from a custom element!';
+    }
+  }
+
+  customElements.define('my-hello', MyHello);
+&lt;/script&gt;</code></pre>
+      </div>
+      <p>When the page loads, <code>&lt;my-hello&gt;</code> will show the text — set by JavaScript when the element is added to the DOM.</p>
+    </li>
+
+    <li>
+      <h3>4. Adding Shadow DOM for encapsulation</h3>
+      <p>Without Shadow DOM, styles inside your component leak out and page styles leak in. Shadow DOM isolates everything:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;my-card&gt;&lt;/my-card&gt;
+
+&lt;script&gt;
+  class MyCard extends HTMLElement {
+    connectedCallback() {
+      const shadow = this.attachShadow({ mode: 'open' });
+
+      shadow.innerHTML = `
+        &lt;style&gt;
+          .card {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 16px;
+            font-family: Arial, sans-serif;
+            background: #f9fafb;
+          }
+        &lt;/style&gt;
+        &lt;div class="card"&gt;
+          &lt;h3&gt;Card Title&lt;/h3&gt;
+          &lt;p&gt;This content lives inside a Shadow DOM.&lt;/p&gt;
+        &lt;/div&gt;
+      `;
+    }
+  }
+
+  customElements.define('my-card', MyCard);
+&lt;/script&gt;</code></pre>
+      </div>
+      <div class="note">
+        <p><code>{ mode: 'open' }</code> lets outside JavaScript access the shadow root. Use <code>'closed'</code> to hide it completely (rare).</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>5. Using &lt;template&gt; and &lt;slot&gt;</h3>
+      <p>Templates let you reuse markup, and slots let you pass content from the light DOM (outside) into the shadow DOM (inside):</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;template id="cardTemplate"&gt;
+  &lt;style&gt;
+    .card {
+      border: 2px solid #3b82f6;
+      border-radius: 8px;
+      padding: 16px;
+      max-width: 300px;
+    }
+    .card h3 { margin: 0 0 8px; color: #1e40af; }
+    .card .body { color: #374151; }
+  &lt;/style&gt;
+
+  &lt;div class="card"&gt;
+    &lt;h3&gt;&lt;slot name="title"&gt;Default Title&lt;/slot&gt;&lt;/h3&gt;
+    &lt;p class="body"&gt;&lt;slot name="body"&gt;Default body text&lt;/slot&gt;&lt;/p&gt;
+  &lt;/div&gt;
+&lt;/template&gt;
+
+&lt;!-- Usage --&gt;
+&lt;user-card&gt;
+  &lt;span slot="title"&gt;Ali Khan&lt;/span&gt;
+  &lt;span slot="body"&gt;Web developer from Karachi.&lt;/span&gt;
+&lt;/user-card&gt;
+
+&lt;script&gt;
+  class UserCard extends HTMLElement {
+    connectedCallback() {
+      const tpl = document.getElementById('cardTemplate');
+      const shadow = this.attachShadow({ mode: 'open' });
+      shadow.appendChild(tpl.content.cloneNode(true));
+    }
+  }
+  customElements.define('user-card', UserCard);
+&lt;/script&gt;</code></pre>
+      </div>
+      <ul>
+        <li><code class="tag-name">&lt;template&gt;</code> — markup that is not rendered until cloned.</li>
+        <li><code class="tag-name">&lt;slot name="x"&gt;</code> — a placeholder for content.</li>
+        <li>In usage: <code>&lt;span slot="x"&gt;...&lt;/span&gt;</code> — fills the named slot.</li>
+        <li>A <code class="tag-name">&lt;slot&gt;</code> without a name is the default slot.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>6. Lifecycle callbacks</h3>
+      <p>Custom elements have several lifecycle methods you can define:</p>
+      <table>
+        <thead>
+          <tr><th>Callback</th><th>Called when...</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>constructor()</code></td><td>Element is created (avoid touching the DOM here, except <code>attachShadow</code>)</td></tr>
+          <tr><td><code>connectedCallback()</code></td><td>Element is inserted into the page — most used callback</td></tr>
+          <tr><td><code>disconnectedCallback()</code></td><td>Element is removed — clean up timers, listeners here</td></tr>
+          <tr><td><code>attributeChangedCallback(name, oldV, newV)</code></td><td>An observed attribute changed</td></tr>
+          <tr><td><code>adoptedCallback()</code></td><td>Element moved to a new document (rare)</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;script&gt;
+  class Logger extends HTMLElement {
+    constructor() {
+      super();
+      console.log('constructor');
+    }
+    connectedCallback() {
+      console.log('added to page');
+    }
+    disconnectedCallback() {
+      console.log('removed from page');
+    }
+  }
+  customElements.define('x-logger', Logger);
+&lt;/script&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>7. Attributes and observedAttributes</h3>
+      <p>To react to attribute changes, declare which attributes you want to observe:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;user-badge name="Ali" role="admin"&gt;&lt;/user-badge&gt;
+
+&lt;script&gt;
+  class UserBadge extends HTMLElement {
+
+    static get observedAttributes() {
+      return ['name', 'role'];
+    }
+
+    connectedCallback() {
+      this.render();
+    }
+
+    attributeChangedCallback(name, oldValue, newValue) {
+      if (oldValue !== newValue) this.render();
+    }
+
+    render() {
+      const name = this.getAttribute('name') || 'Guest';
+      const role = this.getAttribute('role') || 'user';
+      this.innerHTML = `
+        &lt;span class="badge"&gt;
+          &lt;strong&gt;${name}&lt;/strong&gt; (${role})
+        &lt;/span&gt;
+      `;
+    }
+  }
+  customElements.define('user-badge', UserBadge);
+&lt;/script&gt;</code></pre>
+      </div>
+      <p>Now if you change the attribute in JavaScript:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const badge = document.querySelector('user-badge');
+badge.setAttribute('name', 'Sara');   // automatically re-renders</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. Reflecting properties to attributes</h3>
+      <p>For a nicer API, add getters and setters that mirror attributes:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;script&gt;
+  class Counter extends HTMLElement {
+    constructor() {
+      super();
+      this._count = 0;
+      this.attachShadow({ mode: 'open' });
+    }
+
+    get count() { return this._count; }
+
+    set count(value) {
+      this._count = Number(value);
+      this.render();
+    }
+
+    connectedCallback() { this.render(); }
+
+    render() {
+      this.shadowRoot.innerHTML = `
+        &lt;button id="inc"&gt;Count: ${this._count}&lt;/button&gt;
+      `;
+      this.shadowRoot.getElementById('inc')
+        .addEventListener('click', () =&gt; this.count++);
+    }
+  }
+  customElements.define('my-counter', Counter);
+&lt;/script&gt;</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;my-counter&gt;&lt;/my-counter&gt;
+
+&lt;script&gt;
+  const c = document.querySelector('my-counter');
+  c.count = 10;         // works like a normal property
+&lt;/script&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>9. Styling Shadow DOM</h3>
+      <p>Outside styles do not reach inside shadow DOM — this is by design. You control styles either inline or with a shared stylesheet using CSS custom properties:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;style&gt;
+  /* Outside CSS can influence custom properties */
+  my-button {
+    --btn-bg: #e11d48;
+    --btn-color: #ffffff;
+  }
+&lt;/style&gt;
+
+&lt;my-button&gt;Click me&lt;/my-button&gt;
+
+&lt;script&gt;
+  class MyButton extends HTMLElement {
+    connectedCallback() {
+      const shadow = this.attachShadow({ mode: 'open' });
+      shadow.innerHTML = `
+        &lt;style&gt;
+          button {
+            background: var(--btn-bg, #3b82f6);
+            color: var(--btn-color, #fff);
+            border: none;
+            padding: 10px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+          }
+          button:hover { filter: brightness(1.1); }
+        &lt;/style&gt;
+        &lt;button&gt;&lt;slot&gt;&lt;/slot&gt;&lt;/button&gt;
+      `;
+    }
+  }
+  customElements.define('my-button', MyButton);
+&lt;/script&gt;</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>CSS custom properties (variables) penetrate shadow DOM</strong> — this is how you theme components from outside.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>10. Shadow DOM parts and ::part()</h3>
+      <p>Expose specific inner elements for outside styling with the <code class="attr-name">part</code> attribute:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;style&gt;
+  /* Style the exposed part from outside */
+  my-card::part(title) {
+    color: #e11d48;
+    text-transform: uppercase;
+  }
+&lt;/style&gt;
+
+&lt;my-card&gt;&lt;/my-card&gt;
+
+&lt;script&gt;
+  class MyCard extends HTMLElement {
+    connectedCallback() {
+      const shadow = this.attachShadow({ mode: 'open' });
+      shadow.innerHTML = `
+        &lt;div&gt;
+          &lt;h3 part="title"&gt;Card title&lt;/h3&gt;
+          &lt;p&gt;Card body.&lt;/p&gt;
+        &lt;/div&gt;
+      `;
+    }
+  }
+  customElements.define('my-card', MyCard);
+&lt;/script&gt;</code></pre>
+      </div>
+      <p>The <code>::part()</code> selector lets you style elements inside shadow DOM without exposing the whole tree.</p>
+    </li>
+
+    <li>
+      <h3>11. Extending built-in elements</h3>
+      <p>You can extend native HTML elements with the <code class="attr-name">is</code> attribute (called "customized built-ins"):</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;ul&gt;
+  &lt;li is="fancy-item"&gt;Item one&lt;/li&gt;
+  &lt;li is="fancy-item"&gt;Item two&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;script&gt;
+  class FancyItem extends HTMLLIElement {
+    connectedCallback() {
+      this.style.color = '#1e40af';
+      this.style.fontWeight = 'bold';
+      this.textContent = '★ ' + this.textContent;
+    }
+  }
+  customElements.define('fancy-item', FancyItem, { extends: 'li' });
+&lt;/script&gt;</code></pre>
+      </div>
+      <div class="warning">
+        <p>Customized built-ins are not yet supported in Safari. For most projects, use autonomous custom elements (with a hyphen) instead.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>12. Complete example — a rating component</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+  &lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;title&gt;Rating Component&lt;/title&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;h1&gt;Rate this article&lt;/h1&gt;
+
+    &lt;star-rating max="5" value="3"&gt;&lt;/star-rating&gt;
+
+    &lt;script&gt;
+      class StarRating extends HTMLElement {
+
+        static get observedAttributes() {
+          return ['value', 'max'];
+        }
+
+        connectedCallback() {
+          this.attachShadow({ mode: 'open' });
+          this.render();
+        }
+
+        attributeChangedCallback() {
+          if (this.shadowRoot) this.render();
+        }
+
+        get value() { return Number(this.getAttribute('value')) || 0; }
+        get max()   { return Number(this.getAttribute('max'))   || 5; }
+
+        set value(v) {
+          this.setAttribute('value', v);
+        }
+
+        render() {
+          const stars = Array.from({ length: this.max }, (_, i) =&gt; {
+            const filled = i &lt; this.value;
+            return `&lt;span data-index="${i + 1}"
+                          class="${filled ? 'on' : 'off'}"&gt;
+                      ${filled ? '★' : '☆'}
+                    &lt;/span&gt;`;
+          }).join('');
+
+          this.shadowRoot.innerHTML = `
+            &lt;style&gt;
+              :host { font-size: 32px; user-select: none; cursor: pointer; }
+              span { color: #cbd5e1; transition: color 0.15s; }
+              span.on { color: #f59e0b; }
+              span:hover { color: #fbbf24; }
+            &lt;/style&gt;
+            &lt;div&gt;${stars}&lt;/div&gt;
+          `;
+
+          this.shadowRoot.querySelectorAll('span').forEach(span =&gt; {
+            span.addEventListener('click', () =&gt; {
+              this.value = span.dataset.index;
+            });
+          });
+        }
+      }
+
+      customElements.define('star-rating', StarRating);
+    &lt;/script&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+      <p>This is a fully working star rating — encapsulated, reusable, styled with <code>:host</code>, and reactive to attribute changes.</p>
+      <div class="note">
+        <p><code>:host</code> is a special selector that styles the custom element itself from inside the shadow DOM.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>13. Best practices</h3>
+      <ul>
+        <li>✅ Always include a hyphen in the custom element name.</li>
+        <li>✅ Use Shadow DOM to prevent style leaks.</li>
+        <li>✅ Use <code class="tag-name">&lt;template&gt;</code> for larger components.</li>
+        <li>✅ Use CSS custom properties for theming from outside.</li>
+        <li>✅ Use <code>::part()</code> to expose specific inner elements.</li>
+        <li>✅ Add <code>role</code> and ARIA attributes for accessibility.</li>
+        <li>✅ Clean up listeners/timers in <code>disconnectedCallback()</code>.</li>
+        <li>✅ Keep components small and focused.</li>
+        <li>✅ Test in all modern browsers (Chrome، Edge، Firefox، Safari all support Web Components).</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>Element does nothing</strong> — You forgot to call <code>customElements.define()</code>, or the class does not extend <code>HTMLElement</code>.</li>
+    <li><strong>Styles do not apply</strong> — Outside CSS cannot reach inside shadow DOM. Use CSS custom properties or expose parts.</li>
+    <li><strong>Attribute changes are ignored</strong> — Add the attribute to <code>observedAttributes</code>.</li>
+    <li><strong>Cannot find element inside shadowRoot</strong> — Use <code>this.shadowRoot.querySelector()</code>, not <code>document.querySelector()</code>.</li>
+    <li><strong>Component renders twice</strong> — You are calling <code>render()</code> in both <code>constructor</code> and <code>connectedCallback</code>. Only do it once.</li>
+    <li><strong>Name conflict error</strong> — Another script already defined a custom element with the same name. Rename yours.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now know how to build Web Components — custom HTML elements with encapsulated styles and reusable structure. This is the future of framework-agnostic UI: one component file works in plain HTML, React, Vue, Angular, or any other setup. In the next lesson, you will learn about browser Web APIs that make your HTML page interactive: LocalStorage, Geolocation, Fetch, and more.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="html-lesson-23.html">← Lesson 23: HTML5 SVG (Scalable Vector Graphics)</a><a href="html-lesson-25.html">Lesson 25: HTML + Web APIs →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/css.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

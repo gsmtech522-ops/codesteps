@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Complete HTML Global Attributes List with Descriptions – CodeSteps</title>
+<meta name="description" content="Complete reference list of all HTML global attributes with descriptions. Includes id, class, style, title, lang, dir, hidden, data-*, aria-*, events and more.">
+<!-- highlight.js theme -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#html">HTML</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Complete HTML Global Attributes List with Descriptions</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>HTML Global Attributes</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Beginner</span></dd>
+    <dt>Requires</dt>
+    <dd>Nothing — pure reference sheet</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time> (update this when you test the steps)</dd>
+  </dl>
+
+  <p>A <strong>global attribute</strong> is an attribute that can be used on <em>any</em> HTML element, regardless of its type. This page lists every standard global attribute with a short description. Attributes are grouped by their purpose for easier lookup.</p>
+
+  <h2>Attribute Groups</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. Identification attributes</h3>
+      <p>Used to give an element a name so CSS and JavaScript can target it.</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Attribute</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>id</code></td><td>Unique identifier for one element on the page (must not repeat).</td></tr>
+          <tr><td><code>class</code></td><td>One or more class names for the element. Can be reused across many elements.</td></tr>
+          <tr><td><code>slot</code></td><td>Assigns the element to a named slot in a web component's shadow DOM.</td></tr>
+          <tr><td><code>part</code></td><td>Exposes a part of a shadow DOM for external styling.</td></tr>
+          <tr><td><code>is</code></td><td>Turns the element into a customized built-in element (web components).</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>2. Styling attributes</h3>
+      <p>Control how the element looks or behaves visually.</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Attribute</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>style</code></td><td>Inline CSS applied directly to the element.</td></tr>
+          <tr><td><code>hidden</code></td><td>Hides the element from the page (no value needed).</td></tr>
+          <tr><td><code>inert</code></td><td>Makes the element and its children non-interactive and unfocusable.</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>3. Language and direction attributes</h3>
+      <p>Essential when your page has more than one language or script direction.</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Attribute</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>lang</code></td><td>Language of the element's content — e.g. <code>en</code>, <code>ur</code>, <code>ar</code>.</td></tr>
+          <tr><td><code>dir</code></td><td>Text direction: <code>ltr</code> (left-to-right) or <code>rtl</code> (right-to-left).</td></tr>
+          <tr><td><code>translate</code></td><td>Whether the content should be translated by translation tools: <code>yes</code> or <code>no</code>.</td></tr>
+          <tr><td><code>spellcheck</code></td><td>Whether the browser should spell-check the content: <code>true</code> or <code>false</code>.</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;p lang="ur" dir="rtl"&gt;یہ اردو میں لکھا ہوا متن ہے۔&lt;/p&gt;
+
+&lt;code translate="no"&gt;&amp;lt;div&amp;gt;&lt;/code&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. Tooltip and help attributes</h3>
+      <p>Provide extra information to the user.</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Attribute</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>title</code></td><td>Advisory text shown as a tooltip when the user hovers the element.</td></tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <p><strong>Tip:</strong> <code>title</code> is <em>not</em> a replacement for a <code>&lt;label&gt;</code> or accessible name. Use it only for extra hints.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>5. Keyboard and focus attributes</h3>
+      <p>Control how users reach the element using the keyboard.</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Attribute</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>tabindex</code></td><td>Tab order of the element. <code>0</code> = natural order, <code>-1</code> = focusable but not tabbable.</td></tr>
+          <tr><td><code>accesskey</code></td><td>Keyboard shortcut to activate or focus the element.</td></tr>
+          <tr><td><code>autofocus</code></td><td>Automatically focuses the element on page load (usually used on inputs).</td></tr>
+          <tr><td><code>contenteditable</code></td><td>Whether the user can edit the element's content: <code>true</code>, <code>false</code> or <code>plaintext-only</code>.</td></tr>
+          <tr><td><code>enterkeyhint</code></td><td>Hint for the on-screen keyboard's Enter key label on mobile.</td></tr>
+          <tr><td><code>inputmode</code></td><td>Hint for the type of on-screen keyboard to display (e.g. <code>numeric</code>, <code>email</code>).</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>6. Editing and drag attributes</h3>
+      <p>Let users modify or move content in the page.</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Attribute</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>draggable</code></td><td>Whether the element can be dragged: <code>true</code> or <code>false</code>.</td></tr>
+          <tr><td><code>dropzone</code></td><td>Specifies what types of files can be dropped on the element (deprecated).</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>7. Custom data attributes</h3>
+      <p>Store your own data on an element without affecting layout or behavior.</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Attribute</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>data-*</code></td><td>Custom data attribute (e.g. <code>data-user-id="42"</code>). Read in JavaScript via <code>element.dataset.userId</code>.</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;div class="card"
+     data-user-id="42"
+     data-role="admin"&gt;
+  Ali
+&lt;/div&gt;
+
+&lt;script&gt;
+  const card = document.querySelector('.card');
+  console.log(card.dataset.userId); // "42"
+  console.log(card.dataset.role);   // "admin"
+&lt;/script&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. Accessibility (ARIA) attributes</h3>
+      <p>ARIA attributes help screen readers understand complex or custom widgets. They can be used on any element.</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Attribute</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>role</code></td><td>Defines the purpose of the element for assistive technologies.</td></tr>
+          <tr><td><code>aria-label</code></td><td>Accessible name for the element when visible text is not available.</td></tr>
+          <tr><td><code>aria-labelledby</code></td><td>ID of another element that labels this one.</td></tr>
+          <tr><td><code>aria-describedby</code></td><td>ID of another element that describes this one.</td></tr>
+          <tr><td><code>aria-hidden</code></td><td>Hides the element from assistive technologies: <code>true</code> or <code>false</code>.</td></tr>
+          <tr><td><code>aria-live</code></td><td>Announces content updates to screen readers: <code>polite</code> or <code>assertive</code>.</td></tr>
+          <tr><td><code>aria-expanded</code></td><td>State of a collapsible element: <code>true</code> or <code>false</code>.</td></tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <p><strong>Best practice:</strong> Prefer native HTML semantics over ARIA. Add ARIA only when no native tag fits.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>9. Event handler attributes</h3>
+      <p>Attach JavaScript directly to an element when an event happens. These attributes are global — they work on any tag.</p>
+
+      <p><strong>Mouse events:</strong></p>
+      <table>
+        <thead>
+          <tr>
+            <th>Attribute</th>
+            <th>Fires when...</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>onclick</code></td><td>the user clicks the element</td></tr>
+          <tr><td><code>ondblclick</code></td><td>the user double-clicks</td></tr>
+          <tr><td><code>onmousedown</code> / <code>onmouseup</code></td><td>mouse button is pressed / released</td></tr>
+          <tr><td><code>onmousemove</code></td><td>mouse moves over the element</td></tr>
+          <tr><td><code>onmouseenter</code> / <code>onmouseleave</code></td><td>mouse enters / leaves the element</td></tr>
+          <tr><td><code>onmouseover</code> / <code>onmouseout</code></td><td>mouse hovers over / leaves (bubbles)</td></tr>
+          <tr><td><code>oncontextmenu</code></td><td>right-click menu is opened</td></tr>
+          <tr><td><code>onwheel</code></td><td>mouse wheel is scrolled</td></tr>
+        </tbody>
+      </table>
+
+      <p><strong>Keyboard events:</strong></p>
+      <table>
+        <thead>
+          <tr>
+            <th>Attribute</th>
+            <th>Fires when...</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>onkeydown</code></td><td>a key is pressed down</td></tr>
+          <tr><td><code>onkeyup</code></td><td>a key is released</td></tr>
+          <tr><td><code>onkeypress</code></td><td>a key is pressed (deprecated)</td></tr>
+        </tbody>
+      </table>
+
+      <p><strong>Form events:</strong></p>
+      <table>
+        <thead>
+          <tr>
+            <th>Attribute</th>
+            <th>Fires when...</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>onchange</code></td><td>the value of the element changes</td></tr>
+          <tr><td><code>oninput</code></td><td>the user types in an input</td></tr>
+          <tr><td><code>onsubmit</code></td><td>a form is submitted</td></tr>
+          <tr><td><code>onreset</code></td><td>a form is reset</td></tr>
+          <tr><td><code>onfocus</code> / <code>onblur</code></td><td>element gains / loses focus</td></tr>
+          <tr><td><code>onselect</code></td><td>text is selected in the element</td></tr>
+        </tbody>
+      </table>
+
+      <p><strong>Window and media events:</strong></p>
+      <table>
+        <thead>
+          <tr>
+            <th>Attribute</th>
+            <th>Fires when...</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>onload</code></td><td>the element finishes loading</td></tr>
+          <tr><td><code>onerror</code></td><td>an error occurs while loading</td></tr>
+          <tr><td><code>onscroll</code></td><td>the element is scrolled</td></tr>
+          <tr><td><code>onresize</code></td><td>the window is resized</td></tr>
+          <tr><td><code>onplay</code> / <code>onpause</code></td><td>media starts / pauses</td></tr>
+          <tr><td><code>onended</code></td><td>media reaches the end</td></tr>
+        </tbody>
+      </table>
+
+      <p><strong>Clipboard and drag events:</strong></p>
+      <table>
+        <thead>
+          <tr>
+            <th>Attribute</th>
+            <th>Fires when...</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>oncopy</code> / <code>oncut</code> / <code>onpaste</code></td><td>content is copied, cut or pasted</td></tr>
+          <tr><td><code>ondragstart</code> / <code>ondrag</code> / <code>ondragend</code></td><td>dragging begins / continues / ends</td></tr>
+          <tr><td><code>ondrop</code> / <code>ondragover</code></td><td>element is dropped on / hovered over</td></tr>
+        </tbody>
+      </table>
+
+      <div class="warning">
+        <p><strong>Best practice:</strong> Inline event attributes like <code>onclick="..."</code> are convenient for quick tests, but real projects should use <code>addEventListener()</code> in a separate JavaScript file.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>10. Example — using global attributes</h3>
+      <p>Save as <code>globals.html</code> and open in your browser:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+  &lt;head&gt;
+    &lt;title&gt;Global Attributes Demo&lt;/title&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;h1 id="page-title"
+        class="title primary"
+        title="The main heading"
+        tabindex="0"&gt;
+      Welcome
+    &lt;/h1&gt;
+
+    &lt;p style="color: #b91c1c;"&gt;
+      This paragraph uses inline style.
+    &lt;/p&gt;
+
+    &lt;p lang="ur" dir="rtl"&gt;
+      یہ اردو جملہ دائیں سے بائیں ہے۔
+    &lt;/p&gt;
+
+    &lt;div contenteditable="true"
+         data-user-id="42"&gt;
+      Click to edit this text.
+    &lt;/div&gt;
+
+    &lt;p hidden&gt;
+      This text is hidden.
+    &lt;/p&gt;
+
+    &lt;button onclick="alert('Clicked!')"&gt;
+      Click me
+    &lt;/button&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>11. Deprecated global attributes (do not use)</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Old Attribute</th>
+            <th>Modern Replacement</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>xml:lang</code></td><td>Use <code>lang</code></td></tr>
+          <tr><td><code>datafld</code>, <code>datasrc</code>, <code>dataformatas</code></td><td>Use <code>data-*</code> and JavaScript</td></tr>
+          <tr><td><code>contextmenu</code></td><td>Use <code>&lt;menu&gt;</code> and JavaScript</td></tr>
+          <tr><td><code>dropzone</code></td><td>Use JavaScript drag-and-drop API</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+  </ol>
+
+  <h2>Conclusion</h2>
+  <p>You now have a complete reference of every HTML global attribute — from <code>id</code> and <code>class</code> to <code>data-*</code>, ARIA, and event handlers. These work on <em>any</em> tag, which makes them powerful tools for styling, accessibility, and interactivity. Keep this page as a lookup sheet alongside the tag reference.</p>
+
+  <div class="related">
+    <h2>Related guides</h2>
+    <ul>
+      <li>Lesson 1: Introduction to HTML and Basic Concepts</li>
+      <li>Lesson 2: Basic Tags &amp; Structure</li>
+      <li>Lesson 3: Text Formatting Tags</li>
+      <li>Lesson 4: Links &amp; Images</li>
+      <li>Lesson 5: Lists in HTML</li>
+      <li>Lesson 6: Tables in HTML</li>
+      <li>Lesson 7: Forms &amp; Inputs</li>
+      <li>Lesson 8: Containers &amp; Block Elements (div &amp; span)</li>
+      <li>Lesson 9: Semantic HTML5</li>
+      <li>Lesson 10: Internal CSS with the style Tag</li>
+      <li>Lesson 11: The Head Element and Meta Tags</li>
+      <li>Lesson 12: Media Elements — Audio &amp; Video</li>
+      <li>Lesson 13: HTML Iframes</li>
+      <li>Lesson 14: HTML Attributes &amp; Global Attributes</li>
+      <li>Lesson 15: HTML Entities &amp; Special Characters</li>
+      <li>Bonus Lesson: HTML Tags by Categories</li>
+      <li>Complete HTML Tag List with Descriptions</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+<script>
+// Copy button
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => {
+    console.error("Failed to copy code: ", err);
+  });
+}
+
+// Start highlight.js
+document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll("pre code").forEach((block) => {
+    hljs.highlightElement(block);
+  });
+});
+</script>
+
+</body>
+</html>

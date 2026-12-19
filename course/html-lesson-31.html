@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 31: HTML Parsing &amp; Rendering Pipeline – CodeSteps</title>
+<meta name="description" content="Learn how browsers parse HTML: tokenization, DOM, CSSOM, render tree, layout, paint, composite, reflow vs repaint and the critical rendering path.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#html">HTML</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 31: HTML Parsing &amp; Rendering Pipeline</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>Browser Internals</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Advanced</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor, Chrome/Firefox DevTools</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>Every time you load a web page, the browser performs a <strong>precise sequence of steps</strong> to turn your HTML, CSS, and JavaScript into pixels on the screen. Understanding this pipeline is the key to writing fast pages and debugging layout issues. This lesson walks through the entire process — from raw bytes to painted pixels.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. The big picture</h3>
+      <p>Here is the full journey of a page, in order:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-plaintext">1. Navigation     →  browser requests the HTML file
+2. Response       →  server returns bytes
+3. Parsing        →  bytes → characters → tokens → DOM tree
+4. CSS Parsing    →  CSS → CSSOM tree
+5. JavaScript     →  executed (may modify DOM / CSSOM)
+6. Render Tree    →  DOM + CSSOM merged
+7. Layout         →  compute position & size of every box
+8. Paint          →  fill pixels for each box
+9. Composite      →  combine layers, show on screen</code></pre>
+      </div>
+      <div class="note">
+        <p>We will go through each step and explain what it means, why it matters, and how to optimize it.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. Navigation — the request</h3>
+      <ol>
+        <li>The browser parses the URL and looks up the DNS record for the domain.</li>
+        <li>It opens a TCP connection (and TLS if HTTPS).</li>
+        <li>It sends an HTTP request (<code>GET /index.html</code>).</li>
+        <li>The server responds with bytes — HTML is often the first response.</li>
+      </ol>
+      <div class="note">
+        <p>This is where <strong>TTFB</strong> (Time To First Byte) is measured — a Core Web Vital input. Faster DNS, CDN, and server response all help.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>3. Parsing HTML — bytes to DOM</h3>
+      <p>The parser works in several stages:</p>
+      <table>
+        <thead>
+          <tr><th>Stage</th><th>Input → Output</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Encoding</td><td>Bytes → Characters (using charset)</td></tr>
+          <tr><td>Tokenization</td><td>Characters → Tokens (<code>&lt;html&gt;</code>، <code>&lt;p&gt;</code>، text)</td></tr>
+          <tr><td>Tree construction</td><td>Tokens → DOM nodes and tree</td></tr>
+        </tbody>
+      </table>
+      <p>For example, the HTML snippet:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+  &lt;body&gt;
+    &lt;h1&gt;Hello&lt;/h1&gt;
+    &lt;p&gt;World&lt;/p&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+      <p>becomes this DOM tree:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-plaintext">Document
+└── html
+    ├── head
+    └── body
+        ├── h1
+        │   └── "Hello"
+        └── p
+            └── "World"</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Important:</strong> the parser never "gives up." If you write invalid HTML, the browser silently fixes it using the <strong>HTML5 error recovery algorithm</strong>. That is why pages rarely "crash" — but the fixed structure may not match your intent.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. CSS parsing — building the CSSOM</h3>
+      <p>CSS is parsed into another tree called the <strong>CSSOM</strong> (CSS Object Model):</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">body { font-family: Arial; font-size: 16px; }
+h1   { color: blue; font-size: 32px; }</code></pre>
+      </div>
+      <p>becomes:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-plaintext">CSSOM
+├── body → { font-family: Arial; font-size: 16px }
+└── h1   → { color: blue; font-size: 32px }</code></pre>
+      </div>
+      <ul>
+        <li>CSS is <strong>render-blocking</strong>: the browser waits for the full CSSOM before rendering.</li>
+        <li>External CSS files block until downloaded and parsed.</li>
+        <li>Inline and embedded CSS are parsed immediately.</li>
+      </ul>
+      <div class="note">
+        <p><strong>Optimization:</strong> keep critical CSS small and inline it in <code class="tag-name">&lt;head&gt;</code>. Load the rest with <code>media="print" onload="this.media='all'"</code> or <code>preload</code>.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>5. JavaScript — parse and execute</h3>
+      <p>When the HTML parser hits a <code class="tag-name">&lt;script&gt;</code> tag without <code class="attr-name">async</code> or <code class="attr-name">defer</code>، it <strong>stops parsing</strong> until the script is fetched and executed. This is why scripts block rendering.</p>
+      <table>
+        <thead>
+          <tr><th>Script type</th><th>Behavior</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Inline <code>&lt;script&gt;</code></td><td>Runs immediately, blocks parser</td></tr>
+          <tr><td>External <code>&lt;script src&gt;</code></td><td>Blocks parser until fetched and run</td></tr>
+          <tr><td><code>&lt;script defer&gt;</code></td><td>Downloads in parallel, runs after parsing, in order</td></tr>
+          <tr><td><code>&lt;script async&gt;</code></td><td>Downloads in parallel, runs as soon as ready (order not guaranteed)</td></tr>
+          <tr><td><code>&lt;script type="module"&gt;</code></td><td>Deferred by default</td></tr>
+        </tbody>
+      </table>
+      <div class="warning">
+        <p>Never place blocking scripts in <code class="tag-name">&lt;head&gt;</code> unless absolutely necessary. Use <code class="attr-name">defer</code> or move them to the end of <code class="tag-name">&lt;body&gt;</code>.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>6. The render tree</h3>
+      <p>Once both the DOM and CSSOM are ready, the browser merges them into the <strong>render tree</strong> — only visible elements are included:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-plaintext">Render tree
+└── html
+    └── body
+        ├── h1 "Hello"  { color: blue; font-size: 32px }
+        └── p  "World"  { font-size: 16px; font-family: Arial }</code></pre>
+      </div>
+      <p>Not included in the render tree:</p>
+      <ul>
+        <li><code class="tag-name">&lt;head&gt;</code> and its children (<code class="tag-name">&lt;title&gt;</code>، <code class="tag-name">&lt;meta&gt;</code>، etc.)</li>
+        <li>Elements with <code class="attr-name">display: none</code></li>
+        <li><code class="tag-name">&lt;script&gt;</code> tags</li>
+        <li>Comments and whitespace-only text nodes</li>
+      </ul>
+      <div class="note">
+        <p><code class="attr-name">visibility: hidden</code> still creates a render tree node — it just isn't painted. <code class="attr-name">display: none</code> removes it entirely.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>7. Layout (a.k.a. reflow)</h3>
+      <p>The browser walks the render tree and computes the exact <strong>position and size</strong> of every box:</p>
+      <ul>
+        <li>Width and height of each element.</li>
+        <li>Position relative to parent and page.</li>
+        <li>Line breaks for text.</li>
+        <li>Overflow, scroll containers.</li>
+        <li>Responsive layout based on viewport.</li>
+      </ul>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-plaintext">Layout boxes (in px):
+body        x:0   y:0    w:1200 h:800
+h1 "Hello"  x:16  y:16   w:auto h:38
+p "World"   x:16  y:70   w:auto h:24</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Layout is expensive.</strong> Changing the size or position of any element forces the browser to recompute layout — this is called a <strong>reflow</strong>.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. Paint</h3>
+      <p>Now the browser knows where each box is — it fills in the pixels:</p>
+      <ul>
+        <li>Text color and font rendering</li>
+        <li>Backgrounds and borders</li>
+        <li>Box shadows and rounded corners</li>
+        <li>Images and gradients</li>
+        <li>SVG content</li>
+      </ul>
+      <p>Paint fills layers, not the whole screen at once. Elements are split into layers based on:</p>
+      <ul>
+        <li><code>position: fixed</code> / <code>position: sticky</code></li>
+        <li><code>transform</code>، <code>opacity</code></li>
+        <li><code>will-change</code></li>
+        <li><code>video</code>، <code>canvas</code>، <code>iframe</code></li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>9. Composite</h3>
+      <p>Finally, the browser combines all layers in the correct order and sends them to the GPU to display. Layers can be moved independently — this is why CSS animations with <code>transform</code> and <code>opacity</code> are much faster than changing <code>width</code> or <code>top</code>.</p>
+      <div class="note">
+        <p><strong>GPU-friendly properties:</strong> <code>transform</code>، <code>opacity</code>، <code>filter</code>. These can skip layout and paint entirely — the fastest animations.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>10. Reflow vs Repaint</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Trigger</th>
+            <th>Cost</th>
+            <th>Triggers</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Layout / Reflow</strong></td>
+            <td>Highest — recalculates positions &amp; sizes of many elements</td>
+            <td>width, height, margin, padding, position, font-size, display, adding/removing elements</td>
+          </tr>
+          <tr>
+            <td><strong>Paint</strong></td>
+            <td>Medium — redraws pixels</td>
+            <td>color, background, border-color, box-shadow, visibility</td>
+          </tr>
+          <tr>
+            <td><strong>Composite</strong></td>
+            <td>Lowest — GPU only</td>
+            <td>transform, opacity, filter (when promoted to own layer)</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="warning">
+        <p><strong>Rule of thumb:</strong> if you can animate with <code>transform</code> or <code>opacity</code>، do it. Avoid animating <code>left</code>، <code>top</code>، <code>width</code>، or <code>height</code>.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>11. Forced synchronous layout (layout thrashing)</h3>
+      <p>JavaScript can force the browser to compute layout early — this is extremely slow and a common performance bug.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// ❌ BAD — layout thrashing
+for (let i = 0; i &lt; 100; i++) {
+  const el = document.getElementById('box' + i);
+  el.style.width = el.offsetWidth + 10 + 'px';
+  // reading offsetWidth right after writing style forces layout each loop
+}</code></pre>
+      </div>
+      <p>The fix — <strong>batch reads and writes</strong>:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// ✅ GOOD — reads first, then writes
+const widths = [];
+for (let i = 0; i &lt; 100; i++) {
+  widths[i] = document.getElementById('box' + i).offsetWidth;
+}
+for (let i = 0; i &lt; 100; i++) {
+  document.getElementById('box' + i).style.width = widths[i] + 10 + 'px';
+}</code></pre>
+      </div>
+      <p>Properties that trigger forced layout when read: <code>offsetWidth</code>، <code>offsetHeight</code>، <code>offsetTop</code>، <code>clientWidth</code>، <code>scrollTop</code>، <code>getBoundingClientRect()</code>، <code>getComputedStyle()</code>.</p>
+    </li>
+
+    <li>
+      <h3>12. The critical rendering path</h3>
+      <p>The sequence of steps between receiving HTML and rendering the first pixel is called the <strong>Critical Rendering Path</strong>. Optimizing it makes pages feel much faster.</p>
+      <p>Steps to optimize:</p>
+      <ul>
+        <li><strong>Minimize critical resources</strong> — inline critical CSS, defer the rest.</li>
+        <li><strong>Reduce round trips</strong> — preload key assets, use HTTP/2.</li>
+        <li><strong>Reduce critical bytes</strong> — minify HTML, CSS, JS.</li>
+        <li><strong>Avoid blocking scripts</strong> — use <code>defer</code> or <code>async</code>.</li>
+        <li><strong>Prioritize above-the-fold content</strong> — the user should see something within ~1 second.</li>
+      </ul>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;head&gt;
+  &lt;!-- Critical CSS inline --&gt;
+  &lt;style&gt;
+    /* styles for above-the-fold content */
+  &lt;/style&gt;
+
+  &lt;!-- Preload the hero image --&gt;
+  &lt;link rel="preload" href="hero.webp" as="image"&gt;
+
+  &lt;!-- Defer non-critical CSS --&gt;
+  &lt;link rel="preload" href="full.css" as="style"
+        onload="this.rel='stylesheet'"&gt;
+
+  &lt;!-- Defer JS --&gt;
+  &lt;script src="app.js" defer&gt;&lt;/script&gt;
+&lt;/head&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>13. See it yourself in DevTools</h3>
+      <ol>
+        <li>Open Chrome DevTools with <kbd>F12</kbd>.</li>
+        <li>Go to the <strong>Performance</strong> tab.</li>
+        <li>Click the reload button to record.</li>
+        <li>Zoom into the timeline — you will see:
+          <ul>
+            <li><strong>Frames</strong> — each frame's work</li>
+            <li><strong>Main thread</strong> — parsing، JS، style، layout، paint</li>
+            <li><strong>Rasterizer</strong> — turning paint into pixels</li>
+            <li><strong>GPU</strong> — compositing</li>
+          </ul>
+        </li>
+        <li>Click a Layout event — see which element triggered it.</li>
+        <li>Turn on <strong>Paint flashing</strong> in Rendering tab — green outlines show what is being repainted.</li>
+      </ol>
+      <div class="note">
+        <p><strong>Paint flashing</strong> is a great way to see if your animations are triggering repaint instead of using the cheaper composite path.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>14. Practical optimization checklist</h3>
+      <ul>
+        <li>✅ Set <code class="attr-name">width</code> and <code class="attr-name">height</code> on images and iframes to prevent layout shift.</li>
+        <li>✅ Use <code class="attr-name">defer</code> on scripts that use the DOM.</li>
+        <li>✅ Preload hero images and critical fonts.</li>
+        <li>✅ Inline critical CSS; defer the rest.</li>
+        <li>✅ Avoid animating properties that trigger layout (<code>width</code>، <code>top</code>).</li>
+        <li>✅ Animate with <code>transform</code> and <code>opacity</code> only.</li>
+        <li>✅ Batch DOM reads and writes in JavaScript.</li>
+        <li>✅ Use <code>contain: layout</code> or <code>content-visibility: auto</code> on large sections.</li>
+        <li>✅ Avoid deep DOM trees — a flat structure lays out faster.</li>
+        <li>✅ Test with Lighthouse and DevTools Performance tab.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>15. Complete example — layout-safe animation</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+  &lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;title&gt;Layout vs Composite&lt;/title&gt;
+    &lt;style&gt;
+      .box {
+        width: 100px;
+        height: 100px;
+        background: #3b82f6;
+        margin: 20px;
+        transition: transform 0.3s;
+      }
+
+      /* ✅ Fast — only composite */
+      .fast:hover {
+        transform: translateX(100px);
+      }
+
+      .box2 {
+        width: 100px;
+        height: 100px;
+        background: #e11d48;
+        margin: 20px;
+        position: relative;
+        transition: left 0.3s;
+      }
+
+      /* ❌ Slow — forces layout every frame */
+      .slow:hover {
+        left: 100px;
+      }
+    &lt;/style&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;h1&gt;Hover each box&lt;/h1&gt;
+
+    &lt;p&gt;Fast (transform):&lt;/p&gt;
+    &lt;div class="box fast"&gt;&lt;/div&gt;
+
+    &lt;p&gt;Slow (left):&lt;/p&gt;
+    &lt;div class="box2 slow"&gt;&lt;/div&gt;
+
+    &lt;p&gt;
+      Open DevTools → Rendering → Paint flashing.
+      The slow box will repaint on every frame.
+    &lt;/p&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+      <p>Hover both boxes with paint flashing on — the <code>transform</code> box moves smoothly with no repaint, while the <code>left</code> box forces a full layout and paint on every frame.</p>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>Page feels slow but nothing shows in Network</strong> — Check the Performance tab — the bottleneck is likely layout or JavaScript.</li>
+    <li><strong>Animation stutters</strong> — You are animating a layout-triggering property. Switch to <code>transform</code> / <code>opacity</code>.</li>
+    <li><strong>Content jumps while loading</strong> — Set explicit <code class="attr-name">width</code> and <code class="attr-name">height</code> on images and iframes.</li>
+    <li><strong>First paint very late</strong> — Inline critical CSS and defer the rest. Reduce render-blocking resources.</li>
+    <li><strong>Scrolling is janky</strong> — Add <code>will-change: transform</code> or promote the animated element to its own layer with <code>transform: translateZ(0)</code>.</li>
+    <li><strong>Layout thrashing in JS</strong> — Batch reads (getBoundingClientRect، offsetWidth) and writes (style) instead of interleaving them.</li>
+    <li><strong>Huge DOM slows everything</strong> — Keep the tree shallow; use <code>content-visibility: auto</code> on off-screen sections.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now understand what happens between receiving an HTML file and seeing pixels on the screen: navigation, parsing to DOM، CSS to CSSOM، building the render tree, layout, paint, and composite. You also know the difference between reflow, repaint, and composite, and how to avoid layout thrashing. This knowledge turns guesswork into confident performance decisions. In the next lesson, you will learn about forms security — XSS، CSRF, and how to protect the user's data.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="html-lesson-30.html">← Lesson 30: Progressive Web Apps (PWA)</a><a href="html-lesson-32.html">Lesson 32: Forms Security &amp;amp; Best Practices →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/css.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/plaintext.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

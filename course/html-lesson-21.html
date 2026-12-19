@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 21: HTML Best Practices &amp; Performance – CodeSteps</title>
+<meta name="description" content="Learn HTML best practices and performance: file organization, image optimization, preload, preconnect, lazy loading, minification, and validation.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#html">HTML</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 21: HTML Best Practices &amp; Performance</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>HTML Performance &amp; Best Practices</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Advanced</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor, any modern browser, Chrome DevTools (optional)</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>A website that loads slowly loses visitors — every extra second of load time drops conversions by roughly 7%. This final lesson covers the HTML practices that keep your pages fast, clean, and maintainable. Many of these you have already seen; here we bring them together into one checklist.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. Organize your project folders</h3>
+      <p>A tidy folder structure makes files easy to find and keeps asset paths predictable:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-plaintext">my-site/
+├── index.html
+├── about.html
+├── contact.html
+├── css/
+│   ├── style.css
+│   └── guide.css
+├── js/
+│   └── app.js
+├── images/
+│   ├── hero.jpg
+│   ├── hero.webp
+│   └── logo.svg
+└── fonts/
+    └── inter.woff2</code></pre>
+      </div>
+      <ul>
+        <li>All lowercase, no spaces, use dashes: <code>my-page.html</code>.</li>
+        <li>Group by type: <code>css/</code>, <code>js/</code>, <code>images/</code>.</li>
+        <li>Root file is always <code>index.html</code>.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>2. Optimize images</h3>
+      <p>Images are usually the largest files on a page. Compressing them is the single biggest performance win.</p>
+      <table>
+        <thead>
+          <tr><th>Format</th><th>Best for</th><th>Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>JPEG</td><td>Photographs</td><td>Small, universal, no transparency</td></tr>
+          <tr><td>PNG</td><td>Screenshots, logos with transparency</td><td>Larger files</td></tr>
+          <tr><td>WebP</td><td>Almost everything</td><td>~25–35% smaller than JPEG</td></tr>
+          <tr><td>AVIF</td><td>Photos</td><td>Smaller than WebP, less support</td></tr>
+          <tr><td>SVG</td><td>Icons, logos, charts</td><td>Vector — scales perfectly</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;picture&gt;
+  &lt;source srcset="hero.avif" type="image/avif"&gt;
+  &lt;source srcset="hero.webp" type="image/webp"&gt;
+  &lt;img src="hero.jpg" alt="..." width="1200" height="800"&gt;
+&lt;/picture&gt;</code></pre>
+      </div>
+      <ul>
+        <li>Always set <code class="attr-name">width</code> and <code class="attr-name">height</code> to prevent layout shift.</li>
+        <li>Serve the correct size with <code class="attr-name">srcset</code> + <code class="attr-name">sizes</code>.</li>
+        <li>Never scale down a 4000px image in the browser — resize the file.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>3. Lazy loading</h3>
+      <p>Load off-screen images and iframes only when they approach the viewport:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;img src="photo.jpg" alt="..."
+     loading="lazy"
+     width="600" height="400"&gt;
+
+&lt;iframe src="https://www.youtube.com/embed/ID"
+        loading="lazy"
+        title="Video"
+        width="560" height="315"&gt;
+&lt;/iframe&gt;</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Do not</strong> lazy-load the first image above the fold — that delays the Largest Contentful Paint (LCP).</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. Preload, prefetch, preconnect</h3>
+      <p>These <code class="tag-name">&lt;link&gt;</code> hints tell the browser what to load first — they do not load anything themselves:</p>
+      <table>
+        <thead>
+          <tr><th>rel</th><th>Meaning</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code class="attr-name">preload</code></td><td>Fetch a critical resource ASAP (CSS, font, hero image)</td></tr>
+          <tr><td><code class="attr-name">preconnect</code></td><td>Open a connection to another domain early (CDN, fonts)</td></tr>
+          <tr><td><code class="attr-name">dns-prefetch</code></td><td>Resolve DNS early (lighter than preconnect)</td></tr>
+          <tr><td><code class="attr-name">prefetch</code></td><td>Download for the NEXT page the user will likely visit</td></tr>
+          <tr><td><code class="attr-name">modulepreload</code></td><td>Preload an ES module</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;head&gt;
+  &lt;!-- Critical CSS loads immediately --&gt;
+  &lt;link rel="preload" href="/css/critical.css"
+        as="style"&gt;
+
+  &lt;!-- Hero image for above-the-fold --&gt;
+  &lt;link rel="preload" href="/images/hero.webp"
+        as="image"&gt;
+
+  &lt;!-- Font --&gt;
+  &lt;link rel="preload" href="/fonts/inter.woff2"
+        as="font" type="font/woff2" crossorigin&gt;
+
+  &lt;!-- Connect to a CDN early --&gt;
+  &lt;link rel="preconnect"
+        href="https://cdn.jsdelivr.net" crossorigin&gt;
+&lt;/head&gt;</code></pre>
+      </div>
+      <div class="note">
+        <p>Use <code class="attr-name">preload</code> only for resources needed <em>on the current page</em>. Overuse hurts performance.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>5. Minimize render-blocking resources</h3>
+      <p>CSS and JS in <code class="tag-name">&lt;head&gt;</code> block the first paint. Strategies:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!-- ✅ Load critical CSS normally --&gt;
+&lt;link rel="stylesheet" href="critical.css"&gt;
+
+&lt;!-- ✅ Defer non-critical CSS with media switch --&gt;
+&lt;link rel="stylesheet" href="print.css" media="print"
+      onload="this.media='all'"&gt;
+
+&lt;!-- ✅ Defer JavaScript --&gt;
+&lt;script src="app.js" defer&gt;&lt;/script&gt;
+
+&lt;!-- ❌ Blocking scripts --&gt;
+&lt;script src="analytics.js"&gt;&lt;/script&gt;</code></pre>
+      </div>
+      <ul>
+        <li><code class="attr-name">defer</code> — run scripts after HTML parsing, in order.</li>
+        <li><code class="attr-name">async</code> — download in parallel, run as soon as ready (order not guaranteed).</li>
+        <li>CSS <code>media="print"</code> with <code>onload</code> is a classic "lazy CSS" trick.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>6. Reduce HTTP requests</h3>
+      <ul>
+        <li><strong>Inline small SVGs</strong> instead of loading separate files.</li>
+        <li><strong>Use CSS sprites</strong> for icons (many images in one file — though SVG is often better).</li>
+        <li><strong>Bundle</strong> JS and CSS files (build tool does this).</li>
+        <li><strong>Use an icon font</strong> or SVG sprite when possible.</li>
+      </ul>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!-- Inline small icon — no extra request --&gt;
+&lt;svg viewBox="0 0 24 24" width="20" height="20"
+     aria-hidden="true"&gt;
+  &lt;path d="M12 2L2 22h20z"/&gt;
+&lt;/svg&gt;
+
+&lt;!-- External image — one request --&gt;
+&lt;img src="logo.svg" alt="Logo" width="120"&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>7. Clean, valid HTML</h3>
+      <p>Valid HTML parses faster and behaves predictably across browsers. Keep these rules:</p>
+      <ul>
+        <li>Unique <code class="attr-name">id</code> values on the page.</li>
+        <li>Only one <code class="tag-name">&lt;h1&gt;</code> per page; do not skip heading levels.</li>
+        <li>Close every non-empty tag.</li>
+        <li>Quote all attribute values.</li>
+        <li>Use lowercase tags and attributes.</li>
+        <li>No deprecated tags (<code class="tag-name">&lt;font&gt;</code>, <code class="tag-name">&lt;center&gt;</code>, etc.).</li>
+        <li>Validate at <a href="https://validator.w3.org/" target="_blank">validator.w3.org</a>.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>8. Cache-friendly headers (intro)</h3>
+      <p>Server-side, but worth knowing: fingerprints in filenames let you cache files forever without breaking updates.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!-- ❌ Cache-busting query strings --&gt;
+&lt;link rel="stylesheet" href="style.css?v=42"&gt;
+
+&lt;!-- ✅ Filename fingerprint — cache forever --&gt;
+&lt;link rel="stylesheet" href="style.4f2a8b.css"&gt;</code></pre>
+      </div>
+      <p>Every time you change the file, the name changes — so users always get the new version. Servers can cache the old version forever.</p>
+    </li>
+
+    <li>
+      <h3>9. Minify and compress HTML</h3>
+      <ul>
+        <li><strong>Minification:</strong> remove whitespace, comments, and line breaks.</li>
+        <li><strong>Compression:</strong> server sends gzip or Brotli — reduces transfer by ~70%.</li>
+        <li><strong>Minification tools:</strong> html-minifier-terser, esbuild, or your build pipeline.</li>
+      </ul>
+      <div class="warning">
+        <p><strong>Do not</strong> hand-minify HTML. Use a build step so source files stay readable.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>10. Print styles</h3>
+      <p>A page that prints cleanly is an often-forgotten part of quality. Add a print stylesheet:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;link rel="stylesheet" href="print.css" media="print"&gt;</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* print.css */
+nav, footer, .no-print { display: none; }
+body { font-size: 12pt; color: #000; background: #fff; }
+a::after { content: " (" attr(href) ")"; }</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>11. Meta viewport and charset (recap)</h3>
+      <p>Always include these at the very top of <code class="tag-name">&lt;head&gt;</code>:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;meta charset="UTF-8"&gt;
+&lt;meta name="viewport"
+      content="width=device-width, initial-scale=1.0"&gt;</code></pre>
+      </div>
+      <ul>
+        <li><code class="attr-name">charset</code> must come first — or text may flash as garbage.</li>
+        <li>Viewport prevents mobile browsers from shrinking your page.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>12. Complete example — a fast, clean page</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+  &lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport"
+          content="width=device-width, initial-scale=1.0"&gt;
+
+    &lt;title&gt;Fast Page — Tech Learn&lt;/title&gt;
+    &lt;meta name="description"
+          content="A fast, accessible, well-structured page."&gt;
+
+    &lt;!-- Preload critical assets --&gt;
+    &lt;link rel="preload" href="css/style.css" as="style"&gt;
+    &lt;link rel="preload" href="images/hero.webp" as="image"&gt;
+
+    &lt;!-- Stylesheets --&gt;
+    &lt;link rel="stylesheet" href="css/style.css"&gt;
+    &lt;link rel="stylesheet" href="css/print.css" media="print"&gt;
+
+    &lt;!-- Defer JavaScript --&gt;
+    &lt;script src="js/app.js" defer&gt;&lt;/script&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+
+    &lt;a href="#main" class="skip-link"&gt;Skip to content&lt;/a&gt;
+
+    &lt;header&gt;
+      &lt;h1&gt;Fast Page&lt;/h1&gt;
+      &lt;nav aria-label="Main navigation"&gt;
+        &lt;a href="/"&gt;Home&lt;/a&gt;
+        &lt;a href="/about"&gt;About&lt;/a&gt;
+      &lt;/nav&gt;
+    &lt;/header&gt;
+
+    &lt;main id="main"&gt;
+      &lt;picture&gt;
+        &lt;source srcset="images/hero.avif" type="image/avif"&gt;
+        &lt;source srcset="images/hero.webp" type="image/webp"&gt;
+        &lt;img src="images/hero.jpg"
+             alt="Team collaborating"
+             width="1200" height="600"&gt;
+      &lt;/picture&gt;
+
+      &lt;article&gt;
+        &lt;h2&gt;Performance Matters&lt;/h2&gt;
+        &lt;p&gt;This page loads quickly on any connection.&lt;/p&gt;
+
+        &lt;img src="images/detail.webp"
+             alt="Detail view"
+             loading="lazy"
+             width="600" height="400"&gt;
+      &lt;/article&gt;
+    &lt;/main&gt;
+
+    &lt;footer&gt;
+      &lt;p&gt;&amp;copy; 2026 Tech Learn&lt;/p&gt;
+    &lt;/footer&gt;
+
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+      <div class="note">
+        <p>Test with <strong>Chrome DevTools → Lighthouse</strong>. Aim for 90+ on Performance, Accessibility, Best Practices, and SEO.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>13. Best practices — final checklist</h3>
+      <ul>
+        <li>✅ Organized folders: <code>css/</code>, <code>js/</code>, <code>images/</code>.</li>
+        <li>✅ Optimized images: WebP or AVIF, correct dimensions, compressed.</li>
+        <li>✅ <code class="attr-name">width</code> and <code class="attr-name">height</code> on every image.</li>
+        <li>✅ <code class="attr-name">loading="lazy"</code> on below-fold media.</li>
+        <li>✅ <code class="attr-name">preload</code> for critical assets only.</li>
+        <li>✅ <code class="attr-name">preconnect</code> for third-party domains.</li>
+        <li>✅ <code class="attr-name">defer</code> on scripts that use the DOM.</li>
+        <li>✅ Minimal HTTP requests — inline small SVGs.</li>
+        <li>✅ Valid HTML — no deprecated tags or duplicate IDs.</li>
+        <li>✅ Fingerprinted filenames for long-term caching.</li>
+        <li>✅ Minified HTML/CSS/JS in production.</li>
+        <li>✅ Print stylesheet for clean printing.</li>
+        <li>✅ Test with Lighthouse — aim for 90+ on all categories.</li>
+        <li>✅ Test on slow 3G and mobile devices.</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>Lighthouse score low</strong> — Check images first. Compress them, convert to WebP, and add dimensions.</li>
+    <li><strong>Preloaded asset unused warning</strong> — You preloaded something not actually used on the page. Remove it.</li>
+    <li><strong>Fonts flash or swap awkwardly</strong> — Add <code class="attr-name">font-display: swap;</code> in CSS, and preload only the primary font.</li>
+    <li><strong>Layout shifts on image load</strong> — Set <code class="attr-name">width</code> and <code class="attr-name">height</code> on every image, or use CSS <code>aspect-ratio</code>.</li>
+    <li><strong>Cache-busting issue after update</strong> — Use filenames with content fingerprints, not query strings.</li>
+    <li><strong>Slow on mobile data</strong> — Reduce image weight; lazy-load below-the-fold media; avoid huge JS bundles.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now have a complete set of HTML best practices for performance: organized files, optimized images, preload/preconnect hints, deferred scripts, valid markup, caching-friendly filenames, and a 90+ Lighthouse mindset. Combined with everything from Lessons 1–20, this gives you the full toolkit of a professional front-end developer.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="html-lesson-20.html">← Lesson 20: Accessibility in HTML (a11y)</a><a href="html-lesson-22.html">Lesson 22: HTML5 Canvas Basics →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/plaintext.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/css.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

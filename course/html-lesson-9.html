@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 9: Semantic HTML5 – CodeSteps</title>
+<meta name="description" content="Learn semantic HTML5 tags: header, nav, main, section, article, aside and footer. Understand why semantic markup matters for SEO and accessibility.">
+<!-- highlight.js theme -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#html">HTML</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 9: Semantic HTML5</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>Semantic HTML</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Beginner</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor (Notepad, VS Code), any web browser</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time> (update this when you test the steps)</dd>
+  </dl>
+
+  <p><strong>Semantic</strong> means <em>meaningful</em>. Semantic HTML5 tags clearly describe their purpose to both the browser and the developer — whether it is a header, navigation menu, main content, or footer.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>Important semantic tags</h3>
+      <ul>
+        <li><strong><code>&lt;header&gt;</code>:</strong> Top section — contains logos, site titles, or introductions.</li>
+        <li><strong><code>&lt;nav&gt;</code>:</strong> Navigation menu with links to other pages or sections.</li>
+        <li><strong><code>&lt;main&gt;</code>:</strong> The central and core content of the page (only one per page).</li>
+        <li><strong><code>&lt;section&gt;</code>:</strong> A thematic grouping of content, usually with its own heading.</li>
+        <li><strong><code>&lt;article&gt;</code>:</strong> Independent, self-contained content — such as a blog post or news story.</li>
+        <li><strong><code>&lt;aside&gt;</code>:</strong> Sidebar content indirectly related to the main content.</li>
+        <li><strong><code>&lt;footer&gt;</code>:</strong> Bottom section with copyright, social links, or contact info.</li>
+        <li><strong><code>&lt;figure&gt;</code> and <code>&lt;figcaption&gt;</code>:</strong> An image with a caption.</li>
+        <li><strong><code>&lt;time&gt;</code>:</strong> A date or time value.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>Why semantic HTML matters</h3>
+      <ul>
+        <li><strong>Accessibility:</strong> Screen readers use semantic tags to help blind users navigate.</li>
+        <li><strong>SEO:</strong> Search engines understand the structure and rank content better.</li>
+        <li><strong>Readability:</strong> Other developers instantly understand your layout.</li>
+        <li><strong>Maintainability:</strong> Cleaner code is easier to update later.</li>
+      </ul>
+      <div class="note">
+        <p><strong>Compare:</strong> A page of many <code>&lt;div class="header"&gt;</code>, <code>&lt;div class="nav"&gt;</code>, <code>&lt;div class="footer"&gt;</code> tags is harder to read than <code>&lt;header&gt;</code>, <code>&lt;nav&gt;</code>, <code>&lt;footer&gt;</code>.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>Code example — semantic layout</h3>
+      <p>Save this as <code>semantic.html</code> and open it in your browser:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+  &lt;head&gt;
+    &lt;title&gt;Semantic Layout Example&lt;/title&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;header&gt;
+      &lt;h1&gt;Programming Guide Project&lt;/h1&gt;
+      &lt;nav&gt;
+        &lt;a href="index.html"&gt;HOME&lt;/a&gt;
+        &lt;a href="html-learn.html"&gt;HTML&lt;/a&gt;
+        &lt;a href="about.html"&gt;ABOUT&lt;/a&gt;
+      &lt;/nav&gt;
+    &lt;/header&gt;
+
+    &lt;hr&gt;
+
+    &lt;main&gt;
+      &lt;section&gt;
+        &lt;h2&gt;Benefits of Semantic Layout&lt;/h2&gt;
+        &lt;p&gt;
+          Writing semantic code makes it easier for search engines (SEO)
+          and screen readers to understand the page structure.
+        &lt;/p&gt;
+      &lt;/section&gt;
+
+      &lt;article&gt;
+        &lt;h3&gt;Blog Post: Why HTML5 is Essential?&lt;/h3&gt;
+        &lt;p&gt;
+          HTML5 has made web development much more organized and straightforward.
+        &lt;/p&gt;
+      &lt;/article&gt;
+    &lt;/main&gt;
+
+    &lt;hr&gt;
+
+    &lt;footer&gt;
+      &lt;p&gt;© 2026 Offline Guide Project — All rights reserved.&lt;/p&gt;
+    &lt;/footer&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+      <p>You should see a page with a header and navigation menu, main content with a section and an article, and a footer at the bottom.</p>
+    </li>
+
+    <li>
+      <h3>Section vs article vs aside</h3>
+      <p>These three are often confused. Use this rule:</p>
+      <ul>
+        <li><strong><code>&lt;section&gt;</code>:</strong> A themed group of content — such as "About Me", "Services", "Contact".</li>
+        <li><strong><code>&lt;article&gt;</code>:</strong> Content that would still make sense on its own — such as a blog post, a forum reply, or a product card.</li>
+        <li><strong><code>&lt;aside&gt;</code>:</strong> Content that is <em>related</em> but not essential — such as "Related posts", ads, or author bio.</li>
+      </ul>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;main&gt;
+  &lt;section id="blog"&gt;
+    &lt;h2&gt;Latest Posts&lt;/h2&gt;
+
+    &lt;article&gt;
+      &lt;h3&gt;Learning HTML in One Week&lt;/h3&gt;
+      &lt;p&gt;A short guide for beginners.&lt;/p&gt;
+    &lt;/article&gt;
+
+    &lt;article&gt;
+      &lt;h3&gt;Why CSS Matters&lt;/h3&gt;
+      &lt;p&gt;How styling shapes the web.&lt;/p&gt;
+    &lt;/article&gt;
+  &lt;/section&gt;
+
+  &lt;aside&gt;
+    &lt;h3&gt;Related Links&lt;/h3&gt;
+    &lt;ul&gt;
+      &lt;li&gt;&lt;a href="#"&gt;Beginner Tutorials&lt;/a&gt;&lt;/li&gt;
+      &lt;li&gt;&lt;a href="#"&gt;HTML Cheatsheet&lt;/a&gt;&lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/aside&gt;
+&lt;/main&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>Using figure and figcaption</h3>
+      <p>The <code>&lt;figure&gt;</code> tag groups an image with its caption in a semantic way:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;figure&gt;
+  &lt;img src="laptop.jpg" alt="A laptop with code on the screen" width="300"&gt;
+  &lt;figcaption&gt;A simple coding setup for beginners.&lt;/figcaption&gt;
+&lt;/figure&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>Try it yourself</h3>
+      <p>Create a file called <code>myblog.html</code> and build a page with a header, nav, main with one article and an aside, plus a footer:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+  &lt;head&gt;
+    &lt;title&gt;My Blog&lt;/title&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;header&gt;
+      &lt;h1&gt;Ali's Learning Blog&lt;/h1&gt;
+      &lt;nav&gt;
+        &lt;a href="#"&gt;Home&lt;/a&gt;
+        &lt;a href="#"&gt;Posts&lt;/a&gt;
+        &lt;a href="#"&gt;About&lt;/a&gt;
+      &lt;/nav&gt;
+    &lt;/header&gt;
+
+    &lt;main&gt;
+      &lt;article&gt;
+        &lt;h2&gt;How I Started Learning HTML&lt;/h2&gt;
+        &lt;p&gt;I began by writing a small page with a heading and a paragraph.&lt;/p&gt;
+        &lt;p&gt;
+          &lt;time datetime="2026-01-15"&gt;January 15, 2026&lt;/time&gt;
+        &lt;/p&gt;
+      &lt;/article&gt;
+
+      &lt;aside&gt;
+        &lt;h3&gt;About the Author&lt;/h3&gt;
+        &lt;p&gt;Ali is a beginner learning web development.&lt;/p&gt;
+      &lt;/aside&gt;
+    &lt;/main&gt;
+
+    &lt;footer&gt;
+      &lt;p&gt;© 2026 Ali's Blog&lt;/p&gt;
+    &lt;/footer&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+      <p>Try adding a second article and a <code>&lt;figure&gt;</code> with an image.</p>
+    </li>
+
+    <li>
+      <h3>Common mistakes to avoid</h3>
+      <ul>
+        <li>Using multiple <code>&lt;main&gt;</code> tags on one page — only one is allowed.</li>
+        <li>Putting <code>&lt;header&gt;</code> or <code>&lt;footer&gt;</code> only at the page level — they can also appear inside <code>&lt;article&gt;</code> and <code>&lt;section&gt;</code>.</li>
+        <li>Using <code>&lt;section&gt;</code> without a heading — if there is no heading, it is probably a <code>&lt;div&gt;</code>.</li>
+        <li>Using <code>&lt;article&gt;</code> for everything — only use it for content that makes sense on its own.</li>
+        <li>Forgetting the closing tags — semantic tags are containers and must be closed.</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>Semantic tags look the same as div</strong> — That is normal. Semantic tags have no default visual style; they mainly give structure. CSS is used for looks.</li>
+    <li><strong>Layout not as expected</strong> — Check that you closed all tags correctly. A missing <code>&lt;/main&gt;</code> can break everything after it.</li>
+    <li><strong>Screen reader reads content in wrong order</strong> — Make sure semantic tags follow the visual order of the page.</li>
+    <li><strong>Footer not at the bottom</strong> — Semantic tags do not automatically stick to the bottom of the page. Use CSS (later lesson) for that.</li>
+    <li><strong><code>&lt;figure&gt;</code> not showing caption</strong> — Make sure <code>&lt;figcaption&gt;</code> is inside <code>&lt;figure&gt;</code>, not outside.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now know the main semantic HTML5 tags — <code>&lt;header&gt;</code>, <code>&lt;nav&gt;</code>, <code>&lt;main&gt;</code>, <code>&lt;section&gt;</code>, <code>&lt;article&gt;</code>, <code>&lt;aside&gt;</code>, <code>&lt;footer&gt;</code>, <code>&lt;figure&gt;</code>, and <code>&lt;time&gt;</code>. These tags make your code meaningful, accessible, and SEO-friendly. In the next lesson, you will learn about HTML comments and best practices for writing clean markup.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="html-lesson-8.html">← Lesson 8: Containers &amp;amp; Block Elements (&amp;lt;div&amp;gt; &amp;amp; &amp;lt;span&amp;gt;)</a><a href="html-lesson-10.html">Lesson 10: Using the &amp;lt;style&amp;gt; Tag (Internal CSS) →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+<script>
+// Copy button
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => {
+    console.error("Failed to copy code: ", err);
+  });
+}
+
+// Start highlight.js
+document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll("pre code").forEach((block) => {
+    hljs.highlightElement(block);
+  });
+});
+</script>
+
+</body>
+</html>

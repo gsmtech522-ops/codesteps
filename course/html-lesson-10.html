@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 10: Internal CSS with the &lt;style&gt; Tag – CodeSteps</title>
+<meta name="description" content="Learn internal CSS in HTML using the style tag inside head. Understand selectors, properties, class and id styling with beginner-friendly examples.">
+<!-- highlight.js theme -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#html">HTML</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 10: Using the <code>&lt;style&gt;</code> Tag (Internal CSS)</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>Internal CSS</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Beginner</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor (Notepad, VS Code), any web browser</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time> (update this when you test the steps)</dd>
+  </dl>
+
+  <p>The <code>&lt;style&gt;</code> tag is used to write <strong>internal CSS</strong> directly inside an HTML document. If you have a single page and want to style elements without a separate CSS file, place the styles inside the <code>&lt;head&gt;</code> section.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>What is internal CSS?</h3>
+      <p>There are three ways to add CSS to an HTML page:</p>
+      <ul>
+        <li><strong>Inline CSS:</strong> Written inside a <code>style</code> attribute of an element (e.g. <code>&lt;p style="color: red;"&gt;</code>).</li>
+        <li><strong>Internal CSS:</strong> Written inside a <code>&lt;style&gt;</code> tag in the <code>&lt;head&gt;</code> of one page.</li>
+        <li><strong>External CSS:</strong> Written in a separate <code>.css</code> file and linked with <code>&lt;link&gt;</code> (best for larger projects).</li>
+      </ul>
+      <div class="note">
+        <p>This lesson focuses on <strong>internal CSS</strong> — a good middle ground when a single page needs styling.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>Basic syntax</h3>
+      <p>Internal CSS uses <strong>selectors</strong> and <strong>declarations</strong>:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;style&gt;
+  selector {
+    property: value;
+    property: value;
+  }
+&lt;/style&gt;</code></pre>
+      </div>
+      <ul>
+        <li><strong>selector</strong> — which element(s) to style (e.g. <code>body</code>, <code>h1</code>, <code>.box</code>, <code>#main</code>).</li>
+        <li><strong>property</strong> — what to change (e.g. <code>color</code>, <code>background-color</code>, <code>font-size</code>).</li>
+        <li><strong>value</strong> — the setting (e.g. <code>red</code>, <code>16px</code>, <code>#1e3a8a</code>).</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>Code example — using the &lt;style&gt; tag</h3>
+      <p>Save this as <code>internal-css.html</code> and open it in your browser:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+  &lt;head&gt;
+    &lt;title&gt;Style Tag Example&lt;/title&gt;
+
+    &lt;style&gt;
+      body {
+        background-color: #f0f4f8;
+        font-family: Arial, sans-serif;
+      }
+
+      h1 {
+        color: #1e3a8a;
+        text-align: center;
+      }
+
+      .highlight-box {
+        background-color: #dbeafe;
+        color: #1e40af;
+        padding: 15px;
+        border-left: 4px solid #2563eb;
+      }
+    &lt;/style&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;h1&gt;HTML Style Tag Lesson&lt;/h1&gt;
+    &lt;div class="highlight-box"&gt;
+      &lt;p&gt;This is a box designed using the style tag.&lt;/p&gt;
+    &lt;/div&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+      <p>You should see a centered blue heading and a light-blue box with a colored left border.</p>
+    </li>
+
+    <li>
+      <h3>Common CSS selectors</h3>
+      <ul>
+        <li><strong>Element selector:</strong> <code>p { ... }</code> — styles all <code>&lt;p&gt;</code> tags.</li>
+        <li><strong>Class selector:</strong> <code>.box { ... }</code> — styles every element with <code>class="box"</code>. Can be reused.</li>
+        <li><strong>ID selector:</strong> <code>#header { ... }</code> — styles the single element with <code>id="header"</code>.</li>
+        <li><strong>Group selector:</strong> <code>h1, h2, h3 { ... }</code> — styles multiple selectors at once.</li>
+        <li><strong>Descendant selector:</strong> <code>div p { ... }</code> — styles <code>&lt;p&gt;</code> only inside a <code>&lt;div&gt;</code>.</li>
+      </ul>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Element selector */
+p { color: #333; }
+
+/* Class selector */
+.card { padding: 20px; border: 1px solid #ddd; }
+
+/* ID selector */
+#main-title { font-size: 32px; }
+
+/* Group selector */
+h1, h2, h3 { font-family: Georgia, serif; }
+
+/* Descendant selector */
+article p { line-height: 1.8; }</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>Common CSS properties</h3>
+      <p>Here are some of the most useful properties you can try:</p>
+      <ul>
+        <li><code>color</code> — text color</li>
+        <li><code>background-color</code> — background</li>
+        <li><code>font-family</code> — font (e.g. Arial, Georgia)</li>
+        <li><code>font-size</code> — text size (e.g. <code>16px</code>, <code>1.2rem</code>)</li>
+        <li><code>font-weight</code> — bold level (e.g. <code>bold</code>, <code>700</code>)</li>
+        <li><code>text-align</code> — <code>left</code>, <code>center</code>, <code>right</code></li>
+        <li><code>padding</code> — space inside the element</li>
+        <li><code>margin</code> — space outside the element</li>
+        <li><code>border</code> — border of the element</li>
+        <li><code>border-radius</code> — rounded corners</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>Try it yourself</h3>
+      <p>Create a file called <code>my-style.html</code> and style your own page with internal CSS:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+  &lt;head&gt;
+    &lt;title&gt;My Stylish Page&lt;/title&gt;
+
+    &lt;style&gt;
+      body {
+        font-family: Georgia, serif;
+        background-color: #fefefe;
+        margin: 40px;
+      }
+
+      h1 {
+        color: #b91c1c;
+        text-align: center;
+      }
+
+      .quote {
+        background-color: #fef2f2;
+        color: #7f1d1d;
+        padding: 20px;
+        border-left: 5px solid #b91c1c;
+        border-radius: 6px;
+        font-style: italic;
+      }
+
+      footer {
+        margin-top: 40px;
+        text-align: center;
+        font-size: 14px;
+        color: #666;
+      }
+    &lt;/style&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;h1&gt;My Stylish Page&lt;/h1&gt;
+
+    &lt;div class="quote"&gt;
+      &lt;p&gt;Learning CSS opens a whole new world of design possibilities.&lt;/p&gt;
+    &lt;/div&gt;
+
+    &lt;footer&gt;&copy; 2026 My Blog&lt;/footer&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+      <p>Try changing the colors, fonts, and paddings to match your own taste.</p>
+    </li>
+
+    <li>
+      <h3>When to use internal vs external CSS</h3>
+      <ul>
+        <li><strong>Internal CSS</strong> — good for a single page, quick tests, or learning.</li>
+        <li><strong>External CSS</strong> — best for multi-page sites because one file controls all pages.</li>
+        <li><strong>Inline CSS</strong> — use only for small, one-off overrides. Avoid for general styling.</li>
+      </ul>
+      <div class="warning">
+        <p><strong>Best practice:</strong> As your project grows, move styles into a separate <code>.css</code> file. It keeps HTML clean and lets you reuse styles.</p>
+      </div>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>Styles not applied</strong> — Make sure the <code>&lt;style&gt;</code> tag is inside <code>&lt;head&gt;</code>, not in <code>&lt;body&gt;</code>.</li>
+    <li><strong>Class selector not working</strong> — Check the leading dot. In HTML you write <code>class="box"</code>; in CSS you write <code>.box</code>.</li>
+    <li><strong>ID selector not working</strong> — Check the leading hash. In HTML you write <code>id="header"</code>; in CSS you write <code>#header</code>.</li>
+    <li><strong>Two rules conflict</strong> — The more specific selector wins. <code>#id</code> beats <code>.class</code>, and <code>.class</code> beats an element selector.</li>
+    <li><strong>Missing semicolon</strong> — Every declaration must end with <code>;</code>, or the rest is ignored.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now know how to use the <code>&lt;style&gt;</code> tag for internal CSS, write selectors for elements, classes and IDs, and apply common CSS properties. This is the foundation of every styled web page. In the next lesson, you will learn about external CSS and how to link a separate stylesheet.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="html-lesson-9.html">← Lesson 9: Semantic HTML5</a><a href="html-lesson-11.html">Lesson 11: Head &amp;amp; Meta Tags (Complete) →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+<script>
+// Copy button
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => {
+    console.error("Failed to copy code: ", err);
+  });
+}
+
+// Start highlight.js
+document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll("pre code").forEach((block) => {
+    hljs.highlightElement(block);
+  });
+});
+</script>
+
+</body>
+</html>

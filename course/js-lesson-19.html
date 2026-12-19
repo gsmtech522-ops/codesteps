@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 19: Browser APIs – CodeSteps</title>
+<meta name="description" content="Learn JavaScript browser APIs: LocalStorage, Fetch, Geolocation, Clipboard, Notification, History with live interactive demos.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#javascript">JavaScript</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 19: Browser APIs</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>Browser APIs</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Intermediate</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor, any modern browser, HTTPS or localhost for some APIs</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>The browser gives your JavaScript far more than the DOM. It ships a whole toolbox of <strong>Web APIs</strong>: storage، networking, location, clipboard, notifications, history. These are the building blocks of every real web app — from notes apps that save offline to weather apps that know where you are.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. What is a browser API?</h3>
+      <ul>
+        <li>A built-in JavaScript interface provided by the browser — not by the language itself.</li>
+        <li>Accessible globally: <code>localStorage</code>، <code>fetch</code>، <code>navigator</code>، <code>history</code>.</li>
+        <li>Standards-based — the same API works in Chrome، Firefox، Safari, Edge.</li>
+        <li>Some require user permission (<code>geolocation</code>، <code>notifications</code>، clipboard write).</li>
+        <li>Most require <strong>HTTPS</strong> or <strong>localhost</strong> in production.</li>
+      </ul>
+      <div class="note">
+        <p><strong>Rule of thumb:</strong> before using any API, check that it exists — <code>if ('geolocation' in navigator) { ... }</code>. Not every browser supports every API.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. LocalStorage — save data in the browser</h3>
+      <p>Stores key/value pairs that survive page reloads and browser restarts. Data is stored per origin (domain) and never expires.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Save
+localStorage.setItem('username', 'Ali');
+localStorage.setItem('theme', 'dark');
+
+// Read
+const user = localStorage.getItem('username');   // "Ali"
+const missing = localStorage.getItem('nope');     // null
+
+// Remove one
+localStorage.removeItem('theme');
+
+// Clear everything
+localStorage.clear();
+
+// Number of items
+console.log(localStorage.length);
+
+// Get a key by index
+console.log(localStorage.key(0));</code></pre>
+      </div>
+      <p>Save objects and arrays as JSON:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const settings = { theme: 'dark', lang: 'en' };
+
+// Save
+localStorage.setItem('settings', JSON.stringify(settings));
+
+// Read back
+const loaded = JSON.parse(localStorage.getItem('settings') || '{}');
+console.log(loaded.theme);   // "dark"</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Never store passwords or tokens in LocalStorage.</strong> Any script on the page can read it — this is a real security risk. Storage is limited to about 5–10 MB per origin. Always strings — convert numbers and objects.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>3. Live demo — persistent counter</h3>
+      <p>Reload the page after clicking — the count survives.</p>
+      <div class="demo-box">
+        <div class="demo-output">
+          <p>Count: <strong id="demo-ls-count">0</strong></p>
+          <button id="demo-ls-add" class="demo-btn">+1</button>
+          <button id="demo-ls-reset" class="demo-btn" style="background:#6b7280;">Reset</button>
+        </div>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const countEl = document.getElementById('demo-ls-count');
+const addBtn = document.getElementById('demo-ls-add');
+const resetBtn = document.getElementById('demo-ls-reset');
+
+// Load saved value or 0
+let count = Number(localStorage.getItem('demo-ls-count') || 0);
+countEl.textContent = count;
+
+addBtn.addEventListener('click', () =&gt; {
+  count++;
+  countEl.textContent = count;
+  localStorage.setItem('demo-ls-count', count);
+});
+
+resetBtn.addEventListener('click', () =&gt; {
+  count = 0;
+  countEl.textContent = count;
+  localStorage.removeItem('demo-ls-count');
+});</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. SessionStorage — like LocalStorage, but temporary</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">sessionStorage.setItem('cartId', '12345');
+const id = sessionStorage.getItem('cartId');</code></pre>
+      </div>
+      <table>
+        <thead>
+          <tr><th></th><th>LocalStorage</th><th>SessionStorage</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Lifetime</td><td>Forever</td><td>Until the tab closes</td></tr>
+          <tr><td>Shared across tabs</td><td>✅ Yes</td><td>❌ No</td></tr>
+          <tr><td>Size</td><td>~5–10 MB</td><td>~5–10 MB</td></tr>
+          <tr><td>Use for</td><td>User preferences، saved data</td><td>Cart state، wizard progress</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>5. Fetch — talk to servers</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// GET
+fetch('https://jsonplaceholder.typicode.com/posts/1')
+  .then(response =&gt; {
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    return response.json();
+  })
+  .then(data =&gt; console.log(data))
+  .catch(err =&gt; console.error('Fetch failed:', err));
+
+// POST with JSON
+fetch('https://jsonplaceholder.typicode.com/posts', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({
+    title: 'New post',
+    body: 'Content',
+    userId: 1
+  })
+})
+  .then(res =&gt; res.json())
+  .then(data =&gt; console.log('Created:', data));</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Fetch returns a Promise</strong> — you will use <code>async/await</code> in the next lesson for cleaner code.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>6. Live demo — fetch a random user</h3>
+      <div class="demo-box">
+        <div class="demo-output">
+          <button id="demo-fetch-btn" class="demo-btn">Load random user</button>
+          <div id="demo-fetch-out" style="margin-top: 12px; padding: 16px; background: white; border: 1px solid #e5e7eb; border-radius: 8px; font-size: 14px;">
+            Click to fetch data.
+          </div>
+        </div>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const btn = document.getElementById('demo-fetch-btn');
+const out = document.getElementById('demo-fetch-out');
+
+btn.addEventListener('click', async () =&gt; {
+  out.textContent = 'Loading...';
+
+  try {
+    const response = await fetch('https://randomuser.me/api/');
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+
+    const data = await response.json();
+    const user = data.results[0];
+
+    out.innerHTML = `
+      &lt;strong&gt;${user.name.first} ${user.name.last}&lt;/strong&gt;&lt;br&gt;
+      ${user.email}&lt;br&gt;
+      ${user.location.city}، ${user.location.country}
+    `;
+  } catch (err) {
+    out.textContent = 'Error: ' + err.message;
+    out.style.color = '#dc2626';
+  }
+});</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>7. Geolocation — where is the user?</h3>
+      <p>Requires HTTPS or localhost and user permission.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">if ('geolocation' in navigator) {
+  navigator.geolocation.getCurrentPosition(
+    (position) =&gt; {
+      const { latitude, longitude, accuracy } = position.coords;
+      console.log(`Lat: ${latitude}, Lon: ${longitude}`);
+      console.log(`Accurate to ${accuracy} meters`);
+    },
+    (error) =&gt; {
+      switch (error.code) {
+        case 1: console.log('Permission denied'); break;
+        case 2: console.log('Position unavailable'); break;
+        case 3: console.log('Timed out'); break;
+      }
+    },
+    {
+      enableHighAccuracy: true,   // use GPS if possible
+      timeout: 10000,             // give up after 10s
+      maximumAge: 60000           // accept a cached position up to 1 min old
+    }
+  );
+}</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Always ask first, and explain why.</strong> Unexpected geolocation prompts break trust. Only request the location after a user action, and only if the feature actually needs it.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. Live demo — get your location</h3>
+      <div class="demo-box">
+        <div class="demo-output">
+          <button id="demo-geo-btn" class="demo-btn">Get my location</button>
+          <div id="demo-geo-out" style="margin-top: 12px; font-size: 14px; color: #6b7280;">
+            Click the button — your browser will ask for permission.
+          </div>
+        </div>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const btn = document.getElementById('demo-geo-btn');
+const out = document.getElementById('demo-geo-out');
+
+btn.addEventListener('click', () =&gt; {
+  if (!('geolocation' in navigator)) {
+    out.textContent = 'Geolocation is not supported.';
+    return;
+  }
+
+  out.textContent = 'Requesting location...';
+
+  navigator.geolocation.getCurrentPosition(
+    (pos) =&gt; {
+      const { latitude, longitude, accuracy } = pos.coords;
+      out.innerHTML = `
+        &lt;strong&gt;Latitude:&lt;/strong&gt; ${latitude.toFixed(5)}&lt;br&gt;
+        &lt;strong&gt;Longitude:&lt;/strong&gt; ${longitude.toFixed(5)}&lt;br&gt;
+        &lt;strong&gt;Accuracy:&lt;/strong&gt; ${accuracy.toFixed(0)} meters
+      `;
+      out.style.color = '#111827';
+    },
+    (err) =&gt; {
+      out.textContent = 'Error: ' + err.message;
+      out.style.color = '#dc2626';
+    }
+  );
+});</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>9. Clipboard — copy and paste</h3>
+      <p>Requires HTTPS and a user gesture.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Write text to the clipboard
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    console.log('Copied!');
+  } catch (err) {
+    console.error('Copy failed:', err);
+  }
+}
+
+// Read from the clipboard (requires permission)
+async function pasteText() {
+  try {
+    const text = await navigator.clipboard.readText();
+    return text;
+  } catch (err) {
+    console.error('Paste failed:', err);
+  }
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>10. Live demo — copy to clipboard</h3>
+      <div class="demo-box">
+        <div class="demo-output">
+          <code id="demo-copy-text" style="display: inline-block; padding: 8px 12px; background: white; border: 1px solid #e5e7eb; border-radius: 6px; margin-right: 8px;">npm install vite</code>
+          <button id="demo-copy-btn" class="demo-btn">Copy</button>
+          <p style="margin-top: 8px; font-size: 13px; color: #6b7280;">
+            <span id="demo-copy-status">Click to copy</span>
+          </p>
+        </div>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const text = document.getElementById('demo-copy-text');
+const btn = document.getElementById('demo-copy-btn');
+const status = document.getElementById('demo-copy-status');
+
+btn.addEventListener('click', async () =&gt; {
+  try {
+    await navigator.clipboard.writeText(text.textContent);
+    status.textContent = '✓ Copied!';
+    status.style.color = '#16a34a';
+    setTimeout(() =&gt; {
+      status.textContent = 'Click to copy';
+      status.style.color = '#6b7280';
+    }, 2000);
+  } catch (err) {
+    status.textContent = 'Copy failed — try manually';
+    status.style.color = '#dc2626';
+  }
+});</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>11. Notifications — desktop alerts</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// 1. Check support
+if ('Notification' in window) {
+  // 2. Ask permission (only after user action!)
+  const permission = await Notification.requestPermission();
+
+  if (permission === 'granted') {
+    // 3. Show the notification
+    new Notification('Tech Learn', {
+      body: 'Your lesson is ready!',
+      icon: '/icon.png',
+      tag: 'lesson'   // replaces a previous notification with the same tag
+    });
+  }
+}</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Never ask for notification permission on page load.</strong> Browsers block it, users hate it. Ask only after a user action and only if notifications are a core feature.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>12. Live demo — request notification permission</h3>
+      <div class="demo-box">
+        <div class="demo-output">
+          <button id="demo-notify-btn" class="demo-btn">Notify me</button>
+          <p style="margin-top: 8px; font-size: 13px; color: #6b7280;">
+            <span id="demo-notify-status">Permission: <strong id="demo-notify-perm">…</strong></span>
+          </p>
+        </div>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const btn = document.getElementById('demo-notify-btn');
+const permEl = document.getElementById('demo-notify-perm');
+
+// Update the current permission status
+if ('Notification' in window) {
+  permEl.textContent = Notification.permission;
+} else {
+  permEl.textContent = 'not supported';
+}
+
+btn.addEventListener('click', async () =&gt; {
+  if (!('Notification' in window)) {
+    alert('Notifications are not supported in this browser.');
+    return;
+  }
+
+  const permission = await Notification.requestPermission();
+  permEl.textContent = permission;
+
+  if (permission === 'granted') {
+    new Notification('Tech Learn', {
+      body: 'Thanks for enabling notifications!'
+    });
+  }
+});</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>13. History API — control the browser history</h3>
+      <p>Used by single-page apps to change the URL and back button behaviour without a reload.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Push a new entry
+history.pushState({ page: 'about' }, '', '/about');
+
+// Replace the current entry
+history.replaceState({ page: 'home' }, '', '/');
+
+// Respond to back / forward buttons
+window.addEventListener('popstate', (e) =&gt; {
+  console.log('Location:', location.pathname);
+  console.log('State:', e.state);
+});
+
+// Navigate without leaving the page (SPA pattern)
+function navigateTo(path, state) {
+  history.pushState(state, '', path);
+  renderPage(path);
+}</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Use it sparingly.</strong> Real apps use a router (React Router, Vue Router). The raw API is useful when you want lightweight SPAs without a framework.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>14. Online / offline status</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Current status
+console.log(navigator.onLine);   // true / false
+
+// React to changes
+window.addEventListener('online', () =&gt; {
+  console.log('Back online');
+});
+
+window.addEventListener('offline', () =&gt; {
+  console.log('Lost connection');
+});</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>15. Live demo — online status</h3>
+      <div class="demo-box">
+        <div class="demo-output">
+          <p>
+            Status: <strong id="demo-online">checking…</strong>
+          </p>
+          <p style="font-size: 13px; color: #6b7280;">
+            Turn off your Wi-Fi or unplug the network cable to test.
+          </p>
+        </div>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const status = document.getElementById('demo-online');
+
+function update() {
+  status.textContent = navigator.onLine ? '🟢 Online' : '🔴 Offline';
+  status.style.color = navigator.onLine ? '#16a34a' : '#dc2626';
+}
+
+window.addEventListener('online', update);
+window.addEventListener('offline', update);
+update();</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>16. Complete example — an offline notes app</h3>
+      <p>Combines LocalStorage، dynamic DOM creation, and events into a small but real app.</p>
+      <div class="demo-box">
+        <div class="demo-output">
+          <h4 style="margin: 0 0 12px;">Offline Notes</h4>
+          <div style="display: flex; gap: 8px;">
+            <input id="notes-input" type="text" placeholder="Write a note..." style="flex: 1; padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 6px;">
+            <button id="notes-add" class="demo-btn">Add</button>
+          </div>
+          <ul id="notes-list" style="list-style: none; padding: 0; margin-top: 16px;"></ul>
+          <p id="notes-empty" style="color: #6b7280; font-style: italic;">No notes yet — type above to add one.</p>
+        </div>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// ===== State from LocalStorage =====
+let notes = JSON.parse(localStorage.getItem('demo-notes') || '[]');
+
+const input = document.getElementById('notes-input');
+const addBtn = document.getElementById('notes-add');
+const list = document.getElementById('notes-list');
+const empty = document.getElementById('notes-empty');
+
+// ===== Save & render =====
+function save() {
+  localStorage.setItem('demo-notes', JSON.stringify(notes));
+}
+
+function render() {
+  list.replaceChildren();
+  empty.style.display = notes.length ? 'none' : 'block';
+
+  notes.forEach((note, index) =&gt; {
+    const li = document.createElement('li');
+    li.style.cssText = `
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      margin-bottom: 6px;
+    `;
+
+    const span = document.createElement('span');
+    span.textContent = note.text;
+    span.style.flex = '1';
+
+    const del = document.createElement('button');
+    del.textContent = '✕';
+    del.style.cssText = 'background: none; border: none; color: #dc2626; cursor: pointer;';
+    del.addEventListener('click', () =&gt; {
+      notes.splice(index, 1);
+      save();
+      render();
+    });
+
+    li.append(span, del);
+    list.appendChild(li);
+  });
+}
+
+// ===== Add =====
+function add() {
+  const text = input.value.trim();
+  if (!text) return;
+  notes.push({ text, at: Date.now() });
+  input.value = '';
+  input.focus();
+  save();
+  render();
+}
+
+addBtn.addEventListener('click', add);
+input.addEventListener('keydown', (e) =&gt; {
+  if (e.key === 'Enter') add();
+});
+
+render();</code></pre>
+      </div>
+      <p>Try it — add notes, reload the page, and they persist. This is the simplest offline-first app you can build.</p>
+    </li>
+
+    <li>
+      <h3>17. Best practices</h3>
+      <ul>
+        <li>✅ Feature-detect every API: <code>if ('geolocation' in navigator)</code>.</li>
+        <li>✅ Always handle errors — APIs can fail or be blocked.</li>
+        <li>✅ Ask for permissions only after a user action.</li>
+        <li>✅ Wrap <code>localStorage</code> and clipboard calls in <code>try/catch</code> — they can throw.</li>
+        <li>✅ Never store passwords or tokens in LocalStorage.</li>
+        <li>✅ Use <code>JSON.stringify</code> / <code>parse</code> for objects.</li>
+        <li>✅ Use <code>sessionStorage</code> for temporary state, not persistent preferences.</li>
+        <li>✅ Wrap <code>fetch</code> in a helper with error handling.</li>
+        <li>✅ Test with the network disconnected — many APIs should degrade gracefully.</li>
+        <li>✅ Check <a href="https://caniuse.com" target="_blank">caniuse.com</a> before relying on a modern API in production.</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>LocalStorage quota exceeded</strong> — Storage limit reached (5–10 MB). Remove unused keys or move data to IndexedDB.</li>
+    <li><strong>Fetch fails with "Failed to fetch"</strong> — Server unreachable, CORS blocked, or you are opening the file via <code>file://</code>. Use a local server.</li>
+    <li><strong>Geolocation permission denied</strong> — The user declined, or the page is not HTTPS.</li>
+    <li><strong>Clipboard API does nothing</strong> — Requires HTTPS and a real user gesture (click event).</li>
+    <li><strong>Notifications not showing</strong> — Permission not granted, or the OS has notifications disabled for the browser.</li>
+    <li><strong>Values from LocalStorage are strings</strong> — Always convert: <code>Number(x)</code>، <code>JSON.parse(x)</code>.</li>
+    <li><strong>history.pushState breaks the back button</strong> — You must handle the <code>popstate</code> event to render the correct page.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now know the most useful browser APIs: LocalStorage، SessionStorage، Fetch، Geolocation، Clipboard، Notifications، History, and Online/Offline detection — plus the habit of feature-detecting every one of them. You built an offline notes app that saves itself. In the next lesson, you will learn async JavaScript — Promises and <code>async/await</code> — the modern way to handle everything from <code>fetch</code> to timers.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="js-lesson-18.html">← Lesson 18: Forms &amp;amp; Validation</a><a href="js-lesson-20.html">Lesson 20: Async JavaScript (Promises, async/await) →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- ==================== DEMO STYLES ==================== -->
+<style>
+.demo-box {
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 20px;
+  margin: 20px 0;
+}
+.demo-output {
+  font-family: system-ui, sans-serif;
+}
+.demo-btn {
+  padding: 8px 16px;
+  background: #1e40af;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.demo-btn:hover { background: #1d4ed8; }
+</style>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+
+<script>
+// ====== Copy button ======
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+
+// ====== highlight.js + live demos ======
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+
+  // --- Demo 1: persistent counter ---
+  const lsEl = document.getElementById('demo-ls-count');
+  const lsAdd = document.getElementById('demo-ls-add');
+  const lsReset = document.getElementById('demo-ls-reset');
+  if (lsEl) {
+    let count = Number(localStorage.getItem('demo-ls-count') || 0);
+    lsEl.textContent = count;
+    lsAdd.addEventListener('click', () => {
+      count++;
+      lsEl.textContent = count;
+      localStorage.setItem('demo-ls-count', count);
+    });
+    lsReset.addEventListener('click', () => {
+      count = 0;
+      lsEl.textContent = count;
+      localStorage.removeItem('demo-ls-count');
+    });
+  }
+
+  // --- Demo 2: fetch random user ---
+  const fetchBtn = document.getElementById('demo-fetch-btn');
+  const fetchOut = document.getElementById('demo-fetch-out');
+  if (fetchBtn) {
+    fetchBtn.addEventListener('click', async () => {
+      fetchOut.textContent = 'Loading...';
+      fetchOut.style.color = '#6b7280';
+      try {
+        const response = await fetch('https://randomuser.me/api/');
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const data = await response.json();
+        const user = data.results[0];
+        fetchOut.innerHTML = `
+          <strong>${user.name.first} ${user.name.last}</strong><br>
+          ${user.email}<br>
+          ${user.location.city}, ${user.location.country}
+        `;
+        fetchOut.style.color = '#111827';
+      } catch (err) {
+        fetchOut.textContent = 'Error: ' + err.message;
+        fetchOut.style.color = '#dc2626';
+      }
+    });
+  }
+
+  // --- Demo 3: geolocation ---
+  const geoBtn = document.getElementById('demo-geo-btn');
+  const geoOut = document.getElementById('demo-geo-out');
+  if (geoBtn) {
+    geoBtn.addEventListener('click', () => {
+      if (!('geolocation' in navigator)) {
+        geoOut.textContent = 'Geolocation is not supported.';
+        return;
+      }
+      geoOut.textContent = 'Requesting location...';
+      geoOut.style.color = '#6b7280';
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const { latitude, longitude, accuracy } = pos.coords;
+          geoOut.innerHTML = `
+            <strong>Latitude:</strong> ${latitude.toFixed(5)}<br>
+            <strong>Longitude:</strong> ${longitude.toFixed(5)}<br>
+            <strong>Accuracy:</strong> ${accuracy.toFixed(0)} meters
+          `;
+          geoOut.style.color = '#111827';
+        },
+        (err) => {
+          geoOut.textContent = 'Error: ' + err.message;
+          geoOut.style.color = '#dc2626';
+        }
+      );
+    });
+  }
+
+  // --- Demo 4: clipboard ---
+  const copyBtn = document.getElementById('demo-copy-btn');
+  const copyText = document.getElementById('demo-copy-text');
+  const copyStatus = document.getElementById('demo-copy-status');
+  if (copyBtn) {
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(copyText.textContent);
+        copyStatus.textContent = '✓ Copied!';
+        copyStatus.style.color = '#16a34a';
+        setTimeout(() => {
+          copyStatus.textContent = 'Click to copy';
+          copyStatus.style.color = '#6b7280';
+        }, 2000);
+      } catch (err) {
+        copyStatus.textContent = 'Copy failed — try manually';
+        copyStatus.style.color = '#dc2626';
+      }
+    });
+  }
+
+  // --- Demo 5: notifications ---
+  const notifyBtn = document.getElementById('demo-notify-btn');
+  const notifyPerm = document.getElementById('demo-notify-perm');
+  if (notifyBtn) {
+    if ('Notification' in window) {
+      notifyPerm.textContent = Notification.permission;
+    } else {
+      notifyPerm.textContent = 'not supported';
+    }
+    notifyBtn.addEventListener('click', async () => {
+      if (!('Notification' in window)) {
+        alert('Notifications are not supported in this browser.');
+        return;
+      }
+      const permission = await Notification.requestPermission();
+      notifyPerm.textContent = permission;
+      if (permission === 'granted') {
+        new Notification('Tech Learn', {
+          body: 'Thanks for enabling notifications!'
+        });
+      }
+    });
+  }
+
+  // --- Demo 6: online status ---
+  const onlineEl = document.getElementById('demo-online');
+  if (onlineEl) {
+    const update = () => {
+      onlineEl.textContent = navigator.onLine ? '🟢 Online' : '🔴 Offline';
+      onlineEl.style.color = navigator.onLine ? '#16a34a' : '#dc2626';
+    };
+    window.addEventListener('online', update);
+    window.addEventListener('offline', update);
+    update();
+  }
+
+  // --- Demo 7: notes app ---
+  const notesInput = document.getElementById('notes-input');
+  const notesAdd = document.getElementById('notes-add');
+  const notesList = document.getElementById('notes-list');
+  const notesEmpty = document.getElementById('notes-empty');
+
+  if (notesList) {
+    let notes = [];
+    try {
+      notes = JSON.parse(localStorage.getItem('demo-notes') || '[]');
+    } catch (e) { notes = []; }
+
+    function save() {
+      localStorage.setItem('demo-notes', JSON.stringify(notes));
+    }
+
+    function render() {
+      notesList.replaceChildren();
+      notesEmpty.style.display = notes.length ? 'none' : 'block';
+
+      notes.forEach((note, index) => {
+        const li = document.createElement('li');
+        li.style.cssText = `
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: 8px;
+          padding: 10px 12px;
+          background: white;
+          border: 1px solid #e5e7eb;
+          border-radius: 6px;
+          margin-bottom: 6px;
+        `;
+        const span = document.createElement('span');
+        span.textContent = note.text;
+        span.style.flex = '1';
+        const del = document.createElement('button');
+        del.textContent = '✕';
+        del.style.cssText = 'background: none; border: none; color: #dc2626; cursor: pointer;';
+        del.addEventListener('click', () => {
+          notes.splice(index, 1);
+          save();
+          render();
+        });
+        li.append(span, del);
+        notesList.appendChild(li);
+      });
+    }
+
+    function addNote() {
+      const text = notesInput.value.trim();
+      if (!text) return;
+      notes.push({ text, at: Date.now() });
+      notesInput.value = '';
+      notesInput.focus();
+      save();
+      render();
+    }
+
+    notesAdd.addEventListener('click', addNote);
+    notesInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') addNote();
+    });
+
+    render();
+  }
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 3: Operators &amp; Expressions – CodeSteps</title>
+<meta name="description" content="Learn JavaScript operators: arithmetic, assignment, comparison, logical, nullish coalescing, optional chaining, ternary and operator precedence.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#javascript">JavaScript</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 3: Operators &amp; Expressions</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>Operators &amp; Expressions</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Beginner</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor, any modern browser</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>Operators are the verbs of a programming language — they do things with values. Add two numbers, compare strings, check a condition, join booleans. <strong>Expressions</strong> are the combinations of values and operators that produce new values. Every line of useful JavaScript is built from these two things.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. What is an expression?</h3>
+      <p>An expression is any piece of code that produces a value.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">42                // expression → 42
+'hello'           // expression → "hello"
+2 + 3             // expression → 5
+'Hi, ' + 'Ali'    // expression → "Hi, Ali"
+10 &gt; 5            // expression → true
+x * y + z         // expression → a number
+isActive &amp;&amp; !isDeleted  // expression → a boolean</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Rule:</strong> if you can put it on the right side of <code>=</code>, it is an expression.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. Arithmetic operators</h3>
+      <table>
+        <thead>
+          <tr><th>Operator</th><th>Name</th><th>Example</th><th>Result</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>+</code></td><td>Addition</td><td><code>5 + 3</code></td><td><code>8</code></td></tr>
+          <tr><td><code>-</code></td><td>Subtraction</td><td><code>5 - 3</code></td><td><code>2</code></td></tr>
+          <tr><td><code>*</code></td><td>Multiplication</td><td><code>5 * 3</code></td><td><code>15</code></td></tr>
+          <tr><td><code>/</code></td><td>Division</td><td><code>10 / 4</code></td><td><code>2.5</code></td></tr>
+          <tr><td><code>%</code></td><td>Remainder (modulo)</td><td><code>10 % 3</code></td><td><code>1</code></td></tr>
+          <tr><td><code>**</code></td><td>Exponent</td><td><code>2 ** 3</code></td><td><code>8</code></td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">console.log(10 % 2);     // 0
+console.log(10 % 3);     // 1  ← useful for even/odd checks
+console.log(2 ** 10);    // 1024
+console.log(-5 + 3);     // -2
+
+// Unary plus / minus
+console.log(+'42');      // 42 — converts string to number
+console.log(-'42');      // -42</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Modulo trick:</strong> <code>n % 2 === 0</code> tells you if <code>n</code> is even. It is used everywhere — pagination، striping tables, loops.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>3. The + operator does double duty</h3>
+      <p><code>+</code> adds numbers but <strong>concatenates strings</strong>. If one side is a string, everything becomes a string.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">console.log(5 + 3);           // 8     (both numbers)
+console.log('5' + 3);         // "53"  (string wins)
+console.log(5 + '3');         // "53"
+console.log('5' + '3');       // "53"
+console.log(1 + 2 + '3');     // "33"  (1+2=3, then "3"+"3")
+console.log('1' + 2 + 3);     // "123" (all strings after the first)
+console.log(true + 1);        // 2     (true becomes 1)
+console.log(false + 1);       // 1
+console.log(null + 1);        // 1     (null becomes 0)
+console.log(undefined + 1);   // NaN   (undefined becomes NaN)</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Always use <code>Number()</code></strong> when adding values that might be strings. <code>Number('5') + 3 = 8</code>.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. Assignment operators</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">let x = 10;
+
+// Simple assignment
+x = 20;
+
+// Compound assignment
+x += 5;    // same as x = x + 5   → 25
+x -= 3;    // same as x = x - 3   → 22
+x *= 2;    // same as x = x * 2   → 44
+x /= 4;    // same as x = x / 4   → 11
+x %= 3;    // same as x = x % 3   → 2
+x **= 3;   // same as x = x ** 3  → 8</code></pre>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Operator</th><th>Meaning</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>=</code></td><td>Assign</td></tr>
+          <tr><td><code>+=</code></td><td>Add and assign</td></tr>
+          <tr><td><code>-=</code></td><td>Subtract and assign</td></tr>
+          <tr><td><code>*=</code></td><td>Multiply and assign</td></tr>
+          <tr><td><code>/=</code></td><td>Divide and assign</td></tr>
+          <tr><td><code>%=</code></td><td>Modulo and assign</td></tr>
+          <tr><td><code>**=</code></td><td>Exponent and assign</td></tr>
+          <tr><td><code>&amp;&amp;=</code></td><td>Logical AND and assign (ES2021)</td></tr>
+          <tr><td><code>||=</code></td><td>Logical OR and assign (ES2021)</td></tr>
+          <tr><td><code>??=</code></td><td>Nullish coalescing and assign (ES2021)</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">let a = null;
+a ??= 'default';
+console.log(a);   // "default"
+
+let b = 0;
+b ||= 5;
+console.log(b);   // 5
+
+let c = 1;
+c &amp;&amp;= 10;
+console.log(c);   // 10</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>5. Comparison operators</h3>
+      <table>
+        <thead>
+          <tr><th>Operator</th><th>Meaning</th><th>Example</th><th>Result</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>==</code></td><td>Loose equality</td><td><code>'5' == 5</code></td><td><code>true</code></td></tr>
+          <tr><td><code>===</code></td><td>Strict equality</td><td><code>'5' === 5</code></td><td><code>false</code></td></tr>
+          <tr><td><code>!=</code></td><td>Loose inequality</td><td><code>'5' != 5</code></td><td><code>false</code></td></tr>
+          <tr><td><code>!==</code></td><td>Strict inequality</td><td><code>'5' !== 5</code></td><td><code>true</code></td></tr>
+          <tr><td><code>&gt;</code></td><td>Greater than</td><td><code>5 &gt; 3</code></td><td><code>true</code></td></tr>
+          <tr><td><code>&lt;</code></td><td>Less than</td><td><code>5 &lt; 3</code></td><td><code>false</code></td></tr>
+          <tr><td><code>&gt;=</code></td><td>Greater or equal</td><td><code>5 &gt;= 5</code></td><td><code>true</code></td></tr>
+          <tr><td><code>&lt;=</code></td><td>Less or equal</td><td><code>5 &lt;= 3</code></td><td><code>false</code></td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// ✅ Always use === and !==
+console.log(1 === 1);        // true
+console.log(1 === '1');      // false
+console.log(true === 1);     // false
+console.log(null === null);  // true
+
+// ❌ Avoid == and !=
+console.log(1 == '1');       // true  (type coercion!)
+console.log(0 == false);     // true
+console.log('' == false);    // true
+console.log(null == undefined); // true
+console.log(NaN == NaN);     // false — NaN is never equal to itself</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Rule:</strong> always use <code>===</code> and <code>!==</code>. Loose equality performs surprising type conversions that cause real bugs.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>6. Comparing strings</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Alphabetical (based on Unicode values)
+console.log('apple' &lt; 'banana');   // true
+console.log('apple' === 'apple');  // true
+console.log('Apple' === 'apple');  // false — case-sensitive
+console.log('a' &lt; 'A');            // false — lowercase has higher code
+
+// Locale-aware comparison
+console.log('a'.localeCompare('b'));   // -1
+console.log('b'.localeCompare('a'));   // 1
+console.log('a'.localeCompare('a'));   // 0</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>7. Logical operators</h3>
+      <table>
+        <thead>
+          <tr><th>Operator</th><th>Name</th><th>Returns true when...</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>&amp;&amp;</code></td><td>AND</td><td>both sides are truthy</td></tr>
+          <tr><td><code>||</code></td><td>OR</td><td>at least one side is truthy</td></tr>
+          <tr><td><code>!</code></td><td>NOT</td><td>the value is falsy</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// AND — both must be truthy
+console.log(true &amp;&amp; true);     // true
+console.log(true &amp;&amp; false);    // false
+console.log(1 &amp;&amp; 'hello');     // "hello"  (returns the last truthy)
+console.log(0 &amp;&amp; 'hello');     // 0        (returns the first falsy)
+
+// OR — at least one truthy
+console.log(false || true);     // true
+console.log(false || false);    // false
+console.log('' || 'default');   // "default"
+console.log('hi' || 'default'); // "hi"
+
+// NOT — inverts
+console.log(!true);             // false
+console.log(!0);                // true
+console.log(!'');               // true
+console.log(!!'hello');         // true — double negation to force boolean</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Important:</strong> <code>&amp;&amp;</code> and <code>||</code> return one of the <em>operands</em>, not just <code>true</code>/<code>false</code>. This is used everywhere in real code.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. Short-circuit evaluation</h3>
+      <p>JavaScript stops evaluating as soon as the result is known.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// &amp;&amp; stops at the first falsy value
+function log(x) {
+  console.log('called');
+  return x;
+}
+
+false &amp;&amp; log('never');   // log() is never called
+true  &amp;&amp; log('runs');    // "called" then "runs"
+
+// || stops at the first truthy value
+true  || log('never');    // log() is never called
+false || log('runs');     // "called" then "runs"
+
+// Common pattern — provide a default value
+function greet(name) {
+  name = name || 'Guest';
+  console.log(`Hello, ${name}`);
+}
+greet('Ali');    // "Hello, Ali"
+greet();         // "Hello, Guest"</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Watch out:</strong> <code>name || 'Guest'</code> uses "Guest" for any falsy value — including <code>0</code>، <code>''</code>، <code>false</code>. Use <code>??</code> instead when you only want to replace <code>null</code>/<code>undefined</code>.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>9. Nullish coalescing ??</h3>
+      <p><code>??</code> returns the right-hand side only if the left is <code>null</code> or <code>undefined</code>.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// ?? vs ||
+console.log(0 || 'default');    // "default"  ← 0 is falsy
+console.log(0 ?? 'default');    // 0          ← 0 is a valid value
+
+console.log('' || 'default');   // "default"
+console.log('' ?? 'default');   // ""
+
+console.log(null ?? 'default');      // "default"
+console.log(undefined ?? 'default'); // "default"
+console.log(false ?? 'default');     // false</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Rule of thumb:</strong> use <code>??</code> when 0، ""، or false are valid values. Use <code>||</code> when any falsy value should be replaced.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>10. Optional chaining ?.</h3>
+      <p>Safely access properties on objects that might be <code>null</code> or <code>undefined</code> — no more "cannot read property of undefined".</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const user = {
+  name: 'Ali',
+  address: {
+    city: 'Karachi'
+  }
+};
+
+// ❌ Crashes if address is missing
+// console.log(user.address.zip.code);
+
+// ✅ Safe — returns undefined if any link is missing
+console.log(user.address?.zip?.code);   // undefined
+console.log(user.contact?.email);       // undefined
+
+// Works with methods too
+user.getName?.();   // only calls if getName exists
+
+// Works with arrays
+const arr = null;
+console.log(arr?.[0]);   // undefined</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Combine with ?? for safe defaults
+const street = user.address?.street ?? 'unknown street';
+console.log(street);   // "unknown street"</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>11. The ternary operator</h3>
+      <p>The only three-operand operator in JavaScript — a compact <code>if/else</code>.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// condition ? valueIfTrue : valueIfFalse
+const age = 20;
+const status = age &gt;= 18 ? 'adult' : 'minor';
+console.log(status);   // "adult"
+
+// Nested — harder to read
+const price = 150;
+const tier = price &lt; 100 ? 'cheap'
+            : price &lt; 500 ? 'mid'
+            : 'expensive';
+console.log(tier);   // "mid"
+
+// Good use: set a value
+const greeting = isLoggedIn ? 'Welcome back!' : 'Please log in';
+
+// Bad use: side effects (use if/else instead)
+// isLoggedIn ? doLogin() : doLogout();</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Keep ternaries simple.</strong> If it needs nesting or side effects, use <code>if / else</code> instead.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>12. The comma and grouping operators</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Comma — evaluate multiple expressions, return the last
+const x = (1 + 2, 3 + 4);   // x = 7
+console.log(x);
+
+// Grouping — override precedence
+const result1 = 2 + 3 * 4;      // 14 (multiplication first)
+const result2 = (2 + 3) * 4;    // 20 (parentheses first)
+console.log(result1, result2);</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>13. Typeof and instanceof</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// typeof — returns a string describing the type
+console.log(typeof 42);            // "number"
+console.log(typeof 'hello');       // "string"
+console.log(typeof true);          // "boolean"
+console.log(typeof undefined);     // "undefined"
+console.log(typeof null);          // "object"  (bug)
+console.log(typeof {});            // "object"
+console.log(typeof []);            // "object"  (arrays are objects)
+console.log(typeof function(){});  // "function"
+console.log(typeof Symbol('id'));  // "symbol"
+console.log(typeof 42n);           // "bigint"
+
+// instanceof — tests the prototype chain (for objects)
+console.log([] instanceof Array);      // true
+console.log({} instanceof Object);     // true
+console.log(new Date() instanceof Date); // true
+console.log('str' instanceof String);  // false (primitive, not object)</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>14. The delete and in operators</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const user = {
+  name: 'Ali',
+  age: 25
+};
+
+// in — check if a property exists
+console.log('name' in user);     // true
+console.log('email' in user);    // false
+
+// delete — remove a property from an object
+delete user.age;
+console.log(user);                // { name: 'Ali' }
+console.log('age' in user);       // false
+
+// delete does NOT work on variables
+let x = 5;
+// delete x;   // ← this is not allowed</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>15. Operator precedence</h3>
+      <p>When multiple operators appear in one expression, JavaScript evaluates them in a defined order. The most important levels:</p>
+      <table>
+        <thead>
+          <tr><th>Precedence</th><th>Operators</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Highest</td><td><code>()</code> grouping</td></tr>
+          <tr><td></td><td><code>! ++ --</code> unary</td></tr>
+          <tr><td></td><td><code>**</code></td></tr>
+          <tr><td></td><td><code>* / %</code></td></tr>
+          <tr><td></td><td><code>+ -</code></td></tr>
+          <tr><td></td><td><code>&lt; &gt; &lt;= &gt;=</code></td></tr>
+          <tr><td></td><td><code>== === != !==</code></td></tr>
+          <tr><td></td><td><code>&amp;&amp;</code></td></tr>
+          <tr><td></td><td><code>||</code></td></tr>
+          <tr><td></td><td><code>??</code></td></tr>
+          <tr><td></td><td><code>? :</code> ternary</td></tr>
+          <tr><td>Lowest</td><td><code>=</code> assignment، <code>,</code></td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">console.log(2 + 3 * 4);       // 14 — * before +
+console.log((2 + 3) * 4);     // 20 — parentheses override
+console.log(2 ** 3 ** 2);     // 512 — right-to-left for **
+console.log(10 - 5 - 2);      // 3 — left-to-right for -
+console.log(!true &amp;&amp; false);  // false — ! first, then &amp;&amp;
+console.log(true || false &amp;&amp; true); // true — &amp;&amp; before ||</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Rule of thumb:</strong> when in doubt, add parentheses. Readability beats cleverness every time.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>16. Increment and decrement</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">let x = 5;
+console.log(x++);   // 5 — returns, then increments
+console.log(x);     // 6
+console.log(++x);   // 7 — increments, then returns
+console.log(x);     // 7
+
+let y = 10;
+console.log(y--);   // 10
+console.log(--y);   // 8</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Best practice:</strong> avoid <code>++</code>/<code>--</code> inside larger expressions. Write <code>x = x + 1</code> or keep them on their own line.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>17. Complete example — safe calculator</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">function calculate(a, b, op) {
+  // Convert to numbers safely
+  const numA = Number(a);
+  const numB = Number(b);
+
+  // Check validity
+  if (Number.isNaN(numA) || Number.isNaN(numB)) {
+    return 'Invalid numbers';
+  }
+
+  // Choose the operation
+  switch (op) {
+    case '+': return numA + numB;
+    case '-': return numA - numB;
+    case '*': return numA * numB;
+    case '/':
+      return numB === 0 ? 'Cannot divide by zero' : numA / numB;
+    case '%': return numA % numB;
+    case '**': return numA ** numB;
+    default: return 'Unknown operator';
+  }
+}
+
+console.log(calculate('10', '3', '+'));   // 13
+console.log(calculate(10, 0, '/'));       // "Cannot divide by zero"
+console.log(calculate('abc', 3, '+'));    // "Invalid numbers"
+console.log(calculate(2, 10, '**'));      // 1024</code></pre>
+      </div>
+      <p>Notice how every operator we covered fits together: arithmetic، strict comparison، logical short-circuit، ternary، template literals — plus <code>Number()</code> for safety.</p>
+    </li>
+
+    <li>
+      <h3>18. Best practices</h3>
+      <ul>
+        <li>✅ Use <code>===</code> and <code>!==</code> — never <code>==</code> / <code>!=</code>.</li>
+        <li>✅ Use <code>Number()</code>، <code>String()</code>، <code>Boolean()</code> for explicit conversions.</li>
+        <li>✅ Use <code>??</code> when 0، ""، or false are valid values.</li>
+        <li>✅ Use <code>?.</code> for optional properties — it prevents many crashes.</li>
+        <li>✅ Prefer <code>&amp;&amp;</code>، <code>||</code>، <code>??</code> as value selectors over <code>if</code> blocks for simple cases.</li>
+        <li>✅ Use parentheses when the expression mixes several operators.</li>
+        <li>✅ Keep ternaries simple — one level deep.</li>
+        <li>✅ Do not use <code>++</code> / <code>--</code> inside larger expressions.</li>
+        <li>✅ Remember: <code>NaN</code> is not equal to itself; use <code>Number.isNaN()</code> to check.</li>
+        <li>✅ Test with the console — every operator is a one-second experiment.</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>Numbers concatenate instead of adding</strong> — One operand is a string. Convert with <code>Number()</code>.</li>
+    <li><strong><code>0.1 + 0.2 !== 0.3</code></strong> — Floating-point precision. Round with <code>.toFixed(2)</code> or use integer math.</li>
+    <li><strong>"Cannot read property of undefined"</strong> — Add <code>?.</code> to guard the access: <code>obj?.prop?.nested</code>.</li>
+    <li><strong>Value is <code>NaN</code></strong> — An arithmetic operation failed. Check for <code>Number.isNaN()</code> and validate inputs.</li>
+    <li><strong><code>0 || 'default'</code> returns "default"</strong> — <code>||</code> treats <code>0</code> as falsy. Use <code>0 ?? 'default'</code> instead.</li>
+    <li><strong>Unexpected <code>true</code> or <code>false</code></strong> — You used <code>==</code> and JavaScript coerced types. Switch to <code>===</code>.</li>
+    <li><strong>Grouped expressions still wrong</strong> — Check operator precedence. Add more parentheses.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now know every operator you will use daily: arithmetic، assignment، comparison، logical، nullish coalescing، optional chaining، ternary، and how they combine into expressions. You know the crucial difference between <code>==</code> and <code>===</code>، the safety of <code>??</code> and <code>?.</code>، and how short-circuit evaluation works. In the next lesson, you will learn about control flow — <code>if</code>، <code>else</code>، <code>switch</code>، and the logic that decides what your program does.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="js-lesson-2.html">← Lesson 2: Variables &amp;amp; Data Types</a><a href="js-lesson-4.html">Lesson 4: Control Flow (if, switch) →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

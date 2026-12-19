@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 21: ES6+ Features (Modules &amp; Classes) – CodeSteps</title>
+<meta name="description" content="Learn JavaScript ES6+ features: classes, inheritance, static methods, private fields, ES modules with import/export and modern syntax.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#javascript">JavaScript</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 21: ES6+ Features (Modules &amp; Classes)</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>Modern JavaScript Features</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Advanced</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor, any modern browser</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>ES6 (2015) was the biggest update to JavaScript ever — it introduced classes، modules، arrow functions، template literals, and more. Later versions kept adding features. This lesson covers the two biggest: <strong>classes</strong> for organizing code with objects, and <strong>modules</strong> for splitting it into files. These are the tools behind every modern JavaScript project.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. Classes — the modern way to create objects</h3>
+      <p>A <strong>class</strong> is a blueprint for creating objects. It replaces the older constructor function + prototype pattern with cleaner syntax.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">class User {
+  constructor(name, age) {
+    this.name = name;
+    this.age = age;
+  }
+
+  greet() {
+    return `Hi, I am ${this.name}`;
+  }
+
+  isAdult() {
+    return this.age &gt;= 18;
+  }
+}
+
+// Create an instance with `new`
+const ali = new User('Ali', 25);
+console.log(ali.name);        // "Ali"
+console.log(ali.greet());     // "Hi, I am Ali"
+console.log(ali.isAdult());   // true</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>What classes actually are:</strong> a cleaner syntax over JavaScript's prototype system. Under the hood, methods live on the class's prototype, shared by all instances.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. Constructor, methods, and <code>this</code></h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">class Counter {
+  constructor(start = 0) {
+    this.value = start;
+  }
+
+  increment() {
+    this.value++;
+    return this;   // return this for chaining
+  }
+
+  decrement() {
+    this.value--;
+    return this;
+  }
+
+  reset() {
+    this.value = 0;
+    return this;
+  }
+
+  get current() {
+    return this.value;
+  }
+}
+
+const c = new Counter(10);
+c.increment().increment().decrement();
+console.log(c.current);   // 11
+
+// ❌ Do not forget `new`
+// const bad = Counter();  // TypeError: Class constructor cannot be invoked without 'new'</code></pre>
+      </div>
+      <ul>
+        <li><code>constructor</code> runs automatically when you call <code>new</code>.</li>
+        <li>Methods are defined on the class body — no <code>function</code> keyword, no commas.</li>
+        <li><code>this</code> refers to the instance being created or used.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>3. Getters and setters</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">class Temperature {
+  constructor(celsius) {
+    this._celsius = celsius;   // convention: underscore = "internal"
+  }
+
+  // Getter — accessed like a property
+  get celsius() {
+    return this._celsius;
+  }
+
+  set celsius(value) {
+    if (value &lt; -273.15) {
+      throw new Error('Below absolute zero!');
+    }
+    this._celsius = value;
+  }
+
+  get fahrenheit() {
+    return this._celsius * 9 / 5 + 32;
+  }
+
+  set fahrenheit(value) {
+    this._celsius = (value - 32) * 5 / 9;
+  }
+}
+
+const t = new Temperature(25);
+console.log(t.celsius);      // 25     — calls get celsius
+console.log(t.fahrenheit);   // 77     — computed on access
+
+t.fahrenheit = 100;          // calls set fahrenheit
+console.log(t.celsius);      // 37.78
+
+// t.celsius = -300;         // Throws: Below absolute zero!</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Getters and setters look like properties</strong> but run code. Perfect for computed values and validation without changing the API.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. Static methods and properties</h3>
+      <p>Static members belong to the class itself, not to instances.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">class MathUtils {
+  static PI = 3.14159;              // static property
+
+  static square(n) {                // static method
+    return n * n;
+  }
+
+  static isEven(n) {
+    return n % 2 === 0;
+  }
+}
+
+// Called on the class, not on instances
+console.log(MathUtils.PI);            // 3.14159
+console.log(MathUtils.square(5));     // 25
+console.log(MathUtils.isEven(4));     // true
+
+// ✅ Real-world static — factory methods
+class User {
+  constructor(name) {
+    this.name = name;
+  }
+
+  static fromJSON(json) {
+    const obj = JSON.parse(json);
+    return new User(obj.name);
+  }
+}
+
+const u = User.fromJSON('{"name":"Ali"}');
+console.log(u.name);                  // "Ali"</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>5. Private fields with #</h3>
+      <p>Real privacy — inaccessible from outside the class.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">class BankAccount {
+  #balance;              // private field — must be declared
+  #owner;
+
+  constructor(owner, balance = 0) {
+    this.#owner = owner;
+    this.#balance = balance;
+  }
+
+  deposit(amount) {
+    if (amount &lt;= 0) throw new Error('Deposit must be positive');
+    this.#balance += amount;
+    return this.#balance;
+  }
+
+  withdraw(amount) {
+    if (amount &gt; this.#balance) throw new Error('Insufficient funds');
+    this.#balance -= amount;
+    return this.#balance;
+  }
+
+  get balance() {
+    return this.#balance;
+  }
+
+  static #validate(x) {   // private static method
+    return typeof x === 'number';
+  }
+}
+
+const account = new BankAccount('Ali', 100);
+
+account.deposit(50);
+console.log(account.balance);        // 150
+
+account.withdraw(30);
+console.log(account.balance);        // 120
+
+// console.log(account.#balance);     // SyntaxError — private!</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Private fields start with <code>#</code></strong> and must be declared at the top of the class body. They are truly inaccessible — even from subclasses. Use them for state you do not want users to touch.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>6. Inheritance with extends and super</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">class Animal {
+  constructor(name) {
+    this.name = name;
+  }
+
+  speak() {
+    return `${this.name} makes a sound.`;
+  }
+
+  describe() {
+    return `I am ${this.name}.`;
+  }
+}
+
+class Dog extends Animal {
+  constructor(name, breed) {
+    super(name);         // ✅ call the parent constructor first
+    this.breed = breed;
+  }
+
+  speak() {
+    // Override the parent method
+    return `${this.name} barks.`;
+  }
+
+  fetch() {
+    return `${this.name} fetches the ball.`;
+  }
+}
+
+class Cat extends Animal {
+  speak() {
+    return `${this.name} meows.`;
+  }
+}
+
+const d = new Dog('Rex', 'Labrador');
+console.log(d.speak());       // "Rex barks."
+console.log(d.describe());    // "I am Rex." — inherited from Animal
+console.log(d.fetch());       // "Rex fetches the ball."
+console.log(d instanceof Animal);   // true
+console.log(d instanceof Dog);      // true
+
+const c = new Cat('Whiskers');
+console.log(c.speak());       // "Whiskers meows."</code></pre>
+      </div>
+      <ul>
+        <li><code>extends</code> — inherit from another class.</li>
+        <li><code>super()</code> — call the parent constructor (must be called first).</li>
+        <li><code>super.method()</code> — call the parent's version of a method.</li>
+        <li><code>instanceof</code> — checks the full inheritance chain.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>7. Using <code>super</code> for method override</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">class Logger {
+  log(message) {
+    return `[LOG] ${message}`;
+  }
+}
+
+class TimestampLogger extends Logger {
+  log(message) {
+    // Extend the parent behavior
+    const base = super.log(message);
+    return `${new Date().toISOString()} ${base}`;
+  }
+}
+
+const log = new TimestampLogger();
+console.log(log.log('Hello'));
+// "2026-01-15T10:30:00.000Z [LOG] Hello"</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. Classes as blueprints — a real example</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">class Task {
+  #id;
+  #createdAt;
+  #done = false;
+
+  constructor(title) {
+    this.#id = crypto.randomUUID();
+    this.#createdAt = new Date();
+    this.title = title;
+  }
+
+  get id() { return this.#id; }
+  get createdAt() { return this.#createdAt; }
+  get done() { return this.#done; }
+
+  complete() {
+    this.#done = true;
+    return this;
+  }
+
+  toggle() {
+    this.#done = !this.#done;
+    return this;
+  }
+
+  toJSON() {
+    return {
+      id: this.#id,
+      title: this.title,
+      done: this.#done,
+      createdAt: this.#createdAt.toISOString()
+    };
+  }
+}
+
+class TaskList {
+  #tasks = [];
+
+  add(title) {
+    const task = new Task(title);
+    this.#tasks.push(task);
+    return task;
+  }
+
+  get all() {
+    return [...this.#tasks];   // return a copy — do not expose internal array
+  }
+
+  get completed() {
+    return this.#tasks.filter(t =&gt; t.done);
+  }
+
+  get pending() {
+    return this.#tasks.filter(t =&gt; !t.done);
+  }
+
+  get count() {
+    return this.#tasks.length;
+  }
+}
+
+const list = new TaskList();
+list.add('Learn classes');
+list.add('Write code');
+list.add('Take a break');
+list.all[1].complete();
+
+console.log('Total:', list.count);
+console.log('Completed:', list.completed.length);
+console.log('Pending:', list.pending.length);
+console.log(list.all.map(t =&gt; t.title));</code></pre>
+      </div>
+      <p>Notice the pattern: private fields for internal state، public getters for reading، methods for actions. This is clean object-oriented design in modern JavaScript.</p>
+    </li>
+
+    <li>
+      <h3>9. ES Modules — splitting code into files</h3>
+      <p>Before modules، every script shared one global scope — one variable name clash broke everything. Modules give each file its own scope and a way to share selectively.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!-- Use type="module" --&gt;
+&lt;script type="module" src="app.js"&gt;&lt;/script&gt;</code></pre>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Feature</th><th>Classic scripts</th><th>Modules</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Scope</td><td>Global</td><td>File-scoped</td></tr>
+          <tr><td>Sharing</td><td>Everything is global</td><td>Explicit via import/export</td></tr>
+          <tr><td>Load order</td><td>Manual</td><td>Handled by the browser</td></tr>
+          <tr><td>Deferred by default</td><td>No</td><td>✅ Yes</td></tr>
+          <tr><td>Strict mode</td><td>No</td><td>✅ Always</td></tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <p><strong>Modules are always strict and always deferred.</strong> They run after the page has parsed and never pollute the global scope.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>10. export — sharing from a module</h3>
+      <p><strong>math.js</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Named exports — one per name
+export const PI = 3.14159;
+
+export function add(a, b) {
+  return a + b;
+}
+
+export function multiply(a, b) {
+  return a * b;
+}
+
+export class Calculator {
+  square(n) { return n * n; }
+}
+
+// Or export a list at the end
+// export { PI, add, multiply, Calculator };
+
+// Default export — one per module
+const greet = name =&gt; `Hello, ${name}`;
+export default greet;</code></pre>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Type</th><th>Per module</th><th>Import syntax</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Named export</td><td>Many</td><td><code>import { add } from './math.js'</code></td></tr>
+          <tr><td>Default export</td><td>One</td><td><code>import greet from './math.js'</code></td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>11. import — using another module</h3>
+      <p><strong>app.js</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Named imports — must match the exported names
+import { add, multiply, PI } from './math.js';
+
+console.log(add(2, 3));            // 5
+console.log(multiply(4, 5));       // 20
+console.log(PI);                   // 3.14159
+
+// Rename with `as`
+import { add as sum } from './math.js';
+console.log(sum(1, 2));            // 3
+
+// Import everything as an object
+import * as math from './math.js';
+console.log(math.add(1, 2));       // 3
+console.log(math.PI);              // 3.14159
+
+// Default import — any name works
+import greet from './math.js';
+console.log(greet('Ali'));         // "Hello, Ali"
+
+// Mix default + named
+import greet, { add as addNums } from './math.js';</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Always include the file extension</strong> (<code>./math.js</code>) in native ES modules. Node.js used to require extension-less paths, but browsers require the <code>.js</code>.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>12. Live demo — import a module in the browser</h3>
+      <p>Try the button — a module is imported dynamically and used.</p>
+      <div class="demo-box">
+        <div class="demo-output">
+          <button id="demo-module-btn" class="demo-btn">Run module demo</button>
+          <pre id="demo-module-out" style="margin-top: 12px; padding: 12px; background: white; border: 1px solid #e5e7eb; border-radius: 6px; font-size: 13px; min-height: 60px;">Ready.</pre>
+        </div>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Dynamically import a module at runtime
+const btn = document.getElementById('demo-module-btn');
+const out = document.getElementById('demo-module-out');
+
+btn.addEventListener('click', async () =&gt; {
+  // Import the built-in "module" (a real ES module) — just for demo
+  const stats = await import('/demo-stats-module.js');
+  out.textContent = stats.summary([85, 92, 78, 91, 88]);
+});</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// /demo-stats-module.js
+export function average(nums) {
+  return nums.reduce((a, b) =&gt; a + b, 0) / nums.length;
+}
+
+export function max(nums) {
+  return Math.max(...nums);
+}
+
+export function min(nums) {
+  return Math.min(...nums);
+}
+
+export function summary(nums) {
+  return `Avg: ${average(nums).toFixed(1)}، Min: ${min(nums)}، Max: ${max(nums)}`;
+}</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Dynamic import</strong> — <code>await import('./file.js')</code> — loads a module at runtime. Perfect for lazy-loading code that is only needed later.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>13. Organizing a real project with modules</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-plaintext">src/
+├── index.html
+├── main.js             ← entry point
+├── modules/
+│   ├── storage.js      ← LocalStorage wrapper
+│   ├── api.js          ← fetch helpers
+│   ├── ui.js           ← DOM rendering
+│   └── state.js        ← app state + logic
+└── utils/
+    ├── format.js       ← dates, currency
+    └── validation.js   ← form validation</code></pre>
+      </div>
+
+      <p><strong>modules/storage.js</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">export function save(key, value) {
+  localStorage.setItem(key, JSON.stringify(value));
+}
+
+export function load(key, fallback = null) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+export function remove(key) {
+  localStorage.removeItem(key);
+}</code></pre>
+      </div>
+
+      <p><strong>modules/api.js</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">export async function fetchJSON(url, options = {}) {
+  const res = await fetch(url, options);
+
+  if (!res.ok) {
+    throw new Error(`HTTP ${res.status}`);
+  }
+
+  return res.json();
+}
+
+export function createUserAPI(baseURL) {
+  return {
+    list: () =&gt; fetchJSON(`${baseURL}/users`),
+    get: (id) =&gt; fetchJSON(`${baseURL}/users/${id}`),
+    create: (data) =&gt; fetchJSON(`${baseURL}/users`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    })
+  };
+}</code></pre>
+      </div>
+
+      <p><strong>main.js</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">import { save, load } from './modules/storage.js';
+import { createUserAPI } from './modules/api.js';
+
+const api = createUserAPI('https://jsonplaceholder.typicode.com');
+
+async function init() {
+  const cached = load('users');
+  if (cached) {
+    console.log('From cache:', cached.length);
+  }
+
+  try {
+    const users = await api.list();
+    save('users', users);
+    console.log('Fetched:', users.length);
+  } catch (err) {
+    console.error('Failed:', err);
+  }
+}
+
+init();</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>14. All ES6+ features quick reference</h3>
+      <table>
+        <thead>
+          <tr><th>Feature</th><th>Introduced</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>let</code> / <code>const</code></td><td>ES6 (2015)</td><td>✅ Standard</td></tr>
+          <tr><td>Arrow functions</td><td>ES6</td><td>✅ Standard</td></tr>
+          <tr><td>Template literals</td><td>ES6</td><td>✅ Standard</td></tr>
+          <tr><td>Destructuring</td><td>ES6</td><td>✅ Standard</td></tr>
+          <tr><td>Spread / rest</td><td>ES6</td><td>✅ Standard</td></tr>
+          <tr><td>Classes</td><td>ES6</td><td>✅ Standard</td></tr>
+          <tr><td>ES modules</td><td>ES6</td><td>✅ Standard</td></tr>
+          <tr><td>Promises</td><td>ES6</td><td>✅ Standard</td></tr>
+          <tr><td>Default parameters</td><td>ES6</td><td>✅ Standard</td></tr>
+          <tr><td>Async / await</td><td>ES2017</td><td>✅ Standard</td></tr>
+          <tr><td>Optional chaining <code>?.</code></td><td>ES2020</td><td>✅ Standard</td></tr>
+          <tr><td>Nullish coalescing <code>??</code></td><td>ES2020</td><td>✅ Standard</td></tr>
+          <tr><td>BigInt</td><td>ES2020</td><td>✅ Standard</td></tr>
+          <tr><td>Private class fields <code>#</code></td><td>ES2022</td><td>✅ Standard</td></tr>
+          <tr><td>Top-level await</td><td>ES2022</td><td>✅ Standard</td></tr>
+          <tr><td><code>Array.at()</code>، <code>Object.hasOwn()</code></td><td>ES2022</td><td>✅ Standard</td></tr>
+          <tr><td><code>toSorted()</code>، <code>toReversed()</code></td><td>ES2023</td><td>✅ Standard</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>15. Best practices</h3>
+      <ul>
+        <li>✅ Use classes for complex stateful objects with behavior.</li>
+        <li>✅ Use plain objects for simple data — do not over-engineer.</li>
+        <li>✅ Use private fields (<code>#</code>) for internal state.</li>
+        <li>✅ Use static methods for utilities that belong to the class.</li>
+        <li>✅ Call <code>super()</code> before using <code>this</code> in a subclass constructor.</li>
+        <li>✅ Use ES modules — one file per concern.</li>
+        <li>✅ Prefer named exports over defaults for better tooling and refactoring.</li>
+        <li>✅ Use dynamic import for lazy-loaded code.</li>
+        <li>✅ Remember: modules are always strict and deferred.</li>
+        <li>✅ Use a bundler (Vite، Parcel) in production to combine modules into fewer files.</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>"Class constructor cannot be invoked without new"</strong> — You forgot <code>new</code> when creating the instance.</li>
+    <li><strong>"Cannot access '#x' before initialization"</strong> — Private fields must be declared at the top of the class body.</li>
+    <li><strong>super() must be called before accessing this</strong> — In a subclass constructor, always call <code>super()</code> first.</li>
+    <li><strong>Cannot find module (import fails)</strong> — Check the path and extension (<code>./file.js</code>). In the browser, paths must be relative or absolute URLs.</li>
+    <li><strong>Import used outside a module</strong> — The script tag needs <code>type="module"</code>.</li>
+    <li><strong>CORS error loading a module</strong> — Modules must be served over HTTPS or localhost — not <code>file://</code>. Run a local server.</li>
+    <li><strong>Class method lost <code>this</code> in a callback</strong> — Use a class field arrow: <code>handleClick = () =&gt; {}</code>.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now know classes — constructors، methods، getters، setters، static members، private fields، inheritance with <code>extends</code>، and <code>super</code>. You also know ES modules — <code>export</code>، <code>import</code>، default vs named، dynamic imports, and how to organize a real project into files. These two features are what modern JavaScript codebases are built on. In the next lesson, you will learn about error handling — how to catch, throw, and manage errors gracefully.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="js-lesson-20.html">← Lesson 20: Async JavaScript (Promises, async/await)</a><a href="js-lesson-22.html">Lesson 22: Error Handling →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- ==================== DEMO STYLES ==================== -->
+<style>
+.demo-box {
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 20px;
+  margin: 20px 0;
+}
+.demo-output {
+  font-family: system-ui, sans-serif;
+}
+.demo-btn {
+  padding: 8px 16px;
+  background: #1e40af;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.demo-btn:hover { background: #1d4ed8; }
+</style>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/plaintext.min.js"></script>
+
+<script>
+// ====== Copy button ======
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+
+// ====== highlight.js + live demos ======
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+
+  // --- Live demo: module (simulated with a Blob URL) ---
+  const moduleBtn = document.getElementById('demo-module-btn');
+  const moduleOut = document.getElementById('demo-module-out');
+  if (moduleBtn) {
+    const moduleCode = `
+      export function average(nums) {
+        return nums.reduce((a, b) => a + b, 0) / nums.length;
+      }
+
+      export function max(nums) { return Math.max(...nums); }
+      export function min(nums) { return Math.min(...nums); }
+
+      export function summary(nums) {
+        return \`Avg: \${average(nums).toFixed(1)}, Min: \${min(nums)}, Max: \${max(nums)}\`;
+      }
+    `;
+
+    moduleBtn.addEventListener('click', async () => {
+      moduleOut.textContent = 'Loading module...';
+      try {
+        const blob = new Blob([moduleCode], { type: 'application/javascript' });
+        const url = URL.createObjectURL(blob);
+        const stats = await import(url);
+        moduleOut.textContent = stats.summary([85, 92, 78, 91, 88]);
+        URL.revokeObjectURL(url);
+      } catch (err) {
+        moduleOut.textContent = 'Error: ' + err.message;
+      }
+    });
+  }
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 6: Functions – CodeSteps</title>
+<meta name="description" content="Learn JavaScript functions: declarations, expressions, arrow functions, parameters, default values, rest parameters, return and pure functions.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#javascript">JavaScript</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 6: Functions</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>Functions</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Beginner</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor, any modern browser</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>Functions are the most important building block in JavaScript. A function is a named block of code you can call whenever you want — with input, output, and its own scope. Everything in JavaScript — from <code>console.log()</code> to event handlers — is a function. Master them and the whole language opens up.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. What is a function?</h3>
+      <ul>
+        <li>A <strong>reusable block of code</strong> that performs a task.</li>
+        <li>Takes <strong>parameters</strong> as input.</li>
+        <li>Returns a <strong>value</strong> as output.</li>
+        <li>Has its own <strong>scope</strong> — variables inside do not leak out.</li>
+        <li>Can be called any number of times.</li>
+      </ul>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Define once
+function greet(name) {
+  return `Hello, ${name}!`;
+}
+
+// Call many times
+console.log(greet('Ali'));    // "Hello, Ali!"
+console.log(greet('Sara'));   // "Hello, Sara!"
+console.log(greet('Bilal'));  // "Hello, Bilal!"</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Why functions matter:</strong> without them, you would copy-paste the same 10 lines everywhere. With them, one change updates every call site.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. Function declaration</h3>
+      <p>The most traditional way — starts with the <code>function</code> keyword.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">function add(a, b) {
+  return a + b;
+}
+
+console.log(add(2, 3));   // 5
+console.log(add(10, 20)); // 30
+
+// Function with no parameters
+function sayHi() {
+  console.log('Hi!');
+}
+sayHi();                  // "Hi!"</code></pre>
+      </div>
+      <ul>
+        <li><strong>Hoisted</strong> — can be called before it is defined in the file.</li>
+        <li>Has its own <code>this</code>، <code>arguments</code>، and <code>name</code>.</li>
+        <li>Best when the function is a top-level utility.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>3. Function expression</h3>
+      <p>A function assigned to a variable.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const add = function (a, b) {
+  return a + b;
+};
+
+console.log(add(2, 3));   // 5
+
+// Anonymous — no name
+const square = function (x) {
+  return x * x;
+};
+
+// Named function expression — useful for stack traces
+const factorial = function fact(n) {
+  return n &lt;= 1 ? 1 : n * fact(n - 1);
+};
+console.log(factorial(5)); // 120</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Not hoisted.</strong> You must define a function expression before you call it.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. Arrow functions — the modern way</h3>
+      <p>Introduced in ES6. Shorter syntax, no own <code>this</code>، great for callbacks.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Traditional function expression
+const add1 = function (a, b) {
+  return a + b;
+};
+
+// Arrow — same thing, shorter
+const add2 = (a, b) =&gt; {
+  return a + b;
+};
+
+// Implicit return — even shorter
+const add3 = (a, b) =&gt; a + b;
+
+// Single parameter — no parentheses needed
+const square = x =&gt; x * x;
+
+// No parameters — empty parentheses required
+const sayHi = () =&gt; console.log('Hi!');
+
+// Returning an object — wrap in parentheses
+const makeUser = name =&gt; ({ name, active: true });</code></pre>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Feature</th><th>Traditional</th><th>Arrow</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Syntax</td><td>Verbose</td><td>Compact</td></tr>
+          <tr><td><code>this</code></td><td>Own value</td><td>Inherits from parent</td></tr>
+          <tr><td><code>arguments</code></td><td>Has it</td><td>No — use <code>...args</code></td></tr>
+          <tr><td>Hoisting</td><td>Declarations yes</td><td>Never</td></tr>
+          <tr><td>Can be constructor</td><td>✅</td><td>❌</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>5. Parameters vs arguments</h3>
+      <ul>
+        <li><strong>Parameters</strong> — the names in the function definition.</li>
+        <li><strong>Arguments</strong> — the actual values passed when calling.</li>
+      </ul>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">function greet(name, greeting) {
+  //       ^^^^^^^^^^^^^^^^ parameters
+  return `${greeting}, ${name}!`;
+}
+
+greet('Ali', 'Hello');
+//    ^^^^^^^^^^^^^ arguments
+
+// Missing arguments become undefined
+console.log(greet('Ali'));   // "undefined, Ali!"
+
+// Extra arguments are ignored (unless using arguments / ...rest)
+console.log(greet('Ali', 'Hi', 'extra'));  // "Hi, Ali!"</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>6. Default parameters</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">function greet(name = 'Guest', greeting = 'Hello') {
+  return `${greeting}, ${name}!`;
+}
+
+console.log(greet());              // "Hello, Guest!"
+console.log(greet('Ali'));         // "Hello, Ali!"
+console.log(greet('Sara', 'Hi'));  // "Hi, Sara!"
+
+// Defaults can be expressions
+function createUser(name, id = Date.now()) {
+  return { name, id };
+}
+
+// ⚠️ undefined triggers the default, null does NOT
+console.log(greet(undefined));  // "Hello, Guest!"
+console.log(greet(null));       // "Hello, null!"</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Only <code>undefined</code> triggers the default value.</strong> <code>null</code>، <code>0</code>، <code>''</code>، and <code>false</code> are treated as real values.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>7. The return statement</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Returns a value
+function add(a, b) {
+  return a + b;
+}
+console.log(add(2, 3));   // 5
+
+// Without return → undefined
+function noReturn() {
+  console.log('Just logs');
+}
+console.log(noReturn());  // undefined
+
+// return ends the function immediately
+function checkAge(age) {
+  if (age &lt; 18) return 'Minor';
+  if (age &lt; 65) return 'Adult';
+  return 'Senior';
+}
+
+// Returning multiple values via an object
+function minMax(arr) {
+  return {
+    min: Math.min(...arr),
+    max: Math.max(...arr)
+  };
+}
+console.log(minMax([3, 7, 1, 9]));   // { min: 1, max: 9 }</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Do not put <code>return</code> on its own line</strong> unless you want to return undefined. <code>return\n  value;</code> returns <code>undefined</code> because of automatic semicolon insertion.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. Rest parameters (...args)</h3>
+      <p>Collect any number of arguments into an array.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">function sum(...numbers) {
+  let total = 0;
+  for (const n of numbers) total += n;
+  return total;
+}
+
+console.log(sum(1, 2));           // 3
+console.log(sum(1, 2, 3, 4, 5));  // 15
+console.log(sum());               // 0
+
+// Combine with regular parameters
+function greet(greeting, ...names) {
+  return `${greeting}, ${names.join(' and ')}!`;
+}
+console.log(greet('Hi', 'Ali', 'Sara', 'Bilal'));
+// "Hi, Ali and Sara and Bilal!"</code></pre>
+      </div>
+      <ul>
+        <li>Must be the <strong>last parameter</strong> — <code>function(a, ...rest) { }</code>.</li>
+        <li>Always an array.</li>
+        <li>Replaces the old <code>arguments</code> object.</li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>9. Spread arguments (...arr)</h3>
+      <p>Reverse of rest — pass an array as individual arguments.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const numbers = [5, 2, 8, 1];
+
+// Without spread
+console.log(Math.max(numbers));       // NaN
+
+// With spread
+console.log(Math.max(...numbers));    // 8
+
+// Copying arrays
+const copy = [...numbers];            // [5, 2, 8, 1]
+
+// Merging arrays
+const more = [10, 20];
+const combined = [...numbers, ...more];  // [5, 2, 8, 1, 10, 20]
+
+// Spread into function calls
+function greet(a, b, c) {
+  return `${a} ${b} ${c}`;
+}
+console.log(greet(...['Hi', 'there', 'Ali']));  // "Hi there Ali"</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Rest vs spread:</strong> rest gathers (function parameters)، spread scatters (function calls، array literals).</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>10. Callbacks — functions as arguments</h3>
+      <p>In JavaScript, functions are values. You can pass them to other functions.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">function processArray(arr, callback) {
+  for (const item of arr) {
+    callback(item);
+  }
+}
+
+processArray([1, 2, 3], (n) =&gt; {
+  console.log(n * 2);
+});
+// 2
+// 4
+// 6
+
+// Built-in callbacks
+[1, 2, 3].forEach(n =&gt; console.log(n));
+[1, 2, 3].map(n =&gt; n * 2);
+[1, 2, 3].filter(n =&gt; n &gt; 1);</code></pre>
+      </div>
+      <p>Callbacks are the foundation of asynchronous JavaScript — event handlers، timers, and <code>fetch</code> all use them.</p>
+    </li>
+
+    <li>
+      <h3>11. Pure functions vs side effects</h3>
+      <table>
+        <thead>
+          <tr><th></th><th>Pure function</th><th>Side effect</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Deterministic</td><td>Same input → same output</td><td>Depends on external state</td></tr>
+          <tr><td>Modifies outside?</td><td>No</td><td>Yes</td></tr>
+          <tr><td>Easier to test</td><td>✅</td><td>❌</td></tr>
+          <tr><td>Examples</td><td><code>add()</code>، <code>Math.max()</code></td><td><code>console.log()</code>، <code>Date.now()</code>، DOM changes</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// ✅ Pure — no outside effects
+function add(a, b) {
+  return a + b;
+}
+
+// ⚠️ Side effect — modifies an external array
+let total = 0;
+function addToTotal(n) {
+  total += n;      // ← changes state outside itself
+}
+
+// ⚠️ Side effect — logs
+function logMessage(msg) {
+  console.log(msg);
+}
+
+// ✅ Prefer pure functions — they are predictable
+function sum(numbers) {
+  return numbers.reduce((a, b) =&gt; a + b, 0);
+}</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Rule of thumb:</strong> make functions pure whenever you can. Side effects (DOM، network، logs) should be at the edges of your app, not in the middle of calculation logic.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>12. Early return — guard clauses</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// ❌ Nested — hard to read
+function getDiscount(user) {
+  if (user) {
+    if (user.isPremium) {
+      if (user.years &gt; 5) {
+        return 30;
+      } else {
+        return 15;
+      }
+    } else {
+      return 0;
+    }
+  } else {
+    return 0;
+  }
+}
+
+// ✅ Guard clauses — flat and clear
+function getDiscount(user) {
+  if (!user) return 0;
+  if (!user.isPremium) return 0;
+  if (user.years &gt; 5) return 30;
+  return 15;
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>13. Function hoisting</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// ✅ Function declarations are hoisted
+console.log(add(2, 3));   // 5
+
+function add(a, b) {
+  return a + b;
+}
+
+// ❌ Function expressions are NOT hoisted
+// console.log(subtract(5, 2));  // ReferenceError
+
+const subtract = function (a, b) {
+  return a - b;
+};
+
+// Arrow functions behave like expressions
+// console.log(multiply(2, 3));  // ReferenceError
+
+const multiply = (a, b) =&gt; a * b;</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Best practice:</strong> define functions before you use them, even though declarations allow hoisting. Code that reads top-to-bottom is easier to follow.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>14. Recursion — a function that calls itself</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Factorial
+function factorial(n) {
+  if (n &lt;= 1) return 1;         // base case
+  return n * factorial(n - 1);  // recursive case
+}
+console.log(factorial(5));   // 120
+
+// Countdown
+function countdown(n) {
+  if (n &lt;= 0) {
+    console.log('Done!');
+    return;
+  }
+  console.log(n);
+  countdown(n - 1);
+}
+countdown(3);
+// 3
+// 2
+// 1
+// Done!</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Every recursion needs a base case.</strong> Without one, the function calls itself forever and crashes with "Maximum call stack size exceeded".</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>15. Complete example — a small library of helpers</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// ---- Pure utility functions ----
+
+// Format currency
+const formatCurrency = (amount, currency = 'PKR') =&gt;
+  `${currency} ${amount.toLocaleString()}`;
+
+// Capitalize a string
+const capitalize = str =&gt;
+  str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
+
+// Sum an array of numbers
+const sum = (...numbers) =&gt;
+  numbers.reduce((total, n) =&gt; total + n, 0);
+
+// Average
+const average = (...numbers) =&gt;
+  numbers.length === 0 ? 0 : sum(...numbers) / numbers.length;
+
+// Filter even numbers
+const evens = arr =&gt; arr.filter(n =&gt; n % 2 === 0);
+
+// ---- Using them ----
+console.log(formatCurrency(1500));            // "PKR 1,500"
+console.log(capitalize('aLI KHAN'));          // "Ali khan"
+console.log(sum(1, 2, 3, 4, 5));              // 15
+console.log(average(10, 20, 30));             // 20
+console.log(evens([1, 2, 3, 4, 5, 6]));       // [2, 4, 6]</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>16. Best practices</h3>
+      <ul>
+        <li>✅ Prefer arrow functions for short callbacks and one-liners.</li>
+        <li>✅ Use function declarations for top-level utilities.</li>
+        <li>✅ Use <code>const</code> for function expressions so they cannot be reassigned.</li>
+        <li>✅ Keep functions small — do one thing well.</li>
+        <li>✅ Give them meaningful names — <code>getUserById</code> not <code>getData</code>.</li>
+        <li>✅ Make functions pure when possible — same input → same output.</li>
+        <li>✅ Use default parameters instead of <code>x = x || default</code>.</li>
+        <li>✅ Use rest parameters instead of the <code>arguments</code> object.</li>
+        <li>✅ Return early with guard clauses to avoid deep nesting.</li>
+        <li>✅ Document complex functions with a short JSDoc comment.</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>"x is not a function"</strong> — You tried to call something that is not a function. Check that the variable actually holds a function.</li>
+    <li><strong>"Maximum call stack size exceeded"</strong> — Infinite recursion. Every recursive function needs a base case.</li>
+    <li><strong>Arrow function returns <code>undefined</code></strong> — You used curly braces <code>{ }</code> without a <code>return</code>. Add <code>return</code> or use implicit return with <code>() =&gt; value</code>.</li>
+    <li><strong>Default parameter not working</strong> — Only <code>undefined</code> triggers the default. <code>null</code>، <code>0</code>، <code>''</code> count as real values.</li>
+    <li><strong><code>return</code> does not return</strong> — A newline after <code>return</code> makes JavaScript insert a semicolon. Keep the value on the same line.</li>
+    <li><strong>Function defined but not callable before definition</strong> — Function expressions and arrow functions are not hoisted. Move the definition earlier, or switch to a function declaration.</li>
+    <li><strong>Nested ternary inside a function is unreadable</strong> — Replace with <code>if / else</code> or guard clauses.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now know every way to write a function in JavaScript: declarations، expressions، arrow functions، rest parameters، default values، callbacks, and recursion. You know the difference between pure functions and side effects, and how to keep functions small and predictable. In the next lesson, you will learn about scope and hoisting — how JavaScript decides where variables live and when they become available.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="js-lesson-5.html">← Lesson 5: Loops (for, while, for...of)</a><a href="js-lesson-7.html">Lesson 7: Scope &amp;amp; Hoisting →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

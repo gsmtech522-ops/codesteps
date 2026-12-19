@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 8: CSS Units (px, em, rem, %, vw/vh) – CodeSteps</title>
+<meta name="description" content="Learn CSS units: px, em, rem, %, vw, vh, ch, dvh, svh, lvh, clamp, min, max and container query units with practical examples.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#css">CSS</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 8: CSS Units</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>CSS Units</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Beginner</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor, any modern browser</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>Every CSS value needs a unit — <code>16px</code>، <code>1rem</code>، <code>100%</code>، <code>50vw</code>. Choosing the right unit decides whether your layout is flexible, accessible, and predictable. This lesson covers every CSS unit you will ever use, and when to reach for each one.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. Two families of units</h3>
+      <ul>
+        <li><strong>Absolute units</strong> — always the same real-world size. Do not change with parent or viewport.</li>
+        <li><strong>Relative units</strong> — depend on something else (parent font size، root font size، viewport, container).</li>
+      </ul>
+      <div class="note">
+        <p><strong>Modern best practice:</strong> use <code>rem</code> for most things, <code>px</code> for borders/shadows, and viewport/percentage units for layout.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. Absolute units</h3>
+      <table>
+        <thead>
+          <tr><th>Unit</th><th>Equivalent</th><th>Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>px</code></td><td>CSS pixel</td><td>The most common — the "safe" unit</td></tr>
+          <tr><td><code>pt</code></td><td>1/72 inch</td><td>Print only (e.g. 12pt ≈ 16px)</td></tr>
+          <tr><td><code>pc</code></td><td>12pt</td><td>Print only</td></tr>
+          <tr><td><code>in</code></td><td>1 inch = 96px</td><td>Rarely useful in CSS</td></tr>
+          <tr><td><code>cm</code></td><td>1 cm ≈ 37.8px</td><td>Print only</td></tr>
+          <tr><td><code>mm</code></td><td>1 mm ≈ 3.78px</td><td>Print only</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.a {
+  border: 1px solid #e5e7eb;    /* px is perfect for borders */
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  padding: 16px;                /* also fine for structure */
+}
+
+@media print {
+  body { font-size: 12pt; }     /* pt for print */
+}</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Do not use <code>px</code> for body font size.</strong> Users who change their browser default font size will see no effect — this is an accessibility failure.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>3. The rem unit</h3>
+      <p><code>rem</code> = "root em". It is always relative to the font size of the <code>&lt;html&gt;</code> element (usually 16px by default).</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">html {
+  font-size: 100%;    /* respect user's browser preference (usually 16px) */
+}
+
+body {
+  font-size: 1rem;    /* 16px */
+}
+
+h1 {
+  font-size: 2rem;    /* 32px */
+}
+
+h2 {
+  font-size: 1.5rem;  /* 24px */
+}
+
+p {
+  margin-bottom: 1rem; /* 16px */
+}
+
+.card {
+  padding: 1.5rem;    /* 24px */
+  border-radius: 0.5rem; /* 8px */
+}</code></pre>
+      </div>
+      <table>
+        <thead>
+          <tr><th>rem</th><th>px (at 16px root)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>0.75rem</td><td>12px</td></tr>
+          <tr><td>1rem</td><td>16px</td></tr>
+          <tr><td>1.5rem</td><td>24px</td></tr>
+          <tr><td>2rem</td><td>32px</td></tr>
+          <tr><td>3rem</td><td>48px</td></tr>
+          <tr><td>4rem</td><td>64px</td></tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <p><strong>Why rem matters:</strong> if a user sets their browser font size to 20px، everything using <code>rem</code> scales up proportionally. Accessibility built-in.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. The em unit</h3>
+      <p><code>em</code> is relative to the <strong>font size of the parent element</strong>. It compounds when nested — powerful but easy to get wrong.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">body {
+  font-size: 16px;
+}
+
+.parent {
+  font-size: 20px;
+}
+
+.child {
+  font-size: 1.5em;   /* 30px, because parent is 20px */
+  padding: 1em;       /* 30px */
+}</code></pre>
+      </div>
+      <p><strong>Nested ems compound</strong>:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;div style="font-size: 16px;"&gt;
+  &lt;div style="font-size: 1.5em;"&gt;         /* 24px */
+    &lt;div style="font-size: 1.5em;"&gt;       /* 36px */
+      &lt;div style="font-size: 1.5em;"&gt;     /* 54px */
+        Getting big...
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Use <code>em</code> for...</th><th>Use <code>rem</code> for...</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Component-internal sizing</td><td>Global sizing</td></tr>
+          <tr><td>Text that scales with its parent</td><td>Text that scales with the root</td></tr>
+          <tr><td>Padding based on font size</td><td>Padding based on design tokens</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>5. Percentages (%)</h3>
+      <p>Percentages are always relative to something:</p>
+      <table>
+        <thead>
+          <tr><th>Property</th><th>Relative to</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>width</code>، <code>margin-inline</code>، <code>padding-inline</code></td><td>Parent width</td></tr>
+          <tr><td><code>height</code></td><td>Parent height (only if parent has a fixed height)</td></tr>
+          <tr><td><code>padding-top</code>، <code>padding-bottom</code></td><td>Parent <em>width</em> (surprising!)</td></tr>
+          <tr><td><code>font-size</code></td><td>Parent font size</td></tr>
+          <tr><td><code>top</code>، <code>left</code>، etc.</td><td>Parent's positioned dimension</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.grid {
+  display: grid;
+  grid-template-columns: 30% 70%;   /* of container width */
+}
+
+.half {
+  width: 50%;    /* half the parent */
+}
+
+.full {
+  width: 100%;
+  height: 100vh;    /* full viewport, not parent */
+}</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Common bug:</strong> <code>height: 100%</code> does nothing if the parent has no fixed height. Use <code>100vh</code> or <code>100dvh</code> instead.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>6. Viewport units</h3>
+      <table>
+        <thead>
+          <tr><th>Unit</th><th>Meaning</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>vw</code></td><td>1% of viewport width</td></tr>
+          <tr><td><code>vh</code></td><td>1% of viewport height</td></tr>
+          <tr><td><code>vmin</code></td><td>1% of the smaller viewport dimension</td></tr>
+          <tr><td><code>vmax</code></td><td>1% of the larger viewport dimension</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.hero {
+  min-height: 100vh;      /* full screen height */
+  padding: 5vw 8vw;       /* scale with screen */
+}
+
+.title {
+  font-size: 6vw;         /* fluid heading */
+}
+
+.square {
+  width: 50vmin;          /* always square-ish, any orientation */
+  height: 50vmin;
+}</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>100vw often causes horizontal scroll</strong> because it includes the scrollbar width. Use <code>100%</code> on the body instead.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>7. Modern viewport units — dvh, svh, lvh</h3>
+      <p>On mobile, the browser UI (address bar) appears and disappears as the user scrolls. Traditional <code>vh</code> caused content to jump. Modern units solve this:</p>
+      <table>
+        <thead>
+          <tr><th>Unit</th><th>Meaning</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>dvh</code>، <code>dvw</code></td><td><strong>Dynamic</strong> — updates as the UI grows/shrinks</td></tr>
+          <tr><td><code>svh</code>، <code>svw</code></td><td><strong>Small</strong> — the smallest possible viewport</td></tr>
+          <tr><td><code>lvh</code>، <code>lvw</code></td><td><strong>Large</strong> — the largest possible viewport</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.hero {
+  min-height: 100svh;   /* stable — smallest state */
+  /* or */
+  min-height: 100dvh;   /* updates dynamically */
+}</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Recommendation:</strong> use <code>svh</code> for hero sections so mobile users never miss content behind the browser UI.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. Character-relative units — ch and ex</h3>
+      <table>
+        <thead>
+          <tr><th>Unit</th><th>Relative to</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>ch</code></td><td>Width of the "0" character in the current font</td></tr>
+          <tr><td><code>ex</code></td><td>Height of the lowercase "x"</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Ideal reading length: 60–75 characters per line */
+.article {
+  max-width: 65ch;
+}
+
+/* Compact code blocks */
+.code {
+  max-width: 90ch;
+}
+
+/* Paragraph width for forms */
+.field-hint {
+  max-width: 40ch;
+}</code></pre>
+      </div>
+      <div class="note">
+        <p><code>ch</code> is the easiest way to control reading line length. It adapts to any font automatically.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>9. min()، max()، clamp() — the fluid trio</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* min() — pick the smaller */
+.a {
+  width: min(90%, 1200px);    /* 90% but never more than 1200px */
+}
+
+/* max() — pick the larger */
+.b {
+  padding: max(20px, 5vw);    /* at least 20px, but scales up */
+}
+
+/* clamp(min, preferred, max) */
+.c {
+  font-size: clamp(1rem, 2.5vw, 2rem);
+  /* never smaller than 1rem, never larger than 2rem,
+     scales with 2.5vw in between */
+}
+
+.d {
+  width: clamp(280px, 50%, 600px);
+}</code></pre>
+      </div>
+      <p><strong>Real use cases:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Fluid heading — 32px on mobile → 64px on large screens */
+h1 {
+  font-size: clamp(2rem, 5vw, 4rem);
+}
+
+/* Fluid spacing */
+.section {
+  padding-block: clamp(2rem, 8vw, 6rem);
+}
+
+/* Container with sensible max */
+.container {
+  width: min(100% - 2rem, 1200px);
+  margin-inline: auto;
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>10. Container query units</h3>
+      <p>Like viewport units, but relative to the size of a container element (requires <code>container-type</code> on the parent):</p>
+      <table>
+        <thead>
+          <tr><th>Unit</th><th>Meaning</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>cqw</code></td><td>1% of container width</td></tr>
+          <tr><td><code>cqh</code></td><td>1% of container height</td></tr>
+          <tr><td><code>cqi</code></td><td>1% of container inline size (width in LTR)</td></tr>
+          <tr><td><code>cqb</code></td><td>1% of container block size (height in LTR)</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.card-wrapper {
+  container-type: inline-size;
+}
+
+.card-title {
+  font-size: clamp(1rem, 5cqi, 2rem);
+  /* scales with the card's width, not the viewport */
+}</code></pre>
+      </div>
+      <div class="note">
+        <p>Container queries are covered in Lesson 21. This is just a preview — the units are useful for truly responsive components.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>11. When to use which unit — quick reference</h3>
+      <table>
+        <thead>
+          <tr><th>Use case</th><th>Best unit</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Body font size</td><td><code>rem</code></td></tr>
+          <tr><td>Heading font size</td><td><code>clamp()</code> with <code>rem</code> + <code>vw</code></td></tr>
+          <tr><td>Borders، shadows</td><td><code>px</code></td></tr>
+          <tr><td>Padding، margin (component)</td><td><code>rem</code></td></tr>
+          <tr><td>Padding inside a text block</td><td><code>em</code> (scales with text)</td></tr>
+          <tr><td>Layout widths</td><td><code>%</code>، <code>fr</code> (in grid)، <code>ch</code> for text</td></tr>
+          <tr><td>Max-width of container</td><td><code>rem</code> or <code>ch</code></td></tr>
+          <tr><td>Full-screen sections</td><td><code>svh</code> / <code>dvh</code></td></tr>
+          <tr><td>Fluid typography</td><td><code>clamp()</code></td></tr>
+          <tr><td>Component-relative sizing</td><td><code>cqi</code> / <code>cqw</code></td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>12. Fluid typography with clamp()</h3>
+      <p>The modern way to scale text smoothly between breakpoints without media queries:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">:root {
+  /* Fluid type scale */
+  --text-sm:  clamp(0.875rem, 1.5vw, 1rem);
+  --text-md:  clamp(1rem, 2vw, 1.125rem);
+  --text-lg:  clamp(1.125rem, 2.5vw, 1.25rem);
+  --text-xl:  clamp(1.25rem, 3vw, 1.5rem);
+  --text-2xl: clamp(1.5rem, 4vw, 2rem);
+  --text-3xl: clamp(2rem, 5vw, 3rem);
+  --text-4xl: clamp(2.5rem, 6vw, 4rem);
+}
+
+h1 { font-size: var(--text-4xl); }
+h2 { font-size: var(--text-3xl); }
+h3 { font-size: var(--text-2xl); }
+p  { font-size: var(--text-md); }</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Result:</strong> text scales smoothly from phone to desktop with no jumps and no media queries.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>13. Complete example — fluid page</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+  &lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport"
+          content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;CSS Units&lt;/title&gt;
+    &lt;link rel="stylesheet" href="style.css"&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+
+    &lt;header class="hero"&gt;
+      &lt;h1&gt;Fluid Typography&lt;/h1&gt;
+      &lt;p&gt;Resize the window — everything scales smoothly.&lt;/p&gt;
+    &lt;/header&gt;
+
+    &lt;main class="container"&gt;
+      &lt;article&gt;
+        &lt;h2&gt;Why fluid matters&lt;/h2&gt;
+        &lt;p&gt;
+          Using &lt;code&gt;clamp()&lt;/code&gt; and &lt;code&gt;rem&lt;/code&gt;,
+          the page looks good on a 320px phone and a 4K
+          monitor — without a single media query.
+        &lt;/p&gt;
+        &lt;button&gt;Read more&lt;/button&gt;
+      &lt;/article&gt;
+    &lt;/main&gt;
+
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* ===== Reset ===== */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+/* ===== Root font size ===== */
+html {
+  font-size: 100%;   /* respect user preference */
+}
+
+/* ===== Fluid type scale ===== */
+:root {
+  --text-sm:  clamp(0.875rem, 1.5vw, 1rem);
+  --text-md:  clamp(1rem, 2vw, 1.125rem);
+  --text-xl:  clamp(1.25rem, 3vw, 1.5rem);
+  --text-3xl: clamp(2rem, 5vw, 3rem);
+  --space-sm: clamp(0.5rem, 1vw, 1rem);
+  --space-md: clamp(1rem, 3vw, 2rem);
+  --space-lg: clamp(2rem, 6vw, 4rem);
+}
+
+/* ===== Page ===== */
+body {
+  font-family: system-ui, sans-serif;
+  font-size: var(--text-md);
+  line-height: 1.6;
+  margin: 0;
+  background: #f9fafb;
+  color: #111827;
+}
+
+/* ===== Hero ===== */
+.hero {
+  min-height: 60svh;           /* stable on mobile */
+  display: grid;
+  place-content: center;
+  text-align: center;
+  padding: var(--space-lg) var(--space-md);
+  background: linear-gradient(135deg, #1e40af, #7c3aed);
+  color: white;
+}
+
+.hero h1 {
+  font-size: var(--text-3xl);
+  margin: 0 0 var(--space-sm);
+  line-height: 1.1;
+}
+
+.hero p {
+  font-size: var(--text-xl);
+  opacity: 0.9;
+  margin: 0;
+}
+
+/* ===== Main content ===== */
+.container {
+  width: min(100% - 2rem, 65ch);
+  margin-inline: auto;
+  padding-block: var(--space-lg);
+}
+
+article h2 {
+  font-size: var(--text-xl);
+  margin: 0 0 var(--space-sm);
+}
+
+article p {
+  margin: 0 0 var(--space-md);
+}
+
+button {
+  padding: var(--space-sm) var(--space-md);
+  font-size: var(--text-md);
+  border: none;
+  border-radius: 0.5rem;
+  background: #1e40af;
+  color: white;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+button:hover {
+  background: #1d4ed8;
+}
+
+code {
+  font-family: Consolas, monospace;
+  font-size: 0.9em;
+  background: #f1f5f9;
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: #b91c1c;
+}</code></pre>
+      </div>
+      <p>Resize the browser slowly — the hero, headings, body text, spacing, and buttons all scale smoothly with no jumps.</p>
+    </li>
+
+    <li>
+      <h3>14. Best practices</h3>
+      <ul>
+        <li>✅ Use <code>rem</code> for font size — accessibility first.</li>
+        <li>✅ Use <code>px</code> only for borders, shadows, and hairlines.</li>
+        <li>✅ Use <code>%</code>، <code>fr</code>، or <code>ch</code> for layout widths.</li>
+        <li>✅ Use <code>svh</code> or <code>dvh</code> for full-screen sections on mobile.</li>
+        <li>✅ Use <code>ch</code> for reading line length — 60–75 characters.</li>
+        <li>✅ Use <code>clamp()</code> for fluid typography and spacing.</li>
+        <li>✅ Use <code>min()</code> / <code>max()</code> for smart container widths.</li>
+        <li>✅ Avoid <code>px</code> for body text — breaks user font-size settings.</li>
+        <li>✅ Avoid <code>100vw</code> — it includes the scrollbar and causes horizontal scroll.</li>
+        <li>✅ Test at 320px, 768px, 1440px, and 4K.</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>Element does not scale with user font setting</strong> — You used <code>px</code>. Switch to <code>rem</code>.</li>
+    <li><strong>Nested <code>em</code> explodes</strong> — Compounds with each level. Use <code>rem</code> for global sizing.</li>
+    <li><strong><code>height: 100%</code> does nothing</strong> — The parent has no fixed height. Use <code>100dvh</code> or set the parent's height.</li>
+    <li><strong>Horizontal scroll appears</strong> — Probably <code>100vw</code>. Replace with <code>100%</code> or use <code>max-width: 100%</code> on wide elements.</li>
+    <li><strong>Content hidden behind mobile URL bar</strong> — Use <code>100svh</code> instead of <code>100vh</code>.</li>
+    <li><strong>Percentage padding-top is surprising</strong> — Percentage padding is based on parent <em>width</em>, even vertically. Use <code>rem</code> or <code>em</code> instead.</li>
+    <li><strong>Text overflows its container with <code>clamp()</code></strong> — The min value is too large. Reduce the minimum or add <code>overflow-wrap: break-word</code>.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now know every CSS unit family: absolute (px، pt), relative (rem، em، %), viewport (vw، vh، dvh، svh)، character-based (ch، ex)، container-relative (cqw، cqi), and the fluid trio <code>min()</code>، <code>max()</code>، <code>clamp()</code>. This knowledge decides whether your layouts are rigid or flexible, accessible or not. In the next lesson, you will learn about specificity and the cascade — the rules that decide which style wins when multiple rules apply.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="css-lesson-7.html">← Lesson 7: Display &amp;amp; Positioning</a><a href="css-lesson-9.html">Lesson 9: Specificity &amp;amp; Cascade →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/css.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

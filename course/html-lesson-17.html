@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 17: Advanced Forms &amp; Validation – CodeSteps</title>
+<meta name="description" content="Learn advanced HTML form techniques: input patterns, validation attributes, custom validation messages, form data, and file uploads with multipart/form-data.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#html">HTML</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 17: Advanced Forms &amp; Validation</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>Advanced HTML Forms</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Intermediate</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor, any modern browser</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>In Lesson 7 you learned the building blocks of forms. This lesson goes deeper — into <strong>validation patterns</strong>, <strong>custom error messages</strong>, <strong>file uploads</strong>, and how form data actually travels to a server.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>How form data is sent</h3>
+      <p>The <code class="attr-name">method</code> attribute decides how data goes to the server:</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Method</th>
+            <th>When to use</th>
+            <th>Data visibility</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code class="attr-name">GET</code></td>
+            <td>Search boxes, filters (no sensitive data)</td>
+            <td>Visible in the URL</td>
+          </tr>
+          <tr>
+            <td><code class="attr-name">POST</code></td>
+            <td>Login, registration, uploads</td>
+            <td>Hidden in the request body</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!-- Search form (GET) --&gt;
+&lt;form action="/search" method="GET"&gt;
+  &lt;input type="search" name="q" placeholder="Search..."&gt;
+  &lt;button type="submit"&gt;Go&lt;/button&gt;
+&lt;/form&gt;
+
+&lt;!-- Login form (POST) --&gt;
+&lt;form action="/login" method="POST"&gt;
+  &lt;input type="email" name="email" required&gt;
+  &lt;input type="password" name="password" required&gt;
+  &lt;button type="submit"&gt;Log in&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Never</strong> send passwords or personal data with <code class="attr-name">method="GET"</code> — they appear in the URL, browser history, and server logs.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>Enctype — for file uploads</h3>
+      <p>To upload files, the form must use <code class="attr-name">method="POST"</code> and <code class="attr-name">enctype="multipart/form-data"</code>:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;form action="/upload" method="POST"
+      enctype="multipart/form-data"&gt;
+
+  &lt;label for="avatar"&gt;Profile picture&lt;/label&gt;
+  &lt;input type="file" id="avatar" name="avatar"
+         accept="image/png, image/jpeg"&gt;
+
+  &lt;label for="resume"&gt;Resume (PDF)&lt;/label&gt;
+  &lt;input type="file" id="resume" name="resume"
+         accept=".pdf"&gt;
+
+  &lt;!-- Allow multiple files --&gt;
+  &lt;label for="photos"&gt;Gallery&lt;/label&gt;
+  &lt;input type="file" id="photos" name="photos"
+         accept="image/*" multiple&gt;
+
+  &lt;button type="submit"&gt;Upload&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+      </div>
+      <div class="note">
+        <p>Without <code class="attr-name">multipart/form-data</code>, the browser sends only the file name — not the file itself.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>Pattern validation with regex</h3>
+      <p>The <code class="attr-name">pattern</code> attribute accepts a JavaScript regular expression. The browser blocks submit if the value does not match:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!-- 5-digit ZIP code --&gt;
+&lt;input type="text" name="zip"
+       pattern="[0-9]{5}"
+       title="5-digit ZIP code" required&gt;
+
+&lt;!-- Pakistani CNIC: 5-7-1 digits --&gt;
+&lt;input type="text" name="cnic"
+       pattern="[0-9]{5}-[0-9]{7}-[0-9]"
+       title="Format: 12345-1234567-1" required&gt;
+
+&lt;!-- Username: 3–16 letters, numbers, underscore --&gt;
+&lt;input type="text" name="username"
+       pattern="[A-Za-z0-9_]{3,16}"
+       title="3 to 16 letters, numbers, or underscore" required&gt;
+
+&lt;!-- Strong password: min 8 chars, 1 uppercase, 1 number --&gt;
+&lt;input type="password" name="pwd"
+       pattern="(?=.*[A-Z])(?=.*[0-9]).{8,}"
+       title="At least 8 characters with one uppercase and one number"
+       required&gt;</code></pre>
+      </div>
+      <div class="note">
+        <p>Always add a <code class="attr-name">title</code> attribute — the browser shows it as a hint when the pattern fails.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>Validation attributes quick reference</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Attribute</th>
+            <th>Effect</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code class="attr-name">required</code></td><td>Field cannot be empty</td></tr>
+          <tr><td><code class="attr-name">minlength</code> / <code class="attr-name">maxlength</code></td><td>Character count limits</td></tr>
+          <tr><td><code class="attr-name">min</code> / <code class="attr-name">max</code></td><td>Value range for number, date, range</td></tr>
+          <tr><td><code class="attr-name">step</code></td><td>Increment (e.g. <code>step="0.01"</code> for prices)</td></tr>
+          <tr><td><code class="attr-name">pattern</code></td><td>Regular expression the value must match</td></tr>
+          <tr><td><code class="attr-name">type="email"</code></td><td>Valid email format</td></tr>
+          <tr><td><code class="attr-name">type="url"</code></td><td>Valid URL format</td></tr>
+          <tr><td><code class="attr-name">type="number"</code></td><td>Only numbers allowed</td></tr>
+          <tr><td><code class="attr-name">accept</code></td><td>Allowed file types for file input</td></tr>
+          <tr><td><code class="attr-name">multiple</code></td><td>Allow multiple values (files, emails)</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>Custom validation messages with JavaScript</h3>
+      <p>Browsers show default messages, but you can override them:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;form id="signup"&gt;
+  &lt;label for="user"&gt;Username&lt;/label&gt;
+  &lt;input type="text" id="user" name="user"
+         pattern="[A-Za-z0-9_]{3,16}" required&gt;
+  &lt;button type="submit"&gt;Sign up&lt;/button&gt;
+&lt;/form&gt;
+
+&lt;script&gt;
+  const form = document.getElementById('signup');
+  const user = document.getElementById('user');
+
+  user.addEventListener('input', () =&gt; {
+    if (user.validity.patternMismatch) {
+      user.setCustomValidity(
+        'Username must be 3–16 letters, numbers, or underscores.'
+      );
+    } else {
+      user.setCustomValidity('');
+    }
+  });
+
+  form.addEventListener('submit', (e) =&gt; {
+    if (!form.checkValidity()) {
+      e.preventDefault();
+      alert('Please fix the errors before submitting.');
+    }
+  });
+&lt;/script&gt;</code></pre>
+      </div>
+      <div class="note">
+        <p>Always call <code>setCustomValidity('')</code> when the value becomes valid — otherwise the field stays marked as invalid.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>Grouping fields with fieldset and legend</h3>
+      <p>Group related fields for better structure and accessibility:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;form action="/checkout" method="POST"&gt;
+
+  &lt;fieldset&gt;
+    &lt;legend&gt;Shipping Address&lt;/legend&gt;
+    &lt;label for="street"&gt;Street&lt;/label&gt;
+    &lt;input type="text" id="street" name="street" required&gt;
+
+    &lt;label for="city"&gt;City&lt;/label&gt;
+    &lt;input type="text" id="city" name="city" required&gt;
+  &lt;/fieldset&gt;
+
+  &lt;fieldset&gt;
+    &lt;legend&gt;Payment Method&lt;/legend&gt;
+    &lt;label&gt;
+      &lt;input type="radio" name="pay" value="card"&gt; Credit card
+    &lt;/label&gt;
+    &lt;label&gt;
+      &lt;input type="radio" name="pay" value="cod"&gt; Cash on delivery
+    &lt;/label&gt;
+  &lt;/fieldset&gt;
+
+  &lt;button type="submit"&gt;Place order&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+      </div>
+      <div class="note">
+        <p>A <code class="tag-name">&lt;fieldset&gt;</code> can be disabled entirely with the <code class="attr-name">disabled</code> attribute — all inputs inside are blocked.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>Datalist vs select — when to use which</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Element</th>
+            <th>Use when...</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code class="tag-name">&lt;select&gt;</code></td><td>User must choose from a fixed list (country, gender)</td></tr>
+          <tr><td><code class="tag-name">&lt;datalist&gt;</code></td><td>Suggestions are helpful but user can type anything (city, tags)</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!-- Fixed list --&gt;
+&lt;label for="country"&gt;Country&lt;/label&gt;
+&lt;select id="country" name="country" required&gt;
+  &lt;option value=""&gt;-- Select --&lt;/option&gt;
+  &lt;option value="pk"&gt;Pakistan&lt;/option&gt;
+  &lt;option value="in"&gt;India&lt;/option&gt;
+&lt;/select&gt;
+
+&lt;!-- Suggestions with free text --&gt;
+&lt;label for="city"&gt;City&lt;/label&gt;
+&lt;input type="text" id="city" name="city" list="cities"&gt;
+&lt;datalist id="cities"&gt;
+  &lt;option value="Karachi"&gt;
+  &lt;option value="Lahore"&gt;
+  &lt;option value="Islamabad"&gt;
+&lt;/datalist&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>Preventing double submissions</h3>
+      <p>Users often click submit twice. Disable the button after the first click with a small JavaScript:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;form id="orderForm" action="/order" method="POST"&gt;
+  &lt;!-- ...fields... --&gt;
+  &lt;button type="submit" id="submitBtn"&gt;Place order&lt;/button&gt;
+&lt;/form&gt;
+
+&lt;script&gt;
+  const form = document.getElementById('orderForm');
+  const btn = document.getElementById('submitBtn');
+
+  form.addEventListener('submit', () =&gt; {
+    btn.disabled = true;
+    btn.textContent = 'Please wait...';
+  });
+&lt;/script&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>Complete example — registration form with validation</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+  &lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;title&gt;Registration&lt;/title&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;h1&gt;Create an Account&lt;/h1&gt;
+
+    &lt;form action="/register" method="POST"&gt;
+      &lt;fieldset&gt;
+        &lt;legend&gt;Account Details&lt;/legend&gt;
+
+        &lt;p&gt;
+          &lt;label for="username"&gt;Username&lt;/label&gt;&lt;br&gt;
+          &lt;input type="text" id="username" name="username"
+                 pattern="[A-Za-z0-9_]{3,16}"
+                 title="3 to 16 letters, numbers, or underscore"
+                 required&gt;
+        &lt;/p&gt;
+
+        &lt;p&gt;
+          &lt;label for="email"&gt;Email&lt;/label&gt;&lt;br&gt;
+          &lt;input type="email" id="email" name="email" required&gt;
+        &lt;/p&gt;
+
+        &lt;p&gt;
+          &lt;label for="pwd"&gt;Password&lt;/label&gt;&lt;br&gt;
+          &lt;input type="password" id="pwd" name="password"
+                 pattern="(?=.*[A-Z])(?=.*[0-9]).{8,}"
+                 title="Min 8 chars, one uppercase, one number"
+                 required&gt;
+        &lt;/p&gt;
+
+        &lt;p&gt;
+          &lt;label for="dob"&gt;Date of Birth&lt;/label&gt;&lt;br&gt;
+          &lt;input type="date" id="dob" name="dob"
+                 min="1900-01-01" max="2026-12-31" required&gt;
+        &lt;/p&gt;
+      &lt;/fieldset&gt;
+
+      &lt;fieldset&gt;
+        &lt;legend&gt;Profile&lt;/legend&gt;
+
+        &lt;p&gt;
+          &lt;label for="bio"&gt;Short bio&lt;/label&gt;&lt;br&gt;
+          &lt;textarea id="bio" name="bio"
+                    rows="4" cols="40"
+                    maxlength="300"&gt;&lt;/textarea&gt;
+        &lt;/p&gt;
+
+        &lt;p&gt;
+          &lt;label for="avatar"&gt;Avatar&lt;/label&gt;&lt;br&gt;
+          &lt;input type="file" id="avatar" name="avatar"
+                 accept="image/*"&gt;
+        &lt;/p&gt;
+      &lt;/fieldset&gt;
+
+      &lt;p&gt;
+        &lt;label&gt;
+          &lt;input type="checkbox" name="terms" required&gt;
+          I agree to the terms.
+        &lt;/label&gt;
+      &lt;/p&gt;
+
+      &lt;button type="submit"&gt;Register&lt;/button&gt;
+      &lt;button type="reset"&gt;Clear&lt;/button&gt;
+    &lt;/form&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>Best practices</h3>
+      <ul>
+        <li>✅ Always use <code class="attr-name">method="POST"</code> for sensitive data.</li>
+        <li>✅ Add <code class="attr-name">enctype="multipart/form-data"</code> for file uploads.</li>
+        <li>✅ Pair every input with a <code class="tag-name">&lt;label&gt;</code> using <code class="attr-name">for</code> and <code class="attr-name">id</code>.</li>
+        <li>✅ Provide helpful <code class="attr-name">title</code> on fields with <code class="attr-name">pattern</code>.</li>
+        <li>✅ Group related fields with <code class="tag-name">&lt;fieldset&gt;</code> and <code class="tag-name">&lt;legend&gt;</code>.</li>
+        <li>✅ Validate on the client <em>and</em> on the server — never trust the browser alone.</li>
+        <li>✅ Disable the submit button after clicking to prevent duplicates.</li>
+        <li>✅ Use <code class="attr-name">autocomplete</code> to help returning users (e.g. <code>autocomplete="email"</code>).</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>File not uploaded</strong> — Missing <code class="attr-name">enctype="multipart/form-data"</code> or the input has no <code class="attr-name">name</code>.</li>
+    <li><strong>Pattern ignored</strong> — Check for typos and use <code class="attr-name">required</code> so it validates empty fields too.</li>
+    <li><strong>Custom message never clears</strong> — You forgot to call <code>setCustomValidity('')</code> when the value became valid.</li>
+    <li><strong>Form submits with empty fields</strong> — Add the <code class="attr-name">required</code> attribute.</li>
+    <li><strong>Email accepted but is wrong</strong> — HTML validation is basic; verify on the server too.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now know advanced forms: methods (GET/POST), enctype for uploads, regex patterns, custom validation messages, fieldsets and datalists. This gives you everything you need to build real, user-friendly forms. In the next lesson, you will learn how to add JavaScript to your HTML page.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="html-lesson-16.html">← Lesson 16: HTML Comments &amp;amp; Best Practices</a><a href="html-lesson-18.html">Lesson 18: HTML + JavaScript Basics →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

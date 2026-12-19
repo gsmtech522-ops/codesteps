@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JavaScript DOM Methods Reference — Complete List – CodeSteps</title>
+<meta name="description" content="Complete JavaScript DOM methods reference: select, modify, create, insert, remove, traverse, attributes, classes and styles with examples.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#javascript">JavaScript</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>JavaScript DOM Methods Reference</h1>
+
+  <dl class="guide-meta">
+    <dt>Type</dt>
+    <dd>Quick Reference</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">All Levels</span></dd>
+    <dt>Use</dt>
+    <dd>Bookmark — search (Ctrl+F) to find any method fast</dd>
+    <dt>Last updated</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>Every standard DOM method and property you will use: selecting elements، reading and changing content، attributes، classes، styles، creating and inserting nodes, traversing the tree, and reading layout values. Grouped by category for fast lookup.</p>
+
+  <h2>Reference</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. Selecting elements</h3>
+      <table>
+        <thead>
+          <tr><th>Method</th><th>Returns</th><th>Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>document.getElementById(id)</code></td><td>Element or null</td><td>Fastest — no <code>#</code> in argument</td></tr>
+          <tr><td><code>document.querySelector(css)</code></td><td>First match or null</td><td>Any CSS selector</td></tr>
+          <tr><td><code>document.querySelectorAll(css)</code></td><td>NodeList (all matches)</td><td>Static — does not update</td></tr>
+          <tr><td><code>document.getElementsByClassName(cls)</code></td><td>HTMLCollection</td><td>Live — updates automatically</td></tr>
+          <tr><td><code>document.getElementsByTagName(tag)</code></td><td>HTMLCollection</td><td>Live</td></tr>
+          <tr><td><code>document.getElementsByName(name)</code></td><td>NodeList</td><td>For form elements</td></tr>
+          <tr><td><code>element.closest(css)</code></td><td>Nearest ancestor or null</td><td>Walks up the tree</td></tr>
+          <tr><td><code>element.matches(css)</code></td><td>true / false</td><td>Test the element against a selector</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// By ID — no # in argument
+const title = document.getElementById('title');
+
+// By CSS selector — first match
+const card = document.querySelector('.card');
+const link = document.querySelector('a[href^="http"]');
+
+// All matches — NodeList (iterable, has forEach)
+const buttons = document.querySelectorAll('.btn');
+buttons.forEach(btn =&gt; console.log(btn.textContent));
+
+// Convert to array if needed
+const arr = [...buttons];
+
+// Live collections
+const live = document.getElementsByClassName('item');
+document.body.appendChild(document.createElement('div')).className = 'item';
+console.log(live.length);   // updated
+
+// Ancestor search
+const parent = btn.closest('.card');
+
+// Test match
+btn.matches('.btn.primary');   // true / false</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. Reading and changing content</h3>
+      <table>
+        <thead>
+          <tr><th>Property</th><th>What it does</th><th>Safe?</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>element.textContent</code></td><td>Plain text — read or write</td><td>✅ Safe</td></tr>
+          <tr><td><code>element.innerText</code></td><td>Visible text only (respects CSS)</td><td>⚠️ Slower</td></tr>
+          <tr><td><code>element.innerHTML</code></td><td>HTML string — read or write</td><td>❌ XSS risk</td></tr>
+          <tr><td><code>element.outerHTML</code></td><td>The element itself + children as HTML</td><td>❌ XSS risk</td></tr>
+          <tr><td><code>element.value</code></td><td>Value of inputs, selects, textareas</td><td>✅ Safe</td></tr>
+          <tr><td><code>element.checked</code></td><td>Checked state of a checkbox/radio</td><td>✅ Safe</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Plain text — always safe
+el.textContent = 'New text';
+const text = el.textContent;
+
+// HTML (careful with user input!)
+el.innerHTML = '&lt;strong&gt;Bold&lt;/strong&gt;';
+const html = el.innerHTML;
+
+// Outer HTML includes the tag itself
+el.outerHTML = '&lt;p&gt;Replaced&lt;/p&gt;';
+
+// Form values
+input.value = 'Ali';
+const checked = checkbox.checked;
+
+// ❌ XSS warning — never put user input in innerHTML
+el.innerHTML = userInput;         // dangerous!
+el.textContent = userInput;        // safe ✅</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Never pass user input to <code>innerHTML</code>.</strong> It parses HTML and can run scripts. Use <code>textContent</code> for user-provided text.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>3. Attributes</h3>
+      <table>
+        <thead>
+          <tr><th>Method / Property</th><th>Purpose</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>element.getAttribute(name)</code></td><td>Read the literal attribute value</td></tr>
+          <tr><td><code>element.setAttribute(name, value)</code></td><td>Write an attribute</td></tr>
+          <tr><td><code>element.removeAttribute(name)</code></td><td>Remove an attribute</td></tr>
+          <tr><td><code>element.hasAttribute(name)</code></td><td>true / false</td></tr>
+          <tr><td><code>element.attributes</code></td><td>Live NamedNodeMap of all attributes</td></tr>
+          <tr><td><code>element.dataset.key</code></td><td>Read/write <code>data-*</code> attributes</td></tr>
+          <tr><td><code>element.id</code> / <code>element.className</code></td><td>Shortcut for id / class</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Read — literal attribute
+const img = document.querySelector('img');
+img.getAttribute('src');        // "photo.jpg" (what is in HTML)
+img.src;                        // "https://site.com/photo.jpg" (resolved URL)
+
+// Write
+img.setAttribute('alt', 'Photo');
+img.setAttribute('width', '300');
+
+// Remove
+img.removeAttribute('width');
+
+// Check
+img.hasAttribute('alt');        // true
+
+// data-* attributes
+// &lt;div data-user-id="42" data-role="admin"&gt;&lt;/div&gt;
+const el = document.querySelector('[data-user-id]');
+el.dataset.userId;              // "42" (kebab → camelCase)
+el.dataset.role;                // "admin"
+el.dataset.userId = '43';       // sets data-user-id="43"
+
+// Iterate all attributes
+[...img.attributes].forEach(attr =&gt; {
+  console.log(attr.name, '=', attr.value);
+});</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Property vs attribute:</strong> <code>img.src</code> is the live resolved value. <code>img.getAttribute('src')</code> is the literal string in the HTML.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. Classes — classList</h3>
+      <table>
+        <thead>
+          <tr><th>Method</th><th>Purpose</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>classList.add('a', 'b')</code></td><td>Add one or more classes</td></tr>
+          <tr><td><code>classList.remove('a')</code></td><td>Remove one or more classes</td></tr>
+          <tr><td><code>classList.toggle('a')</code></td><td>Add if missing, remove if present</td></tr>
+          <tr><td><code>classList.toggle('a', force)</code></td><td>Force add (<code>true</code>) or remove (<code>false</code>)</td></tr>
+          <tr><td><code>classList.contains('a')</code></td><td>true / false</td></tr>
+          <tr><td><code>classList.replace('old', 'new')</code></td><td>Swap a class</td></tr>
+          <tr><td><code>classList.item(i)</code></td><td>Class at index</td></tr>
+          <tr><td><code>classList.length</code></td><td>Number of classes</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const btn = document.querySelector('.btn');
+
+btn.classList.add('active');
+btn.classList.add('primary', 'large');   // multiple at once
+btn.classList.remove('active');
+btn.classList.toggle('open');
+btn.classList.toggle('open', true);      // force add
+btn.classList.contains('btn');            // true
+btn.classList.replace('btn', 'button');
+
+// Iterate
+[...btn.classList].forEach(c =&gt; console.log(c));
+
+// ❌ Do NOT use className — it wipes other classes
+btn.className = 'new';                    // removes all other classes</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>5. Styles</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const el = document.querySelector('.box');
+
+// Inline styles — camelCase property names
+el.style.color = '#1e40af';
+el.style.backgroundColor = '#eff6ff';
+el.style.padding = '20px';
+el.style.borderRadius = '8px';
+
+// Read computed styles (resolved values)
+const computed = getComputedStyle(el);
+computed.padding;                // "20px"
+computed.color;                  // "rgb(30, 64, 175)"
+
+// Set multiple at once
+el.style.cssText = 'color: red; padding: 10px; margin: 0;';
+
+// Custom CSS properties
+el.style.setProperty('--brand', '#dc2626');
+el.style.getPropertyValue('--brand');       // "#dc2626"
+el.style.removeProperty('--brand');
+
+// Reset
+el.style.color = '';
+el.removeAttribute('style');     // clear all inline styles
+
+// ❌ Avoid: setting individual styles in a loop
+// ✅ Prefer: toggle a class defined in CSS
+el.classList.add('is-active');</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Prefer CSS classes over inline styles.</strong> Set once in CSS, toggle from JavaScript. Use <code>style</code> only for dynamic values (position, animation).</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>6. Creating elements</h3>
+      <table>
+        <thead>
+          <tr><th>Method</th><th>Returns</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>document.createElement('div')</code></td><td>New element (not yet in the DOM)</td></tr>
+          <tr><td><code>document.createTextNode('text')</code></td><td>New text node</td></tr>
+          <tr><td><code>document.createDocumentFragment()</code></td><td>Off-screen container for batching</td></tr>
+          <tr><td><code>document.createComment('note')</code></td><td>New comment node</td></tr>
+          <tr><td><code>node.cloneNode(deep)</code></td><td>Copy of an element (<code>true</code> = deep)</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Create a new element
+const li = document.createElement('li');
+li.textContent = 'New item';
+li.classList.add('item');
+
+// Text node (rarely needed — textContent is simpler)
+const text = document.createTextNode('Hello');
+
+// DocumentFragment — off-screen container
+const fragment = document.createDocumentFragment();
+
+for (let i = 0; i &lt; 1000; i++) {
+  const el = document.createElement('li');
+  el.textContent = `Item ${i}`;
+  fragment.appendChild(el);     // no reflow yet
+}
+
+list.appendChild(fragment);      // single reflow — 10x faster
+
+// Clone
+const clone = li.cloneNode(true);   // deep copy
+const shallow = li.cloneNode(false);  // no children</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>7. Inserting into the DOM</h3>
+      <table>
+        <thead>
+          <tr><th>Method</th><th>Inserts</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>parent.appendChild(node)</code></td><td>Last child of parent</td></tr>
+          <tr><td><code>parent.prepend(node)</code></td><td>First child of parent</td></tr>
+          <tr><td><code>parent.append(node, 'text', ...)</code></td><td>Multiple nodes/strings at end</td></tr>
+          <tr><td><code>parent.insertBefore(new, ref)</code></td><td>Before reference child</td></tr>
+          <tr><td><code>ref.before(new)</code></td><td>Before ref (relative)</td></tr>
+          <tr><td><code>ref.after(new)</code></td><td>After ref</td></tr>
+          <tr><td><code>parent.replaceChildren(...)</code></td><td>Replace all children (fast clear)</td></tr>
+          <tr><td><code>el.insertAdjacentHTML(pos, html)</code></td><td>Insert HTML at position</td></tr>
+          <tr><td><code>el.insertAdjacentElement(pos, newEl)</code></td><td>Insert element at position</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const list = document.querySelector('ul');
+const li = document.createElement('li');
+li.textContent = 'New';
+
+// Append/prepend
+list.appendChild(li);
+list.prepend(li);
+list.append('text', li, 'more text');
+
+// Relative to a sibling
+const first = list.children[0];
+list.insertBefore(li, first);
+first.before(li);
+first.after(li);
+
+// Replace all children — the modern clear
+list.replaceChildren();
+list.replaceChildren(li, 'text');
+
+// insertAdjacentHTML positions:
+// 'beforebegin' | 'afterbegin' | 'beforeend' | 'afterend'
+list.insertAdjacentHTML('beforeend', '&lt;li&gt;From HTML&lt;/li&gt;');
+
+// ⚠️ Never pass user input to insertAdjacentHTML — XSS risk
+const el = document.querySelector('.target');
+el.insertAdjacentHTML('beforebegin', '&lt;p&gt;Before&lt;/p&gt;');
+el.insertAdjacentHTML('afterbegin', '&lt;p&gt;First child&lt;/p&gt;');
+el.insertAdjacentHTML('beforeend', '&lt;p&gt;Last child&lt;/p&gt;');
+el.insertAdjacentHTML('afterend', '&lt;p&gt;After&lt;/p&gt;');</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. Removing and replacing</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Remove an element
+el.remove();                          // modern
+el.parentElement.removeChild(el);     // old way
+
+// Remove all children of a parent
+parent.replaceChildren();
+
+// Or in a loop
+while (parent.firstChild) {
+  parent.removeChild(parent.firstChild);
+}
+
+// Replace one element with another
+oldEl.replaceWith(newEl);
+
+// Replace with text
+el.replaceWith('New text');
+
+// Move an element (appendChild moves it)
+list.appendChild(el);                 // moves el to end of list</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>9. Traversing the tree</h3>
+      <table>
+        <thead>
+          <tr><th>Property</th><th>Returns</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>element.parentElement</code></td><td>Parent element</td></tr>
+          <tr><td><code>element.parentNode</code></td><td>Parent node (may be document)</td></tr>
+          <tr><td><code>element.children</code></td><td>Live HTMLCollection of element children</td></tr>
+          <tr><td><code>element.childNodes</code></td><td>Live NodeList (includes text nodes)</td></tr>
+          <tr><td><code>element.firstElementChild</code></td><td>First element child</td></tr>
+          <tr><td><code>element.lastElementChild</code></td><td>Last element child</td></tr>
+          <tr><td><code>element.nextElementSibling</code></td><td>Next sibling element</td></tr>
+          <tr><td><code>element.previousElementSibling</code></td><td>Previous sibling element</td></tr>
+          <tr><td><code>element.childElementCount</code></td><td>Number of element children</td></tr>
+          <tr><td><code>parent.contains(node)</code></td><td>true / false — descendant check</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const el = document.querySelector('.item');
+
+el.parentElement;                // &lt;ul&gt;
+el.parentElement.parentElement;  // &lt;body&gt;
+el.children;                     // HTMLCollection of children
+el.children.length;
+el.children[0];
+el.firstElementChild;
+el.lastElementChild;
+el.nextElementSibling;
+el.previousElementSibling;
+el.childElementCount;
+
+// Check ancestry
+document.body.contains(el);      // true
+
+// Walk up to find a match
+el.closest('.container');         // ancestor or null
+
+// All descendants matching
+el.querySelectorAll('span');
+
+// Iterate children
+[...el.children].forEach(child =&gt; {
+  console.log(child.tagName);
+});
+
+// Prefer *Element* versions
+// children / firstElementChild / nextElementSibling
+// (childNodes / firstChild / nextSibling include whitespace text nodes)</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>10. Reading layout and size</h3>
+      <table>
+        <thead>
+          <tr><th>Property</th><th>Returns</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>element.offsetWidth / offsetHeight</code></td><td>Outer size incl. border and padding (integer)</td></tr>
+          <tr><td><code>element.clientWidth / clientHeight</code></td><td>Inner size incl. padding, excl. border and scrollbar</td></tr>
+          <tr><td><code>element.scrollWidth / scrollHeight</code></td><td>Full content size including overflow</td></tr>
+          <tr><td><code>element.scrollTop / scrollLeft</code></td><td>Current scroll position</td></tr>
+          <tr><td><code>element.offsetTop / offsetLeft</code></td><td>Position relative to <code>offsetParent</code></td></tr>
+          <tr><td><code>element.getBoundingClientRect()</code></td><td>Position and size relative to viewport</td></tr>
+          <tr><td><code>element.offsetParent</code></td><td>Nearest positioned ancestor</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const el = document.querySelector('.box');
+
+// Outer size
+el.offsetWidth;                  // 200 (integer)
+el.offsetHeight;
+
+// Inner size (padding, no border)
+el.clientWidth;
+el.clientHeight;
+
+// Scroll content size
+el.scrollWidth;
+el.scrollHeight;
+
+// Scroll position
+el.scrollTop;
+el.scrollLeft;
+
+// Position relative to ancestor
+el.offsetTop;
+el.offsetLeft;
+
+// Viewport-relative bounding box
+const rect = el.getBoundingClientRect();
+rect.top;
+rect.left;
+rect.width;
+rect.height;
+rect.bottom;
+rect.right;
+
+// Scroll helpers
+el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+el.scrollTo({ top: 0, behavior: 'smooth' });
+el.scrollBy(0, 100);
+window.scrollY;                    // document scroll position
+
+// ⚠️ Reading these forces layout — avoid in hot loops
+// Batch reads, then batch writes (see lesson 25)</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Reading layout properties forces the browser to recompute layout.</strong> Never interleave reads and writes in a loop. Read all values first, then apply all writes.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>11. Focus and selection</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const input = document.querySelector('input');
+
+// Focus control
+input.focus();                    // give focus
+input.blur();                     // remove focus
+document.activeElement;            // currently focused element
+input === document.activeElement;  // true if focused
+
+// Prevent scroll on focus
+input.focus({ preventScroll: true });
+
+// Is editable?
+input.isContentEditable;           // true for contenteditable
+
+// Selection — inputs and textareas
+input.select();                    // select all text
+input.setSelectionRange(0, 5);     // select [start, end]
+input.selectionStart;
+input.selectionEnd;
+
+// Document selection
+const sel = window.getSelection();
+sel.toString();
+sel.removeAllRanges();
+
+// Focus event handlers (addEventListener)
+input.addEventListener('focus', () =&gt; { });
+input.addEventListener('blur', () =&gt; { });</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>12. Events on elements</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const btn = document.querySelector('button');
+
+// Attach
+btn.addEventListener('click', handler);
+btn.addEventListener('click', handler, { once: true });
+btn.addEventListener('click', handler, { passive: true });
+btn.addEventListener('click', handler, { capture: true });
+
+// Remove — needs the same named function
+function handler(e) { }
+btn.addEventListener('click', handler);
+btn.removeEventListener('click', handler);
+
+// AbortController — remove many at once
+const controller = new AbortController();
+btn.addEventListener('click', fn1, { signal: controller.signal });
+btn.addEventListener('input', fn2, { signal: controller.signal });
+controller.abort();
+
+// Event object properties
+// e.type، e.target, e.currentTarget
+// e.clientX، e.clientY
+// e.key، e.code, e.ctrlKey
+// e.preventDefault()، e.stopPropagation()
+
+// Custom events
+btn.dispatchEvent(new CustomEvent('custom', {
+  detail: { id: 42 },
+  bubbles: true
+}));</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>13. Common properties quick list</h3>
+      <table>
+        <thead>
+          <tr><th>Property</th><th>Returns</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>element.tagName</code></td><td>Uppercase tag name — <code>"DIV"</code></td></tr>
+          <tr><td><code>element.id</code></td><td>ID string</td></tr>
+          <tr><td><code>element.className</code></td><td>Class string (space-separated)</td></tr>
+          <tr><td><code>element.classList</code></td><td>DOMTokenList</td></tr>
+          <tr><td><code>element.style</code></td><td>CSSStyleDeclaration (inline)</td></tr>
+          <tr><td><code>element.dataset</code></td><td>DOMStringMap for data-* attributes</td></tr>
+          <tr><td><code>element.hidden</code></td><td>true / false — the <code>hidden</code> attribute</td></tr>
+          <tr><td><code>element.tabIndex</code></td><td>Tab order index</td></tr>
+          <tr><td><code>element.title</code></td><td>Tooltip text</td></tr>
+          <tr><td><code>element.nodeName</code></td><td>Node name (e.g. "DIV")</td></tr>
+          <tr><td><code>element.nodeType</code></td><td>1 = element، 3 = text، 8 = comment</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const el = document.querySelector('div.card');
+
+el.tagName;             // "DIV"
+el.nodeName;            // "DIV"
+el.nodeType;            // 1
+el.id;                  // "main" (or "")
+el.className;           // "card active"
+el.classList;           // DOMTokenList
+
+// Content
+el.textContent;         // plain text
+el.innerHTML;           // html
+
+// Attributes as properties
+el.href;                // for &lt;a&gt;
+el.src;                 // for &lt;img&gt;
+el.value;               // for &lt;input&gt;
+el.checked;             // for &lt;input type="checkbox"&gt;
+el.disabled;            // for form controls
+el.hidden;              // hidden attribute
+el.title;               // tooltip
+
+// Show / hide
+el.hidden = true;       // hide
+el.hidden = false;      // show</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>14. Useful DOM utilities</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Wait for DOM to be ready
+document.addEventListener('DOMContentLoaded', () =&gt; {
+  // Safe to query the DOM
+});
+
+// Or place scripts with defer
+// &lt;script src="app.js" defer&gt;&lt;/script&gt;
+
+// Query shortcuts
+const $ = (sel, root = document) =&gt; root.querySelector(sel);
+const $$ = (sel, root = document) =&gt; [...root.querySelectorAll(sel)];
+
+// Create element with props — small helper
+function h(tag, props = {}, ...children) {
+  const el = document.createElement(tag);
+  Object.assign(el, props);
+  children.forEach(c =&gt; {
+    el.append(typeof c === 'string' ? document.createTextNode(c) : c);
+  });
+  return el;
+}
+
+// Usage
+const card = h('div', { className: 'card' },
+  h('h2', {}, 'Title'),
+  h('p', {}, 'Body text')
+);
+
+// Empty an element
+const clear = el =&gt; el.replaceChildren();
+
+// Delegate events
+document.querySelector('ul').addEventListener('click', (e) =&gt; {
+  const btn = e.target.closest('.delete');
+  if (btn) btn.closest('li').remove();
+});
+
+// Toggle visibility
+const toggle = (el, visible) =&gt; {
+  el.hidden = !visible;
+  el.setAttribute('aria-hidden', String(!visible));
+};
+
+// Scroll into view
+el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+// Get absolute position
+const rect = el.getBoundingClientRect();
+const scrollTop = window.scrollY;
+const absoluteY = rect.top + scrollTop;</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>15. Quick lookup by task</h3>
+      <table>
+        <thead>
+          <tr><th>I want to…</th><th>Use</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Find one element</td><td><code>querySelector()</code> / <code>getElementById()</code></td></tr>
+          <tr><td>Find all elements</td><td><code>querySelectorAll()</code></td></tr>
+          <tr><td>Find nearest ancestor</td><td><code>closest()</code></td></tr>
+          <tr><td>Test if matches selector</td><td><code>matches()</code></td></tr>
+          <tr><td>Read text</td><td><code>textContent</code></td></tr>
+          <tr><td>Write text</td><td><code>textContent = ...</code></td></tr>
+          <tr><td>Write HTML (safe)</td><td><code>textContent</code></td></tr>
+          <tr><td>Write HTML (trusted)</td><td><code>innerHTML</code></td></tr>
+          <tr><td>Read form value</td><td><code>input.value</code></td></tr>
+          <tr><td>Read checkbox state</td><td><code>checkbox.checked</code></td></tr>
+          <tr><td>Read attribute</td><td><code>getAttribute()</code></td></tr>
+          <tr><td>Write attribute</td><td><code>setAttribute()</code></td></tr>
+          <tr><td>Read data-*</td><td><code>dataset.x</code></td></tr>
+          <tr><td>Add a class</td><td><code>classList.add()</code></td></tr>
+          <tr><td>Toggle a class</td><td><code>classList.toggle()</code></td></tr>
+          <tr><td>Change styles</td><td><code>classList.add()</code> (preferred) / <code>style.x</code></td></tr>
+          <tr><td>Read computed style</td><td><code>getComputedStyle(el).x</code></td></tr>
+          <tr><td>Create element</td><td><code>document.createElement()</code></td></tr>
+          <tr><td>Insert element</td><td><code>appendChild()</code> / <code>append()</code> / <code>insertBefore()</code></td></tr>
+          <tr><td>Insert HTML</td><td><code>insertAdjacentHTML()</code> (trusted only)</td></tr>
+          <tr><td>Remove element</td><td><code>el.remove()</code></td></tr>
+          <tr><td>Clear all children</td><td><code>el.replaceChildren()</code></td></tr>
+          <tr><td>Clone element</td><td><code>el.cloneNode(true)</code></td></tr>
+          <tr><td>Navigate up</td><td><code>parentElement</code></td></tr>
+          <tr><td>Navigate down</td><td><code>children</code> / <code>firstElementChild</code></td></tr>
+          <tr><td>Navigate sideways</td><td><code>nextElementSibling</code> / <code>previousElementSibling</code></td></tr>
+          <tr><td>Read width/height</td><td><code>offsetWidth</code> / <code>getBoundingClientRect()</code></td></tr>
+          <tr><td>Scroll into view</td><td><code>el.scrollIntoView()</code></td></tr>
+          <tr><td>Focus an input</td><td><code>input.focus()</code></td></tr>
+          <tr><td>Handle events</td><td><code>addEventListener()</code></td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>16. Full method list (alphabetical)</h3>
+      <table>
+        <thead>
+          <tr><th>Method</th><th>Purpose</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>.addEventListener()</code></td><td>Attach event handler</td></tr>
+          <tr><td><code>.after()</code></td><td>Insert after element</td></tr>
+          <tr><td><code>.append()</code></td><td>Append nodes/strings</td></tr>
+          <tr><td><code>.appendChild()</code></td><td>Append a node</td></tr>
+          <tr><td><code>.before()</code></td><td>Insert before element</td></tr>
+          <tr><td><code>.blur()</code></td><td>Remove focus</td></tr>
+          <tr><td><code>.closest()</code></td><td>Nearest ancestor matching selector</td></tr>
+          <tr><td><code>.cloneNode()</code></td><td>Copy the node</td></tr>
+          <tr><td><code>.contains()</code></td><td>Is descendant?</td></tr>
+          <tr><td><code>.dispatchEvent()</code></td><td>Fire a custom event</td></tr>
+          <tr><td><code>.focus()</code></td><td>Give focus</td></tr>
+          <tr><td><code>.getAttribute()</code></td><td>Read attribute</td></tr>
+          <tr><td><code>.getBoundingClientRect()</code></td><td>Position &amp; size vs viewport</td></tr>
+          <tr><td><code>.getComputedStyle()</code></td><td>Resolved CSS values</td></tr>
+          <tr><td><code>.hasAttribute()</code></td><td>Attribute exists?</td></tr>
+          <tr><td><code>.insertAdjacentElement()</code></td><td>Insert element at position</td></tr>
+          <tr><td><code>.insertAdjacentHTML()</code></td><td>Insert HTML at position</td></tr>
+          <tr><td><code>.insertAdjacentText()</code></td><td>Insert text at position</td></tr>
+          <tr><td><code>.insertBefore()</code></td><td>Insert before a reference child</td></tr>
+          <tr><td><code>.matches()</code></td><td>Test against selector</td></tr>
+          <tr><td><code>.prepend()</code></td><td>Prepend nodes/strings</td></tr>
+          <tr><td><code>.querySelector()</code></td><td>First descendant match</td></tr>
+          <tr><td><code>.querySelectorAll()</code></td><td>All descendant matches</td></tr>
+          <tr><td><code>.remove()</code></td><td>Remove from DOM</td></tr>
+          <tr><td><code>.removeAttribute()</code></td><td>Remove attribute</td></tr>
+          <tr><td><code>.removeChild()</code></td><td>Remove a child</td></tr>
+          <tr><td><code>.removeEventListener()</code></td><td>Detach event handler</td></tr>
+          <tr><td><code>.replaceChildren()</code></td><td>Replace all children</td></tr>
+          <tr><td><code>.replaceWith()</code></td><td>Replace with new node</td></tr>
+          <tr><td><code>.scrollIntoView()</code></td><td>Scroll so element is visible</td></tr>
+          <tr><td><code>.scrollTo()</code></td><td>Scroll to position</td></tr>
+          <tr><td><code>.scrollBy()</code></td><td>Scroll by amount</td></tr>
+          <tr><td><code>.setAttribute()</code></td><td>Write attribute</td></tr>
+          <tr><td><code>.setSelectionRange()</code></td><td>Select text range in input</td></tr>
+          <tr><td><code>.toggleAttribute()</code></td><td>Toggle a boolean attribute</td></tr>
+          <tr><td><code>document.createElement()</code></td><td>New element</td></tr>
+          <tr><td><code>document.createDocumentFragment()</code></td><td>Off-screen container</td></tr>
+          <tr><td><code>document.createTextNode()</code></td><td>New text node</td></tr>
+          <tr><td><code>document.getElementById()</code></td><td>By ID</td></tr>
+          <tr><td><code>document.getElementsByClassName()</code></td><td>Live collection by class</td></tr>
+          <tr><td><code>document.getElementsByTagName()</code></td><td>Live collection by tag</td></tr>
+          <tr><td><code>document.querySelector()</code></td><td>First match</td></tr>
+          <tr><td><code>document.querySelectorAll()</code></td><td>All matches</td></tr>
+          <tr><td><code>getComputedStyle()</code></td><td>Resolved CSS values</td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>17. Common gotchas</h3>
+      <ul>
+        <li><strong><code>querySelector</code> returns the first match, not all.</strong> Use <code>querySelectorAll</code> for many.</li>
+        <li><strong>NodeList is not an array.</strong> Convert with <code>[...list]</code> if you need array methods.</li>
+        <li><strong>Wait for the DOM.</strong> Query after <code>DOMContentLoaded</code> or use <code>defer</code>.</li>
+        <li><strong>getElementById takes an ID, not a selector.</strong> No <code>#</code> in the argument.</li>
+        <li><strong>Reading layout in a loop is slow.</strong> Batch reads before writes.</li>
+        <li><strong>Setting innerHTML wipes event listeners.</strong> Prefer DOM building or event delegation.</li>
+        <li><strong>Use <code>textContent</code> for user input</strong>, never <code>innerHTML</code>.</li>
+        <li><strong><code>children</code> skips text nodes.</strong> <code>childNodes</code> includes them.</li>
+        <li><strong>Appending an existing element moves it.</strong> It does not clone.</li>
+        <li><strong>className overwrites all classes.</strong> Use <code>classList</code>.</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <div class="note">
+    <p><strong>Tip:</strong> bookmark this page. Whenever you need to remember a DOM method or property, or how to select، modify, or create elements — search (<kbd>Ctrl</kbd>+<kbd>F</kbd>) here.</p>
+  </div>
+
+  <div class="related">
+    <h2>Related guides</h2>
+    <ul>
+      <li><a href="js-array-methods-reference.html">Array Methods Reference</a></li>
+      <li><a href="js-string-methods-reference.html">String Methods Reference</a></li>
+      <li><a href="js-number-math-methods-reference.html">Number &amp; Math Methods Reference</a></li>
+      <li><a href="js-date-time-reference.html">Date &amp; Time Reference</a></li>
+      <li><a href="js-cheatsheet.html">JavaScript Cheatsheet</a></li>
+      <li>Lesson 16: DOM Basics</li>
+      <li>Lesson 17: Events &amp; Event Listeners</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

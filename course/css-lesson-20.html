@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 20: Modern CSS Selectors (:is, :where, :has) – CodeSteps</title>
+<meta name="description" content="Learn modern CSS selectors: :is, :where, :has, advanced :not, attribute selector flags and nth-child of S. The complete guide for modern CSS.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#css">CSS</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 20: Modern CSS Selectors (:is, :where, :has)</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>Modern Selectors</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Advanced</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor, any modern browser</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>CSS has gained a set of powerful selectors in the last few years that replace mountains of repetitive code: <code>:is()</code>، <code>:where()</code>، <code>:has()</code>، and advanced attribute and nth-child syntax. If you write modern CSS, these are non-negotiable.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. Why modern selectors matter</h3>
+      <p>Compare the old way vs the new way:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* ❌ Old — repeating the whole selector */
+.article h1,
+.article h2,
+.article h3,
+.article h4 {
+  margin-top: 1.5em;
+  line-height: 1.2;
+}
+
+/* ✅ Modern — one line */
+.article :is(h1, h2, h3, h4) {
+  margin-top: 1.5em;
+  line-height: 1.2;
+}</code></pre>
+      </div>
+      <div class="note">
+        <p>Modern selectors reduce code, improve specificity control, and make intent clear at a glance.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. :is() — grouping with the highest specificity</h3>
+      <p><code>:is()</code> matches any of its arguments. Its specificity equals the <em>highest</em> argument.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Match any heading inside .article */
+.article :is(h1, h2, h3) {
+  color: #1e40af;
+}
+
+/* Combine with classes */
+:is(.btn, .link):hover {
+  color: #1d4ed8;
+}
+
+/* Nested containers */
+:is(header, footer) :is(a, button) {
+  font-size: 14px;
+}
+
+/* Group different element types */
+input:is([type="text"], [type="email"], [type="password"]) {
+  padding: 10px 14px;
+  border: 1px solid #d1d5db;
+}</code></pre>
+      </div>
+      <p><strong>Specificity:</strong> <code>:is(h1, .title)</code> takes the specificity of <code>.title</code> — the highest one. That means IDs inside <code>:is()</code> can win over classes outside it.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* This has specificity (1, 0, 0) — the ID wins */
+:is(#hero, .banner) {
+  background: red;
+}
+
+/* Equivalent old-style selectors */
+#hero, .banner {
+  background: red;
+}
+/* but the specificity now depends on the winning argument */</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Watch out:</strong> because <code>:is()</code> uses the highest argument's specificity, a single ID inside <code>:is()</code> can make the whole rule hard to override. Prefer classes or use <code>:where()</code>.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>3. :where() — grouping with zero specificity</h3>
+      <p><code>:where()</code> is identical to <code>:is()</code> but always has <strong>zero specificity</strong>. It is the ultimate reset tool.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Zero-specificity resets — easy to override later */
+:where(h1, h2, h3, h4, h5, h6) {
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+:where(ul, ol) {
+  padding-left: 1.25rem;
+}
+
+:where(a) {
+  color: inherit;
+  text-decoration: none;
+}
+
+:where(button, input, textarea, select) {
+  font: inherit;
+  color: inherit;
+}</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Old reset was easy to override — but verbose */
+h1, h2, h3, h4, h5, h6 {
+  margin: 0;
+}
+
+/* Modern :where() — same effect, one line, zero specificity */
+:where(h1, h2, h3, h4, h5, h6) {
+  margin: 0;
+}</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Rule of thumb:</strong> use <code>:where()</code> in your base reset layer. It will never fight with the rest of your CSS. Use <code>:is()</code> for grouping normal rules.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. :has() — the parent selector</h3>
+      <p><code>:has()</code> matches an element <strong>if it contains</strong> something. This is the "parent selector" the web waited 20 years for.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Card with an image gets different padding */
+.card:has(img) {
+  padding: 0;
+}
+
+/* Label that contains a checked input */
+label:has(input[type="checkbox"]:checked) {
+  font-weight: bold;
+  color: #1e40af;
+}
+
+/* Form field that contains an invalid input */
+.form-field:has(input:invalid) {
+  border-color: #dc2626;
+  background: #fef2f2;
+}
+
+/* Links that contain an icon */
+a:has(svg) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Article that contains a table — make it wider */
+.article:has(table) {
+  max-width: 1000px;
+}</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Combine :has() with :not() */
+/* Any section that does NOT contain a heading */
+section:not(:has(h2)) {
+  border-left: 3px solid #f59e0b;
+}
+
+/* Grid that has at least 5 items — reduce columns */
+.grid:has(&gt; :nth-child(5)) {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+/* Paragraph that follows a paragraph containing a link */
+p:has(a) + p {
+  margin-top: 4px;
+}</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Performance:</strong> <code>:has()</code> is powerful but can be expensive on large DOM trees. Avoid using it inside long lists or as a global reset. Use it for targeted cases.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>5. Real-world use of :has() — theme switching without JS</h3>
+      <p>This pattern used to require JavaScript. Now it is pure CSS:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;html&gt;
+  &lt;body&gt;
+    &lt;input type="checkbox" id="dark-mode"&gt;
+    &lt;label for="dark-mode"&gt;Dark mode&lt;/label&gt;
+    &lt;main&gt;Content&lt;/main&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">:root {
+  --bg: #ffffff;
+  --text: #111827;
+}
+
+/* When the checkbox is checked, restyle the whole page */
+body:has(#dark-mode:checked) {
+  --bg: #0f172a;
+  --text: #e5e7eb;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  transition: background 0.3s, color 0.3s;
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>6. Advanced :not()</h3>
+      <p>Modern <code>:not()</code> accepts a full selector list — you can exclude many things at once.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Old: one selector only */
+a:not(.primary) { color: #6b7280; }
+
+/* Modern: a full list */
+a:not(.primary, .secondary, .danger) {
+  color: #6b7280;
+}
+
+/* Combine with :has() */
+section:not(:has(h2)) {
+  padding: 20px;
+  background: #fef3c7;
+}
+
+/* Only links that do NOT open in a new tab */
+a:not([target="_blank"])::after {
+  content: "";
+}</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Avoid chained :not()</strong>: <code>:not(.a):not(.b)</code> still works but <code>:not(.a, .b)</code> is cleaner and faster.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>7. Attribute selectors deep dive</h3>
+      <table>
+        <thead>
+          <tr><th>Selector</th><th>Matches</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>[attr]</code></td><td>Has the attribute</td></tr>
+          <tr><td><code>[attr="value"]</code></td><td>Exact match</td></tr>
+          <tr><td><code>[attr~="word"]</code></td><td>One of the space-separated words</td></tr>
+          <tr><td><code>[attr|="en"]</code></td><td>Equals <code>en</code> or starts with <code>en-</code></td></tr>
+          <tr><td><code>[attr^="http"]</code></td><td>Starts with</td></tr>
+          <tr><td><code>[attr$=".pdf"]</code></td><td>Ends with</td></tr>
+          <tr><td><code>[attr*="search"]</code></td><td>Contains</td></tr>
+          <tr><td><code>[attr="VALUE" i]</code></td><td>Case-insensitive match</td></tr>
+          <tr><td><code>[attr="VALUE" s]</code></td><td>Explicitly case-sensitive</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* External links */
+a[href^="http"]::after {
+  content: " ↗";
+}
+
+/* Email links */
+a[href^="mailto:"] { color: #16a34a; }
+
+/* PDF links */
+a[href$=".pdf"] { color: #dc2626; }
+
+/* Downloadable files */
+a[download] { font-weight: bold; }
+
+/* Case-insensitive match */
+input[type="EMAIL" i] { border: 1px solid #3b82f6; }
+
+/* Language prefix */
+:lang(en-GB) { quotes: "‘" "’"; }</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. :nth-child(An+B of S) — filter then count</h3>
+      <p>The <code>of S</code> syntax filters elements before counting. This is a game-changer for lists with mixed content.</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Old: nth-child counts ALL siblings — including headings */
+li:nth-child(2) {
+  background: #f9fafb;
+}
+
+/* Modern: only count list items with class "task" */
+li:nth-child(2 of .task) {
+  background: #f9fafb;
+}
+
+/* Every other card that is NOT disabled */
+.card:nth-child(odd of :not(.disabled)) {
+  transform: translateY(-4px);
+}
+
+/* Highlight the first 3 visible items */
+.item:nth-child(-n+3 of :not([hidden])) {
+  border-color: #1e40af;
+}</code></pre>
+      </div>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;ul&gt;
+  &lt;li class="task"&gt;Task 1&lt;/li&gt;
+  &lt;li&gt;— separator —&lt;/li&gt;
+  &lt;li class="task"&gt;Task 2&lt;/li&gt;
+  &lt;li class="task"&gt;Task 3&lt;/li&gt;
+&lt;/ul&gt;</code></pre>
+      </div>
+      <p>With <code>li:nth-child(2 of .task)</code>، the second <code>.task</code> gets styled — regardless of the separator in between. The old syntax would style "Task 3" because of the offset.</p>
+    </li>
+
+    <li>
+      <h3>9. Modern attribute matching for forms</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* All text-like inputs */
+input:where(
+  [type="text"],
+  [type="email"],
+  [type="password"],
+  [type="search"],
+  [type="url"],
+  [type="tel"],
+  [type="number"]
+) {
+  padding: 10px 14px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font: inherit;
+}
+
+/* All buttons */
+button:where(
+  [type="submit"],
+  [type="button"],
+  [type="reset"]
+) {
+  padding: 10px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+/* All required inputs get an accent */
+input:where([required]) {
+  border-left: 3px solid #dc2626;
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>10. Combining modern selectors — real patterns</h3>
+
+      <p><strong>Navigation with active state and icons:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">.nav a:is(:hover, :focus-visible):not([aria-current="page"]) {
+  background: #f3f4f6;
+}
+
+.nav a[aria-current="page"] {
+  color: #1e40af;
+  font-weight: bold;
+}
+
+/* Nav items that contain a badge */
+.nav a:has(.badge) {
+  position: relative;
+}</code></pre>
+      </div>
+
+      <p><strong>Smart article layout:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Article gets wider when it has a table */
+.article:has(table) {
+  max-width: 1000px;
+}
+
+/* Article with an aside uses two columns */
+.article:has(aside) {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 32px;
+}
+
+/* The first paragraph inside an article gets a larger font */
+.article :is(p:first-of-type) {
+  font-size: 1.125rem;
+  color: #374151;
+}</code></pre>
+      </div>
+
+      <p><strong>Form field wrapper:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* The whole field glows red when its input is invalid */
+.field:has(input:invalid:not(:placeholder-shown)) {
+  border-color: #dc2626;
+  background: #fef2f2;
+}
+
+/* The label appears bold while the field is focused */
+.field:has(input:focus) label {
+  color: #1e40af;
+  font-weight: 600;
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>11. Complete example — modern selector playground</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+  &lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport"
+          content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;Modern Selectors&lt;/title&gt;
+    &lt;link rel="stylesheet" href="style.css"&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+
+    &lt;header class="topbar"&gt;
+      &lt;h1&gt;Modern Selectors&lt;/h1&gt;
+
+      &lt;label class="dark-toggle"&gt;
+        &lt;input type="checkbox" id="dark-mode"&gt;
+        Dark mode
+      &lt;/label&gt;
+    &lt;/header&gt;
+
+    &lt;nav class="nav"&gt;
+      &lt;a href="#" aria-current="page"&gt;Home&lt;/a&gt;
+      &lt;a href="#"&gt;Courses&lt;/a&gt;
+      &lt;a href="#"&gt;Blog &lt;span class="badge"&gt;3&lt;/span&gt;&lt;/a&gt;
+      &lt;a href="#"&gt;Contact&lt;/a&gt;
+    &lt;/nav&gt;
+
+    &lt;main class="grid"&gt;
+
+      &lt;article class="card"&gt;
+        &lt;h2&gt;Simple card&lt;/h2&gt;
+        &lt;p&gt;No special content.&lt;/p&gt;
+      &lt;/article&gt;
+
+      &lt;article class="card"&gt;
+        &lt;h2&gt;Card with image&lt;/h2&gt;
+        &lt;img src="https://picsum.photos/200/100" alt=""&gt;
+      &lt;/article&gt;
+
+      &lt;article class="card"&gt;
+        &lt;h2&gt;Card with button&lt;/h2&gt;
+        &lt;p&gt;This card contains a button.&lt;/p&gt;
+        &lt;button&gt;Action&lt;/button&gt;
+      &lt;/article&gt;
+
+    &lt;/main&gt;
+
+    &lt;section class="form-demo"&gt;
+      &lt;h2&gt;Form validation&lt;/h2&gt;
+
+      &lt;div class="field"&gt;
+        &lt;label for="email"&gt;Email&lt;/label&gt;
+        &lt;input type="email" id="email"
+               placeholder="you@example.com" required&gt;
+      &lt;/div&gt;
+
+      &lt;div class="field"&gt;
+        &lt;label for="pwd"&gt;Password&lt;/label&gt;
+        &lt;input type="password" id="pwd"
+               placeholder="Password" minlength="8" required&gt;
+      &lt;/div&gt;
+    &lt;/section&gt;
+
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* ===== Modern reset with :where ===== */
+:where(*, *::before, *::after) {
+  box-sizing: border-box;
+}
+
+:where(h1, h2, h3, h4, p, ul, ol) {
+  margin: 0;
+}
+
+:where(button, input, textarea, select) {
+  font: inherit;
+  color: inherit;
+}
+
+:where(a) {
+  text-decoration: none;
+  color: inherit;
+}
+
+/* ===== Theme tokens ===== */
+:root {
+  --bg: #f9fafb;
+  --surface: #ffffff;
+  --text: #111827;
+  --muted: #6b7280;
+  --border: #e5e7eb;
+  --brand: #1e40af;
+  --danger: #dc2626;
+}
+
+/* Dark mode triggered by :has() — no JavaScript */
+body:has(#dark-mode:checked) {
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --text: #e5e7eb;
+  --muted: #94a3b8;
+  --border: #334155;
+  --brand: #3b82f6;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  padding: 40px 20px;
+  max-width: 900px;
+  margin-inline: auto;
+  transition: background 0.3s, color 0.3s;
+}
+
+/* ===== Topbar ===== */
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.topbar h1 { font-size: 24px; }
+
+.dark-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* ===== Nav ===== */
+.nav {
+  display: flex;
+  gap: 6px;
+  padding: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 24px;
+}
+
+.nav a {
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-size: 14px;
+  position: relative;
+  transition: background 0.15s;
+}
+
+/* :is + :not for hover without highlighting the current page */
+.nav a:is(:hover, :focus-visible):not([aria-current="page"]) {
+  background: var(--bg);
+}
+
+.nav a[aria-current="page"] {
+  background: var(--brand);
+  color: white;
+}
+
+/* Badge in nav links */
+.badge {
+  display: inline-block;
+  background: var(--danger);
+  color: white;
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 9999px;
+  margin-left: 4px;
+}
+
+/* ===== Cards grid ===== */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.card {
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Card with image — remove padding */
+.card:has(img) {
+  padding: 0;
+  overflow: hidden;
+}
+
+.card img {
+  width: 100%;
+  display: block;
+}
+
+/* Card with button — pin the button to the bottom */
+.card:has(button) p {
+  flex: 1;
+}
+
+/* Cards with images have rounded corners on the image itself */
+.card:has(img) h2,
+.card:has(img) p {
+  padding-inline: 20px;
+}
+
+.card:has(img) h2 {
+  padding-top: 16px;
+}
+
+.card:has(img) p {
+  padding-bottom: 20px;
+  margin: 0;
+}
+
+.card h2 { font-size: 18px; }
+
+.card p {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 0;
+}
+
+.card button {
+  align-self: flex-start;
+  padding: 8px 14px;
+  border: none;
+  border-radius: 6px;
+  background: var(--brand);
+  color: white;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+/* ===== Form fields with :has ===== */
+.form-demo {
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.form-demo h2 {
+  font-size: 16px;
+  margin-bottom: 16px;
+}
+
+.field {
+  padding: 12px;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 12px;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.field label {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 6px;
+  transition: color 0.15s;
+}
+
+.field input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  font-size: 15px;
+  padding: 4px 0;
+  outline: none;
+  color: var(--text);
+}
+
+/* When the input inside is focused, highlight the wrapper */
+.field:has(input:focus) {
+  border-color: var(--brand);
+}
+
+.field:has(input:focus) label {
+  color: var(--brand);
+  font-weight: 600;
+}
+
+/* When the input inside is invalid AND has been touched */
+.field:has(input:invalid:not(:placeholder-shown)) {
+  border-color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 8%, transparent);
+}
+
+.field:has(input:invalid:not(:placeholder-shown)) label {
+  color: var(--danger);
+}
+
+/* When the input is valid */
+.field:has(input:valid:not(:placeholder-shown)) {
+  border-color: #16a34a;
+}</code></pre>
+      </div>
+      <p>Type an invalid email — the entire field wrapper turns red. Click the "Dark mode" checkbox — the whole page switches theme. Click the "Blog" nav link — the badge is styled. All of this uses modern selectors only.</p>
+    </li>
+
+    <li>
+      <h3>12. Browser support and fallbacks</h3>
+      <table>
+        <thead>
+          <tr><th>Selector</th><th>Support</th><th>Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>:is()</code></td><td>✅ All modern browsers</td><td>Since 2021</td></tr>
+          <tr><td><code>:where()</code></td><td>✅ All modern browsers</td><td>Since 2021</td></tr>
+          <tr><td><code>:has()</code></td><td>✅ Since 2023</td><td>Check caniuse before relying</td></tr>
+          <tr><td><code>:not()</code> with list</td><td>✅ All modern browsers</td><td>Since 2021</td></tr>
+          <tr><td><code>:nth-child(n of S)</code></td><td>✅ Since 2023</td><td>Newer but well supported</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-css">/* Fallback for :has() */
+@supports selector(:has(*)) {
+  .card:has(img) {
+    padding: 0;
+  }
+}
+
+/* Feature query for :is */
+@supports selector(:is(a)) {
+  .article :is(h1, h2) { margin-top: 1em; }
+}</code></pre>
+      </div>
+      <div class="note">
+        <p>Use <code>@supports selector(...)</code> to provide graceful fallbacks when you must support older browsers.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>13. Best practices</h3>
+      <ul>
+        <li>✅ Use <code>:where()</code> in resets — zero specificity, easy to override.</li>
+        <li>✅ Use <code>:is()</code> for normal grouping — shorter than listing.</li>
+        <li>✅ Use <code>:has()</code> for parent styling and state without JavaScript.</li>
+        <li>✅ Use <code>:not(.a, .b)</code> instead of chaining <code>:not(.a):not(.b)</code>.</li>
+        <li>✅ Use <code>:nth-child(An+B of S)</code> to filter before counting.</li>
+        <li>✅ Prefer attribute selectors over adding extra classes — <code>[target="_blank"]</code> is already there.</li>
+        <li>✅ Case-insensitive attribute match with the <code>i</code> flag: <code>[href$=".PDF" i]</code>.</li>
+        <li>✅ Wrap <code>:has()</code> in <code>@supports</code> if you support older Safari.</li>
+        <li>✅ Keep <code>:has()</code> queries simple — deep nesting hurts performance.</li>
+        <li>✅ Combine modern selectors with CSS variables for max expressiveness.</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>:is() makes rules hard to override</strong> — An ID inside the arguments raises the specificity. Use <code>:where()</code> instead.</li>
+    <li><strong>:has() does nothing</strong> — Older browsers do not support it. Wrap in <code>@supports selector(:has(*))</code> or use a JS fallback.</li>
+    <li><strong>:not() with multiple args fails</strong> — The list syntax is newer. Chained <code>:not()</code> works everywhere.</li>
+    <li><strong>Attribute match is case-sensitive</strong> — Add the <code>i</code> flag: <code>[type="EMAIL" i]</code>.</li>
+    <li><strong>:nth-child skips separators</strong> — That is the point of <code>:nth-child(An+B of S)</code> — filter first, then count.</li>
+    <li><strong>:has() style leaks into wrong elements</strong> — Combine with a scope: <code>.card:has(...)</code> instead of a global selector.</li>
+    <li><strong>Performance drops with many :has() rules</strong> — Reduce the depth of the tree, or precompute the state in JavaScript and add a class.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now know the modern CSS selector toolkit: <code>:is()</code>، <code>:where()</code>، <code>:has()</code>، advanced <code>:not()</code>، attribute flags, and <code>:nth-child(An+B of S)</code>. These let you write shorter, clearer CSS that expresses design intent directly — including many things that used to require JavaScript. In the next lesson, you will learn about modern layout techniques — subgrid, container queries, and advanced CSS architecture.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="css-lesson-19.html">← Lesson 19: Pseudo-classes &amp;amp; Pseudo-elements (Deep Dive)</a><a href="css-lesson-21.html">Lesson 21: Modern CSS Layouts →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/css.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

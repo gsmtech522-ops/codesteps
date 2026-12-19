@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JavaScript JSON Reference — Complete Guide – CodeSteps</title>
+<meta name="description" content="Complete JavaScript JSON reference: syntax, parse, stringify, replacer, reviver, gotchas, deep clone and real-world patterns.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#javascript">JavaScript</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>JavaScript JSON Reference</h1>
+
+  <dl class="guide-meta">
+    <dt>Type</dt>
+    <dd>Quick Reference</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">All Levels</span></dd>
+    <dt>Use</dt>
+    <dd>Bookmark — search (Ctrl+F) to find any method fast</dd>
+    <dt>Last updated</dt>
+    <dd><time>YYYY-MM-DD</time></dd>
+  </dl>
+
+  <p>JSON (JavaScript Object Notation) is the universal data format for the web — APIs، config files, LocalStorage, package.json. It is a <strong>text format</strong>، not a JavaScript object. This reference covers everything: syntax، parsing، stringifying، replacers, revivers, and every real-world gotcha.</p>
+
+  <h2>Reference</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>1. What is JSON?</h3>
+      <ul>
+        <li>A <strong>text format</strong> for exchanging structured data.</li>
+        <li>Derived from JavaScript object literal syntax, but <strong>stricter</strong>.</li>
+        <li>Language-independent — the same JSON is valid in Python، Java, Go, etc.</li>
+        <li>Always a string in JavaScript; not a live object.</li>
+      </ul>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// JSON — a string
+const json = '{"name":"Ali","age":25}';
+
+// JavaScript object — a live value
+const obj = { name: 'Ali', age: 25 };
+
+// Convert between them
+const parsed = JSON.parse(json);       // string → object
+const stringified = JSON.stringify(obj); // object → string</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>JSON is a string.</strong> If you can call <code>.toUpperCase()</code> on it — it is JSON. If you can call <code>.name</code> on it — it is an object.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>2. JSON vs JavaScript objects</h3>
+      <table>
+        <thead>
+          <tr><th>Feature</th><th>JSON</th><th>JavaScript Object</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Type</td><td>String</td><td>Object</td></tr>
+          <tr><td>Keys</td><td>Must be double-quoted strings</td><td>Any string، or identifier</td></tr>
+          <tr><td>Strings</td><td>Double quotes only</td><td>Single, double, or backtick</td></tr>
+          <tr><td>Trailing commas</td><td>❌ Not allowed</td><td>✅ Allowed</td></tr>
+          <tr><td>Comments</td><td>❌ Not allowed</td><td>✅ Allowed</td></tr>
+          <tr><td>Functions</td><td>❌ Not allowed</td><td>✅ Allowed</td></tr>
+          <tr><td>Undefined</td><td>❌ Not allowed</td><td>✅ Allowed</td></tr>
+          <tr><td>NaN / Infinity</td><td>❌ Not allowed</td><td>✅ Allowed</td></tr>
+          <tr><td>Single quotes</td><td>❌ Not allowed</td><td>✅ Allowed</td></tr>
+          <tr><td>Date objects</td><td>Not native — strings only</td><td>✅ Native</td></tr>
+          <tr><td>RegExp، Map, Set</td><td>❌ Not allowed</td><td>✅ Allowed</td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// ❌ Invalid JSON — single quotes, unquoted key، trailing comma
+// { name: 'Ali', age: 25, }
+
+// ✅ Valid JSON
+'{"name":"Ali","age":25}'
+
+// ❌ Invalid JSON — comments
+// {
+//   "name": "Ali" // this comment breaks JSON
+// }
+
+// ✅ Valid JSON
+'{"name":"Ali"}'</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>3. JSON data types</h3>
+      <table>
+        <thead>
+          <tr><th>Type</th><th>Example</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>String</td><td><code>"hello"</code></td></tr>
+          <tr><td>Number</td><td><code>42</code>، <code>3.14</code>، <code>-7</code></td></tr>
+          <tr><td>Boolean</td><td><code>true</code>، <code>false</code></td></tr>
+          <tr><td>null</td><td><code>null</code></td></tr>
+          <tr><td>Array</td><td><code>[1, 2, 3]</code></td></tr>
+          <tr><td>Object</td><td><code>{"key": "value"}</code></td></tr>
+        </tbody>
+      </table>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// All valid JSON
+42
+"hello"
+true
+false
+null
+[1, 2, 3]
+["a", "b"]
+{"name": "Ali"}
+{"users": [{"id": 1}, {"id": 2}]}
+{"nested": {"deep": {"value": 42}}}
+{}
+[]
+
+// ❌ NOT valid JSON
+undefined
+NaN
+Infinity
+function () {}
+new Date()
+new Map()
+Symbol('x')
+BigInt(42)</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Notice:</strong> JSON has no <code>undefined</code>. When a JavaScript object has an <code>undefined</code> value، it disappears from the JSON output.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>4. JSON.stringify — object to JSON string</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Basic
+JSON.stringify({ name: 'Ali', age: 25 });
+// '{"name":"Ali","age":25}'
+
+// Numbers
+JSON.stringify(42);              // "42"
+JSON.stringify(3.14);            // "3.14"
+JSON.stringify(NaN);             // "null"
+JSON.stringify(Infinity);        // "null"
+
+// Strings
+JSON.stringify('hi');            // '"hi"' — note the extra quotes
+
+// Arrays
+JSON.stringify([1, 2, 3]);       // "[1,2,3]"
+
+// null and undefined
+JSON.stringify(null);            // "null"
+JSON.stringify(undefined);       // undefined (the primitive, not a string!)
+
+// Objects with mixed values
+JSON.stringify({
+  name: 'Ali',
+  age: 25,
+  admin: true,
+  items: ['a', 'b'],
+  meta: null
+});
+// '{"name":"Ali","age":25,"admin":true,"items":["a","b"],"meta":null}'</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong><code>JSON.stringify(undefined)</code> returns <code>undefined</code>، not <code>"null"</code>.</strong> But when <code>undefined</code> appears as a value inside an object or array, it is dropped or becomes <code>null</code> respectively.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>5. Pretty-printing with the space argument</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const user = {
+  name: 'Ali',
+  age: 25,
+  address: { city: 'Karachi', zip: '75500' },
+  hobbies: ['coding', 'reading']
+};
+
+// Compact (default)
+JSON.stringify(user);
+// '{"name":"Ali","age":25,"address":{"city":"Karachi","zip":"75500"},"hobbies":["coding","reading"]}'
+
+// Pretty — 2 spaces
+JSON.stringify(user, null, 2);
+// {
+//   "name": "Ali",
+//   "age": 25,
+//   "address": {
+//     "city": "Karachi",
+//     "zip": "75500"
+//   },
+//   "hobbies": [
+//     "coding",
+//     "reading"
+//   ]
+// }
+
+// Pretty — 4 spaces
+JSON.stringify(user, null, 4);
+
+// Pretty — tab character
+JSON.stringify(user, null, '\t');
+
+// No indentation
+JSON.stringify(user, null, 0);</code></pre>
+      </div>
+      <div class="note">
+        <p><strong>Pretty-print is for humans</strong> — debugging, config files, logs. For sending over the network or storing, use the compact form.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>6. Replacer — filter which keys are included</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const user = {
+  id: 1,
+  name: 'Ali',
+  email: 'ali@example.com',
+  password: 'secret123',
+  token: 'abc-xyz'
+};
+
+// 1. Array of keys to keep
+JSON.stringify(user, ['id', 'name']);
+// '{"id":1,"name":"Ali"}'
+
+// 2. Function — return undefined to omit
+JSON.stringify(user, (key, value) =&gt; {
+  if (key === 'password' || key === 'token') return undefined;
+  return value;
+});
+// '{"id":1,"name":"Ali","email":"ali@example.com"}'
+
+// 3. Omit all keys starting with "secret"
+JSON.stringify(user, (key, value) =&gt;
+  key.startsWith('secret') ? undefined : value
+);
+
+// 4. Transform values — hide sensitive data
+const sanitized = JSON.stringify(user, (key, value) =&gt; {
+  if (typeof value === 'string' &amp;&amp; key.toLowerCase().includes('password')) {
+    return '***';
+  }
+  return value;
+});
+
+// 5. Replacer receives the object itself first
+// — key is "" (empty string) at the root</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Never log the full user object to the console or a log file.</strong> Always filter out passwords، tokens، and personal data with a replacer before stringifying.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>7. JSON.parse — string to object</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Basic
+JSON.parse('{"name":"Ali","age":25}');
+// { name: 'Ali', age: 25 }
+
+// Arrays
+JSON.parse('[1,2,3]');           // [1, 2, 3]
+JSON.parse('["a","b"]');         // ['a', 'b']
+
+// Primitives
+JSON.parse('42');                // 42
+JSON.parse('"hello"');           // "hello"
+JSON.parse('true');              // true
+JSON.parse('null');              // null
+
+// Nested
+JSON.parse('{"users":[{"id":1},{"id":2}]}');
+// { users: [{ id: 1 }, { id: 2 }] }
+
+// ❌ Invalid JSON — throws SyntaxError
+try {
+  JSON.parse("{'name':'Ali'}");  // single quotes
+} catch (err) {
+  console.error(err.name);       // "SyntaxError"
+  console.error(err.message);    // "Unexpected token '"
+}
+
+try {
+  JSON.parse('{name:"Ali"}');    // unquoted key
+} catch (err) {
+  console.error(err.name);       // "SyntaxError"
+}</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>8. Safe parsing — never trust input</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// ❌ Crashes if the input is invalid
+const data = JSON.parse(userInput);
+
+// ✅ Safe with try/catch
+function safeParse(text, fallback = null) {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return fallback;
+  }
+}
+
+safeParse('{"ok":true}');        // { ok: true }
+safeParse('invalid');            // null
+safeParse('invalid', {});        // {}
+
+// ✅ Even safer — check the type
+function parseOrDefault(text, fallback) {
+  if (typeof text !== 'string') return fallback;
+  try {
+    const value = JSON.parse(text);
+    return value ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+// ✅ Parse a LocalStorage value
+const user = (() =&gt; {
+  try {
+    return JSON.parse(localStorage.getItem('user') || 'null');
+  } catch {
+    return null;
+  }
+})();</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Always wrap <code>JSON.parse</code> in a try/catch</strong> when the source is a user، network، or storage. Invalid JSON throws and crashes the caller.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>9. Reviver — transform values during parsing</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Reviver is called for every key/value pair
+const json = '{"name":"Ali","birthdate":"1995-06-15","age":30}';
+
+const user = JSON.parse(json, (key, value) =&gt; {
+  // Convert specific fields to Date objects
+  if (key === 'birthdate') return new Date(value);
+
+  // Convert "age" to a number if it comes as a string
+  if (key === 'age') return Number(value);
+
+  return value;
+});
+
+user.birthdate instanceof Date;      // true
+typeof user.age;                     // "number"
+
+// Real use — clean empty strings to null
+const clean = JSON.parse('{"a":"","b":null,"c":"value"}', (k, v) =&gt; {
+  if (v === '') return null;
+  return v;
+});
+// { a: null, b: null, c: 'value' }
+
+// Real use — parse numbers from strings
+const parsed = JSON.parse('{"price":"19.99","qty":"3"}', (k, v) =&gt; {
+  if (typeof v === 'string' &amp;&amp; !isNaN(v)) return Number(v);
+  return v;
+});
+// { price: 19.99, qty: 3 }
+
+// ⚠️ Reviver runs bottom-up — children before parents
+// This means nested objects arrive complete first</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>10. Common conversion patterns</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// ⚠️ Dates become strings
+const user = { name: 'Ali', joined: new Date() };
+const json = JSON.stringify(user);
+// '{"name":"Ali","joined":"2026-01-15T10:30:00.000Z"}'
+
+// Restore Date on parse
+const restored = JSON.parse(json, (key, value) =&gt;
+  key === 'joined' ? new Date(value) : value
+);
+
+// ⚠️ undefined values disappear
+JSON.stringify({ a: 1, b: undefined, c: 2 });
+// '{"a":1,"c":2}'
+
+// In arrays, undefined becomes null
+JSON.stringify([1, undefined, 2]);
+// '[1,null,2]'
+
+// ⚠️ Functions disappear
+JSON.stringify({ fn: () =&gt; {} });       // '{}'
+
+// ⚠️ NaN, Infinity become null
+JSON.stringify({ x: NaN, y: Infinity });
+// '{"x":null,"y":null}'
+
+// ⚠️ Symbol keys are skipped
+const s = Symbol('id');
+JSON.stringify({ [s]: 42, name: 'Ali' });
+// '{"name":"Ali"}'
+
+// ⚠️ BigInt throws
+try {
+  JSON.stringify({ big: 123n });
+} catch (err) {
+  console.error(err.message);       // "Do not know how to serialize a BigInt"
+}
+
+// Convert BigInt first
+JSON.stringify({ big: 123n.toString() });
+// '{"big":"123"}'</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>11. Deep clone with JSON (with caveats)</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Quick deep clone — works for plain data
+const original = {
+  name: 'Ali',
+  address: { city: 'Karachi' },
+  tags: ['a', 'b']
+};
+
+const clone = JSON.parse(JSON.stringify(original));
+clone.address.city = 'Lahore';
+
+original.address.city;               // "Karachi" — unchanged ✅
+
+// ❌ What breaks with this technique:
+const bad = {
+  date: new Date(),                  // → string
+  fn: () =&gt; {},                       // → removed
+  undef: undefined,                  // → removed
+  nan: NaN,                          // → null
+  inf: Infinity,                     // → null
+  map: new Map(),                    // → {} (empty object)
+  set: new Set([1, 2]),              // → {}
+  regex: /abc/,                      // → {} (empty object)
+  big: 123n,                         // → throws
+  [Symbol('x')]: 1                   // → removed
+};
+
+// ✅ Better: structuredClone
+const proper = structuredClone(original);
+// Handles Date، Map, Set, ArrayBuffer — but not functions or symbols
+
+// ✅ Or a dedicated library (lodash.cloneDeep)
+
+// If you must use JSON: only for plain data
+// (strings، numbers، booleans, null, arrays, objects)</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Use <code>structuredClone()</code> instead of JSON clone</strong> in modern code. It handles Date، Map, Set, and typed arrays correctly — and preserves circular references.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>12. Real-world patterns</h3>
+
+      <p><strong>Persist to LocalStorage:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const storage = {
+  save(key, value) {
+    localStorage.setItem(key, JSON.stringify(value));
+  },
+  load(key, fallback = null) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch {
+      return fallback;
+    }
+  },
+  remove(key) {
+    localStorage.removeItem(key);
+  }
+};
+
+storage.save('user', { name: 'Ali' });
+const user = storage.load('user', {});</code></pre>
+      </div>
+
+      <p><strong>Send and receive JSON over fetch:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// POST JSON
+const res = await fetch('/api/users', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ name: 'Ali', age: 25 })
+});
+
+// Read JSON response
+if (!res.ok) throw new Error(`HTTP ${res.status}`);
+const user = await res.json();
+
+// Never send without the header
+// ❌ fetch('/api', { body: JSON.stringify(data) })  // no Content-Type
+// Server will reject or misparse the body.</code></pre>
+      </div>
+
+      <p><strong>Compare objects by value:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const a = { name: 'Ali', age: 25 };
+const b = { name: 'Ali', age: 25 };
+
+// ❌ Reference comparison
+a === b;                                     // false
+
+// ✅ Serialize — but key order matters!
+JSON.stringify(a) === JSON.stringify(b);     // true (usually)
+
+// ⚠️ Order sensitivity
+JSON.stringify({ a: 1, b: 2 });              // '{"a":1,"b":2}'
+JSON.stringify({ b: 2, a: 1 });              // '{"b":2,"a":1}' — different!
+
+// ✅ Sort keys first for reliable comparison
+const sortKeys = obj =&gt;
+  Object.keys(obj).sort().reduce((acc, k) =&gt; {
+    acc[k] = obj[k];
+    return acc;
+  }, {});
+
+JSON.stringify(sortKeys(a)) === JSON.stringify(sortKeys(b));  // true
+
+// ⚠️ Or use a proper deep-equal library</code></pre>
+      </div>
+
+      <p><strong>Log filtered objects:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">const REDACT = ['password', 'token', 'secret', 'apiKey'];
+
+function sanitize(key, value) {
+  if (REDACT.some(k =&gt; key.toLowerCase().includes(k))) {
+    return '[REDACTED]';
+  }
+  return value;
+}
+
+console.log(JSON.stringify(user, sanitize, 2));</code></pre>
+      </div>
+
+      <p><strong>Parse a config file safely:</strong></p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">function loadConfig(text, defaults = {}) {
+  const user = (() =&gt; {
+    try {
+      return JSON.parse(text);
+    } catch (err) {
+      console.warn('Invalid config, using defaults:', err.message);
+      return {};
+    }
+  })();
+
+  return { ...defaults, ...user };
+}
+
+const config = loadConfig(`
+  {
+    "theme": "dark",
+    "lang": "en"
+  }
+`, { theme: 'light', lang: 'en', pageSize: 20 });
+// { theme: 'dark', lang: 'en', pageSize: 20 }</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>13. JSON in the wild</h3>
+      <table>
+        <thead>
+          <tr><th>File / Place</th><th>Format</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>package.json</code></td><td>Strict JSON — no comments</td></tr>
+          <tr><td><code>tsconfig.json</code></td><td>JSONC (comments allowed)</td></tr>
+          <tr><td><code>.vscode/settings.json</code></td><td>JSONC</td></tr>
+          <tr><td><code>manifest.json</code> (PWA)</td><td>Strict JSON</td></tr>
+          <tr><td>REST API responses</td><td>application/json</td></tr>
+          <tr><td>LocalStorage values</td><td>Stringified JSON</td></tr>
+          <tr><td>JWT payloads</td><td>Base64-encoded JSON</td></tr>
+          <tr><td>GeoJSON maps</td><td>JSON with specific schema</td></tr>
+          <tr><td>OpenAPI specs</td><td>JSON or YAML</td></tr>
+          <tr><td>Node.js <code>fs.readFile</code> + parse</td><td>JSON</td></tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <p><strong>JSONC</strong> (JSON with comments) is used by some tools. Standard JSON does not allow comments — if you need comments, use YAML or JSON5.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>14. Quick lookup by task</h3>
+      <table>
+        <thead>
+          <tr><th>I want to…</th><th>Use</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Convert object → string</td><td><code>JSON.stringify(obj)</code></td></tr>
+          <tr><td>Pretty-print</td><td><code>JSON.stringify(obj, null, 2)</code></td></tr>
+          <tr><td>Convert string → object</td><td><code>JSON.parse(str)</code></td></tr>
+          <tr><td>Safe parse</td><td><code>try { JSON.parse(str) } catch {}</code></td></tr>
+          <tr><td>Filter keys</td><td><code>stringify(obj, ['a', 'b'])</code></td></tr>
+          <tr><td>Omit keys</td><td><code>stringify(obj, fn)</code> returning <code>undefined</code></td></tr>
+          <tr><td>Redact sensitive data</td><td>Replacer function</td></tr>
+          <tr><td>Convert dates back</td><td>Reviver function</td></tr>
+          <tr><td>Deep clone</td><td><code>structuredClone(obj)</code> (preferred) / <code>JSON.parse(JSON.stringify(obj))</code></td></tr>
+          <tr><td>Compare objects</td><td>Serialize + sort keys, or deep-equal</td></tr>
+          <tr><td>Save to LocalStorage</td><td><code>localStorage.setItem(k, JSON.stringify(v))</code></td></tr>
+          <tr><td>Read from LocalStorage</td><td><code>JSON.parse(localStorage.getItem(k) || 'null')</code></td></tr>
+          <tr><td>POST JSON</td><td><code>fetch(url, { headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data) })</code></td></tr>
+          <tr><td>Read JSON response</td><td><code>await res.json()</code></td></tr>
+          <tr><td>Log JSON pretty</td><td><code>console.log(JSON.stringify(obj, null, 2))</code></td></tr>
+        </tbody>
+      </table>
+    </li>
+
+    <li>
+      <h3>15. Complete syntax at a glance</h3>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// JSON.stringify(value, replacer, space)
+
+// Signature
+JSON.stringify(value);
+JSON.stringify(value, replacer);                 // replacer = array or function
+JSON.stringify(value, null, 2);                  // pretty with 2 spaces
+JSON.stringify(value, ['a', 'b']);               // keep only a and b
+JSON.stringify(value, (key, val) =&gt; val, 2);      // replacer function
+
+// JSON.parse(text, reviver)
+
+// Signature
+JSON.parse(text);
+JSON.parse(text, (key, val) =&gt; val);              // transform during parse
+
+// Return values
+JSON.stringify(undefined);        // undefined (not a string!)
+JSON.stringify(() =&gt; {});         // undefined
+JSON.stringify({ fn: () =&gt; {} }); // '{}'
+
+// Errors
+JSON.parse('{invalid}');          // SyntaxError
+
+// Utility pattern
+const clone = obj =&gt;
+  JSON.parse(JSON.stringify(obj));      // for plain data only
+                                        // prefer structuredClone()</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>16. Common gotchas</h3>
+      <ul>
+        <li><strong>JSON is a string, not an object.</strong> You cannot access properties on JSON directly.</li>
+        <li><strong>Keys must be double-quoted.</strong> Single quotes and unquoted keys are invalid.</li>
+        <li><strong>No comments.</strong> Use JSONC or YAML when you need comments in config.</li>
+        <li><strong>No trailing commas.</strong> Even if JavaScript allows them.</li>
+        <li><strong><code>undefined</code> disappears</strong> in objects and becomes <code>null</code> in arrays.</li>
+        <li><strong>Functions are dropped.</strong></li>
+        <li><strong>NaN / Infinity become null.</strong></li>
+        <li><strong>BigInt throws</strong> — convert to string first.</li>
+        <li><strong>Dates become strings.</strong> Restore them with a reviver.</li>
+        <li><strong>Symbol keys are skipped.</strong></li>
+        <li><strong>Cyclic references throw.</strong> <code>structuredClone</code> handles them; JSON does not.</li>
+        <li><strong>Key order matters</strong> for string comparison.</li>
+        <li><strong>Size grows quickly</strong> for large data — JSON is not the most compact format.</li>
+        <li><strong>Fetch does not parse JSON automatically.</strong> Call <code>res.json()</code>.</li>
+        <li><strong>Log the object, not the string, for full fidelity.</strong> Or accept the caveats.</li>
+      </ul>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-javascript">// Cyclic reference — throws
+const a = {};
+a.self = a;
+JSON.stringify(a);                // TypeError: Converting circular structure to JSON
+
+// structuredClone handles it
+const clone = structuredClone(a);
+
+// Symbol keys skipped
+const obj = { [Symbol('id')]: 1, name: 'Ali' };
+JSON.stringify(obj);              // '{"name":"Ali"}'
+
+// BigInt throws
+JSON.stringify({ n: 10n });       // TypeError
+
+// Fix: convert to string
+JSON.stringify({ n: 10n.toString() });   // '{"n":"10"}'</code></pre>
+      </div>
+    </li>
+
+    <li>
+      <h3>17. Full method list</h3>
+      <table>
+        <thead>
+          <tr><th>Method</th><th>Purpose</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>JSON.parse(text, reviver?)</code></td><td>String → value</td></tr>
+          <tr><td><code>JSON.stringify(value, replacer?, space?)</code></td><td>Value → string</td></tr>
+          <tr><td><code>JSON.stringify(value, null, n)</code></td><td>Pretty with n spaces</td></tr>
+          <tr><td><code>JSON.stringify(value, ['k1', 'k2'])</code></td><td>Keep only listed keys</td></tr>
+          <tr><td><code>JSON.stringify(value, fn)</code></td><td>Custom replacer</td></tr>
+          <tr><td><code>JSON.parse(text, fn)</code></td><td>Custom reviver</td></tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <p><strong>The <code>JSON</code> object only has these two methods.</strong> Everything else — sorting، filtering, transforming — you build on top.</p>
+      </div>
+    </li>
+
+  </ol>
+
+  <div class="note">
+    <p><strong>Tip:</strong> bookmark this page. Whenever you need to remember a JSON method or a gotcha — search (<kbd>Ctrl</kbd>+<kbd>F</kbd>) here.</p>
+  </div>
+
+  <div class="related">
+    <h2>Related guides</h2>
+    <ul>
+      <li><a href="js-array-methods-reference.html">Array Methods Reference</a></li>
+      <li><a href="js-object-methods-reference.html">Object Methods Reference</a></li>
+      <li><a href="js-promise-async-reference.html">Promise &amp; Async Reference</a></li>
+      <li><a href="js-number-math-methods-reference.html">Number &amp; Math Methods Reference</a></li>
+      <li><a href="js-date-time-reference.html">Date &amp; Time Reference</a></li>
+      <li><a href="js-cheatsheet.html">JavaScript Cheatsheet</a></li>
+      <li>Lesson 19: Browser APIs</li>
+      <li>Lesson 20: Async JavaScript</li>
+    </ul>
+  </div>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/json.min.js"></script>
+
+<script>
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => console.error("Failed to copy: ", err));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+});
+</script>
+
+</body>
+</html>

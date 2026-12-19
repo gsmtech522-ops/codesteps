@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 3: Text Formatting Tags – CodeSteps</title>
+<meta name="description" content="Learn HTML text formatting tags: bold, italic, underline, small, deleted and highlighted text. Beginner-friendly tutorial with examples.">
+<!-- highlight.js theme -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body class="guide-page">
+
+<!-- ==================== HEADER ==================== -->
+<header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html">How-to</a><a href="index.html" aria-current="page">Course</a><a href="../playground.html">Playground</a><a href="../glossary.html">Glossary</a></nav></header>
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Web development course</a></li><li><a href="index.html#html">HTML</a></li></ol></nav>
+
+<!-- ==================== GUIDE ==================== -->
+<article>
+  <h1>Lesson 3: Text Formatting Tags</h1>
+
+  <dl class="guide-meta">
+    <dt>Topic</dt>
+    <dd>HTML Text Formatting</dd>
+    <dt>Level</dt>
+    <dd><span class="tag">Beginner</span></dd>
+    <dt>Requires</dt>
+    <dd>A text editor (Notepad, VS Code), any web browser</dd>
+    <dt>Last tested</dt>
+    <dd><time>YYYY-MM-DD</time> (update this when you test the steps)</dd>
+  </dl>
+
+  <p>Just like we make words <strong>bold</strong>, <em>italic</em>, or <u>underlined</u> in word processors (like MS Word) to draw attention, HTML provides specific tags to change text appearance.</p>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+
+    <li>
+      <h3>Important formatting tags</h3>
+      <ul>
+        <li><strong>Bold text (<code>&lt;strong&gt;</code> and <code>&lt;b&gt;</code>):</strong> Makes text bold. <code>&lt;strong&gt;</code> indicates important information, while <code>&lt;b&gt;</code> is purely for stylistic bolding.</li>
+        <li><strong>Italic text (<code>&lt;em&gt;</code> and <code>&lt;i&gt;</code>):</strong> Italicizes text. <code>&lt;em&gt;</code> emphasizes a specific word in a sentence.</li>
+        <li><strong>Underline text (<code>&lt;u&gt;</code>):</strong> Underlines text.</li>
+        <li><strong>Small text (<code>&lt;small&gt;</code>):</strong> Reduces text size — useful for copyright notices or terms and conditions.</li>
+        <li><strong>Deleted text (<code>&lt;del&gt;</code>):</strong> Strikes through text to show deletion or old prices (e.g. <del>Rs. 100</del>).</li>
+        <li><strong>Highlighted text (<code>&lt;mark&gt;</code>):</strong> Highlights text with a yellow background.</li>
+      </ul>
+      <div class="note">
+        <p><strong>Semantic vs visual:</strong> <code>&lt;strong&gt;</code> and <code>&lt;em&gt;</code> are <em>semantic</em> — they tell the browser the meaning (importance, emphasis). <code>&lt;b&gt;</code> and <code>&lt;i&gt;</code> are <em>visual only</em>. Prefer the semantic ones.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>More useful formatting tags</h3>
+      <ul>
+        <li><code>&lt;sub&gt;</code> — subscript, e.g. H<sub>2</sub>O</li>
+        <li><code>&lt;sup&gt;</code> — superscript, e.g. x<sup>2</sup></li>
+        <li><code>&lt;ins&gt;</code> — inserted (underlined) text, e.g. <ins>new price</ins></li>
+        <li><code>&lt;code&gt;</code> — inline code, e.g. <code>print("Hello")</code></li>
+        <li><code>&lt;kbd&gt;</code> — keyboard input, e.g. <kbd>Ctrl</kbd> + <kbd>C</kbd></li>
+        <li><code>&lt;abbr&gt;</code> — abbreviation, e.g. <abbr title="HyperText Markup Language">HTML</abbr></li>
+      </ul>
+    </li>
+
+    <li>
+      <h3>Code example</h3>
+      <p>Save this as <code>formatting.html</code> and open it in your browser:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+  &lt;head&gt;
+    &lt;title&gt;Text Formatting Tags&lt;/title&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;h1&gt;Ways to Beautify Text&lt;/h1&gt;
+    &lt;p&gt;
+      This is a &lt;strong&gt;very important&lt;/strong&gt; message.
+      Use &lt;em&gt;emphasis&lt;/em&gt; to highlight a specific word.
+      Special Offer: Product price was &lt;del&gt;Rs. 2000&lt;/del&gt;
+      instead it is now &lt;mark&gt;Rs. 1500&lt;/mark&gt;.
+      &lt;small&gt;©2026 All rights reserved&lt;/small&gt;
+    &lt;/p&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+      <p>You should see bold text, italic text, a struck-through old price, a highlighted new price, and a small copyright line.</p>
+    </li>
+
+    <li>
+      <h3>Nesting formatting tags</h3>
+      <p>You can combine formatting tags, but you must close the inner one first. The correct order is the <strong>last opened, first closed</strong> rule:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!-- CORRECT --&gt;
+&lt;p&gt;This is &lt;strong&gt;&lt;em&gt;very important&lt;/em&gt;&lt;/strong&gt; text.&lt;/p&gt;
+
+&lt;!-- WRONG — tags crossed over each other --&gt;
+&lt;p&gt;This is &lt;strong&gt;&lt;em&gt;very important&lt;/strong&gt;&lt;/em&gt; text.&lt;/p&gt;</code></pre>
+      </div>
+      <div class="warning">
+        <p><strong>Remember:</strong> if you open <code>&lt;strong&gt;</code> first and then <code>&lt;em&gt;</code>, you must close <code>&lt;/em&gt;</code> first and then <code>&lt;/strong&gt;</code>.</p>
+      </div>
+    </li>
+
+    <li>
+      <h3>Try it yourself</h3>
+      <p>Create a file called <code>offer.html</code> and design a small product advertisement using the tags you learned:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+  &lt;head&gt;
+    &lt;title&gt;Special Offer&lt;/title&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;h1&gt;Mega Sale!&lt;/h1&gt;
+    &lt;p&gt;
+      Get &lt;strong&gt;50% OFF&lt;/strong&gt; on all items.
+      Price was &lt;del&gt;Rs. 5000&lt;/del&gt;
+      now only &lt;mark&gt;Rs. 2500&lt;/mark&gt;.
+    &lt;/p&gt;
+    &lt;p&gt;
+      Use code &lt;code&gt;SAVE50&lt;/code&gt; at checkout.
+      &lt;small&gt;Offer valid till 31st December.&lt;/small&gt;
+    &lt;/p&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+      <p>Change the text, prices, and code to match your own product.</p>
+    </li>
+
+    <li>
+      <h3>Common mistakes to avoid</h3>
+      <ul>
+        <li>Using <code>&lt;b&gt;</code> and <code>&lt;i&gt;</code> when <code>&lt;strong&gt;</code> and <code>&lt;em&gt;</code> are more meaningful.</li>
+        <li>Nesting tags in the wrong order — always close the last opened tag first.</li>
+        <li>Using <code>&lt;u&gt;</code> for links — this is confusing for users because underlined text usually means a clickable link.</li>
+        <li>Using <code>&lt;mark&gt;</code> for every sentence — it is meant to highlight only the most important part.</li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>Formatting does not appear</strong> — Make sure you closed the tag, e.g. <code>&lt;strong&gt;text&lt;/strong&gt;</code>.</li>
+    <li><strong><code>&lt;mark&gt;</code> shows no yellow background</strong> — Some browsers apply their own default colors. You can override it with CSS later.</li>
+    <li><strong><code>&lt;del&gt;</code> not striking through</strong> — Check for typos like <code>&lt;dell&gt;</code> or <code>&lt;del&gt;</code> without the closing slash.</li>
+    <li><strong>Nested tags look broken</strong> — You crossed them. Correct pattern: <code>&lt;strong&gt;&lt;em&gt;text&lt;/em&gt;&lt;/strong&gt;</code>.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>You now know how to format text in HTML using bold, italic, underline, small, deleted, and highlighted tags — plus a few extras like subscript, superscript, and keyboard input. These help you emphasize the important parts of your content. In the next lesson, you will learn about links and images.</p>
+
+  <nav class="prevnext" aria-label="Lessons"><a href="html-lesson-2.html">← Lesson 2: Basic Tags &amp;amp; Structure</a><a href="html-lesson-4.html">Lesson 4: Links &amp;amp; Images →</a></nav>
+</article>
+
+<!-- ==================== FOOTER ==================== -->
+<footer><a href="index.html">Web development course</a></footer>
+
+<!-- highlight.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+<script>
+// Copy button
+function copyCode(button) {
+  const codeBlock = button.nextElementSibling.querySelector('code');
+  navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+    button.innerText = "Copied!";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.innerText = "Copy";
+      button.classList.remove("copied");
+    }, 2000);
+  }).catch(err => {
+    console.error("Failed to copy code: ", err);
+  });
+}
+
+// Start highlight.js
+document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll("pre code").forEach((block) => {
+    hljs.highlightElement(block);
+  });
+});
+</script>
+
+</body>
+</html>
