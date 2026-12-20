@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><head><title>Python playground – CodeSteps</title><meta name="description" content="Run Python code in your browser. Free online Python playground with nothing to install."><link rel="canonical" href="https://gsmtech522-ops.github.io/codesteps/python-playground.html"><meta property="og:title" content="Python playground – CodeSteps"><meta property="og:description" content="Run Python code in your browser. Free online Python playground with nothing to install."><meta property="og:type" content="website"><meta property="og:url" content="https://gsmtech522-ops.github.io/codesteps/python-playground.html"><meta property="og:site_name" content="CodeSteps"><meta name="twitter:card" content="summary"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"><style>
+.console{background:var(--code);color:var(--codeink);border-radius:6px;padding:1rem;min-height:140px;white-space:pre-wrap;font:15px/1.5 "JetBrains Mono",ui-monospace,monospace;overflow-x:auto}
+.status{color:var(--muted);font-size:.9rem;margin:.4rem 0}
+.row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:.8rem 0}
+select{font:inherit;padding:.4rem;border-radius:4px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+button.btn[disabled]{opacity:.5;cursor:not-allowed}
+button.btn.alt{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+</style><script async src="https://www.googletagmanager.com/gtag/js?id=G-ZMZLTDRT9E"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-ZMZLTDRT9E');</script></head><body><header><a class="logo" href="index.html">CodeSteps</a><nav><a href="howto/index.html">How-to</a><a href="course/index.html">Course</a><a href="playground.html">Playground</a><a href="python-playground.html">Python</a><a href="glossary.html">Glossary</a></nav></header><main>
+<h1>Python playground</h1>
+<p class="lead">Write Python and run it right here. Nothing to install. The first run downloads Python (about 10 MB), then it is fast.</p>
+<div class="row"><label for="py-example">Example:</label><select id="py-example"><option value="hello">Hello world</option><option value="loop">Loop over a list</option><option value="func">Function</option><option value="input">Ask for input</option></select></div>
+<textarea class="editor" id="py-code" spellcheck="false" aria-label="Python code"></textarea>
+<p class="status" id="py-help">If your code uses input(), type the answers below, one per line.</p>
+<textarea class="editor" id="py-stdin" style="height:70px" spellcheck="false" aria-label="Input for input() calls" placeholder="Input (one line per input call)"></textarea>
+<div class="row"><button class="btn" type="button" id="py-run">Run</button><button class="btn alt" type="button" id="py-stop" disabled>Stop</button><button class="btn alt" type="button" id="py-reset">Reset</button></div>
+<p class="status" id="py-status" aria-live="polite">Press Run to start.</p>
+<h2>Output</h2>
+<pre class="console" id="py-out" aria-live="polite"></pre>
+<p>New to Python? Start with <a href="howto/python-first-program.html">your first Python program</a>.</p>
+</main><footer>Python runs in your browser using Pyodide. Your code is not sent anywhere.</footer><script src="script.js"></script><script src="pyplay.js"></script></body></html>
