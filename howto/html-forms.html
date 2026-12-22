@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><head><title>How to create an HTML form – CodeSteps</title><meta name="description" content="How to create an HTML form. Collect a name, an email or a message with a form."><link rel="canonical" href="https://gsmtech522-ops.github.io/codesteps/howto/html-forms.html"><meta property="og:title" content="How to create an HTML form – CodeSteps"><meta property="og:description" content="How to create an HTML form. Collect a name, an email or a message with a form."><meta property="og:type" content="website"><meta property="og:url" content="https://gsmtech522-ops.github.io/codesteps/howto/html-forms.html"><meta property="og:site_name" content="CodeSteps"><meta name="twitter:card" content="summary"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><script async src="https://www.googletagmanager.com/gtag/js?id=G-ZMZLTDRT9E"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-ZMZLTDRT9E');</script></head><body><header><a class="logo" href="../index.html">CodeSteps</a><nav><a href="../howto/index.html" aria-current="page">How-to</a><a href="../course/index.html">Course</a><a href="../playground.html">Playground</a><a href="../python-playground.html">Python</a><a href="../glossary.html">Glossary</a></nav></header><main><h1>How to create an HTML form</h1><p class="lead">Collect a name, an email or a message with a form.</p><h2>A basic form</h2><pre><code>&lt;form action=&quot;#&quot; method=&quot;post&quot;&gt;
+  &lt;label for=&quot;name&quot;&gt;Name&lt;/label&gt;
+  &lt;input type=&quot;text&quot; id=&quot;name&quot; name=&quot;name&quot; required&gt;
+
+  &lt;label for=&quot;email&quot;&gt;Email&lt;/label&gt;
+  &lt;input type=&quot;email&quot; id=&quot;email&quot; name=&quot;email&quot; required&gt;
+
+  &lt;label for=&quot;level&quot;&gt;Level&lt;/label&gt;
+  &lt;select id=&quot;level&quot; name=&quot;level&quot;&gt;
+    &lt;option&gt;Beginner&lt;/option&gt;
+    &lt;option&gt;Intermediate&lt;/option&gt;
+  &lt;/select&gt;
+
+  &lt;label&gt;&lt;input type=&quot;checkbox&quot; name=&quot;tips&quot;&gt; Send me tips&lt;/label&gt;
+
+  &lt;label for=&quot;message&quot;&gt;Message&lt;/label&gt;
+  &lt;textarea id=&quot;message&quot; name=&quot;message&quot; rows=&quot;4&quot;&gt;&lt;/textarea&gt;
+
+  &lt;button type=&quot;submit&quot;&gt;Send&lt;/button&gt;
+&lt;/form&gt;</code></pre><p>Connect each <code>&lt;label&gt;</code> to its field with <code>for</code> and <code>id</code>. The <code>name</code> attribute is the key that sends the value.</p><h2>Common input types</h2><ul><li><code>text</code>, <code>email</code>, <code>password</code>, <code>number</code>, <code>date</code></li><li><code>checkbox</code> for yes or no, <code>radio</code> to pick one option</li><li><code>file</code> to choose a file</li><li><code>search</code>, <code>tel</code>, <code>url</code></li></ul><h2>Simple validation</h2><p>The browser checks these rules before the form is sent:</p><pre><code>&lt;input type=&quot;text&quot; name=&quot;user&quot; required minlength=&quot;3&quot; maxlength=&quot;20&quot;&gt;
+&lt;input type=&quot;number&quot; name=&quot;age&quot; min=&quot;5&quot; max=&quot;100&quot;&gt;</code></pre><h2>Where does the data go?</h2><p>GitHub Pages only serves static files, so a form cannot save data there by itself. Send the form to a form service such as Formspree, or read the values with JavaScript:</p><pre><code>document.querySelector(&quot;form&quot;).addEventListener(&quot;submit&quot;, (e) =&gt; {
+  e.preventDefault();
+  const data = new FormData(e.target);
+  console.log(data.get(&quot;name&quot;), data.get(&quot;email&quot;));
+});</code></pre><p>Try it in the <a href="../playground.html">HTML, CSS and JavaScript playground</a>.</p><h2>Next</h2><p><a href="html-links-and-images.html">How to add links and images</a>.</p></main><footer><a href="index.html">All how-tos</a></footer><script src="../script.js"></script></body></html>
